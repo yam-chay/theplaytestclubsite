@@ -8,3 +8,8 @@
 - `dc-lite.js`: ה־runtime הקטן שמרנדר את העמודים.
 
 קבצים סטטיים בלבד: אין build, ו־Vercel מגיש אותם כמו שהם.
+
+## זירה חיה (ניסוי טכני)
+- `arena-live.html`: עמוד זירה אמיתי, נפרד מהמוקאפ. שיתוף מסך עם סאונד דרך Daily, "להרים יד", הסכמה כפולה לשידור, ותצוגת שידור ללכידה ב־OBS.
+- `api/arena.js`: פונקציית Vercel שמנפיקה כרטיס כניסה לחדר הפרטי `arena-test`.
+- דורש ב־Vercel שני משתני סביבה: `DAILY_API_KEY` ו־`ARENA_TEST_KEY`. הקישור: `/arena-live.html?k=<ARENA_TEST_KEY>`.
