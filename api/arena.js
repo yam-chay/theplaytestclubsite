@@ -1,61 +1,65 @@
-// Vercel serverless function: gives a member a short-lived ticket into the test arena room.
-// Needs two environment variables in Vercel (Settings > Environment Variables):
-//   DAILY_API_KEY   - the Daily API key (never in code, never in the browser)
-//   ARENA_TEST_KEY  - a shared test passphrase; the arena link carries it as ?k=...
-// GET /api/arena?k=<ARENA_TEST_KEY>&name=<display name>&role=tester|dev|host|broadcast
+// Vercel serverless function: gives a member a short-lived ticket (LiveKit access token) into the test arena room.
+// Environment variables in Vercel (Settings > Environment Variables):
+//   LIVEKIT_URL         - wss://<project>.livekit.cloud
+//   LIVEKIT_API_KEY     - LiveKit API key
+//   LIVEKIT_API_SECRET  - LiveKit API secret (Secret type; never in code, never in the browser)
+//   ARENA_TEST_KEY      - shared test passphrase; the arena link carries it as ?k=...
+// GET /api/arena?k=<ARENA_TEST_KEY>&name=<display name>&role=tester|dev|host|broadcast&onair=1
+// LiveKit creates the room automatically when the first person joins.
 
-const API = 'https://api.daily.co/v1';
+const crypto = require('crypto');
+
 const ROOM = 'arena-test';
 const ROLES = ['tester', 'dev', 'host', 'broadcast'];
+const SOURCES = {
+  tester: ['microphone', 'screen_share', 'screen_share_audio'],
+  host: ['microphone', 'screen_share', 'screen_share_audio'],
+  dev: ['microphone'],
+  broadcast: [],
+};
 
-async function daily(path, method, body) {
-  const r = await fetch(API + path, {
-    method,
-    headers: {
-      Authorization: 'Bearer ' + process.env.DAILY_API_KEY,
-      'Content-Type': 'application/json',
-    },
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  const data = await r.json().catch(() => ({}));
-  return { ok: r.ok, status: r.status, data };
+const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
+function sign(payload, secret) {
+  const head = b64({ alg: 'HS256', typ: 'JWT' });
+  const body = b64(payload);
+  const sig = crypto.createHmac('sha256', secret).update(head + '.' + body).digest('base64url');
+  return head + '.' + body + '.' + sig;
 }
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  if (!process.env.DAILY_API_KEY || !process.env.ARENA_TEST_KEY) {
+  const { LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET, ARENA_TEST_KEY } = process.env;
+  if (!LIVEKIT_URL || !LIVEKIT_API_KEY || !LIVEKIT_API_SECRET || !ARENA_TEST_KEY) {
     return res.status(500).json({ error: 'missing_env' });
   }
   const q = req.query || {};
-  if (q.k !== process.env.ARENA_TEST_KEY) {
-    return res.status(403).json({ error: 'bad_key' });
-  }
+  if (q.k !== ARENA_TEST_KEY) return res.status(403).json({ error: 'bad_key' });
+
   const name = String(q.name || '').trim().slice(0, 32);
-  const role = ROLES.includes(q.role) ? q.role : 'tester';
   if (!name) return res.status(400).json({ error: 'missing_name' });
+  const role = ROLES.includes(q.role) ? q.role : 'tester';
+  const onAir = role === 'tester' && q.onair === '1';
 
-  // Make sure the private test room exists.
-  let room = await daily('/rooms/' + ROOM, 'GET');
-  if (room.status === 404) {
-    room = await daily('/rooms', 'POST', {
-      name: ROOM,
-      privacy: 'private',
-      properties: { enable_screenshare: true, start_video_off: true, max_participants: 20 },
-    });
-  }
-  if (!room.ok) return res.status(502).json({ error: 'room_failed', detail: room.data });
-
-  // Ticket valid for 4 hours. Only the host gets owner rights.
-  const tok = await daily('/meeting-tokens', 'POST', {
-    properties: {
-      room_name: ROOM,
-      user_name: name,
-      is_owner: role === 'host',
-      enable_screenshare: role === 'tester' || role === 'host',
-      exp: Math.floor(Date.now() / 1000) + 4 * 3600,
+  const now = Math.floor(Date.now() / 1000);
+  const identity = role + '-' + crypto.randomBytes(4).toString('hex');
+  const token = sign({
+    iss: LIVEKIT_API_KEY,
+    sub: identity,
+    name,
+    nbf: now - 10,
+    exp: now + 4 * 3600, // ticket valid for 4 hours
+    metadata: JSON.stringify({ role, onAir, hand: false, gameAir: false }),
+    video: {
+      room: ROOM,
+      roomJoin: true,
+      roomAdmin: role === 'host',
+      canSubscribe: true,
+      canPublish: role !== 'broadcast',
+      canPublishSources: SOURCES[role],
+      canPublishData: true,
+      canUpdateOwnMetadata: true,
     },
-  });
-  if (!tok.ok) return res.status(502).json({ error: 'token_failed', detail: tok.data });
+  }, LIVEKIT_API_SECRET);
 
-  return res.status(200).json({ url: room.data.url, token: tok.data.token, role });
+  return res.status(200).json({ url: LIVEKIT_URL, token, role });
 };

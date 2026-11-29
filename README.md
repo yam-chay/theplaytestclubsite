@@ -10,6 +10,6 @@
 קבצים סטטיים בלבד: אין build, ו־Vercel מגיש אותם כמו שהם.
 
 ## זירה חיה (ניסוי טכני)
-- `arena-live.html`: עמוד זירה אמיתי, נפרד מהמוקאפ. שיתוף מסך עם סאונד דרך Daily, "להרים יד", הסכמה כפולה לשידור, ותצוגת שידור ללכידה ב־OBS.
-- `api/arena.js`: פונקציית Vercel שמנפיקה כרטיס כניסה לחדר הפרטי `arena-test`.
-- דורש ב־Vercel שני משתני סביבה: `DAILY_API_KEY` ו־`ARENA_TEST_KEY`. הקישור: `/arena-live.html?k=<ARENA_TEST_KEY>`.
+- `arena-live.html`: עמוד זירה אמיתי, נפרד מהמוקאפ. שיתוף מסך עם סאונד דרך LiveKit, "להרים יד", הסכמה כפולה לשידור, ותצוגת שידור ללכידה ב־OBS.
+- `api/arena.js`: פונקציית Vercel שמנפיקה כרטיס כניסה (LiveKit token) לחדר `arena-test`. LiveKit יוצר את החדר אוטומטית.
+- דורש ב־Vercel משתני סביבה: `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`, `ARENA_TEST_KEY`. הקישור: `/arena-live.html?k=<ARENA_TEST_KEY>`.
