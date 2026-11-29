@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>כניסה · v3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="ptc-tokens.css">
+<!-- Designed frame on the canvas: 1280 x 760 px (fluid page; width-responsive) -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik+Dirt&amp;family=Frank+Ruhl+Libre:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0;background:#26221c}
+a{color:#efe6d4;text-decoration:none}a:hover{color:#d9a93f}
+@keyframes t-rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+.t-rise{animation:t-rise .9s cubic-bezier(.2,.8,.2,1) both}
+.t-btn{transition:transform .15s, box-shadow .15s;cursor:pointer}
+.t-btn:hover{transform:translate(-3px,-3px);box-shadow:3px 3px 0 #efe6d4}
+</style>
+<link rel="stylesheet" href="ptc-layout.css">
+<link rel="stylesheet" href="ptc-pages.css">
+<script src="dc-lite.js" defer></script>
+</head>
+<body>
+<div id="dc-root"></div>
+
+<!-- ===== PAGE MARKUP: edit sizes/styles here. {{ name }} = value from the script below ===== -->
+<template id="dc-template">
+<div dir="rtl" style="position: relative; min-height: 100vh; overflow: hidden; background: #26221c; color: #efe6d4; font-family: 'Frank Ruhl Libre', Georgia, serif; display: grid; place-items: center; padding: 48px var(--gutter); box-sizing: border-box">
+  <div aria-hidden="true" style="position: absolute; inset: 0; background-image: repeating-linear-gradient(0deg, transparent 0 35px, rgba(239,230,212,.06) 35px 36px); pointer-events: none"></div>
+  <div aria-hidden="true" style="position: absolute; top: 0; bottom: 0; right: 40px; width: 1px; background: #d9a93f; opacity: .35; pointer-events: none"></div>
+  <div aria-hidden="true" style="position: absolute; inset: 0; background-image: radial-gradient(rgba(239,230,212,.07) 1px, transparent 1.3px); background-size: 4px 4px; pointer-events: none"></div>
+  <section class="t-rise" style="position: relative; max-width: 640px; text-align: center">
+    <div style="font-size: var(--fs-base); font-weight: 700; color: #d9a93f">רק לחברים</div>
+    <h1 style="margin: 12px 0 0; font-family: 'Rubik Dirt'; font-weight: 400; font-size: var(--fs-display); line-height: .85">מועדון<br>הפלייטסט</h1>
+    <p style="margin: 22px 0 0; font-family: 'Rubik Dirt'; font-size: var(--fs-3xl); color: #d9a93f">החוק הראשון: לא עוזרים לשחקן.</p>
+    <p style="margin: 18px 0 0; font-size: var(--fs-lg); font-weight: 500">נכנסים עם המייל שנרשמת איתו.</p>
+    <a href="V3Hub.html" class="t-btn" style="display: inline-block; margin-top: 30px; padding: 16px 32px; background: #d9a93f; color: #26221c; font-family: 'Rubik Dirt'; font-size: var(--fs-2xl)">כניסה עם גוגל</a>
+    <p style="margin: 40px 0 0; padding-top: 18px; border-top: 1px dashed rgba(239,230,212,.35); font-size: var(--fs-base)">עוד לא במועדון? <a class="ptc-hit-inline" href="https://theplaytestclub.vercel.app/" style="border-bottom: 1px solid currentColor">להירשם בדף הנחיתה</a></p>
+  </section>
+</div>
+</template>
+
+<!-- ===== PAGE LOGIC (state, sample data, handlers) ===== -->
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":760}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+/* =====================================================================
+   PlaytestClub V3 — shared design tokens
+   Every page links this file first. Page colours stay in each page;
+   this file only owns scale: type, spacing, gutters, widths, sizing.
+   Root font size is the browser default (16px), so 1rem = 16px.
+   Fluid values interpolate between ~390px and ~1440px viewports.
+   The largest sizes are also capped by viewport HEIGHT (vh), so short laptop
+   screens get proportionally smaller display type and section spacing.
+   ===================================================================== */
+:root {
+  /* ---- Type scale ------------------------------------------------- */
+  --fs-2xs: 0.8125rem;                                   /* 13 */
+  --fs-xs:  0.875rem;                                    /* 14 */
+  --fs-base: 1rem;                                       /* 16  body */
+  --fs-md:  clamp(1rem,     0.96rem + 0.2vw, 1.125rem);  /* 16 → 18 */
+  --fs-lg:  clamp(1.0625rem, 0.98rem + 0.4vw, 1.25rem);  /* 17 → 20 */
+  --fs-xl:  clamp(1.125rem, 1rem + 0.6vw,  1.5rem);      /* 18 → 24 */
+  --fs-2xl: clamp(1.25rem,  1.05rem + 1vw,  1.75rem);    /* 20 → 28 */
+  --fs-3xl: clamp(1.5rem,   1.2rem + 1.4vw, 2.125rem);   /* 24 → 34 */
+  --fs-4xl: clamp(1.625rem, 1.25rem + 1.6vw, 2.25rem);  /* 26 → 36 */
+  --fs-5xl: clamp(2rem,     1.4rem + 2.4vw, min(3rem, 7vh));      /* 32 → 48 */
+  --fs-6xl: clamp(2.25rem,  1.5rem + 3vw,   min(3.5rem, 8vh));    /* 36 → 56  big headlines */
+  --fs-display: clamp(2.5rem, 1.6rem + 3.6vw, min(4.25rem, 9.5vh)); /* 40 → 68 page titles */
+  --fs-hero:    clamp(2.75rem, 1.7rem + 4.2vw, min(5rem, 11vh));   /* 44 → 80 hero numerals / greeting */
+
+  --fs-greet: clamp(3.25rem, 1.6rem + 7vw, min(8.5rem, 19vh)); /* 52 → 136 Hub greeting: sized to sit level with the ladder beside it */
+
+  --fs-body: var(--fs-base);
+  --lh-body: 1.55;
+
+  /* ---- Spacing scale ---------------------------------------------- */
+  --sp-1: 0.25rem;                          /* 4 */
+  --sp-2: 0.5rem;                           /* 8 */
+  --sp-3: 0.75rem;                          /* 12 */
+  --sp-4: 1rem;                             /* 16 */
+  --sp-5: clamp(1rem, 0.8rem + 0.8vw, 1.5rem);    /* 16 → 24 */
+  --sp-6: clamp(1.25rem, 0.9rem + 1.2vw, 2rem);   /* 20 → 32 */
+  --sp-7: clamp(1.5rem, 1rem + 2vw, 2.5rem);      /* 24 → 40 */
+  --sp-8: clamp(2rem, 1.2rem + 3vw, 3.5rem);      /* 32 → 56 */
+  --sp-9: clamp(2.5rem, 1.4rem + 4.5vw, 4.5rem);  /* 40 → 72 */
+  --section-gap: clamp(2rem, 1rem + 3.5vw, min(4.5rem, 8vh)); /* 32 → 72 between page sections */
+
+  /* ---- Page frame ------------------------------------------------- */
+  --gutter: clamp(1rem, 0.4rem + 3vw, 3rem);      /* 16 → 48 page side padding */
+  --maxw: 72.5rem;                                /* 1160 main content */
+  --maxw-wide: 77.5rem;                           /* 1240 Fights board */
+  --maxw-text: 40rem;                             /* 640 forms / prose */
+  --page-top: clamp(0.75rem, 0.5rem + 1vw, 1.5rem);
+  --page-bottom: clamp(3rem, 2rem + 4vw, 6rem);
+
+  /* ---- Component sizing ------------------------------------------ */
+  --tap: 44px;                                    /* minimum touch target */
+  --btn-pad-y: clamp(0.75rem, 0.65rem + 0.4vw, 1rem);
+  --btn-pad-x: clamp(1.25rem, 1rem + 1vw, 2rem);
+  --card-pad: clamp(1rem, 0.75rem + 1vw, 1.625rem);
+  --field-pad-y: 0.75rem;
+  --field-pad-x: 0.875rem;
+  --avatar: 44px;
+  --nav-logo: clamp(1.125rem, 0.95rem + 0.9vw, 1.625rem);
+}
+
+/* ---- Base ---------------------------------------------------------- */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { font-size: var(--fs-body); overflow-x: clip; }
+img, video { max-width: 100%; }  /* not svg: decorative grain layers are deliberately wider than the page */
+#dc-root { min-width: 0; }
+
+/* ---- Reduced motion: keep the look, drop the movement -------------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

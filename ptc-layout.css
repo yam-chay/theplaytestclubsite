@@ -1,0 +1,102 @@
+/* =====================================================================
+   PlaytestClub V3 — shared layout & components
+   Linked after each page's own <style>, so it can refine shared classes.
+   Colours, fonts and decoration stay in each page; this file handles
+   proportions and responsive structure only.
+   Breakpoints (by layout need, not by device):
+     40rem  (640)  enough room for side-by-side small columns
+     64rem  (1024) nav fits on one row; desktop two-column layouts
+   ===================================================================== */
+
+/* ---------- Main nav (same component on every page) ---------- */
+.ptc-nav {
+  position: relative; z-index: 3;
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  grid-template-areas: "logo arena icon me" "links links links links";
+  align-items: center;
+  gap: var(--sp-2) var(--sp-4);
+  padding: var(--sp-3) var(--gutter) var(--sp-2);
+  font-family: 'Frank Ruhl Libre', Georgia, serif;
+}
+.ptc-logo { grid-area: logo; position: relative; white-space: nowrap; font-family: 'Rubik Dirt', serif; font-size: var(--nav-logo); line-height: 1.1; justify-self: start; }
+.ptc-nav-links {
+  grid-area: links;
+  display: flex; align-items: center; min-height: var(--tap); gap: var(--sp-5);
+  font-size: var(--fs-md); font-weight: 500;
+  overflow-x: auto; scrollbar-width: none;
+  margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter);
+}
+.ptc-nav-links::-webkit-scrollbar { display: none; }
+.ptc-nav-link, .ptc-nav-arena {
+  position: relative; white-space: nowrap; padding-bottom: 3px; align-self: center;
+}
+/* 44px tap area without moving the underline away from the text */
+.ptc-nav-link::after, .ptc-nav-arena::after, .ptc-logo::after { content: ""; position: absolute; inset: -10px -6px; }
+.ptc-nav-arena { grid-area: arena; display: flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-base); font-weight: 700; }
+.ptc-nav-icon { grid-area: icon; display: grid; place-items: center; width: var(--tap); height: var(--tap); }
+.ptc-nav-me { grid-area: me; display: flex; align-items: center; gap: var(--sp-3); min-height: var(--tap); }
+.ptc-nav-who { display: none; }
+.ptc-nav-ring { width: var(--avatar); height: var(--avatar); flex: none; }
+.ptc-nav-ring > span { width: calc(var(--avatar) - 8px) !important; height: calc(var(--avatar) - 8px) !important; font-size: var(--fs-lg) !important; }
+
+@media (max-width: 26rem) { .ptc-nav { column-gap: var(--sp-2); } }
+@media (min-width: 40rem) {
+  .ptc-nav-who { display: block; }
+}
+@media (min-width: 64rem) {
+  .ptc-nav {
+    grid-template-columns: auto 1fr auto auto auto;
+    grid-template-areas: "logo links arena icon me";
+    column-gap: var(--sp-6);
+    padding-block: var(--sp-4);
+  }
+  .ptc-nav-links { margin-inline: 0; padding-inline: 0; overflow: visible; gap: var(--sp-6); }
+}
+
+/* ---------- Page frame ---------- */
+.ptc-main {
+  box-sizing: border-box;
+  max-width: var(--maxw) !important;
+  padding: var(--page-top) var(--gutter) var(--page-bottom) !important;
+  gap: var(--section-gap) !important;
+}
+.ptc-main.ptc-main--wide { max-width: var(--maxw-wide) !important; gap: var(--sp-7) !important; }
+
+/* ---------- Shared classes used across pages ---------- */
+.h1 { font-size: var(--fs-display) !important; }
+.hd { gap: var(--sp-4) !important; margin-bottom: var(--sp-4) !important; flex-wrap: wrap; }
+.hd h2 { font-size: var(--fs-4xl) !important; }
+.lbl { font-size: var(--fs-xs) !important; }
+.t-more { font-size: var(--fs-base) !important; position: relative; }
+.t-more::after { content: ""; position: absolute; inset: -12px -6px; }
+.fld { padding: var(--field-pad-y) var(--field-pad-x) !important; font-size: var(--fs-base) !important; min-height: var(--tap); }
+textarea.fld { min-height: 6rem; }
+.t-btn, .t-ghost { min-height: var(--tap); box-sizing: border-box; }
+
+/* Pinned rule notes / stamps: decorative, positioned absolutely on desktop.
+   On narrow screens they join the flow so they never cover content. */
+@media (max-width: 63.99rem) {
+  .t-pin { position: relative !important; inset: auto !important; top: auto !important; left: auto !important; right: auto !important; bottom: auto !important;
+           margin: var(--sp-6) 0 var(--sp-2) !important; max-width: min(100%, 20rem) !important; }
+}
+
+/* Wide data (tables, rows with many columns) scrolls inside its own box. */
+.ptc-scroll-x { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin; max-width: 100%; }
+
+/* Tickets / cards: equal heights only where they sit side by side. */
+.t-ticket { min-height: 0 !important; }
+@media (min-width: 40rem) { .t-ticket { min-height: 15rem !important; } }
+
+/* Wide screens: nav content lines up with the main content column. */
+.ptc-nav { --nav-maxw: var(--maxw); padding-inline: max(var(--gutter), calc((100% - var(--nav-maxw)) / 2 + var(--gutter))); }
+
+/* The scroll-snake indicator sits fixed on the left edge (6–30px).
+   Keep content clear of it at every width (wide screens already clear it). */
+.ptc-main { padding-left: max(var(--gutter), 2.25rem) !important; }
+.ptc-nav { padding-left: max(2.25rem, calc((100% - var(--nav-maxw)) / 2 + var(--gutter))); }
+
+/* Larger hit areas without changing the drawn control. */
+.ptc-hit { position: relative; }
+.ptc-hit::after { content: ""; position: absolute; inset: -6px -4px; }
+.ptc-hit-inline { display: inline-block; padding-block: 0.75rem; margin-block: -0.75rem; }

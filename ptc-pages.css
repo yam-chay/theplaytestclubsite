@@ -1,0 +1,284 @@
+/* =====================================================================
+   PlaytestClub V3 — page-specific responsive rules
+   ===================================================================== */
+
+/* ---------- Hub: fight tickets ----------
+   phone: swipeable strip (keeps the ticket-stub look, avoids a 1,200px column)
+   tablet: 2 x 2      desktop: one row of 4 */
+.ptc-tickets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 39.99rem) {
+  .ptc-tickets {
+    grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 78%;
+    overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+    margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter);
+    scroll-padding-inline: var(--gutter);
+  }
+  .ptc-tickets::-webkit-scrollbar { display: none; }
+  .ptc-tickets > * { scroll-snap-align: start; }
+}
+@media (min-width: 64rem) { .ptc-tickets { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* ---------- Chat ----------
+   phone: rooms become a scrolling chip row above the thread; online list and
+          the pinned rule move below the conversation.
+   tablet+: rooms column + thread side by side. */
+@media (max-width: 47.99rem) {
+  .ptc-chat { flex-direction: column; flex-wrap: nowrap !important; gap: var(--sp-5) !important; }
+  .ptc-chat-side { display: contents !important; }
+  .ptc-chat-side > .lbl { display: none; }
+  .ptc-rooms {
+    order: 1; display: flex; gap: var(--sp-2); overflow-x: auto; scrollbar-width: none;
+    margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter);
+  }
+  .ptc-rooms::-webkit-scrollbar { display: none; }
+  .ptc-rooms > button {
+    width: auto !important; flex: none; gap: var(--sp-3); white-space: nowrap;
+    min-height: var(--tap); border: 1px solid rgba(239, 230, 212, .22) !important;
+  }
+  .ptc-chat-thread { order: 2; flex: none !important; }
+  .ptc-chat-extra { order: 3; }
+  .ptc-chat-extra > .lbl:first-child { margin-top: 0 !important; }
+}
+@media (min-width: 48rem) {
+  .ptc-chat { display: grid !important; grid-template-columns: minmax(11rem, 15rem) minmax(0, 1fr); }
+  .ptc-rooms { display: flex; flex-direction: column; gap: 4px; }
+  .ptc-rooms > button { min-height: var(--tap); }
+}
+
+/* ---------- Table: full leaderboard ----------
+   phone: tighter columns so all 7 fit; the box still scrolls if a name is long. */
+@media (max-width: 39.99rem) {
+  .ptc-lb { --cols: 1.5rem minmax(3rem, 1.3fr) minmax(3rem, 1fr) minmax(2.25rem, .8fr) minmax(2.25rem, .8fr) minmax(3.75rem, .9fr) minmax(2.25rem, .8fr) !important; }
+  .ptc-lb > div, .ptc-lb button { padding-inline: 4px !important; column-gap: 4px; }
+  .ptc-lb button { font-size: var(--fs-xs) !important; }
+  .ptc-lb > * { min-width: 0 !important; }
+  .ptc-lb div[style*="var(--cols)"] { font-size: 0.75rem !important; line-height: 1.15; align-items: end; }
+  .ptc-lb div[style*="var(--cols)"] { column-gap: 4px; padding-inline: 4px !important; }
+}
+
+/* =====================================================================
+   MOBILE FEED (< 640px only). Desktop and tablet are untouched.
+   Shell: compact top bar + side drawer menu.
+   Content: cards, swipeable rows for collections, compact headers.
+   ===================================================================== */
+@media (max-width: 39.99rem) {
+  /* ---- App shell: compact top bar + side drawer (no bottom bar) ---- */
+  .ptc-nav { grid-template-columns: auto 1fr auto auto; grid-template-areas: "menu logo arena me"; column-gap: var(--sp-3); padding-bottom: var(--sp-2); }
+  .ptc-nav-links, .ptc-nav-icon { display: none !important; }
+  .ptc-nav .ptc-menu { display: block; grid-area: menu; position: relative; }
+  .ptc-nav { z-index: 50 !important; }
+  /* readability: the scroll-snake and the 40px guide line cost width on phones */
+  button[aria-label="גלילה"] { display: none !important; }
+  .ptc-main { padding-left: var(--gutter) !important; }
+  .ptc-nav { padding-left: var(--gutter) !important; }
+  div[aria-hidden="true"][style*="right: 40px; width: 1px"] { right: 6px !important; }
+
+  /* ---- Feed primitives ---- */
+  .ptc-feed { gap: var(--sp-5) !important; }
+  .ptc-feed .hd { margin-bottom: var(--sp-3) !important; padding-bottom: 6px !important; }
+  .ptc-feed .hd h2 { font-size: var(--fs-2xl) !important; }
+  .ptc-feed .hd .t-more, .ptc-feed .hd > span { font-size: var(--fs-xs) !important; }
+  .ptc-feed .lbl { font-size: 0.9375rem !important; }
+
+  /* ---- Hub 1 · greeting + ladder card (current rank + next rank only) ---- */
+  .ptc-hub-s1 { display: grid !important; grid-template-columns: minmax(0, 1fr); gap: var(--sp-4) !important; }
+  .ptc-hub-s1 > h1 { font-size: clamp(2.5rem, 12vw, 3.25rem) !important; }
+  .ptc-hub-s1 > a { padding: 16px 18px; background: rgba(239, 230, 212, .04); border: 1px solid rgba(239, 230, 212, .18); }
+  .ptc-hub-s1 ol { margin-top: 8px !important; }
+  .ptc-hub-s1 ol > li:nth-child(1), .ptc-hub-s1 ol > li:nth-child(4) { display: none !important; }
+  .ptc-hub-s1 ol > li:nth-child(3) { padding: 6px 0 12px !important; }
+  .ptc-hub-s1 ol > li:nth-child(3) .dirt { font-size: var(--fs-xl) !important; }
+  .ptc-hub-s1 ol > li:nth-child(3) > div:last-child { font-size: var(--fs-base) !important; }
+  .ptc-hub-s1 ol > li:nth-child(2) { padding: 10px 0 !important; }
+  .ptc-hub-s1 ol > li:nth-child(2) .dirt { font-size: var(--fs-2xl) !important; }
+
+  /* ---- Hub 2 · next fight as one card ---- */
+  .ptc-hub-s2 {
+    display: grid !important; grid-template-columns: auto 1fr; gap: 2px var(--sp-4) !important; align-items: start !important;
+    position: relative; padding: 16px; background: rgba(239, 230, 212, .035); border: 1px solid rgba(217, 169, 63, .55);
+  }
+  .ptc-hub-s2 > div:first-child { grid-row: 1 / span 3; padding-left: var(--sp-3); border-left: 1px dashed rgba(239,230,212,.3); }
+  .ptc-hub-s2 > div:first-child > div:first-child { font-size: 3.25rem !important; }
+  .ptc-hub-s2 > div:first-child > div:last-child { font-size: var(--fs-md) !important; margin-top: 6px !important; }
+  .ptc-hub-s2 > div:nth-child(2) { display: contents !important; }
+  .ptc-hub-s2 h2 { font-size: var(--fs-3xl) !important; }
+  .ptc-hub-s2 p { margin-top: 6px !important; font-size: var(--fs-base) !important; }
+  .ptc-hub-s2 > div:nth-child(2) > div:nth-of-type(2) { grid-column: 1 / -1; margin-top: var(--sp-4) !important; gap: var(--sp-4) !important; flex-wrap: nowrap !important; }
+  .ptc-hub-s2 .t-btn { flex: 1; text-align: center; padding: 12px 16px !important; font-size: var(--fs-xl) !important; }
+  .ptc-hub-s2 .t-stamp { top: 10px !important; left: 10px !important; padding: 3px 8px !important; font-size: var(--fs-xs) !important; border-width: 2px !important; }
+  .ptc-hub-s2 .t-pin { grid-column: 1 / -1; justify-self: stretch; margin: var(--sp-5) 4px 4px !important; padding: 14px 16px !important; max-width: none !important; --r: -1.5deg !important; }
+
+  /* ---- Hub 3 · fight board: swipeable ticket cards ---- */
+  .ptc-hub-s3 .ptc-tickets { grid-auto-columns: 70%; gap: 10px !important; }
+  .ptc-hub-s3 .t-ticket { gap: 8px !important; padding: 14px !important; border: 1px dashed rgba(239,230,212,.3) !important; background: rgba(239,230,212,.03); }
+  .ptc-hub-s3 .t-ticket > span:nth-child(1) { font-size: var(--fs-2xl) !important; }
+  .ptc-hub-s3 .t-ticket > span:nth-child(2) { font-size: var(--fs-xl) !important; }
+  .ptc-hub-s3 .t-ticket > span:nth-child(3) { font-size: var(--fs-base) !important; }
+  .ptc-hub-s3 .t-ticket > span:nth-child(4) { font-size: 0.9375rem !important; }
+  .ptc-hub-s3 .t-ticket > span:nth-child(5) { font-size: var(--fs-md) !important; }
+
+  /* ---- Hub 4 · table: two swipeable cards (standings / how to pass) ---- */
+  .ptc-hub-s4 > div:last-child {
+    display: flex !important; flex-wrap: nowrap !important; gap: 10px !important; align-items: stretch !important;
+    overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+    margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter);
+  }
+  .ptc-hub-s4 > div:last-child::-webkit-scrollbar { display: none; }
+  .ptc-hub-s4 > div:last-child > * { flex: 0 0 86% !important; scroll-snap-align: start; box-sizing: border-box; }
+  .ptc-hub-s4 ol { padding: 10px 16px !important; background: rgba(239,230,212,.035); border: 1px solid rgba(239,230,212,.16); font-size: var(--fs-base) !important; }
+  .ptc-hub-s4 ol > li { padding-block: 6px !important; gap: 12px !important; }
+  .ptc-hub-s4 ol > li .dirt { font-size: var(--fs-lg) !important; width: auto !important; min-width: 1.5rem; }
+  .ptc-hub-s4 ol > li:last-child { flex-direction: column; gap: 2px !important; padding-top: 10px !important; }
+  .ptc-hub-s4 > div:last-child > div { padding: 16px !important; border-width: 1px !important; }
+  .ptc-hub-s4 > div:last-child > div > div.dirt { font-size: var(--fs-3xl) !important; }
+  .ptc-hub-s4 > div:last-child > div > div:nth-child(3) { margin-top: 12px !important; gap: 8px !important; font-size: var(--fs-base) !important; }
+  .ptc-hub-s4 > div:last-child > div > div:nth-child(3) .dirt { width: 2.75rem !important; font-size: var(--fs-lg) !important; }
+
+  /* ---- Hub 5 · chat + submit: two swipeable cards ---- */
+  .ptc-hub-s5 {
+    flex-wrap: nowrap !important; gap: 10px !important; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+    margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter);
+  }
+  .ptc-hub-s5::-webkit-scrollbar { display: none; }
+  .ptc-hub-s5 > a { flex: 0 0 84% !important; box-sizing: border-box; scroll-snap-align: start; padding: 16px; background: rgba(239,230,212,.035); border: 1px solid rgba(239,230,212,.16); }
+  .ptc-hub-s5 .hd { margin-bottom: 10px !important; }
+  .ptc-hub-s5 .hd h2 { font-size: var(--fs-2xl) !important; }
+  .ptc-hub-s5 > a > div:nth-child(2) { gap: 8px !important; font-size: var(--fs-base) !important; }
+  .ptc-hub-s5 p { font-size: var(--fs-base) !important; }
+  .ptc-hub-s5 > a > div:last-child { margin-top: 14px !important; flex-wrap: wrap; gap: 8px 14px !important; }
+  .ptc-hub-s5 .t-btn { padding: 10px 16px !important; font-size: var(--fs-lg) !important; }
+
+  /* ---- Hub 6 · rules: swipeable rule cards ---- */
+  .ptc-hub-s6 ol {
+    display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+    margin-inline: calc(var(--gutter) * -1) !important; padding-inline: var(--gutter) !important; scroll-padding-inline: var(--gutter);
+  }
+  .ptc-hub-s6 ol::-webkit-scrollbar { display: none; }
+  .ptc-hub-s6 ol > li {
+    flex: 0 0 74% !important; box-sizing: border-box; scroll-snap-align: start; flex-direction: column; gap: 8px !important;
+    padding: 16px !important; border: 1px solid rgba(217, 169, 63, .45) !important; background: rgba(0,0,0,.22);
+  }
+  .ptc-hub-s6 ol > li > span { font-size: var(--fs-3xl) !important; width: auto !important; }
+  .ptc-hub-s6 ol > li > div > div:first-child { font-size: var(--fs-xl) !important; }
+  .ptc-hub-s6 ol > li > div > div:not(:first-child) { font-size: 0.9375rem !important; line-height: 1.45 !important; }
+}
+
+/* =====================================================================
+   MOBILE FEED · other pages (< 640px only)
+   ===================================================================== */
+@media (max-width: 39.99rem) {
+  /* shared: pinned rule notes sit flat-ish and full width in the feed */
+  .ptc-feed .t-rule { max-width: 100% !important; width: auto !important; flex: none !important; align-self: stretch !important; box-sizing: border-box !important; padding: 14px 16px !important; --r: -1deg !important; }
+  /* shared: a horizontal swipe row */
+  .ptc-pg-fights > section:first-child > div:last-child,
+  .ptc-pg-fights .ptc-fights-more {
+    flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory;
+    margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter);
+  }
+  .ptc-pg-fights > section:first-child > div:last-child::-webkit-scrollbar,
+  .ptc-pg-fights .ptc-fights-more::-webkit-scrollbar { display: none; }
+
+  /* ---- Fights ---- */
+  .ptc-pg-fights > section:first-child { gap: var(--sp-4) !important; }
+  .ptc-pg-fights > section:first-child > div:last-child > button { flex: none; white-space: nowrap; font-size: var(--fs-base); }
+  .ptc-pg-fights > section.v-rise { padding: 18px 16px !important; gap: var(--sp-5) !important; }
+  .ptc-pg-fights > section.v-rise h2 { font-size: var(--fs-4xl) !important; }
+  .ptc-pg-fights > section.v-rise > div:nth-child(3) > div { padding: 12px 0 !important; }
+  .ptc-pg-fights > section.v-rise > div:nth-child(3) > div > div:first-child { font-size: var(--fs-xs) !important; }
+  .ptc-pg-fights > section.v-rise h3 { font-size: var(--fs-2xl) !important; }
+  .ptc-pg-fights > section.v-rise ul { font-size: var(--fs-base) !important; }
+  .ptc-pg-fights .ptc-fights-more { display: flex !important; gap: 10px !important; }
+  .ptc-pg-fights .ptc-fights-more > article { flex: 0 0 78% !important; box-sizing: border-box; scroll-snap-align: start; padding: 16px !important; }
+
+  /* ---- Profile ---- */
+  .ptc-pg-profile > section:first-child {
+    display: grid !important; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--sp-3) var(--sp-4) !important;
+  }
+  .ptc-pg-profile > section:first-child > span:first-child { width: 92px !important; }
+  .ptc-pg-profile > section:first-child > span:first-child > span { font-size: 2.25rem !important; }
+  .ptc-pg-profile > section:first-child .h1 { font-size: var(--fs-4xl) !important; }
+  .ptc-pg-profile > section:first-child p { font-size: var(--fs-base) !important; }
+  .ptc-pg-profile > section:first-child > a.t-stamp { grid-column: 1 / -1; justify-self: start; padding: 6px 14px !important; font-size: var(--fs-lg) !important; }
+  .ptc-pg-profile > section:nth-of-type(2) > div:nth-child(3) { flex-wrap: nowrap !important; gap: 6px !important; justify-content: space-between; }
+  .ptc-pg-profile > section:nth-of-type(2) > div:nth-child(3) > div { flex: 1 1 0 !important; min-width: 0; }
+  .ptc-pg-profile > section:nth-of-type(2) > div:nth-child(3) svg { max-width: 64px; height: auto; }
+  .ptc-pg-profile > section:nth-of-type(2) > div:nth-child(3) span { font-size: var(--fs-2xs) !important; }
+  /* tips + requests + account: cards */
+  .ptc-pg-profile > section:nth-of-type(3) > div:not(.hd),
+  .ptc-pg-profile > div > section {
+    padding: 14px 16px !important; background: rgba(239,230,212,.035); border: 1px solid rgba(239,230,212,.16) !important;
+  }
+  .ptc-pg-profile > section:nth-of-type(3) { display: grid; gap: 10px; }
+  .ptc-pg-profile > section:nth-of-type(3) > .hd { margin-bottom: 0 !important; }
+  .ptc-pg-profile > div > section { box-sizing: border-box; }
+  .ptc-pg-profile > div { gap: var(--sp-5) !important; }
+
+  /* ---- Table: podium at phone scale ---- */
+  .ptc-pg-table > div:first-of-type > section:first-child { zoom: .74; }
+  .ptc-pg-table > div.t-fade > aside { padding: 16px !important; }
+
+  /* ---- Submit: the 3 steps side by side ---- */
+  .ptc-pg-submit > section:first-child > ol { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 8px !important; }
+  .ptc-pg-submit > section:first-child > ol > li { flex-direction: column; align-items: flex-start !important; gap: 4px !important; padding: 10px !important; border: 1px solid rgba(239,230,212,.18) !important; font-size: var(--fs-xs) !important; line-height: 1.3; }
+
+  /* ---- Arena: side panels as cards ---- */
+  .ptc-pg-arena > div > aside > div:first-child, .ptc-pg-arena > div > aside > div:nth-child(2) {
+    padding: 14px 16px; background: rgba(239,230,212,.03); border: 1px solid rgba(239,230,212,.14);
+  }
+}
+
+/* =====================================================================
+   Side drawer menu (phones). Hidden on tablet/desktop.
+   No script and no <details>: a hidden checkbox holds open/closed,
+   two <label>s toggle it (the menu button and the dimmed backdrop).
+   The banners are ordinary <a href> links, same as the desktop nav.
+   ===================================================================== */
+.ptc-menu { display: none; }
+.ptc-menu-cb { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.ptc-menu-btn {
+  position: relative; z-index: 3; display: grid; place-items: center;
+  width: var(--tap); height: var(--tap); cursor: pointer; box-sizing: border-box;
+  border: 2px solid rgba(239, 230, 212, .55); color: #efe6d4; background: rgba(0,0,0,.25);
+}
+.ptc-menu-bars, .ptc-menu-bars::before, .ptc-menu-bars::after {
+  display: block; width: 20px; height: 2px; background: currentColor; transition: transform .2s, background .2s;
+}
+.ptc-menu-bars { position: relative; }
+.ptc-menu-bars::before, .ptc-menu-bars::after { content: ""; position: absolute; left: 0; }
+.ptc-menu-bars::before { top: -6px; } .ptc-menu-bars::after { top: 6px; }
+.ptc-menu-backdrop, .ptc-drawer { display: none; }
+.ptc-menu-cb:checked ~ .ptc-menu-backdrop {
+  display: block; position: fixed; inset: 0; z-index: 1; cursor: pointer;
+  background: rgba(0, 0, 0, .62); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+}
+/* open: the button becomes an X and moves to the free left edge, above the backdrop */
+.ptc-menu-cb:checked ~ .ptc-menu-btn { position: fixed; top: 12px; left: 12px; background: #141210; }
+.ptc-menu-cb:checked ~ .ptc-menu-btn .ptc-menu-bars { background: transparent; }
+.ptc-menu-cb:checked ~ .ptc-menu-btn .ptc-menu-bars::before { transform: translateY(6px) rotate(45deg); }
+.ptc-menu-cb:checked ~ .ptc-menu-btn .ptc-menu-bars::after { transform: translateY(-6px) rotate(-45deg); }
+.ptc-menu-cb:checked ~ .ptc-drawer {
+  position: fixed; z-index: 2; top: 0; bottom: 0; right: 0; width: min(84vw, 22rem);
+  box-sizing: border-box; overflow-y: auto; padding: 20px 18px 28px;
+  display: flex; flex-direction: column; gap: 14px;
+  background: repeating-linear-gradient(0deg, transparent 0 35px, rgba(239,230,212,.05) 35px 36px), #15130f;
+  border-left: 2px solid rgba(239, 230, 212, .2); box-shadow: -18px 0 40px rgba(0,0,0,.5);
+  animation: ptc-drawer-in .28s cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes ptc-drawer-in { from { transform: translateX(100%); } to { transform: none; } }
+.ptc-drawer-head { font-family: 'Rubik Dirt', serif; font-size: 1.375rem; color: #efe6d4; padding: 4px 2px 10px; border-bottom: 2px solid rgba(239,230,212,.5); margin-bottom: 4px; }
+.ptc-banner {
+  position: relative; display: block; padding: 12px 16px 11px; margin-inline: -4px;
+  background: var(--b); color: #14110d !important; text-decoration: none;
+  transform: rotate(-1.2deg); box-shadow: 4px 5px 0 rgba(0, 0, 0, .5);
+}
+.ptc-banner:nth-of-type(even) { transform: rotate(1deg); }
+.ptc-banner-t, .ptc-banner-s, .ptc-banner-live { pointer-events: none; }
+.ptc-banner-t { display: block; font-family: 'Rubik Dirt', serif; font-size: 1.75rem; line-height: 1; }
+.ptc-banner-s { display: block; margin-top: 4px; font-family: 'Frank Ruhl Libre', Georgia, serif; font-size: 0.9375rem; font-weight: 700; opacity: .78; }
+.ptc-banner--on { outline: 3px solid #efe6d4; outline-offset: 3px; }
+.ptc-banner--on::after { content: "את כאן"; position: absolute; top: 10px; left: 12px; font: 700 0.8125rem 'Frank Ruhl Libre', serif; padding: 2px 8px; background: #14110d; color: var(--b); pointer-events: none; }
+.ptc-banner-live { position: absolute; top: 10px; left: 12px; font: 700 0.8125rem 'Frank Ruhl Libre', serif; padding: 2px 8px 2px 18px; background: #14110d; color: #ff4436; }
+.ptc-banner-live::before { content: ""; position: absolute; left: 7px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%; background: #ff4436; }
+.ptc-drawer-foot { margin-top: auto; padding-top: 14px; border-top: 1px dashed rgba(239,230,212,.35); display: flex; gap: 22px; font-size: 1rem; font-weight: 700; }
+.ptc-drawer-foot a { color: #efe6d4 !important; display: inline-flex; align-items: center; min-height: var(--tap); }
+@media (prefers-reduced-motion: reduce) { .ptc-menu-cb:checked ~ .ptc-drawer { animation: none; } }
