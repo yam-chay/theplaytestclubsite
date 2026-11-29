@@ -14,6 +14,7 @@
 <style>
 :root{--bg:#110f0f;--ink:#efe6d4;--red:#ff4436;--dim:rgba(239,230,212,.55);--line:rgba(239,230,212,.18);--ok:#c8f04a}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:'Frank Ruhl Libre',serif;font-size:var(--fs-base);line-height:1.5}
 .dirt{font-family:'Rubik Dirt',sans-serif;font-weight:400;letter-spacing:.01em}
 .mono{font-family:'Cousine',monospace;font-size:var(--fs-2xs);letter-spacing:.06em;text-transform:uppercase}
@@ -74,7 +75,8 @@ body.broadcast .wrap{max-width:none;padding:12px}
 .lvl{display:inline-block;width:90px;height:8px;background:#2a2424;position:relative;vertical-align:middle}
 .lvl b{position:absolute;inset-block:0;inset-inline-start:0;width:0;background:var(--ok)}
 .yes{color:var(--ok)}.no{color:var(--dim)}
-.ring .ctl{position:absolute;top:36px;inset-inline-end:8px;display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.ring .ctl{position:absolute;bottom:38px;inset-inline-start:8px;display:flex;flex-wrap:wrap;gap:4px;opacity:.75;transition:opacity .15s}
+.ring:hover .ctl{opacity:1}
 .mini{font:inherit;font-family:'Cousine',monospace;font-size:11px;background:rgba(17,15,15,.85);color:var(--ink);border:1px solid var(--line);padding:3px 8px;cursor:pointer}
 .mini:hover{border-color:var(--ink)}
 .mini.on{background:var(--red);border-color:var(--red);color:var(--bg)}
@@ -390,7 +392,7 @@ function render(){
       let h = '';
       if (me.role === 'host') {
         const consent = !!u.onAir, isCut = cutAll.has(id);
-        h += '<button class="mini' + (consent && !isCut ? ' on' : '') + '" data-act="cut"' + (consent ? '' : ' disabled') + '>' + (!consent ? 'אין הסכמה לשידור' : (isCut ? 'שידור: סגור · לפתוח' : 'שידור: פתוח · לסגור')) + '</button>';
+        h += '<button class="mini' + (consent && !isCut && gameOk ? ' on' : '') + '" data-act="cut"' + (consent ? '' : ' disabled') + '>' + (!consent ? 'אין הסכמה לשידור' : (isCut ? 'שידור: סגור · לפתוח' : (gameOk ? 'שידור: פתוח · לסגור' : 'מוכן לשידור · המשחק לא אושר'))) + '</button>';
         h += '<button class="mini" data-act="mute">השתק מיקרופון</button>';
       }
       if (me.role === 'dev' && id === focus) h += '<button class="mini on" data-act="jab">✔ ג׳אב</button><button class="mini" data-act="design">חלק מהמשחק</button>';
