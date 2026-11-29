@@ -98,6 +98,10 @@ body.broadcast .wrap{max-width:none;padding:12px}
 #sim{margin-top:var(--sp-5);border:1px dashed var(--ok);padding:var(--sp-3)}
 .simrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
 .simrow b{min-width:110px}
+#feed{list-style:none;margin:0 0 var(--sp-3);padding:0;display:flex;flex-direction:column;gap:4px}
+#feed li{font-family:'Cousine',monospace;font-size:var(--fs-2xs);color:var(--dim);border-inline-start:2px solid var(--line);padding:2px 8px}
+#feed li:first-child{color:var(--ink);border-color:var(--ok)}
+#feed li.mine{color:var(--ok)}
 #devBanner{background:var(--ok);color:var(--bg);padding:10px 14px;font-weight:700;margin-bottom:var(--sp-3)}
 </style>
 </head>
@@ -151,13 +155,14 @@ body.broadcast .wrap{max-width:none;padding:12px}
       <button class="btn ghost" id="leave">יציאה</button>
     </div>
     <div class="cast" id="cast"></div>
+    <ul id="feed" aria-live="polite"></ul>
     <div id="invite" hidden><span>המנחה מזמין אותך לעלות לשידור. ישמעו את הקול שלך ויראו את הכינוי שלך. בלי מסך ובלי מצלמה.</span><button class="mini" id="acceptAir">להצטרף לשידור</button></div>
     <div id="devBanner" hidden>המפתח נכנס לרינג שלך: הוא שומע אותך ואת המשחק, ואתה שומע אותו (גם אם הרמקול שלך סגור).</div>
     <div class="grid" id="grid"></div>
     <p class="note" id="focusHint" hidden>לחיצה על רינג מגדילה אותו ומשמיעה רק אותו: את הקול של הבודק ואת המשחק שלו. לחיצה נוספת מבטלת. כמנחה, הרינג שבחרת הוא גם מה שמוגדל בתצוגת השידור.</p>
     <div class="people mono" id="people"></div>
     <div id="debug" hidden></div>
-    <p class="note">רינג מופיע בשידור רק כשגם הבודק וגם המפתח (דרך המנחה) אישרו. כל רינג אחר מוצג בשידור ככרטיס נעול.</p>
+    <p class="note" id="hostNote">רינג מופיע בשידור רק כשגם הבודק וגם המפתח (דרך המנחה) אישרו. כל רינג אחר מוצג בשידור ככרטיס נעול.</p>
   </section>
 </div>
 <div id="toast"></div>
@@ -228,6 +233,10 @@ $('#go').onclick = async () => {
     $('#gameAir').hidden = me.role !== 'host';
     $('#devAir').hidden = me.role !== 'dev';
     $('#focusHint').hidden = !(me.role === 'host' || me.role === 'dev');
+    if (me.role === 'dev') $('#focusHint').textContent = 'לחיצה על רינג מכניסה אותך אליו: אתה והבודק שומעים זה את זה, ושם אפשר לפסוק ג׳אב. לחיצה נוספת יוצאת.';
+    $('#people').hidden = me.role !== 'host';
+    $('#hostNote').hidden = me.role !== 'host';
+    $('#feed').hidden = me.role === 'broadcast';
     $('#debug').hidden = !DEBUG;
     $('#spk').hidden = me.role === 'broadcast'; // mutes what this window plays; a dev inside your ring still gets through
     $('#air').textContent = 'מסכים לשידור: ' + (onAir ? 'כן' : 'לא'); $('#air').classList.toggle('on', onAir);
@@ -276,6 +285,7 @@ function showVerdict(id, v, by){
 }
 function onVerdict(d){
   showVerdict(d.to, d.v, d.by);
+  if (room) { const all = participants(); feed((d.v === 'jab' ? '🥊 ג׳אב ל' : '🎮 חלק מהמשחק: ') + nameOf(d.to, all) + ' · ' + (d.by || 'המפתח'), false); }
   if (me.role === 'host' && d.v === 'jab') { jabs = { ...jabs, [d.to]: (jabs[d.to] || 0) + 1 }; pushState(); }
   if (room && d.to === room.localParticipant.identity) { setHand(false); pushState(); toast(d.v === 'jab' ? 'ג׳אב! המפתח אישר שזה באג.' : 'המפתח: זה חלק מהמשחק.'); }
   render();
@@ -312,11 +322,49 @@ $('#air').onclick = () => { onAir = !onAir; $('#air').textContent = 'מסכים 
 $('#gameAir').onclick = () => { gameAir = !gameAir; $('#gameAir').textContent = 'המשחק מאושר לשידור: ' + (gameAir ? 'כן' : 'לא'); $('#gameAir').classList.toggle('on', gameAir); pushState(); render(); };
 $('#leave').onclick = async () => { await room.disconnect(); location.reload(); };
 
+// ===== event feed: everyone hears about what happens, the way the host does =====
+let prevState = null;
+function feed(text, mine){
+  const li = document.createElement('li'); li.textContent = text; if (mine) li.className = 'mine';
+  const f = $('#feed'); f.prepend(li); while (f.children.length > 5) f.lastChild.remove();
+  if (mine) toast(text);
+}
+function nameOf(id, all){ const p = all.find(q => q.identity === id); return !p ? 'מישהו' : (p === room.localParticipant ? 'אתה' : (p.name || 'מישהו')); }
+function diffState(all){
+  const myId = room.localParticipant.identity;
+  const hosts = all.filter(p => md(p).role === 'host');
+  const st = {
+    ids: new Map(all.filter(p => md(p).role !== 'broadcast').map(p => [p.identity, p.name])),
+    hands: new Set(all.filter(p => md(p).hand).map(p => p.identity)),
+    devIn: new Map(all.filter(p => md(p).role === 'dev').map(p => [p.identity, md(p).focus || null])),
+    stage: hosts.map(p => md(p).stage).find(Boolean) || null,
+    game: hosts.some(p => md(p).gameAir),
+    cut: new Set(hosts.flatMap(p => md(p).cut || [])),
+    liveDevs: new Set(hosts.flatMap(p => md(p).liveDevs || []).filter(id => all.some(q => q.identity === id && md(q).wantAir))),
+  };
+  const pr = prevState; prevState = st;
+  if (!pr) return;
+  st.ids.forEach((n, id) => { if (!pr.ids.has(id) && id !== myId) feed('👋 ' + (n || 'מישהו') + ' נכנס לזירה'); });
+  pr.ids.forEach((n, id) => { if (!st.ids.has(id)) feed('🚪 ' + (n || 'מישהו') + ' יצא מהזירה'); });
+  st.hands.forEach(id => { if (!pr.hands.has(id)) feed('✋ ' + nameOf(id, all) + ' מרים יד', false); });
+  st.devIn.forEach((t, d) => {
+    if (t === pr.devIn.get(d)) return;
+    if (t) feed('🛠️ ' + nameOf(d, all) + ' נכנס לרינג של ' + nameOf(t, all), t === myId);
+    else if (pr.devIn.get(d)) feed('🛠️ ' + nameOf(d, all) + ' יצא מהרינג של ' + nameOf(pr.devIn.get(d), all), pr.devIn.get(d) === myId);
+  });
+  if (st.stage !== pr.stage && st.stage) feed('🎬 על הבמה: ' + nameOf(st.stage, all), st.stage === myId);
+  if (st.game !== pr.game) feed(st.game ? '🔴 המשחק אושר לשידור' : '⚪ המשחק ירד מהשידור');
+  st.cut.forEach(id => { if (!pr.cut.has(id)) feed('⚪ השידור נסגר ל' + nameOf(id, all), id === myId); });
+  pr.cut.forEach(id => { if (!st.cut.has(id)) feed('🔴 השידור נפתח שוב ל' + nameOf(id, all), id === myId); });
+  st.liveDevs.forEach(id => { if (!pr.liveDevs.has(id)) feed('🎙 ' + nameOf(id, all) + ' עלה לשידור', id === myId); });
+  pr.liveDevs.forEach(id => { if (!st.liveDevs.has(id)) feed('🎙 ' + nameOf(id, all) + ' ירד מהשידור', id === myId); });
+}
+
 function onData(payload){
   let d = {}; try { d = JSON.parse(new TextDecoder().decode(payload)); } catch(e) {}
   if (d.type === 'hand' && (me.role === 'dev' || me.role === 'host')) toast('✋ ' + d.name + ' מרים יד');
   if (d.type === 'verdict') onVerdict(d);
-  if (d.type === 'airRequest' && me.role === 'host') toast('🎙 ' + d.name + ' מבקש לעלות לשידור');
+  if (d.type === 'airRequest') { feed('🎙 ' + d.name + ' מבקש לעלות לשידור', false); if (me.role === 'host') toast('🎙 ' + d.name + ' מבקש לעלות לשידור'); }
   if (d.type === 'cmd' && room && d.to === room.localParticipant.identity && d.action === 'invite') { render(); toast('המנחה מזמין אותך לשידור.'); }
   if (d.type === 'cmd' && room && d.to === room.localParticipant.identity) {
     const who = d.from === 'host' ? 'המנחה' : 'המפתח';
@@ -389,7 +437,7 @@ function render(){
     empty.style.display = (!vt && !locked) ? 'flex' : 'none';
     empty.textContent = isLocal ? 'לחץ "שתף מסך" כדי שיראו אותך' : 'מחכה לשיתוף מסך';
     const b = el.querySelector('.badge');
-    b.hidden = isBroadcast && !aired;
+    b.hidden = (isBroadcast || me.role !== 'host') && !aired;
     b.className = 'badge mono' + (aired ? ' air' : '');
     b.textContent = aired ? 'בשידור' : 'למועדון בלבד';
     el.classList.toggle('hand', !!u.hand && !isBroadcast);
@@ -408,7 +456,7 @@ function render(){
         h += '<button class="mini" data-act="mute">השתק מיקרופון</button>';
       }
       if (me.role === 'dev' && id === focus) h += '<button class="mini on" data-act="jab">✔ ג׳אב</button><button class="mini" data-act="design">חלק מהמשחק</button>';
-      if (u.hand) h += '<button class="mini" data-act="lower">הורד יד</button>';
+      if (u.hand && me.role === 'host') h += '<button class="mini" data-act="lower">הורד יד</button>';
       if (c.innerHTML !== h) c.innerHTML = h;
     } else if (c) c.remove();
     el.querySelector('.listen').hidden = isBroadcast || !(id === focusId && !isLocal && !locked);
@@ -438,6 +486,7 @@ function render(){
   // drop audio of people who left
   Object.keys(audioEls).forEach(k => { if (!all.some(p => k.startsWith(p.identity + '|'))) { const a = audioEls[k]; a.track.detach(a.el); a.el.remove(); delete audioEls[k]; } });
   if (DEBUG) renderDebug(all);
+  if (!isBroadcast) diffState(all);
   $('#people').innerHTML = all.filter(p => md(p).role !== 'broadcast').map(p => '<span>' + (ROLE_HE[md(p).role]||'') + ': ' + String(p.name || '').replace(/[<>&]/g,'') + '</span>').join('');
 }
 
