@@ -285,7 +285,7 @@ function showVerdict(id, v, by){
 }
 function onVerdict(d){
   showVerdict(d.to, d.v, d.by);
-  if (room) { const all = participants(); feed((d.v === 'jab' ? '🥊 ג׳אב ל' : '🎮 חלק מהמשחק: ') + nameOf(d.to, all) + ' · ' + (d.by || 'המפתח'), false); }
+  if (room) { const all = participants(); feed((d.v === 'jab' ? '🥊 ג׳אב ל' : '🎮 חלק מהמשחק: ') + (d.to === room.localParticipant.identity ? 'ך' : nameOf(d.to, all)) + ' · ' + (d.by || 'המפתח'), false); }
   if (me.role === 'host' && d.v === 'jab') { jabs = { ...jabs, [d.to]: (jabs[d.to] || 0) + 1 }; pushState(); }
   if (room && d.to === room.localParticipant.identity) { setHand(false); pushState(); toast(d.v === 'jab' ? 'ג׳אב! המפתח אישר שזה באג.' : 'המפתח: זה חלק מהמשחק.'); }
   render();
@@ -346,18 +346,19 @@ function diffState(all){
   if (!pr) return;
   st.ids.forEach((n, id) => { if (!pr.ids.has(id) && id !== myId) feed('👋 ' + (n || 'מישהו') + ' נכנס לזירה'); });
   pr.ids.forEach((n, id) => { if (!st.ids.has(id)) feed('🚪 ' + (n || 'מישהו') + ' יצא מהזירה'); });
-  st.hands.forEach(id => { if (!pr.hands.has(id)) feed('✋ ' + nameOf(id, all) + ' מרים יד', false); });
+  st.hands.forEach(id => { if (!pr.hands.has(id) && id !== myId) feed('✋ ' + nameOf(id, all) + ' מרים יד', false); });
   st.devIn.forEach((t, d) => {
     if (t === pr.devIn.get(d)) return;
-    if (t) feed('🛠️ ' + nameOf(d, all) + ' נכנס לרינג של ' + nameOf(t, all), t === myId);
-    else if (pr.devIn.get(d)) feed('🛠️ ' + nameOf(d, all) + ' יצא מהרינג של ' + nameOf(pr.devIn.get(d), all), pr.devIn.get(d) === myId);
+    const ringOf = id => id === myId ? 'לרינג שלך' : 'לרינג של ' + nameOf(id, all);
+    if (t) feed('🛠️ ' + nameOf(d, all) + ' נכנס ' + ringOf(t), t === myId);
+    else if (pr.devIn.get(d)) feed('🛠️ ' + nameOf(d, all) + ' יצא מה' + ringOf(pr.devIn.get(d)).slice(1), pr.devIn.get(d) === myId);
   });
-  if (st.stage !== pr.stage && st.stage) feed('🎬 על הבמה: ' + nameOf(st.stage, all), st.stage === myId);
+  if (st.stage !== pr.stage && st.stage) feed(st.stage === myId ? '🎬 אתה על הבמה' : '🎬 על הבמה: ' + nameOf(st.stage, all), st.stage === myId);
   if (st.game !== pr.game) feed(st.game ? '🔴 המשחק אושר לשידור' : '⚪ המשחק ירד מהשידור');
-  st.cut.forEach(id => { if (!pr.cut.has(id)) feed('⚪ השידור נסגר ל' + nameOf(id, all), id === myId); });
-  pr.cut.forEach(id => { if (!st.cut.has(id)) feed('🔴 השידור נפתח שוב ל' + nameOf(id, all), id === myId); });
-  st.liveDevs.forEach(id => { if (!pr.liveDevs.has(id)) feed('🎙 ' + nameOf(id, all) + ' עלה לשידור', id === myId); });
-  pr.liveDevs.forEach(id => { if (!st.liveDevs.has(id)) feed('🎙 ' + nameOf(id, all) + ' ירד מהשידור', id === myId); });
+  st.cut.forEach(id => { if (!pr.cut.has(id)) feed(id === myId ? '⚪ השידור שלך נסגר' : '⚪ השידור נסגר ל' + nameOf(id, all), id === myId); });
+  pr.cut.forEach(id => { if (!st.cut.has(id)) feed(id === myId ? '🔴 השידור שלך נפתח שוב' : '🔴 השידור נפתח שוב ל' + nameOf(id, all), id === myId); });
+  st.liveDevs.forEach(id => { if (!pr.liveDevs.has(id)) feed(id === myId ? '🎙 עלית לשידור' : '🎙 ' + nameOf(id, all) + ' עלה לשידור', id === myId); });
+  pr.liveDevs.forEach(id => { if (!st.liveDevs.has(id)) feed(id === myId ? '🎙 ירדת מהשידור' : '🎙 ' + nameOf(id, all) + ' ירד מהשידור', id === myId); });
 }
 
 function onData(payload){
