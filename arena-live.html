@@ -78,6 +78,19 @@ body.broadcast .wrap{max-width:none;padding:12px}
 .mini:hover{border-color:var(--ink)}
 .mini.on{background:var(--red);border-color:var(--red);color:var(--bg)}
 .mini:disabled{opacity:.5;cursor:default}
+.cast{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 var(--sp-3)}
+.chip{display:flex;gap:8px;align-items:center;border:1px solid var(--line);padding:6px 10px;background:#161212;transition:box-shadow .15s,border-color .15s}
+.chip .ic{font-size:18px}
+.chip .nm{font-weight:700}
+.chip .st{color:var(--dim)}
+.chip.live{border-color:var(--red)}
+.chip.live .st{color:var(--red)}
+.chip.speaking,.ring.speaking{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok)}
+.ring .verdict{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:rgba(0,0,0,.55);pointer-events:none;animation:vpop .35s cubic-bezier(.2,.9,.3,1.35)}
+.ring .verdict .dirt{font-size:var(--fs-5xl);color:var(--red)}
+.ring .verdict.design .dirt{color:var(--ok)}
+@keyframes vpop{from{opacity:0;transform:scale(1.3)}to{opacity:1;transform:none}}
+#invite{background:var(--red);color:var(--bg);padding:10px 14px;font-weight:700;margin-bottom:var(--sp-3);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 #devBanner{background:var(--ok);color:var(--bg);padding:10px 14px;font-weight:700;margin-bottom:var(--sp-3)}
 </style>
 </head>
@@ -126,9 +139,12 @@ body.broadcast .wrap{max-width:none;padding:12px}
       <button class="btn ghost" id="hand">✋ להרים יד</button>
       <button class="btn ghost" id="air">שידור: לא</button>
       <button class="btn ghost" id="gameAir" hidden>המשחק מאושר לשידור: לא</button>
+      <button class="btn ghost" id="devAir" hidden>🎙 לבקש לעלות לשידור</button>
       <span class="grow"></span>
       <button class="btn ghost" id="leave">יציאה</button>
     </div>
+    <div class="cast" id="cast"></div>
+    <div id="invite" hidden><span>המנחה מזמין אותך לעלות לשידור. ישמעו את הקול שלך ויראו את הכינוי שלך. בלי מסך ובלי מצלמה.</span><button class="mini" id="acceptAir">להצטרף לשידור</button></div>
     <div id="devBanner" hidden>המפתח נכנס לרינג שלך: הוא שומע אותך ואת המשחק, ואתה שומע אותו (גם אם הרמקול שלך סגור).</div>
     <div class="grid" id="grid"></div>
     <p class="note" id="focusHint" hidden>לחיצה על רינג מגדילה אותו ומשמיעה רק אותו: את הקול של הבודק ואת המשחק שלו. לחיצה נוספת מבטלת. כמנחה, הרינג שבחרת הוא גם מה שמוגדל בתצוגת השידור.</p>
@@ -145,7 +161,8 @@ const qs = new URLSearchParams(location.search);
 const KEY = qs.get('k') || '';
 const ROLE_HE = {tester:'בודק', dev:'מפתח', host:'מנחה', broadcast:'שידור'};
 const L = window.LivekitClient, S = L.Track.Source, E = L.RoomEvent;
-let room = null, me = {role:'tester'}, hand = false, onAir = false, gameAir = false, mic = true, speaker = true, focus = null, actx = null, cut = [];
+let room = null, me = {role:'tester'}, hand = false, onAir = false, gameAir = false, mic = true, speaker = true, focus = null, actx = null, cut = [], wantAir = false, liveDevs = [], jabs = {};
+const ICON = {tester:'🎮', dev:'🛠️', host:'🎤'};
 const DEBUG = qs.has('debug');
 const meters = {};
 const audioEls = {};
@@ -176,7 +193,7 @@ $('#go').onclick = async () => {
     if (!r.ok) throw new Error(j.error || r.status);
     if (DEBUG) { try { actx = new AudioContext(); requestAnimationFrame(tick); } catch(_) {} }
     room = new L.Room({ adaptiveStream:true, dynacast:true });
-    [E.ParticipantConnected, E.ParticipantDisconnected, E.TrackSubscribed, E.TrackUnsubscribed, E.TrackMuted, E.TrackUnmuted,
+    [E.ActiveSpeakersChanged, E.ParticipantConnected, E.ParticipantDisconnected, E.TrackSubscribed, E.TrackUnsubscribed, E.TrackMuted, E.TrackUnmuted,
      E.LocalTrackPublished, E.LocalTrackUnpublished, E.ParticipantMetadataChanged].forEach(ev => room.on(ev, render));
     room.on(E.DataReceived, onData);
     room.on(E.Disconnected, () => { toast('התנתקת מהזירה.'); });
@@ -194,6 +211,7 @@ $('#go').onclick = async () => {
     $('#air').hidden = me.role !== 'tester';
     $('#hand').hidden = me.role !== 'tester';
     $('#gameAir').hidden = me.role !== 'host';
+    $('#devAir').hidden = me.role !== 'dev';
     $('#focusHint').hidden = !(me.role === 'host' || me.role === 'dev');
     $('#debug').hidden = !DEBUG;
     $('#spk').hidden = me.role === 'broadcast'; // mutes what this window plays; a dev inside your ring still gets through
@@ -207,7 +225,7 @@ $('#go').onclick = async () => {
   }
 };
 
-function pushState(){ if (room) room.localParticipant.setMetadata(JSON.stringify({ role:me.role, hand, onAir, gameAir, stage: me.role === 'host' ? focus : null, focus: me.role === 'dev' ? focus : null, cut: me.role === 'host' ? cut : [] })).catch(()=>{}); }
+function pushState(){ if (room) room.localParticipant.setMetadata(JSON.stringify({ role:me.role, hand, onAir, gameAir, stage: me.role === 'host' ? focus : null, focus: me.role === 'dev' ? focus : null, cut: me.role === 'host' ? cut : [], wantAir: me.role === 'dev' ? wantAir : false, liveDevs: me.role === 'host' ? liveDevs : [], jabs: me.role === 'host' ? jabs : {} })).catch(()=>{}); }
 
 $('#grid').onclick = e => {
   if (!(me.role === 'host' || me.role === 'dev')) return;
@@ -218,7 +236,37 @@ $('#grid').onclick = e => {
   pushState();
   render();
 };
+function sendData(obj){ room.localParticipant.publishData(new TextEncoder().encode(JSON.stringify(obj)), { reliable:true }); }
+function devAirLabel(){
+  const live = lastLiveDevs.has(room.localParticipant.identity);
+  $('#devAir').textContent = !wantAir ? '🎙 לבקש לעלות לשידור' : (live ? '🔴 בשידור · לרדת' : '⏳ ממתין למנחה · לבטל');
+  $('#devAir').classList.toggle('on', wantAir && live);
+}
+let lastLiveDevs = new Set();
+$('#devAir').onclick = () => { wantAir = !wantAir; pushState(); devAirLabel(); if (wantAir) sendData({ type:'airRequest', name: room.localParticipant.name }); render(); };
+$('#acceptAir').onclick = () => { wantAir = true; pushState(); render(); };
+$('#cast').onclick = e => {
+  const b = e.target.closest('[data-cast]'); if (!b || me.role !== 'host') return;
+  const id = b.closest('.chip').dataset.id;
+  if (b.dataset.cast === 'up') { if (!liveDevs.includes(id)) liveDevs = [...liveDevs, id]; sendData({ type:'cmd', to:id, action:'invite', from:'host' }); }
+  else liveDevs = liveDevs.filter(x => x !== id);
+  pushState(); render();
+};
+function showVerdict(id, v, by){
+  const el = document.querySelector('.ring[data-id="' + CSS.escape(id) + '"]'); if (!el) return;
+  el.querySelectorAll('.verdict').forEach(x => x.remove());
+  const o = document.createElement('div'); o.className = 'verdict' + (v === 'jab' ? '' : ' design');
+  o.innerHTML = '<span class="dirt">' + (v === 'jab' ? 'ג׳אב!' : 'חלק מהמשחק') + '</span><span class="mono">' + String(by || 'המפתח').replace(/[<>&]/g,'') + (v === 'jab' ? ' אישר' : ' פסק') + '</span>';
+  el.appendChild(o); setTimeout(() => o.remove(), 3500);
+}
+function onVerdict(d){
+  showVerdict(d.to, d.v, d.by);
+  if (me.role === 'host' && d.v === 'jab') { jabs = { ...jabs, [d.to]: (jabs[d.to] || 0) + 1 }; pushState(); }
+  if (room && d.to === room.localParticipant.identity) { setHand(false); pushState(); toast(d.v === 'jab' ? 'ג׳אב! המפתח אישר שזה באג.' : 'המפתח: זה חלק מהמשחק.'); }
+  render();
+}
 function ringAction(act, id){
+  if (act === 'jab' || act === 'design') { const d = { type:'verdict', to:id, v:act, by: room.localParticipant.name }; sendData(d); onVerdict(d); return; }
   if (act === 'cut') { cut = cut.includes(id) ? cut.filter(x => x !== id) : [...cut, id]; pushState(); render(); return; }
   room.localParticipant.publishData(new TextEncoder().encode(JSON.stringify({ type:'cmd', to:id, action:act, from:me.role })), { reliable:true });
   toast(act === 'mute' ? 'המיקרופון של הבודק הושתק.' : 'היד של הבודק הורדה.');
@@ -252,6 +300,9 @@ $('#leave').onclick = async () => { await room.disconnect(); location.reload(); 
 function onData(payload){
   let d = {}; try { d = JSON.parse(new TextDecoder().decode(payload)); } catch(e) {}
   if (d.type === 'hand' && (me.role === 'dev' || me.role === 'host')) toast('✋ ' + d.name + ' מרים יד');
+  if (d.type === 'verdict') onVerdict(d);
+  if (d.type === 'airRequest' && me.role === 'host') toast('🎙 ' + d.name + ' מבקש לעלות לשידור');
+  if (d.type === 'cmd' && room && d.to === room.localParticipant.identity && d.action === 'invite') { render(); toast('המנחה מזמין אותך לשידור.'); }
   if (d.type === 'cmd' && room && d.to === room.localParticipant.identity) {
     const who = d.from === 'host' ? 'המנחה' : 'המפתח';
     if (d.action === 'mute') { mic = false; room.localParticipant.setMicrophoneEnabled(false).catch(()=>{}); $('#mic').textContent = 'מיקרופון: סגור'; toast(who + ' השתיק את המיקרופון שלך. אפשר לפתוח שוב בכפתור.'); }
@@ -276,6 +327,21 @@ function render(){
   const myId = room.localParticipant.identity;
   const devsWithMe = all.filter(p => md(p).role === 'dev' && md(p).focus === myId);
   $('#devBanner').hidden = !(me.role === 'tester' && devsWithMe.length);
+  const hosts = all.filter(p => md(p).role === 'host');
+  const liveDevSet = new Set(hosts.flatMap(p => md(p).liveDevs || []));
+  lastLiveDevs = liveDevSet;
+  const jabMap = Object.assign({}, ...hosts.map(p => md(p).jabs || {}));
+  const devOnAir = p => md(p).role === 'dev' && !!md(p).wantAir && liveDevSet.has(p.identity);
+  if (me.role === 'dev') { devAirLabel(); $('#invite').hidden = !(liveDevSet.has(myId) && !wantAir); } else $('#invite').hidden = true;
+  // the cast: hosts + devs as chips (broadcast shows only who is on air)
+  const castP = all.filter(p => { const r = md(p).role; return (r === 'host' || r === 'dev') && (!isBroadcast || r === 'host' || devOnAir(p)); });
+  $('#cast').innerHTML = castP.map(p => {
+    const u = md(p), live = u.role === 'host' ? gameOk : devOnAir(p);
+    let st = u.role === 'host' ? 'מנחה' : (live ? 'בשידור' : (u.wantAir ? 'מבקש לעלות' : (liveDevSet.has(p.identity) ? 'הוזמן' : 'מפתח')));
+    let btn = '';
+    if (me.role === 'host' && u.role === 'dev') btn = liveDevSet.has(p.identity) ? '<button class="mini" data-cast="drop">להוריד מהשידור</button>' : '<button class="mini' + (u.wantAir ? ' on' : '') + '" data-cast="up">' + (u.wantAir ? 'לאשר עלייה' : 'להזמין לשידור') + '</button>';
+    return '<div class="chip' + (live ? ' live' : '') + (p.isSpeaking ? ' speaking' : '') + '" data-id="' + p.identity + '"><span class="ic">' + (ICON[u.role] || '') + '</span><span class="nm">' + String(p.name || '').replace(/[<>&]/g,'') + (p === room.localParticipant ? ' (אתה)' : '') + '</span><span class="st mono">' + st + '</span>' + btn + '</div>';
+  }).join('');
   document.body.classList.toggle('can-focus', ctl);
   const rings = all.filter(p => md(p).role === 'tester' || liveTrack(p, S.ScreenShare));
   const grid = $('#grid'); const seen = new Set();
@@ -303,7 +369,8 @@ function render(){
     el.classList.toggle('hand', !!u.hand && !isBroadcast);
     el.querySelector('.handflag').hidden = !u.hand || isBroadcast;
     el.querySelector('.who').textContent = (p.name || p.identity) + (isLocal ? ' (אתה)' : '');
-    el.querySelector('.role').textContent = ROLE_HE[u.role] || '';
+    el.querySelector('.role').textContent = (ICON[u.role] || '') + ' ' + (ROLE_HE[u.role] || '') + (jabMap[id] ? '  ·  🥊 ' + jabMap[id] : '');
+    el.classList.toggle('speaking', !!p.isSpeaking && !locked);
     el.classList.toggle('focus', id === focusId);
     let c = el.querySelector('.ctl');
     if (ctl && !isLocal && u.role === 'tester') {
@@ -314,6 +381,7 @@ function render(){
         h += '<button class="mini' + (consent && !isCut ? ' on' : '') + '" data-act="cut"' + (consent ? '' : ' disabled') + '>' + (!consent ? 'אין הסכמה לשידור' : (isCut ? 'שידור: סגור · לפתוח' : 'שידור: פתוח · לסגור')) + '</button>';
         h += '<button class="mini" data-act="mute">השתק מיקרופון</button>';
       }
+      if (me.role === 'dev' && id === focus) h += '<button class="mini on" data-act="jab">✔ ג׳אב</button><button class="mini" data-act="design">חלק מהמשחק</button>';
       if (u.hand) h += '<button class="mini" data-act="lower">הורד יד</button>';
       if (c.innerHTML !== h) c.innerHTML = h;
     } else if (c) c.remove();
@@ -335,7 +403,7 @@ function render(){
     if (p === room.localParticipant) allow = false;
     else if (me.role === 'tester') allow = u.role === 'host' || (u.role === 'dev' && u.focus === myId); // dev is heard only when inside your ring
     else if (ctl) allow = u.role === 'host' || (u.role === 'dev' && me.role === 'host') || (u.role === 'tester' && p.identity === focusId);
-    else allow = u.role === 'host' || (u.role === 'tester' && p.identity === focusId && gameOk && u.onAir);
+    else allow = u.role === 'host' || devOnAir(p) || (u.role === 'tester' && p.identity === focusId && gameOk && u.onAir && !cutAll.has(p.identity));
     playAudio(p, S.Microphone, allow);
   });
   // drop audio of people who left
@@ -350,7 +418,8 @@ function playAudio(p, src, allow){
   const cur = audioEls[key];
   if (cur && cur.track !== t) { cur.track.detach(cur.el); cur.el.remove(); delete audioEls[key]; }
   if (t && !audioEls[key]) { const el = t.attach(); document.body.appendChild(el); audioEls[key] = { el, track:t }; }
-  if (audioEls[key]) audioEls[key].el.muted = !speaker && !(md(p).role === 'dev' && md(p).focus === room.localParticipant.identity);
+  const inMyRing = (md(p).role === 'dev' && md(p).focus === room.localParticipant.identity) || (md(p).role === 'host' && md(p).stage === room.localParticipant.identity);
+  if (audioEls[key]) audioEls[key].el.muted = !speaker && !inMyRing; // whoever steps into your ring gets through your mute
 }
 
 // ===== diagnostics (?debug=1): what audio arrives, and what this window actually plays =====
