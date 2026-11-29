@@ -199,7 +199,7 @@ $('#go').onclick = async () => {
     [E.ActiveSpeakersChanged, E.ParticipantConnected, E.ParticipantDisconnected, E.TrackSubscribed, E.TrackUnsubscribed, E.TrackMuted, E.TrackUnmuted,
      E.LocalTrackPublished, E.LocalTrackUnpublished, E.ParticipantMetadataChanged].forEach(ev => room.on(ev, render));
     room.on(E.DataReceived, onData);
-    room.on(E.Disconnected, () => { toast('התנתקת מהזירה.'); });
+    room.on(E.Disconnected, () => { if ($('#arena').style.display === 'block') toast('התנתקת מהזירה.'); });
     step('מתחבר לזירה...');
     await within(room.connect(j.url, j.token), 15000, 'connect_timeout');
     if (me.role !== 'broadcast') {
