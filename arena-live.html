@@ -269,6 +269,7 @@ body.pip .dock-last{flex-basis:100%;font-size:13px;opacity:.8}
           <button type="button" id="myEmpty" class="t-ghost" style="position:relative;display:grid;justify-items:center;gap:10px;padding:18px 24px;background:none;border:2px dashed rgba(239,230,212,.45);color:#efe6d4;font:500 var(--fs-md) 'Frank Ruhl Libre',serif"><span class="ico ico-xl" data-i="share"></span><span>לשתף את המסך עם המשחק</span></button>
           <span class="dirt" id="cornerTag" style="position:absolute;top:14px;right:14px;padding:4px 12px;background:#ff4436;color:#110f0f;font-size:var(--fs-md)">פינה</span>
           <span id="airTag" hidden style="position:absolute;top:14px;left:14px;padding:3px 10px;border:2px solid #ff4436;color:#ff4436;font-weight:700;font-size:var(--fs-sm)"><span class="t-pulse">●</span> בשידור</span>
+          <button type="button" id="stageAsk" hidden class="t-btn" style="position:absolute;top:14px;left:14px;padding:4px 12px;border:2px dashed #ff4436;background:#110f0f;color:#ff4436;font-weight:700;font-size:var(--fs-sm);cursor:pointer">המנחה מזמין לזירה · לאשר שידור</button>
           <span id="ringStamp" class="t-stamp dirt" hidden style="position:absolute;bottom:18px;left:18px;padding:6px 14px;border:3px solid #c8f04a;color:#c8f04a;font-size:var(--fs-xl)">ברינג עם המפתח</span>
         </div>
         <div id="dock" class="dock">
@@ -354,6 +355,7 @@ T.share.onclick = () => $('#share').click();
 T.mic.onclick = () => $('#mic').click();
 T.spk.onclick = () => $('#spk').click();
 T.air.onclick = () => $('#air').click();
+$('#stageAsk').onclick = () => T.air.click();
 T.hand.onclick = $('#handBig').onclick = $('#handUp').onclick = () => $('#hand').click();
 $('#myEmpty').onclick = () => $('#share').click();
 $('#tLeave').onclick = () => $('#leave').click();
@@ -384,7 +386,9 @@ function renderTester(x){
   v.hidden = !vt; $('#myEmpty').hidden = !!vt;
   $('#cornerTag').textContent = 'פינה ' + (n || '');
   const aired = x.gameOk && onAir && !x.cutAll.has(myId);
-  $('#airTag').hidden = !aired;
+  const onStage = x.stage === myId;
+  $('#airTag').hidden = !aired; $('#airTag').lastChild.textContent = onStage ? ' בזירה' : ' בשידור';
+  $('#stageAsk').hidden = !(onStage && !onAir);
   const dev = x.devsWithMe[0];
   $('#ringStamp').hidden = !dev; if (dev) $('#ringStamp').textContent = 'ברינג עם ' + (dev.name || 'המפתח');
   // dock
@@ -394,12 +398,12 @@ function renderTester(x){
   ico(T.spk.firstElementChild, speaker ? 'ears' : 'earsOff'); T.spk.className = 'ib' + (speaker ? '' : ' off'); setTip(T.spk, speaker ? 'שומע את הזירה' : 'הזירה מושתקת אצלך');
   T.air.className = 'ib' + (aired ? ' live' : (onAir ? ' on' : ' off')); setTip(T.air, aired ? 'אתה בשידור' : (onAir ? 'מסכים להופיע בשידור' : 'לא מופיע בשידור'));
   T.hand.className = 'ib dock-hand' + (hand ? ' live' : ''); setTip(T.hand, hand ? 'להוריד את היד' : 'להרים יד לקורנר');
-  $('#handBig').hidden = hand; $('#handUp').hidden = !hand;
+  $('#handBig').hidden = hand || !!dev; $('#handUp').hidden = !(hand || dev);
   $('#handUp').textContent = dev ? 'המפתח איתך ברינג.' : 'היד למעלה. המפתח בדרך.';
   // corners
   $('#corners').innerHTML = order.map((p, i) => {
     const q = md(p), mine = p === lp, inRing = x.all.some(d => md(d).role === 'dev' && md(d).focus === p.identity);
-    const tags = (q.hand ? '<span class="ico" title="יד למעלה">' + ICONS.hand + '</span>' : '') + (inRing ? '<span class="ico" title="ברינג עם המפתח">' + ICONS.ring + '</span>' : '');
+    const tags = (q.hand ? '<span class="ico" title="יד למעלה">' + ICONS.hand + '</span>' : '') + (inRing ? '<span class="ico" title="ברינג עם המפתח">' + ICONS.ring + '</span>' : '') + (x.stage === p.identity ? '<span class="ico" title="בזירה" style="color:#ff4436">' + ICONS.air + '</span>' : '');
     return '<div class="corner' + (mine ? ' me' : '') + '"><span class="n">' + (i + 1) + '</span><span class="w">' + (mine ? 'אתה' : String(p.name || '').replace(/[<>&]/g, '')) + '</span><span class="s">' + tags + '</span></div>';
   }).join('');
 }
@@ -591,7 +595,7 @@ function diffState(all){
     if (t) feed(t === myId ? '🥊 אתה ברינג עם ' + nameOf(d, all) : '🥊 ' + nameOf(d, all) + ' ברינג עם ' + nameOf(t, all), t === myId);
     else if (was) feed(was === myId ? '🥊 הרינג נסגר, חוזרים לפינה' : '🥊 ' + nameOf(d, all) + ' סגר את הרינג', was === myId);
   });
-  if (st.stage !== pr.stage && st.stage) feed(st.stage === myId ? '🎬 אתה בזירה' : '🎬 בזירה: ' + nameOf(st.stage, all), st.stage === myId);
+  if (st.stage !== pr.stage && st.stage) feed(st.stage === myId ? (me.role === 'tester' && !onAir ? '🎬 המנחה מזמין אותך לזירה. כדי לעלות צריך לאשר שידור.' : '🎬 אתה בזירה') : '🎬 בזירה: ' + nameOf(st.stage, all), st.stage === myId);
   if (st.game !== pr.game) feed(st.game ? '🔴 המשחק אושר לשידור' : '⚪ המשחק ירד מהשידור');
   st.cut.forEach(id => { if (!pr.cut.has(id)) feed(id === myId ? '⚪ השידור שלך נסגר' : '⚪ השידור נסגר ל' + nameOf(id, all), id === myId); });
   pr.cut.forEach(id => { if (!st.cut.has(id)) feed(id === myId ? '🔴 השידור שלך נפתח שוב' : '🔴 השידור נפתח שוב ל' + nameOf(id, all), id === myId); });
@@ -724,7 +728,7 @@ function render(){
   });
   // drop audio of people who left
   Object.keys(audioEls).forEach(k => { if (!all.some(p => k.startsWith(p.identity + '|'))) { const a = audioEls[k]; a.track.detach(a.el); a.el.remove(); delete audioEls[k]; } });
-  if (me.role === 'tester') renderTester({ all, gameOk, cutAll, devsWithMe });
+  if (me.role === 'tester') renderTester({ all, gameOk, cutAll, devsWithMe, stage });
   if (DEBUG) renderDebug(all);
   if (!isBroadcast) diffState(all);
   $('#people').innerHTML = all.filter(p => md(p).role !== 'broadcast').map(p => '<span>' + (ROLE_HE[md(p).role]||'') + ': ' + String(p.name || '').replace(/[<>&]/g,'') + '</span>').join('');
