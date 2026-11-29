@@ -257,7 +257,7 @@ function render(){
   grid.querySelectorAll('.ring').forEach(el => { if (!seen.has(el.dataset.id)) { const v = el.querySelector('video'); if (v._track) v._track.detach(v); el.remove(); } });
   all.forEach(p => {
     const u = md(p);
-    const allow = p !== room.localParticipant && (!isBroadcast || (gameOk && (u.role === 'host' || (u.role === 'tester' && u.onAir))));
+    const allow = p !== room.localParticipant && (!isBroadcast || u.role === 'host' || (gameOk && u.role === 'tester' && u.onAir)); // host's voice is the commentary
     playAudio(p, S.Microphone, allow);
   });
   // drop audio of people who left
