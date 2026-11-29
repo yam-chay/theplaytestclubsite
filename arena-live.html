@@ -68,6 +68,7 @@ body.broadcast .wrap{max-width:none;padding:12px}
 .note{color:var(--dim);margin-top:var(--sp-5)}
 .can-focus .ring{cursor:pointer}
 .ring.focus{grid-column:1/-1;order:-1;border-color:var(--ok);box-shadow:0 0 0 2px var(--ok)}
+.ring .devin{position:absolute;top:36px;left:50%;transform:translateX(-50%);background:var(--bg);border:1px solid var(--ok);color:var(--ok);padding:2px 8px}
 .ring .listen{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:var(--ok);color:var(--bg);padding:2px 8px}
 #debug{margin-top:var(--sp-5);border:1px dashed var(--line);padding:var(--sp-3)}
 #debug table{width:100%;border-collapse:collapse}
@@ -206,11 +207,11 @@ $('#go').onclick = async () => {
     }
     if (DEBUG) { try { actx = new AudioContext(); requestAnimationFrame(tick); } catch(_) {} }
     room = DEMO ? window.makeDemoRoom(name, me.role, onAir) : new L.Room({ adaptiveStream:true, dynacast:true });
-    [E.ActiveSpeakersChanged, E.ParticipantConnected, E.ParticipantDisconnected, E.TrackSubscribed, E.TrackUnsubscribed, E.TrackMuted, E.TrackUnmuted,
+    [E.TrackPublished, E.ActiveSpeakersChanged, E.ParticipantConnected, E.ParticipantDisconnected, E.TrackSubscribed, E.TrackUnsubscribed, E.TrackMuted, E.TrackUnmuted,
      E.LocalTrackPublished, E.LocalTrackUnpublished, E.ParticipantMetadataChanged].forEach(ev => room.on(ev, render));
     room.on(E.DataReceived, onData);
     room.on(E.Disconnected, () => { if ($('#arena').style.display === 'block') toast('התנתקת מהזירה.'); });
-    if (!DEMO) { step('מתחבר לזירה...'); await within(room.connect(j.url, j.token), 15000, 'connect_timeout'); }
+    if (!DEMO) { step('מתחבר לזירה...'); await within(room.connect(j.url, j.token, { autoSubscribe: me.role !== 'tester' }), 15000, 'connect_timeout'); }
     if (me.role !== 'broadcast' && !DEMO) {
       step('מבקש גישה למיקרופון...');
       try { if (qs.has('nomic')) throw new Error('nomic'); await within(room.localParticipant.setMicrophoneEnabled(true), 10000, 'mic_timeout'); }
@@ -326,6 +327,14 @@ function onData(payload){
 
 function md(p){ try { return JSON.parse(p.metadata || '{}'); } catch(e) { return {}; } }
 function liveTrack(p, src){ const pub = p.getTrackPublication(src); return pub && pub.track && !pub.isMuted ? pub.track : null; }
+function syncSubs(){
+  // testers subscribe to audio only (voices); never to other testers' screens
+  if (DEMO || me.role !== 'tester' || !room) return;
+  room.remoteParticipants.forEach(p => p.trackPublications.forEach(pub => {
+    const want = pub.kind === 'audio';
+    if (pub.isSubscribed !== want && pub.setSubscribed) pub.setSubscribed(want);
+  }));
+}
 function participants(){ return room ? [room.localParticipant, ...room.remoteParticipants.values()] : []; }
 
 function render(){
@@ -352,18 +361,21 @@ function render(){
   $('#cast').innerHTML = castP.map(p => {
     const u = md(p), live = u.role === 'host' ? gameOk : devOnAir(p);
     let st = u.role === 'host' ? 'מנחה' : (live ? 'בשידור' : (u.wantAir ? 'מבקש לעלות' : (liveDevSet.has(p.identity) ? 'הוזמן' : 'מפתח')));
+    if (u.role === 'dev' && u.focus && !isBroadcast) { const t = all.find(q => q.identity === u.focus); if (t) st += ' · ברינג של ' + (t === room.localParticipant ? 'אתה' : t.name); }
     let btn = '';
     if (me.role === 'host' && u.role === 'dev') btn = liveDevSet.has(p.identity) ? '<button class="mini" data-cast="drop">להוריד מהשידור</button>' : '<button class="mini' + (u.wantAir ? ' on' : '') + '" data-cast="up">' + (u.wantAir ? 'לאשר עלייה' : 'להזמין לשידור') + '</button>';
     return '<div class="chip' + (live ? ' live' : '') + (p.isSpeaking ? ' speaking' : '') + '" data-id="' + p.identity + '"><span class="ic">' + (ICON[u.role] || '') + '</span><span class="nm">' + String(p.name || '').replace(/[<>&]/g,'') + (p === room.localParticipant ? ' (אתה)' : '') + '</span><span class="st mono">' + st + '</span>' + btn + '</div>';
   }).join('');
   document.body.classList.toggle('can-focus', ctl);
-  const rings = all.filter(p => md(p).role === 'tester' || liveTrack(p, S.ScreenShare));
+  const ringsAll = all.filter(p => (md(p).role === 'tester' && (!isBroadcast || liveTrack(p, S.ScreenShare))) || liveTrack(p, S.ScreenShare));
+  const rings = me.role === 'tester' ? ringsAll.filter(p => p === room.localParticipant) : ringsAll; // a tester plays; other games would only cost bandwidth
+  syncSubs();
   const grid = $('#grid'); const seen = new Set();
   rings.forEach(p => {
     const id = p.identity; seen.add(id);
     const isLocal = p === room.localParticipant;
     let el = grid.querySelector('[data-id="'+CSS.escape(id)+'"]');
-    if (!el) { el = document.createElement('div'); el.className='ring'; el.dataset.id=id; el.innerHTML='<video autoplay playsinline muted></video><div class="empty"></div><div class="locked"><span class="dirt">🔒 חוק #3</span><span class="mono">נשאר בפלייטסט</span></div><span class="badge mono"></span><span class="handflag mono" hidden>✋ יד למעלה</span><span class="listen mono" hidden>🔊 שומעים אותו</span><div class="meta"><span class="who"></span><span class="mono role"></span></div>'; grid.appendChild(el); }
+    if (!el) { el = document.createElement('div'); el.className='ring'; el.dataset.id=id; el.innerHTML='<video autoplay playsinline muted></video><div class="empty"></div><div class="locked"><span class="dirt">🔒 חוק #3</span><span class="mono">נשאר בפלייטסט</span></div><span class="badge mono"></span><span class="handflag mono" hidden>✋ יד למעלה</span><span class="listen mono" hidden>🔊 שומעים אותו</span><span class="devin mono" hidden></span><div class="meta"><span class="who"></span><span class="mono role"></span></div>'; grid.appendChild(el); }
     const u = md(p);
     const aired = gameOk && (u.role === 'host' || (!!u.onAir && !cutAll.has(id))); // tester: own consent + game approved + host didn't cut
     const vt = liveTrack(p, S.ScreenShare);
@@ -399,7 +411,10 @@ function render(){
       if (u.hand) h += '<button class="mini" data-act="lower">הורד יד</button>';
       if (c.innerHTML !== h) c.innerHTML = h;
     } else if (c) c.remove();
-    el.querySelector('.listen').hidden = !(id === focusId && !isLocal && !locked);
+    el.querySelector('.listen').hidden = isBroadcast || !(id === focusId && !isLocal && !locked);
+    const devsHere = all.filter(q => md(q).role === 'dev' && md(q).focus === id && q !== room.localParticipant);
+    const dv = el.querySelector('.devin'); dv.hidden = !(me.role === 'host' && devsHere.length);
+    dv.textContent = '🛠️ ' + devsHere.map(q => q.name).join(', ') + ' ברינג';
     // game sound: only the focused / on-stage ring, never your own
     playAudio(p, S.ScreenShareAudio, !isLocal && !!vt && !locked && id === focusId);
   });
