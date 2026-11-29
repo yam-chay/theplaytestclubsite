@@ -29,9 +29,8 @@ function sign(payload, secret) {
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const { LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET, ARENA_TEST_KEY } = process.env;
-  if (!LIVEKIT_URL || !LIVEKIT_API_KEY || !LIVEKIT_API_SECRET || !ARENA_TEST_KEY) {
-    return res.status(500).json({ error: 'missing_env' });
-  }
+  const missing = ['LIVEKIT_URL', 'LIVEKIT_API_KEY', 'LIVEKIT_API_SECRET', 'ARENA_TEST_KEY'].filter((n) => !process.env[n]);
+  if (missing.length) return res.status(500).json({ error: 'missing_env', missing }); // names only, never values
   const q = req.query || {};
   if (q.k !== ARENA_TEST_KEY) return res.status(403).json({ error: 'bad_key' });
 
