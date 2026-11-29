@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="ptc-tokens.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik+Dirt&family=Frank+Ruhl+Libre:wght@400;500;700&family=Cousine:wght@400;700&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/livekit-client@2/dist/livekit-client.umd.js"></script>
+<script src="arena-demo.js"></script>
 <style>
 :root{--bg:#110f0f;--ink:#efe6d4;--red:#ff4436;--dim:rgba(239,230,212,.55);--line:rgba(239,230,212,.18);--ok:#c8f04a}
 *{box-sizing:border-box}
@@ -91,6 +92,9 @@ body.broadcast .wrap{max-width:none;padding:12px}
 .ring .verdict.design .dirt{color:var(--ok)}
 @keyframes vpop{from{opacity:0;transform:scale(1.3)}to{opacity:1;transform:none}}
 #invite{background:var(--red);color:var(--bg);padding:10px 14px;font-weight:700;margin-bottom:var(--sp-3);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#sim{margin-top:var(--sp-5);border:1px dashed var(--ok);padding:var(--sp-3)}
+.simrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.simrow b{min-width:110px}
 #devBanner{background:var(--ok);color:var(--bg);padding:10px 14px;font-weight:700;margin-bottom:var(--sp-3)}
 </style>
 </head>
@@ -164,6 +168,7 @@ const L = window.LivekitClient, S = L.Track.Source, E = L.RoomEvent;
 let room = null, me = {role:'tester'}, hand = false, onAir = false, gameAir = false, mic = true, speaker = true, focus = null, actx = null, cut = [], wantAir = false, liveDevs = [], jabs = {};
 const ICON = {tester:'🎮', dev:'🛠️', host:'🎤'};
 const DEBUG = qs.has('debug');
+const DEMO = qs.has('demo'); // no server, no LiveKit: simulated participants (arena-demo.js)
 const meters = {};
 const audioEls = {};
 
@@ -184,25 +189,27 @@ $('#go').onclick = async () => {
   me.role = $('#role').value;
   onAir = me.role === 'tester' && $('#onair').checked;
   if (!name) { $('#err').textContent = 'צריך שם.'; return; }
-  if (!KEY) { $('#err').textContent = 'חסר מפתח בקישור (?k=). תבקש מהמנחה את הקישור המלא.'; return; }
+  if (!KEY && !DEMO) { $('#err').textContent = 'חסר מפתח בקישור (?k=). תבקש מהמנחה את הקישור המלא.'; return; }
   try { localStorage.setItem('ptc-arena-name', name); } catch(e) {}
   $('#go').disabled = true; $('#err').textContent = 'מתחבר...';
   try {
     const step = t => $('#err').textContent = t;
     const within = (pr, ms, code) => Promise.race([pr, new Promise((_, rej) => setTimeout(() => rej(new Error(code)), ms))]);
-    step('מקבל כרטיס כניסה...');
-    const r = await fetch('/api/arena?' + new URLSearchParams({k:KEY, name, role:me.role, onair: onAir ? '1' : '0'}));
-    const j = await r.json();
-    if (!r.ok) throw new Error(j.error || r.status);
+    let j = null;
+    if (!DEMO) {
+      step('מקבל כרטיס כניסה...');
+      const r = await fetch('/api/arena?' + new URLSearchParams({k:KEY, name, role:me.role, onair: onAir ? '1' : '0'}));
+      j = await r.json();
+      if (!r.ok) throw new Error(j.error || r.status);
+    }
     if (DEBUG) { try { actx = new AudioContext(); requestAnimationFrame(tick); } catch(_) {} }
-    room = new L.Room({ adaptiveStream:true, dynacast:true });
+    room = DEMO ? window.makeDemoRoom(name, me.role, onAir) : new L.Room({ adaptiveStream:true, dynacast:true });
     [E.ActiveSpeakersChanged, E.ParticipantConnected, E.ParticipantDisconnected, E.TrackSubscribed, E.TrackUnsubscribed, E.TrackMuted, E.TrackUnmuted,
      E.LocalTrackPublished, E.LocalTrackUnpublished, E.ParticipantMetadataChanged].forEach(ev => room.on(ev, render));
     room.on(E.DataReceived, onData);
     room.on(E.Disconnected, () => { if ($('#arena').style.display === 'block') toast('התנתקת מהזירה.'); });
-    step('מתחבר לזירה...');
-    await within(room.connect(j.url, j.token), 15000, 'connect_timeout');
-    if (me.role !== 'broadcast') {
+    if (!DEMO) { step('מתחבר לזירה...'); await within(room.connect(j.url, j.token), 15000, 'connect_timeout'); }
+    if (me.role !== 'broadcast' && !DEMO) {
       step('מבקש גישה למיקרופון...');
       try { if (qs.has('nomic')) throw new Error('nomic'); await within(room.localParticipant.setMicrophoneEnabled(true), 10000, 'mic_timeout'); }
       catch(e) { mic = false; toast('אין גישה למיקרופון. אפשר להמשיך, אבל לא ישמעו אותך.'); }
