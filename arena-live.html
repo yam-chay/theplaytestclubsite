@@ -122,7 +122,7 @@ body.broadcast .wrap{max-width:none;padding:12px}
     <div class="bar">
       <button class="btn" id="share">שתף מסך</button>
       <button class="btn ghost" id="mic">מיקרופון: פתוח</button>
-      <button class="btn ghost" id="spk">רמקול: פתוח</button>
+      <button class="btn ghost" id="spk" title="משתיק את כל מה שהחלון הזה משמיע. לבדיקות עם כמה חלונות על מחשב אחד.">רמקול: פתוח</button>
       <button class="btn ghost" id="hand">✋ להרים יד</button>
       <button class="btn ghost" id="air">שידור: לא</button>
       <button class="btn ghost" id="gameAir" hidden>המשחק מאושר לשידור: לא</button>
@@ -196,6 +196,7 @@ $('#go').onclick = async () => {
     $('#gameAir').hidden = me.role !== 'host';
     $('#focusHint').hidden = !(me.role === 'host' || me.role === 'dev');
     $('#debug').hidden = !DEBUG;
+    $('#spk').hidden = !DEBUG; // test tool: mutes everything this window plays (for several windows on one computer)
     $('#air').textContent = 'מסכים לשידור: ' + (onAir ? 'כן' : 'לא'); $('#air').classList.toggle('on', onAir);
     render();
   } catch (e) {
@@ -369,10 +370,10 @@ function renderDebug(all){
     const has = src => !!liveTrack(p, src);
     const plays = src => !!audioEls[id + '|' + src];
     const cell = src => has(src) ? '<span class="lvl"><b data-meter="' + id + '|' + src + '"></b></span>' : '<span class="no">אין</span>';
-    const yn = (v, l) => l ? '<span class="no">זה אתה</span>' : (v ? '<span class="yes">כן</span>' : '<span class="no">לא</span>');
+    const yn = (v, l) => l ? '<span class="no">זה אתה</span>' : (!v ? '<span class="no">לא</span>' : (speaker ? '<span class="yes">כן</span>' : '<span class="no">כן, אבל הרמקול סגור</span>'));
     return '<tr><td>' + String(p.name || '').replace(/[<>&]/g,'') + (local ? ' (אתה)' : '') + '</td><td>' + (ROLE_HE[u.role] || '') + '</td><td>' + cell('microphone') + '</td><td>' + cell('screen_share_audio') + '</td><td>' + yn(plays('microphone'), local) + ' / ' + yn(plays('screen_share_audio'), local) + '</td></tr>';
   }).join('');
-  $('#debug').innerHTML = '<div class="mono" style="margin-bottom:8px">אבחון סאונד · רמקול בחלון הזה: ' + (speaker ? 'פתוח' : 'סגור') + '</div><table><tr><th>משתתף</th><th>תפקיד</th><th>🎙 קול שמגיע</th><th>🎮 משחק שמגיע</th><th>החלון הזה משמיע? קול / משחק</th></tr>' + rows + '</table>';
+  $('#debug').innerHTML = '<div class="mono" style="margin-bottom:8px">אבחון סאונד · רמקול בחלון הזה: ' + (speaker ? 'פתוח' : 'סגור') + '</div><table><tr><th>משתתף</th><th>תפקיד</th><th>🎙 קול שמגיע</th><th>🎮 משחק שמגיע</th><th>החלון הזה משמיע? קול / משחק (לפי הניתוב)</th></tr>' + rows + '</table>';
 }
 function tick(){
   for (const [k, m] of Object.entries(meters)) {
