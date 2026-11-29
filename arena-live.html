@@ -177,7 +177,7 @@ const syncJoinForm = () => {
 $('#role').onchange = syncJoinForm; syncJoinForm();
 
 function toast(t){ const el=$('#toast'); el.textContent=t; el.style.display='block'; clearTimeout(el._t); el._t=setTimeout(()=>el.style.display='none',4000); }
-const ERR = { bad_key:'המפתח בקישור לא נכון.', missing_env:'הזירה עוד לא מוגדרת בשרת. תעדכן את המנחה.' };
+const ERR = { connect_timeout:'החיבור לזירה לא הצליח תוך 15 שניות. ייתכן שהרשת חוסמת. נסה רשת אחרת או רענן.', bad_key:'המפתח בקישור לא נכון.', missing_env:'הזירה עוד לא מוגדרת בשרת. תעדכן את המנחה.' };
 
 $('#go').onclick = async () => {
   const name = $('#name').value.trim();
@@ -188,6 +188,9 @@ $('#go').onclick = async () => {
   try { localStorage.setItem('ptc-arena-name', name); } catch(e) {}
   $('#go').disabled = true; $('#err').textContent = 'מתחבר...';
   try {
+    const step = t => $('#err').textContent = t;
+    const within = (pr, ms, code) => Promise.race([pr, new Promise((_, rej) => setTimeout(() => rej(new Error(code)), ms))]);
+    step('מקבל כרטיס כניסה...');
     const r = await fetch('/api/arena?' + new URLSearchParams({k:KEY, name, role:me.role, onair: onAir ? '1' : '0'}));
     const j = await r.json();
     if (!r.ok) throw new Error(j.error || r.status);
@@ -197,9 +200,11 @@ $('#go').onclick = async () => {
      E.LocalTrackPublished, E.LocalTrackUnpublished, E.ParticipantMetadataChanged].forEach(ev => room.on(ev, render));
     room.on(E.DataReceived, onData);
     room.on(E.Disconnected, () => { toast('התנתקת מהזירה.'); });
-    await room.connect(j.url, j.token);
+    step('מתחבר לזירה...');
+    await within(room.connect(j.url, j.token), 15000, 'connect_timeout');
     if (me.role !== 'broadcast') {
-      try { await room.localParticipant.setMicrophoneEnabled(true); }
+      step('מבקש גישה למיקרופון...');
+      try { if (qs.has('nomic')) throw new Error('nomic'); await within(room.localParticipant.setMicrophoneEnabled(true), 10000, 'mic_timeout'); }
       catch(e) { mic = false; toast('אין גישה למיקרופון. אפשר להמשיך, אבל לא ישמעו אותך.'); }
     }
     try { await room.startAudio(); } catch(e) {}
