@@ -395,6 +395,7 @@ function renderTester(x){
   T.air.className = 'ib' + (aired ? ' live' : (onAir ? ' on' : ' off')); setTip(T.air, aired ? 'אתה בשידור' : (onAir ? 'מסכים להופיע בשידור' : 'לא מופיע בשידור'));
   T.hand.className = 'ib dock-hand' + (hand ? ' live' : ''); setTip(T.hand, hand ? 'להוריד את היד' : 'להרים יד לקורנר');
   $('#handBig').hidden = hand; $('#handUp').hidden = !hand;
+  $('#handUp').textContent = dev ? 'המפתח איתך ברינג.' : 'היד למעלה. המפתח בדרך.';
   // corners
   $('#corners').innerHTML = order.map((p, i) => {
     const q = md(p), mine = p === lp, inRing = x.all.some(d => md(d).role === 'dev' && md(d).focus === p.identity);
@@ -456,6 +457,7 @@ $('#go').onclick = async () => {
     if (me.role === 'tester') {
       $('#tv').hidden = false; $('#ops').hidden = true;
       $('#refBox').appendChild($('#feed'));
+      setTimeout(() => feed('🥊 נכנסת לזירה. השופט כותב כאן כל מה שקורה.', false), 0);
       const r = Math.floor(Math.random() * RULES.length); $('#ruleNo').textContent = 'חוק ' + (r + 1); $('#ruleText').textContent = RULES[r];
     }
     $('#share').hidden = !(me.role === 'tester' || me.role === 'host');
