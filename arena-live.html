@@ -167,7 +167,10 @@ $('#go').onclick = async () => {
     $('#air').textContent = 'שידור: ' + (onAir ? 'כן' : 'לא');
     render();
   } catch (e) {
-    $('#err').textContent = e.message === 'bad_key' ? 'המפתח בקישור לא נכון.' : 'לא הצלחתי להתחבר (' + e.message + ').';
+    const code = (e && (e.message || e.errorMsg || (e.error && (e.error.type || e.error.msg)))) || String(e);
+    const HE = { bad_key:'המפתח בקישור לא נכון.', 'account-missing-payment-method':'הזירה סגורה זמנית: חשבון הווידאו של המועדון עוד לא פעיל. תעדכן את המנחה.' };
+    $('#err').textContent = HE[code] || 'לא הצלחתי להתחבר (' + code + ').';
+    try { call && call.destroy(); } catch(_) {} call = null;
     $('#go').disabled = false;
   }
 };
