@@ -73,6 +73,12 @@ body.broadcast .wrap{max-width:none;padding:12px}
 .lvl{display:inline-block;width:90px;height:8px;background:#2a2424;position:relative;vertical-align:middle}
 .lvl b{position:absolute;inset-block:0;inset-inline-start:0;width:0;background:var(--ok)}
 .yes{color:var(--ok)}.no{color:var(--dim)}
+.ring .ctl{position:absolute;top:36px;inset-inline-end:8px;display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.mini{font:inherit;font-family:'Cousine',monospace;font-size:11px;background:rgba(17,15,15,.85);color:var(--ink);border:1px solid var(--line);padding:3px 8px;cursor:pointer}
+.mini:hover{border-color:var(--ink)}
+.mini.on{background:var(--red);border-color:var(--red);color:var(--bg)}
+.mini:disabled{opacity:.5;cursor:default}
+#devBanner{background:var(--ok);color:var(--bg);padding:10px 14px;font-weight:700;margin-bottom:var(--sp-3)}
 </style>
 </head>
 <body>
@@ -123,6 +129,7 @@ body.broadcast .wrap{max-width:none;padding:12px}
       <span class="grow"></span>
       <button class="btn ghost" id="leave">יציאה</button>
     </div>
+    <div id="devBanner" hidden>המפתח נכנס לרינג שלך: הוא שומע אותך ואת המשחק, ואתה שומע אותו.</div>
     <div class="grid" id="grid"></div>
     <p class="note" id="focusHint" hidden>לחיצה על רינג מגדילה אותו ומשמיעה רק אותו: את הקול של הבודק ואת המשחק שלו. לחיצה נוספת מבטלת. כמנחה, הרינג שבחרת הוא גם מה שמוגדל בתצוגת השידור.</p>
     <div class="people mono" id="people"></div>
@@ -138,7 +145,7 @@ const qs = new URLSearchParams(location.search);
 const KEY = qs.get('k') || '';
 const ROLE_HE = {tester:'בודק', dev:'מפתח', host:'מנחה', broadcast:'שידור'};
 const L = window.LivekitClient, S = L.Track.Source, E = L.RoomEvent;
-let room = null, me = {role:'tester'}, hand = false, onAir = false, gameAir = false, mic = true, speaker = true, focus = null, actx = null;
+let room = null, me = {role:'tester'}, hand = false, onAir = false, gameAir = false, mic = true, speaker = true, focus = null, actx = null, cut = [];
 const DEBUG = qs.has('debug');
 const meters = {};
 const audioEls = {};
@@ -189,7 +196,7 @@ $('#go').onclick = async () => {
     $('#gameAir').hidden = me.role !== 'host';
     $('#focusHint').hidden = !(me.role === 'host' || me.role === 'dev');
     $('#debug').hidden = !DEBUG;
-    $('#air').textContent = 'שידור: ' + (onAir ? 'כן' : 'לא'); $('#air').classList.toggle('on', onAir);
+    $('#air').textContent = 'מסכים לשידור: ' + (onAir ? 'כן' : 'לא'); $('#air').classList.toggle('on', onAir);
     render();
   } catch (e) {
     const code = (e && e.message) || String(e);
@@ -199,15 +206,23 @@ $('#go').onclick = async () => {
   }
 };
 
-function pushState(){ if (room) room.localParticipant.setMetadata(JSON.stringify({ role:me.role, hand, onAir, gameAir, stage: me.role === 'host' ? focus : null })).catch(()=>{}); }
+function pushState(){ if (room) room.localParticipant.setMetadata(JSON.stringify({ role:me.role, hand, onAir, gameAir, stage: me.role === 'host' ? focus : null, focus: me.role === 'dev' ? focus : null, cut: me.role === 'host' ? cut : [] })).catch(()=>{}); }
 
 $('#grid').onclick = e => {
   if (!(me.role === 'host' || me.role === 'dev')) return;
   const r = e.target.closest('.ring'); if (!r) return;
+  const btn = e.target.closest('[data-act]');
+  if (btn) { if (!btn.disabled) ringAction(btn.dataset.act, r.dataset.id); return; }
   focus = focus === r.dataset.id ? null : r.dataset.id;
-  if (me.role === 'host') pushState();
+  pushState();
   render();
 };
+function ringAction(act, id){
+  if (act === 'cut') { cut = cut.includes(id) ? cut.filter(x => x !== id) : [...cut, id]; pushState(); render(); return; }
+  room.localParticipant.publishData(new TextEncoder().encode(JSON.stringify({ type:'cmd', to:id, action:act, from:me.role })), { reliable:true });
+  toast(act === 'mute' ? 'המיקרופון של הבודק הושתק.' : 'היד של הבודק הורדה.');
+}
+function setHand(v){ hand = v; $('#hand').classList.toggle('on', hand); $('#hand').textContent = hand ? '✋ היד למעלה' : '✋ להרים יד'; }
 $('#spk').onclick = () => { speaker = !speaker; $('#spk').textContent = 'רמקול: ' + (speaker ? 'פתוח' : 'סגור'); Object.values(audioEls).forEach(a => a.el.muted = !speaker); render(); };
 
 $('#share').onclick = async () => {
@@ -224,19 +239,23 @@ $('#share').onclick = async () => {
 };
 $('#mic').onclick = async () => { mic = !mic; try { await room.localParticipant.setMicrophoneEnabled(mic); } catch(e) { mic = false; } $('#mic').textContent = 'מיקרופון: ' + (mic ? 'פתוח' : 'סגור'); };
 $('#hand').onclick = () => {
-  hand = !hand; $('#hand').classList.toggle('on', hand);
-  $('#hand').textContent = hand ? '✋ היד למעלה' : '✋ להרים יד';
+  setHand(!hand);
   pushState();
   if (hand) room.localParticipant.publishData(new TextEncoder().encode(JSON.stringify({ type:'hand', name: room.localParticipant.name })), { reliable:true });
   render();
 };
-$('#air').onclick = () => { onAir = !onAir; $('#air').textContent = 'שידור: ' + (onAir ? 'כן' : 'לא'); $('#air').classList.toggle('on', onAir); pushState(); render(); };
+$('#air').onclick = () => { onAir = !onAir; $('#air').textContent = 'מסכים לשידור: ' + (onAir ? 'כן' : 'לא'); $('#air').classList.toggle('on', onAir); pushState(); render(); };
 $('#gameAir').onclick = () => { gameAir = !gameAir; $('#gameAir').textContent = 'המשחק מאושר לשידור: ' + (gameAir ? 'כן' : 'לא'); $('#gameAir').classList.toggle('on', gameAir); pushState(); render(); };
 $('#leave').onclick = async () => { await room.disconnect(); location.reload(); };
 
 function onData(payload){
   let d = {}; try { d = JSON.parse(new TextDecoder().decode(payload)); } catch(e) {}
   if (d.type === 'hand' && (me.role === 'dev' || me.role === 'host')) toast('✋ ' + d.name + ' מרים יד');
+  if (d.type === 'cmd' && room && d.to === room.localParticipant.identity) {
+    const who = d.from === 'host' ? 'המנחה' : 'המפתח';
+    if (d.action === 'mute') { mic = false; room.localParticipant.setMicrophoneEnabled(false).catch(()=>{}); $('#mic').textContent = 'מיקרופון: סגור'; toast(who + ' השתיק את המיקרופון שלך. אפשר לפתוח שוב בכפתור.'); }
+    if (d.action === 'lower') { setHand(false); pushState(); toast(who + ' הוריד את היד שלך.'); render(); }
+  }
 }
 
 function md(p){ try { return JSON.parse(p.metadata || '{}'); } catch(e) { return {}; } }
@@ -252,6 +271,10 @@ function render(){
   if (focus && !all.some(p => p.identity === focus)) focus = null;
   const stage = all.filter(p => md(p).role === 'host').map(p => md(p).stage).find(Boolean) || null;
   const focusId = isBroadcast ? stage : (ctl ? focus : null);
+  const cutAll = new Set(all.filter(p => md(p).role === 'host').flatMap(p => md(p).cut || []));
+  const myId = room.localParticipant.identity;
+  const devsWithMe = all.filter(p => md(p).role === 'dev' && md(p).focus === myId);
+  $('#devBanner').hidden = !(me.role === 'tester' && devsWithMe.length);
   document.body.classList.toggle('can-focus', ctl);
   const rings = all.filter(p => md(p).role === 'tester' || liveTrack(p, S.ScreenShare));
   const grid = $('#grid'); const seen = new Set();
@@ -261,7 +284,7 @@ function render(){
     let el = grid.querySelector('[data-id="'+CSS.escape(id)+'"]');
     if (!el) { el = document.createElement('div'); el.className='ring'; el.dataset.id=id; el.innerHTML='<video autoplay playsinline muted></video><div class="empty"></div><div class="locked"><span class="dirt">🔒 חוק #3</span><span class="mono">נשאר בפלייטסט</span></div><span class="badge mono"></span><span class="handflag mono" hidden>✋ יד למעלה</span><span class="listen mono" hidden>🔊 שומעים אותו</span><div class="meta"><span class="who"></span><span class="mono role"></span></div>'; grid.appendChild(el); }
     const u = md(p);
-    const aired = gameOk && (u.role === 'host' || !!u.onAir); // host is the broadcaster; testers need their own consent too
+    const aired = gameOk && (u.role === 'host' || (!!u.onAir && !cutAll.has(id))); // tester: own consent + game approved + host didn't cut
     const vt = liveTrack(p, S.ScreenShare);
     const locked = isBroadcast && !aired;
     const v = el.querySelector('video');
@@ -281,6 +304,18 @@ function render(){
     el.querySelector('.who').textContent = (p.name || p.identity) + (isLocal ? ' (אתה)' : '');
     el.querySelector('.role').textContent = ROLE_HE[u.role] || '';
     el.classList.toggle('focus', id === focusId);
+    let c = el.querySelector('.ctl');
+    if (ctl && !isLocal && u.role === 'tester') {
+      if (!c) { c = document.createElement('div'); c.className = 'ctl'; el.appendChild(c); }
+      let h = '';
+      if (me.role === 'host') {
+        const consent = !!u.onAir, isCut = cutAll.has(id);
+        h += '<button class="mini' + (consent && !isCut ? ' on' : '') + '" data-act="cut"' + (consent ? '' : ' disabled') + '>' + (!consent ? 'אין הסכמה לשידור' : (isCut ? 'שידור: סגור · לפתוח' : 'שידור: פתוח · לסגור')) + '</button>';
+        h += '<button class="mini" data-act="mute">השתק מיקרופון</button>';
+      }
+      if (u.hand) h += '<button class="mini" data-act="lower">הורד יד</button>';
+      if (c.innerHTML !== h) c.innerHTML = h;
+    } else if (c) c.remove();
     el.querySelector('.listen').hidden = !(id === focusId && !isLocal && !locked);
     // game sound: only the focused / on-stage ring, never your own
     playAudio(p, S.ScreenShareAudio, !isLocal && !!vt && !locked && id === focusId);
@@ -292,13 +327,13 @@ function render(){
   all.forEach(p => {
     const u = md(p);
     // who hears whose voice:
-    //   tester   -> host + dev only (not other testers)
-    //   host/dev -> host + dev + the focused tester
+    //   tester   -> host always; a dev only while that dev is inside this tester's ring
+    //   host     -> devs + the focused tester;  dev -> host + the focused tester
     //   broadcast-> host (commentary) + the on-stage tester, if both consents exist
     let allow;
     if (p === room.localParticipant) allow = false;
-    else if (me.role === 'tester') allow = u.role === 'host' || u.role === 'dev';
-    else if (ctl) allow = u.role === 'host' || u.role === 'dev' || (u.role === 'tester' && p.identity === focusId);
+    else if (me.role === 'tester') allow = u.role === 'host' || (u.role === 'dev' && u.focus === myId); // dev is heard only when inside your ring
+    else if (ctl) allow = u.role === 'host' || (u.role === 'dev' && me.role === 'host') || (u.role === 'tester' && p.identity === focusId);
     else allow = u.role === 'host' || (u.role === 'tester' && p.identity === focusId && gameOk && u.onAir);
     playAudio(p, S.Microphone, allow);
   });
