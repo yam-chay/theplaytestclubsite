@@ -50,7 +50,8 @@
   window.makeDemoRoom = function (name, role, onAir) {
     const room = { handlers: {}, remoteParticipants: new Map() };
     room.on = (ev, cb) => { (room.handlers[ev] = room.handlers[ev] || []).push(cb); };
-    room.emit = () => { if (window.render) window.render(); renderSim(); };
+    let ready = false;
+    room.emit = () => { if (!ready) return; if (window.render) window.render(); renderSim(); };
     room.connect = async () => {}; room.disconnect = async () => {}; room.startAudio = async () => {};
     const local = new P(room, 'me-' + role, name, { role, onAir, hand: false, gameAir: false }, 30);
     room.localParticipant = local;
@@ -149,6 +150,7 @@
       if (act === 'hlower' && h) room.fake(h, { type: 'cmd', to: local.identity, action: 'lower', from: 'host' });
       room.emit();
     };
+    ready = true;
     setTimeout(renderSim, 0);
     return room;
   };
