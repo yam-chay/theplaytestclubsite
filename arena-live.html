@@ -9,6 +9,54 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="ptc-tokens.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik+Dirt&family=Frank+Ruhl+Libre:wght@400;500;700&family=Cousine:wght@400;700&display=swap">
+<link rel="stylesheet" href="ptc-layout.css">
+<link rel="stylesheet" href="ptc-pages.css">
+<style>
+body{margin:0;background:#110f0f}
+a{color:#efe6d4;text-decoration:none}
+a:hover{color:#ff4436}
+@keyframes t-rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes t-line{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes t-stamp{0%{opacity:0;transform:scale(1.6) rotate(-14deg)}70%{opacity:1;transform:scale(.95) rotate(-8deg)}100%{transform:scale(1) rotate(-8deg)}}
+@keyframes t-pulse{0%,100%{opacity:1}50%{opacity:.25}}
+.t-rise{animation:t-rise .9s cubic-bezier(.2,.8,.2,1) both}
+.t-line{transform-origin:right;animation:t-line 1.4s .4s cubic-bezier(.2,.8,.2,1) both}
+.t-stamp{animation:t-stamp .6s 1s cubic-bezier(.2,.9,.3,1.2) both}
+.t-pulse{animation:t-pulse 1.4s infinite}
+.t-btn{transition:transform .15s, box-shadow .15s;cursor:pointer}
+.t-btn:hover{color:#110f0f;transform:translate(-3px,-3px);box-shadow:3px 3px 0 #efe6d4}
+.t-ghost{transition:transform .15s, background .15s;cursor:pointer}
+.t-ghost:hover{transform:translate(-3px,-3px);background:rgba(255,255,255,.06)}
+.t-row{transition:background .15s, transform .15s}
+.t-row:hover{background:rgba(255,255,255,.05);transform:translateX(-4px)}
+@keyframes t-float{0%,100%{transform:translateY(0) rotate(var(--r))}50%{transform:translateY(-4px) rotate(var(--r))}}
+.t-rule{animation:t-float 6s ease-in-out infinite}
+@keyframes t-splice{0%,70%{opacity:1}100%{opacity:0;visibility:hidden}}
+.t-splice{animation:t-splice 1.6s .1s both}
+.t-splice-long{animation-duration:2.8s}
+@keyframes t-pop{from{opacity:0;transform:scale(.4) translateY(18px)}to{opacity:1;transform:none}}
+.t-pop{animation:t-pop .5s cubic-bezier(.2,.9,.3,1.35) both}
+@keyframes t-spin{to{transform:rotate(360deg)}}
+.t-spin{animation:t-spin 24s linear infinite;transform-origin:50% 50%}
+.t-more{display:inline-block;align-self:flex-start;font-size:var(--fs-base);font-weight:500;border-bottom:1px solid currentColor}
+.t-tr{transition:box-shadow .15s;user-select:none}
+.t-podium{user-select:none}.t-pod-av,.t-pod-block{transition:transform .2s cubic-bezier(.3,1.6,.5,1), box-shadow .2s, filter .2s}.t-podium:hover .t-pod-av,.t-podium:focus-visible .t-pod-av{transform:translateY(-6px) scale(1.08);box-shadow:0 0 0 4px rgba(255,255,255,.12)}.t-podium:hover .t-pod-block,.t-podium:focus-visible .t-pod-block{filter:brightness(1.25);transform:translateY(-4px)}.t-podium:focus-visible{outline:none}
+.t-tr:hover,.t-tr:focus-visible{box-shadow:inset 0 0 0 9999px rgba(255,255,255,.07), inset -5px 0 0 #ff4436;outline:none}
+html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}.t-medal{transition:transform .6s cubic-bezier(.3,1.5,.5,1)}.t-mwrap{transition:transform .2s cubic-bezier(.3,1.6,.5,1), filter .2s}.t-mbtn:hover .t-mwrap,.t-mbtn:focus-visible .t-mwrap{transform:scale(1.14) rotate(-4deg);filter:drop-shadow(0 0 10px rgba(255,255,255,.35))}.t-mbtn:active .t-mwrap{transform:scale(.94)}.t-pel{transition:transform .35s cubic-bezier(.3,1.8,.5,1)}
+.t-tip{position:relative;outline:none}
+.t-tip::after{content:attr(data-n);position:absolute;bottom:calc(100% + 4px);left:50%;transform:translate(-50%,6px);padding:4px 10px;background:#efe6d4;color:#110f0f;font:700 var(--fs-xs) 'Frank Ruhl Libre',serif;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s, transform .15s}
+.t-tip:hover::after,.t-tip:focus::after{opacity:1;transform:translate(-50%,0)}
+.dirt{font-family:'Rubik Dirt';font-weight:400}
+.acc{color:#ff4436}
+.lbl{font-size:var(--fs-base);font-weight:700;color:#ff4436}
+.mut{opacity:.7}
+.h1{margin:0;font-family:'Rubik Dirt';font-weight:400;font-size:var(--fs-display);line-height:.85}
+.hd{display:flex;align-items:baseline;justify-content:space-between;gap:24px;margin-bottom:22px;border-bottom:2px solid #efe6d4;padding-bottom:10px}
+.hd h2{margin:0;font-family:'Rubik Dirt';font-weight:400;font-size:var(--fs-4xl);line-height:1}
+.fld{width:100%;box-sizing:border-box;padding:14px 16px;background:rgba(0,0,0,.25);border:2px solid rgba(239,230,212,.3);color:#efe6d4;font:500 var(--fs-md) 'Frank Ruhl Libre',serif}
+.fld:focus{outline:none;border-color:#ff4436}
+
+</style>
 <script src="https://cdn.jsdelivr.net/npm/livekit-client@2/dist/livekit-client.umd.js"></script>
 <script src="arena-demo.js"></script>
 <style>
@@ -63,7 +111,7 @@ select option{background:var(--bg)}
 .people{margin-top:var(--sp-5);color:var(--dim)}
 .people span{display:inline-block;margin-inline-end:12px}
 #toast{position:fixed;bottom:16px;inset-inline:16px;max-width:520px;margin:auto;background:var(--red);color:var(--bg);padding:12px 16px;font-weight:700;display:none;z-index:9}
-body.broadcast header,body.broadcast .bar,body.broadcast .people,body.broadcast .note{display:none}
+body.broadcast .ptc-nav,body.broadcast #arena>section.t-rise,body.broadcast header,body.broadcast .bar,body.broadcast .people,body.broadcast .note{display:none}
 body.broadcast .wrap{max-width:none;padding:12px}
 .note{color:var(--dim);margin-top:var(--sp-5)}
 .can-focus .ring{cursor:pointer}
@@ -102,23 +150,85 @@ body.broadcast .wrap{max-width:none;padding:12px}
 #feed li{font-family:'Cousine',monospace;font-size:var(--fs-2xs);color:var(--dim);border-inline-start:2px solid var(--line);padding:2px 8px}
 #feed li:first-child{color:var(--ink);border-color:var(--ok)}
 #feed li.mine{color:var(--ok)}
+.ico{display:inline-block;width:24px;height:24px}
+.ico svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ico-xl{width:44px;height:44px}
+.dock{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ib{position:relative;width:52px;height:52px;display:grid;place-items:center;background:rgba(0,0,0,.25);border:2px solid rgba(239,230,212,.35);color:#efe6d4;cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s;padding:0}
+.ib:hover{transform:translate(-2px,-2px);box-shadow:2px 2px 0 #efe6d4}
+.ib.on{background:#c8f04a;border-color:#c8f04a;color:#110f0f}
+.ib.warn{border-color:#ffb43d;color:#ffb43d}
+.ib.bad{border-color:#ff4436;color:#ff4436;animation:t-pulse 1.4s infinite}
+.ib.live{background:#ff4436;border-color:#ff4436;color:#110f0f}
+.ib.off{opacity:.55}
+[data-tip]::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translate(-50%,6px);padding:4px 10px;background:#efe6d4;color:#110f0f;font:700 var(--fs-xs) 'Frank Ruhl Libre',serif;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;z-index:5}
+[data-tip]:hover::after,[data-tip]:focus-visible::after{opacity:1;transform:translate(-50%,0)}
+body:not(.pip) .dock-hand,body:not(.pip) .dock-last{display:none}
+body.pip{margin:0;background:#110f0f;color:#efe6d4;font-family:'Frank Ruhl Libre',serif}
+body.pip .dock{padding:10px;gap:8px}
+body.pip .dock-last{flex-basis:100%;font-size:13px;opacity:.8}
+.corner{display:flex;gap:14px;align-items:center;padding:12px 10px;border-bottom:1px solid rgba(239,230,212,.15)}
+.corner.me{background:#ff4436;color:#110f0f;font-weight:700;border-color:transparent}
+.corner .n{font-family:'Rubik Dirt';font-size:var(--fs-2xl);width:30px}
+.corner .w{flex:1;font-size:var(--fs-md)}
+.corner .s{display:flex;gap:6px;align-items:center}
+.corner .s .ico{width:20px;height:20px}
+#refBox #feed{gap:0}
+#refBox #feed li{font-family:'Frank Ruhl Libre',serif;font-size:var(--fs-base);color:#efe6d4;border:0;padding:8px 0}
+#refBox #feed li b{font-family:'Rubik Dirt';font-weight:400;color:#ff4436;margin-inline-end:6px}
+#refBox #feed li.mine{color:#c8f04a}
 #devBanner{background:var(--ok);color:var(--bg);padding:10px 14px;font-weight:700;margin-bottom:var(--sp-3)}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <h1 class="dirt">הזירה <span>·</span> ניסוי חי</h1>
-    <span class="mono tag">TEST BUILD · לא לשיתוף</span>
-  </header>
+<div dir="rtl" id="shell" style="position: relative; min-height: 100vh; overflow: hidden; background: #110f0f; color: #efe6d4; font-family: 'Frank Ruhl Libre', Georgia, serif; font-size: var(--fs-base)">
+  <div aria-hidden="true" style="position: absolute; inset: 0; background-image: repeating-linear-gradient(0deg, transparent 0 35px, rgba(239,230,212,.06) 35px 36px); pointer-events: none"></div>
+  <div aria-hidden="true" style="position: absolute; top: 0; bottom: 0; right: 40px; width: 1px; background: #ff4436; opacity: .35; pointer-events: none"></div>
+  <div aria-hidden="true" style="position: absolute; inset: 0; background-image: radial-gradient(rgba(239,230,212,.07) 1px, transparent 1.3px); background-size: 4px 4px; pointer-events: none"></div>
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: radial-gradient(80% 60% at 50% 0%, rgba(0,0,0,0), rgba(0,0,0,.35)); pointer-events: none"></div>
+
+  
+  <nav class="ptc-nav" aria-label="ניווט ראשי">
+    <a class="ptc-logo" href="V3Hub.html" style="color: #efe6d4; text-decoration: none">מועדון הפלייטסט</a>
+    <div class="ptc-nav-links">
+      <a class="ptc-nav-link" href="V3Hub.html" style="color: #efe6d4; text-decoration: none; border-bottom: 2px solid transparent">הבית</a>
+      <a class="ptc-nav-link" href="V3Fights.html" style="color: #efe6d4; text-decoration: none; border-bottom: 2px solid transparent">קרבות</a>
+      <a class="ptc-nav-link" href="V3Table.html" style="color: #efe6d4; text-decoration: none; border-bottom: 2px solid transparent">הטבלה</a>
+      <a class="ptc-nav-link" href="V3Chat.html" style="color: #efe6d4; text-decoration: none; border-bottom: 2px solid transparent">צ'אט</a>
+      <a class="ptc-nav-link" href="V3Submit.html" style="color: #efe6d4; text-decoration: none; border-bottom: 2px solid transparent">הגשת משחק</a>
+    </div>
+    <a class="ptc-nav-arena" href="V3Arena.html" style="color: #efe6d4; text-decoration: none; border-bottom: 2px solid #ff4436"><span class="t-pulse" style="width: 10px; height: 10px; border-radius: 50%; background: #ff4436"></span>הזירה</a>
+    <a class="ptc-nav-icon" href="V3Settings.html" aria-label="הגדרות" style="color: #efe6d4; border-bottom: 2px solid transparent"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg></a>
+    <a class="ptc-nav-me" href="V3Profile.html" aria-label="הפרופיל שלי" style="color: #efe6d4; text-decoration: none">
+      <span class="ptc-nav-who" style="text-align: left; line-height: 1.25"><span style="display: block; font-size: var(--fs-base); font-weight: 700"><span id="navName">אורח</span></span><span style="display: block; font-size: var(--fs-xs); font-weight: 700; color: #ff4436"><span id="navRole">בזירה</span></span></span>
+      <span class="ptc-nav-ring" style="border-radius: 50%; background: #ff4436; display: grid; place-items: center"><span style="width: 41px; height: 41px; border-radius: 50%; background: #110f0f; display: grid; place-items: center; font-family: 'Rubik Dirt', serif; font-size: var(--fs-lg); color: #ff4436"><span id="navLetter">?</span></span></span>
+    </a>
+    <div class="ptc-menu">
+      <input type="checkbox" id="ptc-menu-toggle" class="ptc-menu-cb" aria-hidden="true" tabindex="-1">
+      <label for="ptc-menu-toggle" class="ptc-menu-btn" aria-label="תפריט"><span class="ptc-menu-bars" aria-hidden="true"></span></label>
+      <label for="ptc-menu-toggle" class="ptc-menu-backdrop" aria-hidden="true"></label>
+      <div class="ptc-drawer">
+      <div class="ptc-drawer-head">מועדון הפלייטסט</div>
+      <a class="ptc-banner" href="V3Hub.html" style="--b: #d9a93f"><span class="ptc-banner-t">הבית</span><span class="ptc-banner-s">הקרב הבא והסולם שלך</span></a>
+      <a class="ptc-banner" href="V3Fights.html" style="--b: #d7ff3a"><span class="ptc-banner-t">קרבות</span><span class="ptc-banner-s">לוח הערבים ובקשת מקום</span></a>
+      <a class="ptc-banner" href="V3Table.html" style="--b: #e8553e"><span class="ptc-banner-t">הטבלה</span><span class="ptc-banner-s">מי לפנייך ואיך עוקפים</span></a>
+      <a class="ptc-banner" href="V3Chat.html" style="--b: #8fd3c4"><span class="ptc-banner-t">צ'אט</span><span class="ptc-banner-s">המועדון מדבר</span></a>
+      <a class="ptc-banner" href="V3Submit.html" style="--b: #ff8a3d"><span class="ptc-banner-t">הגשת משחק</span><span class="ptc-banner-s">שולחים בילד, מקבלים דוח</span></a>
+      <a class="ptc-banner" href="V3Arena.html" style="--b: #ff4436"><span class="ptc-banner-live">חי</span><span class="ptc-banner-t">הזירה</span><span class="ptc-banner-s">הקרב החי</span></a>
+      <div class="ptc-drawer-foot"><a href="V3Profile.html">הפרופיל שלי</a><a href="V3Settings.html">הגדרות</a></div>
+      </div>
+    </div>
+  </nav>
+  <main class="ptc-main ptc-feed ptc-pg-arena" style="position: relative; margin: 0 auto; display: flex; flex-direction: column">
 
   <!-- ===== JOIN ===== -->
   <section id="join">
-    <h2 class="dirt">עולים לרינג</h2>
-    <label for="name">השם שיופיע על הרינג</label>
-    <input id="name" type="text" maxlength="32" autocomplete="off">
+    <div class="lbl" style="display:flex;align-items:center;gap:10px"><span class="t-pulse" style="width:12px;height:12px;border-radius:50%;background:#ff4436"></span>ניסוי חי</div>
+    <h1 class="h1" style="margin:10px 0 0">נכנסים לזירה</h1>
+    <label for="name">השם שלך בזירה</label>
+    <input id="name" class="fld" type="text" maxlength="32" autocomplete="off">
     <label for="role">מה התפקיד שלך הערב</label>
-    <select id="role">
+    <select id="role" class="fld">
       <option value="tester">בודק: משחק ומשתף מסך</option>
       <option value="dev">מפתח: צופה, עונה רק כשמרימים יד</option>
       <option value="host">מנחה: מנהל את הקרב</option>
@@ -137,12 +247,57 @@ body.broadcast .wrap{max-width:none;padding:12px}
         <li>אוזניות. אחרת הסאונד של המשחק חוזר למיקרופון.</li>
       </ol>
     </div>
-    <div style="margin-top:var(--sp-5)"><button class="btn" id="go">להיכנס לזירה ◀</button></div>
+    <div style="margin-top:var(--sp-5)"><button class="t-btn dirt" id="go" style="padding:14px 28px;background:#ff4436;color:#110f0f;border:0;font-size:var(--fs-xl)">להיכנס לזירה</button></div>
     <div id="err"></div>
   </section>
 
   <!-- ===== ARENA ===== -->
   <section id="arena">
+    <section class="t-rise" style="display:flex;flex-wrap:wrap;gap:var(--sp-6);justify-content:space-between;align-items:flex-end;margin-bottom:var(--sp-6)">
+      <div>
+        <div class="acc" style="display:flex;align-items:center;gap:10px;font-size:var(--fs-base);font-weight:700"><span class="t-pulse" style="width:12px;height:12px;border-radius:50%;background:#ff4436"></span><span id="status">בזירה</span></div>
+        <h1 class="h1" id="title" style="margin-top:10px">הזירה</h1>
+        <p id="hint" style="margin:14px 0 0;font-size:var(--fs-lg);font-weight:500"></p>
+      </div>
+    </section>
+
+    <!-- tester: your corner -->
+    <div id="tv" class="t-rise" hidden style="display:flex;flex-wrap:wrap;gap:var(--sp-7);align-items:flex-start">
+      <section style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:18px">
+        <div id="myFrame" style="position:relative;aspect-ratio:16/9;border:2px solid #efe6d4;background:repeating-linear-gradient(135deg,rgba(239,230,212,.04) 0 14px,transparent 14px 28px);display:grid;place-items:center;overflow:hidden">
+          <video id="myVideo" autoplay playsinline muted style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000" hidden></video>
+          <button type="button" id="myEmpty" class="t-ghost" style="position:relative;display:grid;justify-items:center;gap:10px;padding:18px 24px;background:none;border:2px dashed rgba(239,230,212,.45);color:#efe6d4;font:500 var(--fs-md) 'Frank Ruhl Libre',serif"><span class="ico ico-xl" data-i="share"></span><span>לשתף את המסך עם המשחק</span></button>
+          <span class="dirt" id="cornerTag" style="position:absolute;top:14px;right:14px;padding:4px 12px;background:#ff4436;color:#110f0f;font-size:var(--fs-md)">פינה</span>
+          <span id="airTag" hidden style="position:absolute;top:14px;left:14px;padding:3px 10px;border:2px solid #ff4436;color:#ff4436;font-weight:700;font-size:var(--fs-sm)"><span class="t-pulse">●</span> בשידור</span>
+          <span id="ringStamp" class="t-stamp dirt" hidden style="position:absolute;bottom:18px;left:18px;padding:6px 14px;border:3px solid #c8f04a;color:#c8f04a;font-size:var(--fs-xl)">ברינג עם המפתח</span>
+        </div>
+        <div id="dock" class="dock">
+          <button type="button" class="ib" id="tShare" data-tip="שיתוף מסך"><span class="ico" data-i="share"></span></button>
+          <button type="button" class="ib" id="tMic" data-tip="מיקרופון"><span class="ico" data-i="mic"></span></button>
+          <button type="button" class="ib" id="tSpk" data-tip="לשמוע את הזירה"><span class="ico" data-i="ears"></span></button>
+          <button type="button" class="ib" id="tAir" data-tip="מסכים להופיע בשידור"><span class="ico" data-i="air"></span></button>
+          <button type="button" class="ib dock-hand" id="tHand" data-tip="להרים יד לקורנר"><span class="ico" data-i="hand"></span></button>
+          <button type="button" class="ib" id="tPip" data-tip="חלון צף מעל המשחק" hidden><span class="ico" data-i="pip"></span></button>
+          <span class="dock-last" id="dockLast"></span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center">
+          <button type="button" class="t-btn dirt" id="handBig" style="padding:14px 28px;background:#ff4436;color:#110f0f;border:0;font-size:var(--fs-xl)">להרים יד לקורנר</button>
+          <button type="button" class="t-ghost dirt acc" id="handUp" hidden style="background:none;border:0;padding:0;font-size:var(--fs-2xl)" data-tip="להוריד את היד">היד למעלה. המפתח בדרך.</button>
+        </div>
+      </section>
+      <aside id="tAside" style="flex:1 1 300px;display:flex;flex-direction:column;gap:34px">
+        <div><div class="hd" style="margin-bottom:8px"><h2>הפינות</h2></div><div id="corners"></div></div>
+        <div id="refBox"><div class="hd" style="margin-bottom:8px"><h2>השופט</h2></div></div>
+        <button type="button" class="t-more" id="tLeave" style="background:none;border:0;border-bottom:1px solid currentColor;color:#efe6d4;padding:0;cursor:pointer;align-self:flex-start">יציאה מהזירה</button>
+        <aside class="t-rule" id="ruleNote" style="--r:-3deg;position:relative;max-width:300px;box-sizing:border-box;padding:18px 20px 16px;border:2px solid #ff4436;background:rgba(0,0,0,.3);box-shadow:6px 8px 0 rgba(0,0,0,.35);margin:8px 0">
+          <span aria-hidden="true" style="position:absolute;top:-11px;right:34%;width:64px;height:20px;background:#ff4436;opacity:.6;transform:rotate(-6deg)"></span>
+          <div id="ruleNo" style="font-size:var(--fs-xs);font-weight:700;color:#ff4436"></div>
+          <div id="ruleText" class="dirt" style="font-size:var(--fs-xl);line-height:1.1;margin-top:4px"></div>
+        </aside>
+      </aside>
+    </div>
+
+    <div id="ops">
     <div class="bar">
       <button class="btn" id="share">שתף מסך</button>
       <button class="btn ghost" id="mic">מיקרופון: פתוח</button>
@@ -157,13 +312,15 @@ body.broadcast .wrap{max-width:none;padding:12px}
     <div class="cast" id="cast"></div>
     <ul id="feed" aria-live="polite"></ul>
     <div id="invite" hidden><span>המנחה מזמין אותך לעלות לשידור. ישמעו את הקול שלך ויראו את הכינוי שלך. בלי מסך ובלי מצלמה.</span><button class="mini" id="acceptAir">להצטרף לשידור</button></div>
-    <div id="devBanner" hidden>המפתח נכנס לרינג שלך: הוא שומע אותך ואת המשחק, ואתה שומע אותו (גם אם הרמקול שלך סגור).</div>
+    <div id="devBanner" hidden>אתה ברינג עם המפתח: הוא שומע אותך ואת המשחק, ואתה שומע אותו (גם אם הזירה מושתקת אצלך).</div>
     <div class="grid" id="grid"></div>
-    <p class="note" id="focusHint" hidden>לחיצה על רינג מגדילה אותו ומשמיעה רק אותו: את הקול של הבודק ואת המשחק שלו. לחיצה נוספת מבטלת. כמנחה, הרינג שבחרת הוא גם מה שמוגדל בתצוגת השידור.</p>
+    <p class="note" id="focusHint" hidden>לחיצה על פינה מעלה אותה לזירה ומשמיעה רק אותה. לחיצה נוספת מחזירה לכל הפינות.</p>
     <div class="people mono" id="people"></div>
     <div id="debug" hidden></div>
-    <p class="note" id="hostNote">רינג מופיע בשידור רק כשגם הבודק וגם המפתח (דרך המנחה) אישרו. כל רינג אחר מוצג בשידור ככרטיס נעול.</p>
+    <p class="note" id="hostNote">פינה עולה לשידור רק כשגם הבודק וגם המפתח (דרך המנחה) אישרו. כל פינה אחרת מוצגת בשידור ככרטיס נעול.</p>
+    </div>
   </section>
+  </main>
 </div>
 <div id="toast"></div>
 
@@ -178,6 +335,73 @@ const ICON = {tester:'🎮', dev:'🛠️', host:'🎤'};
 const DEBUG = qs.has('debug');
 const DEMO = qs.has('demo'); // no server, no LiveKit: simulated participants (arena-demo.js)
 const meters = {};
+const RULES = ['לא עוזרים לשחקן.','לא עוזרים לשחקן.','מה שקורה בפלייטסט, נשאר בפלייטסט.','שוברים את המשחק, לא את המפתח.','מספרים מה קרה, לא איך לתקן.','זה לא משחק. זה פלייטסט.','אם זה הערב הראשון שלך במועדון, אתה משחק.'];
+const ICONS = {
+  share:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1"/><path d="M8 20h8M12 16v4M9 10l3-3 3 3M12 7v6"/></svg>',
+  mic:'<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+  micOff:'<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M4 4l16 16"/></svg>',
+  ears:'<svg viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1"/><rect x="17" y="14" width="4" height="6" rx="1"/></svg>',
+  earsOff:'<svg viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1"/><rect x="17" y="14" width="4" height="6" rx="1"/><path d="M3 3l18 18"/></svg>',
+  air:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M8.5 15.5a5 5 0 0 1 0-7M15.5 8.5a5 5 0 0 1 0 7M5.6 18.4a9 9 0 0 1 0-12.8M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>',
+  hand:'<svg viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 5.5v-1a1.5 1.5 0 0 1 3 0V12M14 6a1.5 1.5 0 0 1 3 0v6M17 8.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-2a6 6 0 0 1-5-2.7L4.3 14a1.5 1.5 0 0 1 2.5-1.7L8 14"/></svg>',
+  pip:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1"/><rect x="12" y="12" width="7" height="5"/></svg>',
+  ring:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16"/><path d="M4 9h16M4 15h16"/></svg>'
+};
+function ico(el, name){ if (el && el.dataset.i !== name || (el && !el.innerHTML)) { el.dataset.i = name; el.innerHTML = ICONS[name] || ''; } }
+document.querySelectorAll('.ico[data-i]').forEach(e => { e.innerHTML = ICONS[e.dataset.i] || ''; });
+const T = { share:$('#tShare'), mic:$('#tMic'), spk:$('#tSpk'), air:$('#tAir'), hand:$('#tHand'), pip:$('#tPip'), last:$('#dockLast') };
+T.share.onclick = () => $('#share').click();
+T.mic.onclick = () => $('#mic').click();
+T.spk.onclick = () => $('#spk').click();
+T.air.onclick = () => $('#air').click();
+T.hand.onclick = $('#handBig').onclick = $('#handUp').onclick = () => $('#hand').click();
+$('#myEmpty').onclick = () => $('#share').click();
+$('#tLeave').onclick = () => $('#leave').click();
+T.pip.hidden = !('documentPictureInPicture' in window);
+T.pip.onclick = async () => {
+  try {
+    const w = await window.documentPictureInPicture.requestWindow({ width: 400, height: 130 });
+    [...document.styleSheets].forEach(ss => {
+      try { const st = w.document.createElement('style'); st.textContent = [...ss.cssRules].map(r => r.cssText).join('\n'); w.document.head.appendChild(st); }
+      catch(_) { if (ss.href) { const l = w.document.createElement('link'); l.rel = 'stylesheet'; l.href = ss.href; w.document.head.appendChild(l); } }
+    });
+    w.document.body.classList.add('pip'); w.document.documentElement.dir = 'rtl';
+    const dock = $('#dock'), home = dock.parentNode, next = dock.nextSibling;
+    w.document.body.appendChild(dock); T.pip.hidden = true;
+    w.addEventListener('pagehide', () => { home.insertBefore(dock, next); T.pip.hidden = false; });
+  } catch(e) { toast('החלון הצף לא נפתח בדפדפן הזה.'); }
+};
+function setTip(el, t){ el.dataset.tip = t; el.setAttribute('aria-label', t); }
+function cornerOrder(all){
+  return all.filter(p => md(p).role === 'tester').sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0) || String(a.identity).localeCompare(b.identity));
+}
+function renderTester(x){
+  const lp = room.localParticipant, myId = lp.identity, u = md(lp);
+  const order = cornerOrder(x.all); const n = order.indexOf(lp) + 1;
+  // my screen
+  const vt = liveTrack(lp, S.ScreenShare), at = liveTrack(lp, S.ScreenShareAudio), v = $('#myVideo');
+  if (v._track !== vt) { if (v._track) v._track.detach(v); if (vt) vt.attach(v); v._track = vt; }
+  v.hidden = !vt; $('#myEmpty').hidden = !!vt;
+  $('#cornerTag').textContent = 'פינה ' + (n || '');
+  const aired = x.gameOk && onAir && !x.cutAll.has(myId);
+  $('#airTag').hidden = !aired;
+  const dev = x.devsWithMe[0];
+  $('#ringStamp').hidden = !dev; if (dev) $('#ringStamp').textContent = 'ברינג עם ' + (dev.name || 'המפתח');
+  // dock
+  T.share.className = 'ib ' + (!vt ? 'bad' : (at ? 'on' : 'warn'));
+  setTip(T.share, !vt ? 'לשתף את המסך' : (at ? 'המסך והסאונד משותפים' : 'המסך משותף בלי סאונד. לשתף שוב ולסמן אודיו'));
+  ico(T.mic.firstElementChild, mic ? 'mic' : 'micOff'); T.mic.className = 'ib' + (mic ? '' : ' off'); setTip(T.mic, mic ? 'המיקרופון פתוח' : 'המיקרופון סגור');
+  ico(T.spk.firstElementChild, speaker ? 'ears' : 'earsOff'); T.spk.className = 'ib' + (speaker ? '' : ' off'); setTip(T.spk, speaker ? 'שומע את הזירה' : 'הזירה מושתקת אצלך');
+  T.air.className = 'ib' + (aired ? ' live' : (onAir ? ' on' : ' off')); setTip(T.air, aired ? 'אתה בשידור' : (onAir ? 'מסכים להופיע בשידור' : 'לא מופיע בשידור'));
+  T.hand.className = 'ib dock-hand' + (hand ? ' live' : ''); setTip(T.hand, hand ? 'להוריד את היד' : 'להרים יד לקורנר');
+  $('#handBig').hidden = hand; $('#handUp').hidden = !hand;
+  // corners
+  $('#corners').innerHTML = order.map((p, i) => {
+    const q = md(p), mine = p === lp, inRing = x.all.some(d => md(d).role === 'dev' && md(d).focus === p.identity);
+    const tags = (q.hand ? '<span class="ico" title="יד למעלה">' + ICONS.hand + '</span>' : '') + (inRing ? '<span class="ico" title="ברינג עם המפתח">' + ICONS.ring + '</span>' : '');
+    return '<div class="corner' + (mine ? ' me' : '') + '"><span class="n">' + (i + 1) + '</span><span class="w">' + (mine ? 'אתה' : String(p.name || '').replace(/[<>&]/g, '')) + '</span><span class="s">' + tags + '</span></div>';
+  }).join('');
+}
 const audioEls = {};
 
 try { $('#name').value = localStorage.getItem('ptc-arena-name') || ''; } catch(e) {}
@@ -225,6 +449,15 @@ $('#go').onclick = async () => {
     try { await room.startAudio(); } catch(e) {}
     if (me.role === 'broadcast') document.body.classList.add('broadcast');
     $('#join').style.display = 'none'; $('#arena').style.display = 'block';
+    $('#navName').textContent = name; $('#navLetter').textContent = name.trim().charAt(0) || '?'; $('#navRole').textContent = ROLE_HE[me.role] || '';
+    const FRAME = { tester:['הפינה שלך','משחקים כמו שחקן רגיל. חושבים בקול.'], dev:['הרינג','בוחרים פינה, והבודק נכנס איתך לרינג.'], host:['הזירה','בוחרים פינה, והיא עולה לזירה.'], broadcast:['',''] };
+    $('#title').textContent = FRAME[me.role][0]; $('#hint').textContent = FRAME[me.role][1];
+    $('#status').textContent = DEMO ? 'הדגמה · בלי חיבור' : 'בזירה · ניסוי חי';
+    if (me.role === 'tester') {
+      $('#tv').hidden = false; $('#ops').hidden = true;
+      $('#refBox').appendChild($('#feed'));
+      const r = Math.floor(Math.random() * RULES.length); $('#ruleNo').textContent = 'חוק ' + (r + 1); $('#ruleText').textContent = RULES[r];
+    }
     $('#share').hidden = !(me.role === 'tester' || me.role === 'host');
     $('#mic').hidden = me.role === 'broadcast';
     $('#mic').textContent = 'מיקרופון: ' + (mic ? 'פתוח' : 'סגור');
@@ -233,7 +466,7 @@ $('#go').onclick = async () => {
     $('#gameAir').hidden = me.role !== 'host';
     $('#devAir').hidden = me.role !== 'dev';
     $('#focusHint').hidden = !(me.role === 'host' || me.role === 'dev');
-    if (me.role === 'dev') $('#focusHint').textContent = 'לחיצה על רינג מכניסה אותך אליו: אתה והבודק שומעים זה את זה, ושם אפשר לפסוק ג׳אב. לחיצה נוספת יוצאת.';
+    if (me.role === 'dev') $('#focusHint').textContent = 'לחיצה על פינה מכניסה את הבודק לרינג איתך: אתם שומעים זה את זה, ושם פוסקים ג׳אב. לחיצה נוספת סוגרת את הרינג.';
     $('#people').hidden = me.role !== 'host';
     $('#hostNote').hidden = me.role !== 'host';
     $('#feed').hidden = me.role === 'broadcast';
@@ -325,7 +558,10 @@ $('#leave').onclick = async () => { await room.disconnect(); location.reload(); 
 // ===== event feed: everyone hears about what happens, the way the host does =====
 let prevState = null;
 function feed(text, mine){
-  const li = document.createElement('li'); li.textContent = text; if (mine) li.className = 'mine';
+  const li = document.createElement('li'); const b = document.createElement('b'); const d = new Date();
+  b.textContent = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+  li.append(b, document.createTextNode(text)); if (mine) li.className = 'mine';
+  const last = T.last; if (last) last.textContent = text;
   const f = $('#feed'); f.prepend(li); while (f.children.length > 5) f.lastChild.remove();
   if (mine) toast(text);
 }
@@ -349,11 +585,11 @@ function diffState(all){
   st.hands.forEach(id => { if (!pr.hands.has(id) && id !== myId) feed('✋ ' + nameOf(id, all) + ' מרים יד', false); });
   st.devIn.forEach((t, d) => {
     if (t === pr.devIn.get(d)) return;
-    const ringOf = id => id === myId ? 'לרינג שלך' : 'לרינג של ' + nameOf(id, all);
-    if (t) feed('🛠️ ' + nameOf(d, all) + ' נכנס ' + ringOf(t), t === myId);
-    else if (pr.devIn.get(d)) feed('🛠️ ' + nameOf(d, all) + ' יצא מה' + ringOf(pr.devIn.get(d)).slice(1), pr.devIn.get(d) === myId);
+    const was = pr.devIn.get(d);
+    if (t) feed(t === myId ? '🥊 אתה ברינג עם ' + nameOf(d, all) : '🥊 ' + nameOf(d, all) + ' ברינג עם ' + nameOf(t, all), t === myId);
+    else if (was) feed(was === myId ? '🥊 הרינג נסגר, חוזרים לפינה' : '🥊 ' + nameOf(d, all) + ' סגר את הרינג', was === myId);
   });
-  if (st.stage !== pr.stage && st.stage) feed(st.stage === myId ? '🎬 אתה על הבמה' : '🎬 על הבמה: ' + nameOf(st.stage, all), st.stage === myId);
+  if (st.stage !== pr.stage && st.stage) feed(st.stage === myId ? '🎬 אתה בזירה' : '🎬 בזירה: ' + nameOf(st.stage, all), st.stage === myId);
   if (st.game !== pr.game) feed(st.game ? '🔴 המשחק אושר לשידור' : '⚪ המשחק ירד מהשידור');
   st.cut.forEach(id => { if (!pr.cut.has(id)) feed(id === myId ? '⚪ השידור שלך נסגר' : '⚪ השידור נסגר ל' + nameOf(id, all), id === myId); });
   pr.cut.forEach(id => { if (!st.cut.has(id)) feed(id === myId ? '🔴 השידור שלך נפתח שוב' : '🔴 השידור נפתח שוב ל' + nameOf(id, all), id === myId); });
@@ -410,7 +646,7 @@ function render(){
   $('#cast').innerHTML = castP.map(p => {
     const u = md(p), live = u.role === 'host' ? gameOk : devOnAir(p);
     let st = u.role === 'host' ? 'מנחה' : (live ? 'בשידור' : (u.wantAir ? 'מבקש לעלות' : (liveDevSet.has(p.identity) ? 'הוזמן' : 'מפתח')));
-    if (u.role === 'dev' && u.focus && !isBroadcast) { const t = all.find(q => q.identity === u.focus); if (t) st += ' · ברינג של ' + (t === room.localParticipant ? 'אתה' : t.name); }
+    if (u.role === 'dev' && u.focus && !isBroadcast) { const t = all.find(q => q.identity === u.focus); if (t) st += ' · ברינג עם ' + (t === room.localParticipant ? 'אתה' : t.name); }
     let btn = '';
     if (me.role === 'host' && u.role === 'dev') btn = liveDevSet.has(p.identity) ? '<button class="mini" data-cast="drop">להוריד מהשידור</button>' : '<button class="mini' + (u.wantAir ? ' on' : '') + '" data-cast="up">' + (u.wantAir ? 'לאשר עלייה' : 'להזמין לשידור') + '</button>';
     return '<div class="chip' + (live ? ' live' : '') + (p.isSpeaking ? ' speaking' : '') + '" data-id="' + p.identity + '"><span class="ic">' + (ICON[u.role] || '') + '</span><span class="nm">' + String(p.name || '').replace(/[<>&]/g,'') + (p === room.localParticipant ? ' (אתה)' : '') + '</span><span class="st mono">' + st + '</span>' + btn + '</div>';
@@ -463,12 +699,12 @@ function render(){
     el.querySelector('.listen').hidden = isBroadcast || !(id === focusId && !isLocal && !locked);
     const devsHere = all.filter(q => md(q).role === 'dev' && md(q).focus === id && q !== room.localParticipant);
     const dv = el.querySelector('.devin'); dv.hidden = !(me.role === 'host' && devsHere.length);
-    dv.textContent = '🛠️ ' + devsHere.map(q => q.name).join(', ') + ' ברינג';
+    dv.textContent = '🥊 ברינג עם ' + devsHere.map(q => q.name).join(', ');
     // game sound: only the focused / on-stage ring, never your own
     playAudio(p, S.ScreenShareAudio, !isLocal && !!vt && !locked && id === focusId);
   });
   let none = $('#noRings');
-  if (!rings.length && !none) { none = document.createElement('p'); none.id = 'noRings'; none.className = 'note'; none.textContent = 'אין עדיין בודקים בזירה. רינג יופיע כאן ברגע שבודק ייכנס.'; grid.after(none); }
+  if (!rings.length && !none) { none = document.createElement('p'); none.id = 'noRings'; none.className = 'note'; none.textContent = 'אין עדיין בודקים. פינה תופיע כאן ברגע שבודק ייכנס.'; grid.after(none); }
   if (rings.length && none) none.remove();
   grid.querySelectorAll('.ring').forEach(el => { if (!seen.has(el.dataset.id)) { const v = el.querySelector('video'); if (v._track) v._track.detach(v); el.remove(); } });
   all.forEach(p => {
@@ -486,6 +722,7 @@ function render(){
   });
   // drop audio of people who left
   Object.keys(audioEls).forEach(k => { if (!all.some(p => k.startsWith(p.identity + '|'))) { const a = audioEls[k]; a.track.detach(a.el); a.el.remove(); delete audioEls[k]; } });
+  if (me.role === 'tester') renderTester({ all, gameOk, cutAll, devsWithMe });
   if (DEBUG) renderDebug(all);
   if (!isBroadcast) diffState(all);
   $('#people').innerHTML = all.filter(p => md(p).role !== 'broadcast').map(p => '<span>' + (ROLE_HE[md(p).role]||'') + ': ' + String(p.name || '').replace(/[<>&]/g,'') + '</span>').join('');

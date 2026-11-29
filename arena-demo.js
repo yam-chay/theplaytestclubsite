@@ -61,7 +61,8 @@
     const t1 = new P(room, 't1', 'בודק 1', { role: 'tester', onAir: true, hand: false }, 150);
     const t2 = new P(room, 't2', 'בודק 2', { role: 'tester', onAir: false, hand: false }, 280);
     const t3 = new P(room, 't3', 'בודק 3', { role: 'tester', onAir: true, hand: false }, 40);
-    [t1, t2, t3].forEach(add);
+    [t1, t2, t3].forEach((t, i) => { t.joinedAt = new Date(Date.now() - (10 - i) * 60000); add(t); });
+    local.joinedAt = new Date();
     t1.share(true); t2.share(true);
 
     const fakeHost = () => room.remoteParticipants.get('host-demo');
@@ -104,13 +105,13 @@
           b('משתף מסך', 'share:' + t.identity, t.isScreenShareEnabled) + b('🗣 מדבר', 'talk:' + t.identity, t.isSpeaking) + '</div>';
       });
       if (dv) {
-        html += '<div class="simrow"><b>' + dv.name + '</b>' + testers().map((t) => b('נכנס לרינג: ' + (t === local ? 'שלך' : t.name), 'dfocus:' + t.identity, dv.md.focus === t.identity)).join('') +
-          b('יוצא מהרינג', 'dfocus:', false) + b('✔ ג׳אב', 'djab', false) + b('חלק מהמשחק', 'ddesign', false) +
+        html += '<div class="simrow"><b>' + dv.name + '</b>' + testers().map((t) => b('רינג עם: ' + (t === local ? 'אתה' : t.name), 'dfocus:' + t.identity, dv.md.focus === t.identity)).join('') +
+          b('סוגר את הרינג', 'dfocus:', false) + b('✔ ג׳אב', 'djab', false) + b('חלק מהמשחק', 'ddesign', false) +
           b('מבקש לעלות לשידור', 'dair', dv.md.wantAir) + b('🗣 מדבר', 'talk:dev-demo', dv.isSpeaking) + '</div>';
       }
       if (h) {
         html += '<div class="simrow"><b>' + h.name + '</b>' + b('המשחק מאושר לשידור', 'hgame', h.md.gameAir) +
-          testers().map((t) => b('במה: ' + (t === local ? 'אתה' : t.name), 'hstage:' + t.identity, h.md.stage === t.identity)).join('') + b('בלי במה', 'hstage:', false) +
+          testers().map((t) => b('לזירה: ' + (t === local ? 'אתה' : t.name), 'hstage:' + t.identity, h.md.stage === t.identity)).join('') + b('זירה: כל הפינות', 'hstage:', false) +
           testers().filter((t) => t !== local).map((t) => b('סוגר שידור: ' + t.name, 'hcut:' + t.identity, (h.md.cut || []).includes(t.identity))).join('') +
           (role === 'dev' ? b('מזמין אותך לשידור', 'hinvite', (h.md.liveDevs || []).includes(local.identity)) : '') +
           (dv ? b('מעלה את המפתח לשידור', 'hdev', (h.md.liveDevs || []).includes('dev-demo')) : '') +
@@ -130,7 +131,7 @@
       if (act === 'talk') { const q = arg ? room.remoteParticipants.get(arg) : null; if (q) q.isSpeaking = !q.isSpeaking; }
       if (act === 'dfocus' && dv) dv.md.focus = arg || null;
       if ((act === 'djab' || act === 'ddesign') && dv) {
-        if (!dv.md.focus) { window.toast && toast('(דמו) המפתח צריך קודם להיכנס לרינג.'); return; }
+        if (!dv.md.focus) { window.toast && toast('(דמו) המפתח צריך קודם להכניס בודק לרינג.'); return; }
         const v = act === 'djab' ? 'jab' : 'design';
         if (h && v === 'jab') h.md.jabs = { ...h.md.jabs, [dv.md.focus]: (h.md.jabs[dv.md.focus] || 0) + 1 };
         const tp = room.remoteParticipants.get(dv.md.focus); if (tp) tp.md.hand = false;
