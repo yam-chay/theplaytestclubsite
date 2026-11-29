@@ -129,7 +129,7 @@ body.broadcast .wrap{max-width:none;padding:12px}
       <span class="grow"></span>
       <button class="btn ghost" id="leave">יציאה</button>
     </div>
-    <div id="devBanner" hidden>המפתח נכנס לרינג שלך: הוא שומע אותך ואת המשחק, ואתה שומע אותו.</div>
+    <div id="devBanner" hidden>המפתח נכנס לרינג שלך: הוא שומע אותך ואת המשחק, ואתה שומע אותו (גם אם הרמקול שלך סגור).</div>
     <div class="grid" id="grid"></div>
     <p class="note" id="focusHint" hidden>לחיצה על רינג מגדילה אותו ומשמיעה רק אותו: את הקול של הבודק ואת המשחק שלו. לחיצה נוספת מבטלת. כמנחה, הרינג שבחרת הוא גם מה שמוגדל בתצוגת השידור.</p>
     <div class="people mono" id="people"></div>
@@ -196,7 +196,7 @@ $('#go').onclick = async () => {
     $('#gameAir').hidden = me.role !== 'host';
     $('#focusHint').hidden = !(me.role === 'host' || me.role === 'dev');
     $('#debug').hidden = !DEBUG;
-    $('#spk').hidden = !DEBUG; // test tool: mutes everything this window plays (for several windows on one computer)
+    $('#spk').hidden = me.role === 'broadcast'; // mutes what this window plays; a dev inside your ring still gets through
     $('#air').textContent = 'מסכים לשידור: ' + (onAir ? 'כן' : 'לא'); $('#air').classList.toggle('on', onAir);
     render();
   } catch (e) {
@@ -224,7 +224,7 @@ function ringAction(act, id){
   toast(act === 'mute' ? 'המיקרופון של הבודק הושתק.' : 'היד של הבודק הורדה.');
 }
 function setHand(v){ hand = v; $('#hand').classList.toggle('on', hand); $('#hand').textContent = hand ? '✋ היד למעלה' : '✋ להרים יד'; }
-$('#spk').onclick = () => { speaker = !speaker; $('#spk').textContent = 'רמקול: ' + (speaker ? 'פתוח' : 'סגור'); Object.values(audioEls).forEach(a => a.el.muted = !speaker); render(); };
+$('#spk').onclick = () => { speaker = !speaker; $('#spk').textContent = 'רמקול: ' + (speaker ? 'פתוח' : 'סגור'); render(); };
 
 $('#share').onclick = async () => {
   const lp = room.localParticipant, on = lp.isScreenShareEnabled;
@@ -349,7 +349,8 @@ function playAudio(p, src, allow){
   const t = allow ? liveTrack(p, src) : null;
   const cur = audioEls[key];
   if (cur && cur.track !== t) { cur.track.detach(cur.el); cur.el.remove(); delete audioEls[key]; }
-  if (t && !audioEls[key]) { const el = t.attach(); el.muted = !speaker; document.body.appendChild(el); audioEls[key] = { el, track:t }; }
+  if (t && !audioEls[key]) { const el = t.attach(); document.body.appendChild(el); audioEls[key] = { el, track:t }; }
+  if (audioEls[key]) audioEls[key].el.muted = !speaker && !(md(p).role === 'dev' && md(p).focus === room.localParticipant.identity);
 }
 
 // ===== diagnostics (?debug=1): what audio arrives, and what this window actually plays =====
