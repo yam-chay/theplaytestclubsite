@@ -56,6 +56,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 .fld{width:100%;box-sizing:border-box;padding:14px 16px;background:rgba(0,0,0,.25);border:2px solid rgba(239,230,212,.3);color:#efe6d4;font:500 var(--fs-md) 'Frank Ruhl Libre',serif}
 .fld:focus{outline:none;border-color:#ff4436}
 
+.corner .ico.stg{color:#ff4436}.corner.me .ico.stg{color:inherit}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/livekit-client@2/dist/livekit-client.umd.js"></script>
 <script src="arena-demo.js"></script>
@@ -403,7 +404,7 @@ function renderTester(x){
   // corners
   $('#corners').innerHTML = order.map((p, i) => {
     const q = md(p), mine = p === lp, inRing = x.all.some(d => md(d).role === 'dev' && md(d).focus === p.identity);
-    const tags = (q.hand ? '<span class="ico" title="יד למעלה">' + ICONS.hand + '</span>' : '') + (inRing ? '<span class="ico" title="ברינג עם המפתח">' + ICONS.ring + '</span>' : '') + (x.stage === p.identity ? '<span class="ico" title="בזירה" style="color:#ff4436">' + ICONS.air + '</span>' : '');
+    const tags = (q.hand ? '<span class="ico" title="יד למעלה">' + ICONS.hand + '</span>' : '') + (inRing ? '<span class="ico" title="ברינג עם המפתח">' + ICONS.ring + '</span>' : '') + (x.stage === p.identity ? '<span class="ico stg" title="בזירה">' + ICONS.air + '</span>' : '');
     return '<div class="corner' + (mine ? ' me' : '') + '"><span class="n">' + (i + 1) + '</span><span class="w">' + (mine ? 'אתה' : String(p.name || '').replace(/[<>&]/g, '')) + '</span><span class="s">' + tags + '</span></div>';
   }).join('');
 }
