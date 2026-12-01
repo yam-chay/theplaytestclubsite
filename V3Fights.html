@@ -752,9 +752,8 @@ if (!window._fbLoop) { window._fbLoop = true;
   let idleUntil = 0, hover = false, drag = null, vel = -0.6; const BASE = -0.6;
   const rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const idle = (ms) => { idleUntil = performance.now() + ms; };
-  document.addEventListener('pointerover', (e) => { hover = !!(e.target.closest && e.target.closest('.fbelt')); });
-  // גלילה אנכית של הדף לא עוצרת את הרצועה. רק גלילה הצידה (משטח מגע, שיפט+גלגלת) או החלקה הצידה באצבע
-  document.addEventListener('wheel', (e) => { if (e.target.closest && e.target.closest('.fbelt') && (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY))) idle(2500); }, { passive: true });
+  // עצירה רק בגרירה. חריג אחד: עכבר שזז באמת מעל כפתור או קישור בכרטיס, כדי שאפשר יהיה ללחוץ. תזוזה מדומה של הדפדפן בזמן גלילה (בלי movement) לא נחשבת
+  document.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || (!e.movementX && !e.movementY)) return; hover = !!(e.target.closest && e.target.closest('.fbelt a, .fbelt button')); });
   let t0 = null;
   document.addEventListener('touchstart', (e) => { t0 = (e.target.closest && e.target.closest('.fbelt')) ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
   document.addEventListener('touchmove', (e) => { if (!t0) return; const dx = e.touches[0].clientX - t0.x, dy = e.touches[0].clientY - t0.y; if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) idle(3000); else if (Math.abs(dy) > 8) t0 = null; }, { passive: true });
@@ -763,7 +762,7 @@ if (!window._fbLoop) { window._fbLoop = true;
   document.addEventListener('pointerdown', (e) => { const w = e.target.closest && e.target.closest('.fbelt'); if (!w || e.pointerType === 'touch' && !e.target.closest('.fb-band')) return;
     drag = { w, x: e.clientX, lx: e.clientX, moved: false }; e.preventDefault && e.pointerType === 'mouse' && e.preventDefault(); idle(3000); });
   document.addEventListener('pointermove', (e) => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 5) { drag.moved = true; drag.w.classList.add('drag'); }
-    const ddx = e.clientX - drag.lx; if (drag.moved) { drag.w.querySelector('.fb-scroll').scrollLeft -= ddx; const now = performance.now(), dt = Math.max(1, now - (drag.t || now - 16)); drag.v = 0.6 * (drag.v || 0) + 0.4 * (-ddx * 16 / dt); drag.t = now; } drag.lx = e.clientX; });
+    const ddx = e.clientX - drag.lx; if (drag.moved) { document.querySelector('.fbelt .fb-scroll').scrollLeft -= ddx; const now = performance.now(), dt = Math.max(1, now - (drag.t || now - 16)); drag.v = 0.6 * (drag.v || 0) + 0.4 * (-ddx * 16 / dt); drag.t = now; } drag.lx = e.clientX; });
   document.addEventListener('pointerup', () => { if (!drag) return; const d = drag; drag = null; d.w.classList.remove('drag'); if (d.moved) { vel = Math.max(-60, Math.min(60, d.v || 0)); if (performance.now() - (d.t || 0) > 120) vel = BASE; idleUntil = 0; }
     if (d.moved) { const stop = (ev) => { ev.preventDefault(); ev.stopPropagation(); }; document.addEventListener('click', stop, { capture: true, once: true }); setTimeout(() => document.removeEventListener('click', stop, true), 50); } });
   const tick = () => { const w = document.querySelector('.fbelt');
@@ -772,15 +771,17 @@ if (!window._fbLoop) { window._fbLoop = true;
         const W = halves[0].offsetWidth + 0, k = halves.length, H = th[0].offsetWidth || 1;
         const coast = !drag && Math.abs(vel - BASE) > .05;
         const run = !rm && !drag && performance.now() > idleUntil && (coast || !hover);
-        if (!sc.dataset.init && W) { sc.dataset.init = '1'; const td = halves[1].querySelector('[data-today]');
+        // המצב נשמר מחוץ לאלמנט: העמוד מצייר את עצמו מחדש בזמן גלילה (פס הגלילה של פקמן), והרצועה נבנית מחדש
+        const G = window._fbState || (window._fbState = { pos: null, d: 0, el: null });
+        if (G.pos === null && W) { const td = halves[1].querySelector('[data-today]');
           let x = 2 * W - sc.clientWidth; if (td) { const r = td.getBoundingClientRect(), sr = sc.getBoundingClientRect(); x = sc.scrollLeft + (r.right - sr.right) + Math.min(sc.clientWidth * .3, 360); }
-          sc.scrollLeft = Math.max(W, x); sc._pos = sc.scrollLeft; w._d = 0; }
-        if (sc._pos === undefined) sc._pos = sc.scrollLeft;
-        if (Math.abs(sc.scrollLeft - sc._pos) > 1.5) { w._d = (w._d || 0) + (sc.scrollLeft - sc._pos); sc._pos = sc.scrollLeft; }
-        if (run) { const v = rm ? 0 : vel; sc._pos += v; w._d = (w._d || 0) + v; vel = BASE + (vel - BASE) * 0.95; }
-        if (W && (k - 2) * W > sc.clientWidth) { if (sc._pos < W) sc._pos += W; else if (sc._pos > (k - 1) * W - sc.clientWidth) sc._pos -= W; }
-        if (Math.abs(sc.scrollLeft - sc._pos) > .3) sc.scrollLeft = sc._pos;
-        const t = ((-(w._d || 0)) % H + H) % H;
+          G.pos = Math.max(W, x); }
+        if (G.el !== sc) { G.el = sc; sc.scrollLeft = G.pos; }
+        else if (Math.abs(sc.scrollLeft - G.pos) > 1.5) { G.d += sc.scrollLeft - G.pos; G.pos = sc.scrollLeft; }
+        if (run) { const v = rm ? 0 : vel; G.pos += v; G.d += v; vel = BASE + (vel - BASE) * 0.95; }
+        if (W && (k - 2) * W > sc.clientWidth) { if (G.pos < W) G.pos += W; else if (G.pos > (k - 1) * W - sc.clientWidth) G.pos -= W; }
+        if (Math.abs(sc.scrollLeft - G.pos) > .3) sc.scrollLeft = G.pos;
+        const t = ((-G.d) % H + H) % H;
         tx.style.transform = 'translateX(' + (-H + t) + 'px)';
       } }
     requestAnimationFrame(tick); };

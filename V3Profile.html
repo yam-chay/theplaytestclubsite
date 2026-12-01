@@ -420,7 +420,7 @@ pageVals() {
 if (!this._ptcOn) { this._ptcOn = true; window.addEventListener('ptc-store', () => this.setState({ st: Date.now() })); }
 const P = window.PTC; if (!P) return { myForms: [], noForms: true, noFormsText: '' };
 const list = P.formsFor().map((f) => ({
-  date: f.date, kind: f.type === 'open' ? 'שבוע פתוח' : 'קרב', event: f.event, sub: (f.game ? f.game + ' · ' : '') + f.label, url: f.url, closes: f.closes,
+  date: f.date, kind: f.type === 'open' ? 'שבוע פתוח' : (f.when === 'before' ? 'לפני הקרב' : 'קרב'), event: f.event, sub: (f.game ? f.game + ' · ' : '') + f.label, url: f.url, closes: f.closes,
   showClock: !f.sent && !f.closed && !!f.closes, open: !f.sent && !f.closed, sent: f.sent, closed: f.closed && !f.sent,
   cls: f.sent || f.closed ? 'tix-done' : 'tix-hot',
   mark: () => P.markSent(f.id, null, true), unmark: () => P.markSent(f.id, null, false) }));

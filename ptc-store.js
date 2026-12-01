@@ -72,9 +72,9 @@
       if (!myId) return [];
       var now = nowIso();
       var today = now.slice(0, 10);
-      return club.forms.filter(function (f) { var e = ev(f.e); return audience(f).indexOf(myId) >= 0 && (club.demo || !e || e.date <= today); }).map(function (f) {
+      return club.forms.filter(function (f) { var e = ev(f.e); if (audience(f).indexOf(myId) < 0) return false; if (club.demo || !e) return true; return f.when === 'before' ? e.date >= today : e.date <= today; }).map(function (f) {
         var e = ev(f.e) || {}; var s = sent[f.id]; var closed = !!(f.closes && f.closes < now);
-        return { id: f.id, url: f.url, label: f.label, event: e.name, game: (e.games || []).join(', '), type: e.open ? 'open' : 'fight',
+        return { id: f.id, when: f.when || 'after', url: f.url, label: f.label, event: e.name, game: (e.games || []).join(', '), type: e.open ? 'open' : 'fight',
           date: e.open && !closed ? 'עכשיו' : short(e.date), closes: f.closes ? DAY[new Date(f.closes).getDay()] + ' ' + short(f.closes) + ' · ' + f.closes.slice(11, 16) : '',
           sent: !!s, closed: closed, sortKey: (s ? '1' : '0') + (f.closes || '9999') };
       }).sort(function (a, b) { return a.sortKey < b.sortKey ? -1 : 1; });
