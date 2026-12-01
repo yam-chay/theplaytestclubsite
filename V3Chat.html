@@ -101,6 +101,8 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 .dtab:hover,.dtab:focus-visible{color:#efe6d4;outline:none}
 .drow{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:12px 4px;border-bottom:1px dashed rgba(239,230,212,.22)}
 .drow b{font-size:var(--fs-md)}
+.drow:hover{background:rgba(239,230,212,.035)}
+.drow:focus-visible{outline:2px solid #8fd3c4;outline-offset:-2px}
 .dbtn{padding:6px 12px;background:none;border:2px solid rgba(239,230,212,.35);color:#efe6d4;font:700 14px 'Frank Ruhl Libre',serif;cursor:pointer;transition:background .12s,color .12s,border-color .12s}
 .dbtn:hover,.dbtn:focus-visible{background:#efe6d4;color:#171c21;border-color:#efe6d4;outline:none}
 .dbtn.danger{border-color:#e8553e;color:#e8553e}
@@ -287,11 +289,10 @@ b.who:hover,b.who:focus-visible{box-shadow:none;text-decoration:underline;text-u
               <select id="newtype" class="fld" style="flex: 0 1 150px; padding: 10px 12px"><option value="open">פתוח</option><option value="fight">קרב</option><option value="ann">הכרזות (קריאה בלבד)</option></select>
               <button type="submit" class="t-btn dirt" style="padding: 0 18px; background: #8fd3c4; color: #171c21; border: 0; font-size: var(--fs-lg)">פתיחת ערוץ</button>
             </form>
-            <sc-for list="{{ dashCh }}" as="d" hint-placeholder-count="4"><div class="drow">
+            <sc-for list="{{ dashCh }}" as="d" hint-placeholder-count="4"><div class="drow" tabindex="0" onContextMenu="{{ d.menu }}" title="לחצן ימני לעוד אפשרויות">
               <div style="min-width: 0"><b>{{ d.icon }}# {{ d.name }}</b><div class="mut" style="font-size: var(--fs-xs)">{{ d.desc }}</div></div>
               <div style="display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end">
-                <sc-if value="{{ d.canAccess }}"><button type="button" class="dbtn" onClick="{{ d.access }}">מי בפנים</button></sc-if>
-                <sc-if value="{{ d.canLock }}"><button type="button" class="dbtn" onClick="{{ d.lock }}">{{ d.lockLabel }}</button></sc-if>
+                                <sc-if value="{{ d.canLock }}"><button type="button" class="dbtn" onClick="{{ d.lock }}">{{ d.lockLabel }}</button></sc-if>
                 <button type="button" class="dbtn" onClick="{{ d.archive }}">{{ d.archLabel }}</button>
                 <button type="button" class="dbtn danger" onClick="{{ d.del }}">מחיקה</button>
               </div>
@@ -309,7 +310,7 @@ b.who:hover,b.who:focus-visible{box-shadow:none;text-decoration:underline;text-u
             </div>
             <div class="mut" style="font-size: var(--fs-xs); margin-bottom: 4px">{{ uCount }}</div>
             <sc-if value="{{ uNone }}"><div class="mut" style="padding: 16px 4px">אף חבר לא מתאים לחיפוש.</div></sc-if>
-            <sc-for list="{{ dashUsers }}" as="u" hint-placeholder-count="5"><div class="drow">
+            <sc-for list="{{ dashUsers }}" as="u" hint-placeholder-count="5"><div class="drow" tabindex="0" onContextMenu="{{ u.menu }}" title="לחצן ימני לעוד אפשרויות">
               <div style="min-width: 0"><b>{{ u.n }}</b> <span class="acc" style="font-size: var(--fs-xs); font-weight: 700">{{ u.role }}</span><div class="mut" style="font-size: var(--fs-xs)">{{ u.desc }}</div></div>
               <div style="display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end">
                 <sc-if value="{{ u.act }}">
@@ -324,7 +325,7 @@ b.who:hover,b.who:focus-visible{box-shadow:none;text-decoration:underline;text-u
 
           <sc-if value="{{ tabRep }}">
             <sc-if value="{{ noReports }}"><div class="mut" style="padding: 20px 4px">אין דיווחים פתוחים.</div></sc-if>
-            <sc-for list="{{ dashRep }}" as="r" hint-placeholder-count="2"><div class="drow">
+            <sc-for list="{{ dashRep }}" as="r" hint-placeholder-count="2"><div class="drow" tabindex="0" onContextMenu="{{ r.menu }}" title="לחצן ימני לעוד אפשרויות">
               <div style="min-width: 0"><b>{{ r.n }}</b> <span class="mut" style="font-size: var(--fs-xs)">ב־#{{ r.ch }} · {{ r.count }}{{ r.hidden }}</span><div style="font-size: var(--fs-base); margin-top: 4px; overflow-wrap: anywhere">"{{ r.text }}"</div>
                 <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px"><sc-for list="{{ r.who }}" as="x" hint-placeholder-count="2"><span class="repchip"><b>{{ x.n }}</b> · {{ x.why }} <span class="mut">{{ x.t }}</span></span></sc-for></div></div>
               <div style="display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end">
@@ -569,7 +570,7 @@ v.tabCh = tab === 'ch'; v.tabUsers = tab === 'users'; v.tabRep = tab === 'rep'; 
 const TY = { open: 'פתוח', fight: 'קרב', ann: 'הכרזות' };
 v.dashCh = st.chs.map((ch) => ({ name: ch.name, icon: ch.archived ? '🗄 ' : ch.locked ? '🔒 ' : '',
   desc: TY[ch.type] + ' · ' + ch.msgs.filter((m) => m.k === 'm').length + ' הודעות' + (ch.archived ? ' · בארכיון' : ch.locked ? ' · נעול' : '') + (ch.kicked.length ? ' · ' + ch.kicked.length + ' הוצאו' : '') + (ch.locked && (ch.allowed || []).length ? ' · גישה: ' + ch.allowed.join(', ') : ''),
-  canAccess: ch.locked && !ch.archived, access: (e) => chanAccessMenu(ch, e),
+  menu: chanMenu(ch),
   canLock: ch.type !== 'ann' && !ch.archived, lockLabel: ch.locked ? 'פתיחה' : 'נעילה', lock: () => A.lock(ch),
   archLabel: ch.archived ? 'החזרה' : 'לארכיון', archive: () => A.archive(ch), del: () => A.delCh(ch) }));
 v.addChannel = (e) => { if (e && e.preventDefault) e.preventDefault(); const i = document.getElementById('newch'), ty = document.getElementById('newtype');
@@ -589,12 +590,12 @@ v.uSearch = (e) => { const val = e.target.value; this._uqf = true; this.setState
 v.uSort = (e) => this.setState({ us: e.target.value });
 v.uCount = q ? shown.length + ' מתוך ' + allU.length + ' חברים' : allU.length + ' חברים';
 v.uNone = shown.length === 0;
-v.dashUsers = shown.map((n) => { const u = U(n), self = n === meN;
-  return { n: n + (self ? ' (אתה)' : ''), role: label(n), desc: [u.banned ? 'נפסל' : everyone.indexOf(n) >= 0 ? 'בפנים עכשיו' : 'לא מחובר', u.warns ? u.warns + ' אזהרות' : '', u.muted && !u.banned ? 'מושתק' : ''].filter(Boolean).join(' · '),
+v.dashUsers = shown.map((n) => { const um = userMenu(n); const u = U(n), self = n === meN;
+  return { menu: um, n: n + (self ? ' (אתה)' : ''), role: label(n), desc: [u.banned ? 'נפסל' : everyone.indexOf(n) >= 0 ? 'בפנים עכשיו' : 'לא מחובר', u.warns ? u.warns + ' אזהרות' : '', u.muted && !u.banned ? 'מושתק' : ''].filter(Boolean).join(' · '),
     act: !self && role(n) !== 'judge' && !u.banned && imMod, canBan: !self && role(n) !== 'judge' && imJudge,
     warn: () => A.warn(n), mute: () => A.mute(n), muteLabel: u.muted ? 'ביטול השתקה' : 'השתקה', assist: () => A.assist(n), assistLabel: u.role === 'assist' ? 'הורדה מעוזר' : 'עוזר שופט',
     ban: () => u.banned ? A.unban(n) : A.ban(n), banLabel: u.banned ? 'ביטול פסילה' : 'פסילה' }; });
-v.dashRep = reps.map((r) => ({ who: r.m.reporters.map((x) => ({ n: x.n, why: whyL(x.why), t: x.t })), n: r.m.n, ch: r.ch.name, count: r.m.reporters.length === 1 ? 'דיווח אחד' : r.m.reporters.length + ' דיווחים', hidden: r.m.reporters.length >= 3 ? ' · מוסתר' : '', text: r.m.text,
+v.dashRep = reps.map((r) => ({ menu: msgMenu(r.m, r.ch), who: r.m.reporters.map((x) => ({ n: x.n, why: whyL(x.why), t: x.t })), n: r.m.n, ch: r.ch.name, count: r.m.reporters.length === 1 ? 'דיווח אחד' : r.m.reporters.length + ' דיווחים', hidden: r.m.reporters.length >= 3 ? ' · מוסתר' : '', text: r.m.text,
   go: () => { open(r.ch.id); }, dismiss: () => { r.m.dismissed = true; logIt(meN + ' סגר דיווח על ' + r.m.n + ': לא הפרה', r.m.text); commit(); }, del: () => { A.del(r.m, r.ch); } }));
 v.noReports = reps.length === 0;
 v.dashLog = st.log; v.noLog = st.log.length === 0;
