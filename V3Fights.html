@@ -46,11 +46,6 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 .fb-cards{display:flex;direction:rtl;gap:18px;padding-inline:9px}
 .fb-cards > sc-if{display:contents}
 .fb-cards article{flex:none;width:min(300px,78vw);box-sizing:border-box}
-.noloop .fb-scroll{padding-inline:var(--gutter,20px);cursor:auto}
-.noloop .fb-track{width:auto}
-.noloop .fb-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));width:100%;padding:0}
-.noloop .fb-cards[aria-hidden]{display:none}
-.noloop .fb-cards article{width:auto}
 @media (prefers-reduced-motion:reduce){.fb-text{transition:none}}
 </style>
 <link rel="stylesheet" href="ptc-layout.css">
@@ -174,6 +169,120 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
       </article></sc-if>
     
           </div>
+          <div class="fb-cards" aria-hidden="true">
+      <sc-if value="{{ showPres }}" hint-placeholder-val="{{ false }}"><article style="border: 2px dashed rgba(239,230,216,.25); padding: 24px; color: rgba(239,230,216,.75)"><div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs)">טאג טים · בקרוב · 🔒</div><div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">מולטיפלייר וקו־אופ</div><div style="margin-top: 10px">קרב חי שנרשמים אליו בזוגות או בקבוצות. נפתח בדרגת קונטנדר. עוד 88 נקודות.</div></article></sc-if>
+      <sc-if value="{{ showPis }}" hint-placeholder-val="{{ true }}"><article class="v-rise v-card" style="animation-delay: .15s; background: #1a2019; border: 2px solid rgba(239,230,216,.18); padding: 24px">
+        <div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: #8fb8a0">פיספול מוד · 19.12</div>
+        <div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">פיספול מוד #1</div>
+        <div style="margin-top: 14px; display: inline-block; padding: 8px 12px; border: 2px dashed #d7ff3a; color: #d7ff3a; font-family: 'Frank Ruhl Libre', serif; font-weight: 700; transform: rotate(-2deg)">ביקשת · ממתין</div>
+      </article></sc-if>
+      <sc-if value="{{ showOpen }}" hint-placeholder-val="{{ true }}"><article class="v-rise v-card" style="animation-delay: .25s; background: #1a2019; border: 2px solid rgba(239,230,216,.18); padding: 24px">
+        <div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: rgba(239,230,216,.6)">שבוע פתוח · פתוח</div>
+        <div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">Ashfall</div>
+        <a href="V3Arena.html" tabindex="-1" style="margin-top: 14px; display: inline-flex; align-items: center; padding: 0 16px; min-height: var(--tap); border: 2px solid #efe6d8; color: #efe6d8; font-family: 'Frank Ruhl Libre', serif; font-weight: 700">לשחק עכשיו</a>
+      </article></sc-if>
+      <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="v-rise" style="animation-delay: .35s; border: 2px dashed rgba(239,230,216,.2); padding: 24px; color: rgba(239,230,216,.6)">
+        <div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs)">היה · 5.12</div>
+        <div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">ג'אב וורס #2</div>
+        <div style="margin-top: 10px">ההכרזה ביום א' ב-20:00</div>
+      </article></sc-if>
+    
+          </div>
+          <div class="fb-cards" aria-hidden="true">
+      <sc-if value="{{ showPres }}" hint-placeholder-val="{{ false }}"><article style="border: 2px dashed rgba(239,230,216,.25); padding: 24px; color: rgba(239,230,216,.75)"><div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs)">טאג טים · בקרוב · 🔒</div><div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">מולטיפלייר וקו־אופ</div><div style="margin-top: 10px">קרב חי שנרשמים אליו בזוגות או בקבוצות. נפתח בדרגת קונטנדר. עוד 88 נקודות.</div></article></sc-if>
+      <sc-if value="{{ showPis }}" hint-placeholder-val="{{ true }}"><article class="v-rise v-card" style="animation-delay: .15s; background: #1a2019; border: 2px solid rgba(239,230,216,.18); padding: 24px">
+        <div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: #8fb8a0">פיספול מוד · 19.12</div>
+        <div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">פיספול מוד #1</div>
+        <div style="margin-top: 14px; display: inline-block; padding: 8px 12px; border: 2px dashed #d7ff3a; color: #d7ff3a; font-family: 'Frank Ruhl Libre', serif; font-weight: 700; transform: rotate(-2deg)">ביקשת · ממתין</div>
+      </article></sc-if>
+      <sc-if value="{{ showOpen }}" hint-placeholder-val="{{ true }}"><article class="v-rise v-card" style="animation-delay: .25s; background: #1a2019; border: 2px solid rgba(239,230,216,.18); padding: 24px">
+        <div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: rgba(239,230,216,.6)">שבוע פתוח · פתוח</div>
+        <div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">Ashfall</div>
+        <a href="V3Arena.html" tabindex="-1" style="margin-top: 14px; display: inline-flex; align-items: center; padding: 0 16px; min-height: var(--tap); border: 2px solid #efe6d8; color: #efe6d8; font-family: 'Frank Ruhl Libre', serif; font-weight: 700">לשחק עכשיו</a>
+      </article></sc-if>
+      <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="v-rise" style="animation-delay: .35s; border: 2px dashed rgba(239,230,216,.2); padding: 24px; color: rgba(239,230,216,.6)">
+        <div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs)">היה · 5.12</div>
+        <div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">ג'אב וורס #2</div>
+        <div style="margin-top: 10px">ההכרזה ביום א' ב-20:00</div>
+      </article></sc-if>
+    
+          </div>
+          <div class="fb-cards" aria-hidden="true">
+      <sc-if value="{{ showPres }}" hint-placeholder-val="{{ false }}"><article style="border: 2px dashed rgba(239,230,216,.25); padding: 24px; color: rgba(239,230,216,.75)"><div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs)">טאג טים · בקרוב · 🔒</div><div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">מולטיפלייר וקו־אופ</div><div style="margin-top: 10px">קרב חי שנרשמים אליו בזוגות או בקבוצות. נפתח בדרגת קונטנדר. עוד 88 נקודות.</div></article></sc-if>
+      <sc-if value="{{ showPis }}" hint-placeholder-val="{{ true }}"><article class="v-rise v-card" style="animation-delay: .15s; background: #1a2019; border: 2px solid rgba(239,230,216,.18); padding: 24px">
+        <div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: #8fb8a0">פיספול מוד · 19.12</div>
+        <div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">פיספול מוד #1</div>
+        <div style="margin-top: 14px; display: inline-block; padding: 8px 12px; border: 2px dashed #d7ff3a; color: #d7ff3a; font-family: 'Frank Ruhl Libre', serif; font-weight: 700; transform: rotate(-2deg)">ביקשת · ממתין</div>
+      </article></sc-if>
+      <sc-if value="{{ showOpen }}" hint-placeholder-val="{{ true }}"><article class="v-rise v-card" style="animation-delay: .25s; background: #1a2019; border: 2px solid rgba(239,230,216,.18); padding: 24px">
+        <div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: rgba(239,230,216,.6)">שבוע פתוח · פתוח</div>
+        <div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">Ashfall</div>
+        <a href="V3Arena.html" tabindex="-1" style="margin-top: 14px; display: inline-flex; align-items: center; padding: 0 16px; min-height: var(--tap); border: 2px solid #efe6d8; color: #efe6d8; font-family: 'Frank Ruhl Libre', serif; font-weight: 700">לשחק עכשיו</a>
+      </article></sc-if>
+      <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="v-rise" style="animation-delay: .35s; border: 2px dashed rgba(239,230,216,.2); padding: 24px; color: rgba(239,230,216,.6)">
+        <div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs)">היה · 5.12</div>
+        <div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">ג'אב וורס #2</div>
+        <div style="margin-top: 10px">ההכרזה ביום א' ב-20:00</div>
+      </article></sc-if>
+    
+          </div>
+          <div class="fb-cards" aria-hidden="true">
+      <sc-if value="{{ showPres }}" hint-placeholder-val="{{ false }}"><article style="border: 2px dashed rgba(239,230,216,.25); padding: 24px; color: rgba(239,230,216,.75)"><div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs)">טאג טים · בקרוב · 🔒</div><div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">מולטיפלייר וקו־אופ</div><div style="margin-top: 10px">קרב חי שנרשמים אליו בזוגות או בקבוצות. נפתח בדרגת קונטנדר. עוד 88 נקודות.</div></article></sc-if>
+      <sc-if value="{{ showPis }}" hint-placeholder-val="{{ true }}"><article class="v-rise v-card" style="animation-delay: .15s; background: #1a2019; border: 2px solid rgba(239,230,216,.18); padding: 24px">
+        <div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: #8fb8a0">פיספול מוד · 19.12</div>
+        <div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">פיספול מוד #1</div>
+        <div style="margin-top: 14px; display: inline-block; padding: 8px 12px; border: 2px dashed #d7ff3a; color: #d7ff3a; font-family: 'Frank Ruhl Libre', serif; font-weight: 700; transform: rotate(-2deg)">ביקשת · ממתין</div>
+      </article></sc-if>
+      <sc-if value="{{ showOpen }}" hint-placeholder-val="{{ true }}"><article class="v-rise v-card" style="animation-delay: .25s; background: #1a2019; border: 2px solid rgba(239,230,216,.18); padding: 24px">
+        <div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: rgba(239,230,216,.6)">שבוע פתוח · פתוח</div>
+        <div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">Ashfall</div>
+        <a href="V3Arena.html" tabindex="-1" style="margin-top: 14px; display: inline-flex; align-items: center; padding: 0 16px; min-height: var(--tap); border: 2px solid #efe6d8; color: #efe6d8; font-family: 'Frank Ruhl Libre', serif; font-weight: 700">לשחק עכשיו</a>
+      </article></sc-if>
+      <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="v-rise" style="animation-delay: .35s; border: 2px dashed rgba(239,230,216,.2); padding: 24px; color: rgba(239,230,216,.6)">
+        <div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs)">היה · 5.12</div>
+        <div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">ג'אב וורס #2</div>
+        <div style="margin-top: 10px">ההכרזה ביום א' ב-20:00</div>
+      </article></sc-if>
+    
+          </div>
+          <div class="fb-cards" aria-hidden="true">
+      <sc-if value="{{ showPres }}" hint-placeholder-val="{{ false }}"><article style="border: 2px dashed rgba(239,230,216,.25); padding: 24px; color: rgba(239,230,216,.75)"><div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs)">טאג טים · בקרוב · 🔒</div><div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">מולטיפלייר וקו־אופ</div><div style="margin-top: 10px">קרב חי שנרשמים אליו בזוגות או בקבוצות. נפתח בדרגת קונטנדר. עוד 88 נקודות.</div></article></sc-if>
+      <sc-if value="{{ showPis }}" hint-placeholder-val="{{ true }}"><article class="v-rise v-card" style="animation-delay: .15s; background: #1a2019; border: 2px solid rgba(239,230,216,.18); padding: 24px">
+        <div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: #8fb8a0">פיספול מוד · 19.12</div>
+        <div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">פיספול מוד #1</div>
+        <div style="margin-top: 14px; display: inline-block; padding: 8px 12px; border: 2px dashed #d7ff3a; color: #d7ff3a; font-family: 'Frank Ruhl Libre', serif; font-weight: 700; transform: rotate(-2deg)">ביקשת · ממתין</div>
+      </article></sc-if>
+      <sc-if value="{{ showOpen }}" hint-placeholder-val="{{ true }}"><article class="v-rise v-card" style="animation-delay: .25s; background: #1a2019; border: 2px solid rgba(239,230,216,.18); padding: 24px">
+        <div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: rgba(239,230,216,.6)">שבוע פתוח · פתוח</div>
+        <div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">Ashfall</div>
+        <a href="V3Arena.html" tabindex="-1" style="margin-top: 14px; display: inline-flex; align-items: center; padding: 0 16px; min-height: var(--tap); border: 2px solid #efe6d8; color: #efe6d8; font-family: 'Frank Ruhl Libre', serif; font-weight: 700">לשחק עכשיו</a>
+      </article></sc-if>
+      <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="v-rise" style="animation-delay: .35s; border: 2px dashed rgba(239,230,216,.2); padding: 24px; color: rgba(239,230,216,.6)">
+        <div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs)">היה · 5.12</div>
+        <div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">ג'אב וורס #2</div>
+        <div style="margin-top: 10px">ההכרזה ביום א' ב-20:00</div>
+      </article></sc-if>
+    
+          </div>
+          <div class="fb-cards" aria-hidden="true">
+      <sc-if value="{{ showPres }}" hint-placeholder-val="{{ false }}"><article style="border: 2px dashed rgba(239,230,216,.25); padding: 24px; color: rgba(239,230,216,.75)"><div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs)">טאג טים · בקרוב · 🔒</div><div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">מולטיפלייר וקו־אופ</div><div style="margin-top: 10px">קרב חי שנרשמים אליו בזוגות או בקבוצות. נפתח בדרגת קונטנדר. עוד 88 נקודות.</div></article></sc-if>
+      <sc-if value="{{ showPis }}" hint-placeholder-val="{{ true }}"><article class="v-rise v-card" style="animation-delay: .15s; background: #1a2019; border: 2px solid rgba(239,230,216,.18); padding: 24px">
+        <div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: #8fb8a0">פיספול מוד · 19.12</div>
+        <div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">פיספול מוד #1</div>
+        <div style="margin-top: 14px; display: inline-block; padding: 8px 12px; border: 2px dashed #d7ff3a; color: #d7ff3a; font-family: 'Frank Ruhl Libre', serif; font-weight: 700; transform: rotate(-2deg)">ביקשת · ממתין</div>
+      </article></sc-if>
+      <sc-if value="{{ showOpen }}" hint-placeholder-val="{{ true }}"><article class="v-rise v-card" style="animation-delay: .25s; background: #1a2019; border: 2px solid rgba(239,230,216,.18); padding: 24px">
+        <div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: rgba(239,230,216,.6)">שבוע פתוח · פתוח</div>
+        <div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">Ashfall</div>
+        <a href="V3Arena.html" tabindex="-1" style="margin-top: 14px; display: inline-flex; align-items: center; padding: 0 16px; min-height: var(--tap); border: 2px solid #efe6d8; color: #efe6d8; font-family: 'Frank Ruhl Libre', serif; font-weight: 700">לשחק עכשיו</a>
+      </article></sc-if>
+      <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="v-rise" style="animation-delay: .35s; border: 2px dashed rgba(239,230,216,.2); padding: 24px; color: rgba(239,230,216,.6)">
+        <div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs)">היה · 5.12</div>
+        <div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">ג'אב וורס #2</div>
+        <div style="margin-top: 10px">ההכרזה ביום א' ב-20:00</div>
+      </article></sc-if>
+    
+          </div>
         </div>
       </div>
     </section>
@@ -258,33 +367,25 @@ if (!window._fbLoop) { window._fbLoop = true;
   document.addEventListener('wheel', (e) => { if (e.target.closest && e.target.closest('.fbelt')) idle(2500); }, { passive: true });
   document.addEventListener('touchstart', (e) => { if (e.target.closest && e.target.closest('.fbelt')) idle(3500); }, { passive: true });
   document.addEventListener('pointerdown', (e) => { const w = e.target.closest && e.target.closest('.fbelt'); if (!w || e.pointerType === 'touch' && !e.target.closest('.fb-band')) return;
-    drag = { w, x: e.clientX, sl: w.querySelector('.fb-scroll').scrollLeft, moved: false }; idle(3000); });
+    drag = { w, x: e.clientX, lx: e.clientX, moved: false }; e.preventDefault && e.pointerType === 'mouse' && e.preventDefault(); idle(3000); });
   document.addEventListener('pointermove', (e) => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 5) { drag.moved = true; drag.w.classList.add('drag'); }
-    if (drag.moved) drag.w.querySelector('.fb-scroll').scrollLeft = drag.sl - dx; idle(3000); });
+    if (drag.moved) drag.w.querySelector('.fb-scroll').scrollLeft -= (e.clientX - drag.lx); drag.lx = e.clientX; idle(3000); });
   document.addEventListener('pointerup', () => { if (!drag) return; const d = drag; drag = null; d.w.classList.remove('drag');
     if (d.moved) { const stop = (ev) => { ev.preventDefault(); ev.stopPropagation(); }; document.addEventListener('click', stop, { capture: true, once: true }); setTimeout(() => document.removeEventListener('click', stop, true), 50); } });
   const tick = () => { const w = document.querySelector('.fbelt');
     if (w) { const sc = w.querySelector('.fb-scroll'), halves = w.querySelectorAll('.fb-cards'), th = w.querySelectorAll('.fb-half'), tx = w.querySelector('.fb-text');
-      if (halves.length === 2) {
-        const n = halves[0].querySelectorAll('article').length, cw = Math.min(300, innerWidth * .78);
-        const loop = n * cw + (n - 1) * 18 + 18 > sc.clientWidth + 4;
-        if (w.classList.contains('noloop') === loop) { w.classList.toggle('noloop', !loop); sc.dataset.init = ''; sc._pos = undefined; }
+      if (halves.length > 2) {
+        const W = halves[0].offsetWidth + 0, k = halves.length, H = th[0].offsetWidth || 1;
         const run = !rm && !hover && !drag && performance.now() > idleUntil;
-        if (!loop) {
-          th.forEach((h) => { if (h.style.width) h.style.width = ''; });
-          const H = th[0].offsetWidth || 1; if (run) w._t = ((w._t || 0) + 0.6) % H;
-          tx.style.transform = 'translateX(' + (-H + (w._t || 0)) + 'px)';
-        } else {
-          const W = halves[0].offsetWidth;
-          th.forEach((h) => { if (h.style.width) h.style.width = ''; });
-          if (!sc.dataset.init && W) { sc.dataset.init = '1'; sc.scrollLeft = Math.max(0, 2 * W - sc.clientWidth); sc._pos = sc.scrollLeft; }
-          if (sc._pos === undefined || Math.abs(sc.scrollLeft - sc._pos) > 1.5) sc._pos = sc.scrollLeft;
-          if (run) sc._pos -= 0.6;
-          if (sc._pos < 2) sc._pos += W; else if (sc._pos > 2 * W - sc.clientWidth - 1) sc._pos -= W;
-          if (Math.abs(sc.scrollLeft - sc._pos) > .3) sc.scrollLeft = sc._pos;
-          const H = th[0].offsetWidth || 1, t = ((-sc._pos * H / W) % H + H) % H;
-          tx.style.transform = 'translateX(' + (-H + t) + 'px)';
-        } } }
+        if (!sc.dataset.init && W) { sc.dataset.init = '1'; sc.scrollLeft = Math.max(W, 2 * W - sc.clientWidth); sc._pos = sc.scrollLeft; w._d = 0; }
+        if (sc._pos === undefined) sc._pos = sc.scrollLeft;
+        if (Math.abs(sc.scrollLeft - sc._pos) > 1.5) { w._d = (w._d || 0) + (sc.scrollLeft - sc._pos); sc._pos = sc.scrollLeft; }
+        if (run) { sc._pos -= 0.6; w._d = (w._d || 0) - 0.6; }
+        if (W && (k - 2) * W > sc.clientWidth) { if (sc._pos < W) sc._pos += W; else if (sc._pos > (k - 1) * W - sc.clientWidth) sc._pos -= W; }
+        if (Math.abs(sc.scrollLeft - sc._pos) > .3) sc.scrollLeft = sc._pos;
+        const t = ((-(w._d || 0)) % H + H) % H;
+        tx.style.transform = 'translateX(' + (-H + t) + 'px)';
+      } }
     requestAnimationFrame(tick); };
   requestAnimationFrame(tick); }
 const r = !!(this.state && this.state.requested);
