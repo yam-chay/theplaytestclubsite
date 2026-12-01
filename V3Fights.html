@@ -66,6 +66,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 .fc-final.v-card:hover{border-color:#d9a93f}
 .fc-today.v-card:hover{border-color:#d7ff3a}
 .fold{display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s cubic-bezier(.3,1.1,.4,1)}
+.ftype{position:absolute;top:22px;left:26px;z-index:2;padding:8px 18px;background:#ff4f8b;color:#0d100c;font-family:'Rubik Dirt';font-weight:400;font-size:var(--fs-3xl);line-height:1;transform:rotate(-3deg);box-shadow:4px 4px 0 rgba(0,0,0,.45)}.ftype-sm{top:-16px;left:22px;font-size:var(--fs-xl);padding:5px 14px}@media (max-width:39.99rem){.ftype{position:static;align-self:flex-start;margin-bottom:-6px;font-size:var(--fs-2xl)}.ftype-sm{position:absolute;top:-16px;left:14px;font-size:var(--fs-lg)}}
 .ev-flash{animation:evFlash 1.4s ease}@keyframes evFlash{0%,60%{box-shadow:0 0 0 4px #d7ff3a}100%{box-shadow:none}}
 .ty.ty-hi{outline:3px solid #d7ff3a;outline-offset:4px}
 .fold > .fold-in{overflow:hidden;min-height:0;opacity:0;transform:translateY(-14px) rotateX(-25deg);transform-origin:50% 0;transition:opacity .35s ease,transform .55s cubic-bezier(.3,1.3,.5,1)}
@@ -637,6 +638,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
     </section>
     <sc-for list="{{ posters }}" as="rn" hint-placeholder-count="1">
     <section data-real="fights" id="ev-{{ rn.id }}" aria-label="{{ rn.name }}" class="v-rise" style="position: relative; background: #1a2019; border: 2px solid rgba(239,230,216,.18); padding: clamp(22px, 3.5vw, 40px); display: flex; flex-direction: column; gap: var(--sp-6)">
+      <div class="ftype dirt" aria-hidden="true">{{ rn.type }}</div>
       <div style="position: relative">
         <div style="display: inline-block; padding: 6px 12px; background: #ff4f8b; color: #0d100c; font-family: 'Frank Ruhl Libre', serif; font-weight: 700; font-size: var(--fs-2xs); transform: rotate(-2deg)">{{ rn.tag }}</div>
         <h2 style="margin: 14px 0 0; font-family: 'Rubik Dirt'; font-weight: 400; font-size: var(--fs-6xl); line-height: .9">{{ rn.name }}</h2>
@@ -667,6 +669,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
     </sc-for>
     <sc-for list="{{ banners }}" as="bn" hint-placeholder-count="0">
     <section data-real="fights" id="ev-{{ bn.id }}" class="openc later" data-when="{{ bn.inDays }}" aria-label="{{ bn.name }}">
+      <div class="ftype ftype-sm dirt" aria-hidden="true">{{ bn.type }}</div>
       <div class="openc-main">
         <div class="openc-tag">{{ bn.tag }}</div>
         <h2 class="dirt">{{ bn.name }}</h2>
@@ -903,14 +906,14 @@ const view = (e) => { const start = new Date(e.date + 'T' + (e.time || '20:00'))
   return { id: e.id, name: e.name, day: dm(e.date), time: e.time || '—', wait: (window.PTC && PTC.spots().counts[e.id]) || 0,
     when: (e.date ? 'יום ' + DOW[new Date(e.date + 'T12:00').getDay()] + ' ' + dm(e.date) : 'התאריך ייקבע') + (e.time ? ' · ' + e.time : '') + ' · אונליין',
     meta: 'יום ' + DOW[new Date(e.date + 'T12:00').getDay()] + ' ' + dm(e.date) + (e.time ? ' · ' + e.time : '') + ' · ' + ((e.games || []).join(', ') || 'המשחקים ייחשפו לנבחרים'),
-    inDays: inD === 0 ? 'היום' : inD === 1 ? 'מחר' : 'בעוד ' + inD + ' ימים', tag: TN[e.type || 'jab'] + ' · ' + (inD > 7 ? 'בהמשך' : 'השבוע'),
+    inDays: inD === 0 ? 'היום' : inD === 1 ? 'מחר' : 'בעוד ' + inD + ' ימים', type: TN[e.type || 'jab'], tag: inD > 7 ? 'בהמשך' : 'השבוע',
     games: (e.games || []).map((g, i) => ({ i: i + 1, t: g })), noGames: !(e.games || []).length,
     closeLbl: open ? 'ההרשמה נסגרת בעוד' : 'ההרשמה', closeIn: leftTxt, closed: !open && my !== 'approved' && my !== 'declined',
     reqOpen: open && !my, reqDone: open && my === 'pending', reqOk: my === 'approved', reqNo: my === 'declined',
     req: () => spotGo(e.id, true), cancel: () => spotGo(e.id, false), err: st.err || '', hasErr: !!st.err, btn: st.busy ? 'שולח…' : 'לבקש מקום בזירה' }; };
 const upcoming = evs.filter((e) => e.date >= tdy);
 const soon = upcoming.filter((e) => (new Date(e.date + 'T12:00') - new Date(tdy + 'T12:00')) / DAYMS <= 7);
-const posters = (soon.length ? soon : upcoming.length ? [] : evs.slice(-1)).map((e, i) => Object.assign(view(e), { tag: TN[e.type || 'jab'] + ' · ' + (e.date < tdy ? 'הקרב האחרון' : i === 0 ? 'הקרב הבא' : 'השבוע') }));
+const posters = (soon.length ? soon : upcoming.length ? [] : evs.slice(-1)).map((e, i) => Object.assign(view(e), { tag: e.date < tdy ? 'הקרב האחרון' : i === 0 ? 'הקרב הבא' : 'השבוע' }));
 const banners = upcoming.filter((e) => soon.indexOf(e) < 0).map(view);
 return Object.assign(out, { posters: realOn ? posters : [], banners: realOn ? banners : [], realCards: realCards, requested2: r2, notRequested2: !r2, waiting2: r2 ? 12 : 11, request2: () => this.setState({ requested2: true }), cancel2: () => this.setState({ requested2: false }),
 requested: r, notRequested: !r, waiting: r ? 18 : 17,
@@ -976,7 +979,7 @@ return Object.assign(v, this.pageVals());
 }
 componentDidMount() {
 { const h = location.hash; if (/^#(ev-|types)/.test(h)) { let n = 0; const go = () => { const el = document.getElementById(h.slice(1).replace(/^types-.*/, 'types-body'));
-  if (el && el.offsetHeight) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); el.classList.add('ev-flash'); setTimeout(() => el.classList.remove('ev-flash'), 1600); } else if (n++ < 20) setTimeout(go, 250); }; setTimeout(go, 400); } }
+  if (el && el.offsetHeight) { window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - 24), behavior: 'smooth' }); el.classList.add('ev-flash'); setTimeout(() => el.classList.remove('ev-flash'), 1600); } else if (n++ < 20) setTimeout(go, 250); }; setTimeout(go, 400); } }
 const el = () => document.scrollingElement || document.documentElement;
 this._snake = () => { if (this._raf) return; this._raf = requestAnimationFrame(() => { this._raf = 0;
   const max = el().scrollHeight - window.innerHeight; const p = max > 4 ? Math.min(1, el().scrollTop / max) : 0;
