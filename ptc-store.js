@@ -132,4 +132,7 @@
   window.PTC = PTC;
   window.addEventListener('storage', function (e) { if (e.key === LS.sent) { try { sent = JSON.parse(e.newValue || '{}'); } catch (x) {} fire(); } });
   resolveMe().then(fire); load().then(loadSpots);
+  // מספר הנרשמים מתעדכן לבד: כל 30 שניות כשהדף פתוח, ומיד כשחוזרים אליו
+  setInterval(function () { if (!document.hidden) loadSpots(); }, 30000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) loadSpots(); });
 })();
