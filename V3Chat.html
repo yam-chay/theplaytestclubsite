@@ -61,10 +61,10 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 .veil-s{font-size:var(--fs-md);font-weight:700}
 .veil-n{font-size:var(--fs-xs);opacity:.7}
 .repchip{padding:3px 8px;border:1px solid rgba(232,85,62,.55);background:rgba(232,85,62,.08);font-size:var(--fs-xs)}
-.dscroll,.ctx,#thread{scrollbar-width:thin;scrollbar-color:#8fd3c4 transparent}
-.dscroll::-webkit-scrollbar,.ctx::-webkit-scrollbar,#thread::-webkit-scrollbar{width:8px}
+.dscroll,.ctx,#thread{scrollbar-width:thin;scrollbar-color:rgba(143,211,196,.45) transparent}
+.dscroll::-webkit-scrollbar,.ctx::-webkit-scrollbar,#thread::-webkit-scrollbar{width:5px}
 .dscroll::-webkit-scrollbar-track,.ctx::-webkit-scrollbar-track,#thread::-webkit-scrollbar-track{background:repeating-linear-gradient(180deg,rgba(239,230,212,.14) 0 4px,transparent 4px 9px)}
-.dscroll::-webkit-scrollbar-thumb,.ctx::-webkit-scrollbar-thumb,#thread::-webkit-scrollbar-thumb{background:#8fd3c4;border-radius:4px}
+.dscroll::-webkit-scrollbar-thumb,.ctx::-webkit-scrollbar-thumb,#thread::-webkit-scrollbar-thumb{background:rgba(143,211,196,.45);border-radius:3px}
 .dscroll::-webkit-scrollbar-button,.ctx::-webkit-scrollbar-button,#thread::-webkit-scrollbar-button{display:none;height:0}
 .locknote{margin:0 0 8px;padding:8px 12px;border:1px dashed #e8553e;color:#e8553e;font-size:var(--fs-xs);font-weight:700}
 .tbtn{padding:8px 14px;background:none;border:2px dashed rgba(239,230,212,.45);color:#efe6d4;font:700 15px 'Frank Ruhl Libre',serif}
@@ -446,8 +446,8 @@ const A = {
     commit(Object.assign({ menu: null }, say(m.reporters.length >= 3 ? 'הדיווח נשלח. ההודעה הוסתרה עד שהשופט יבדוק' : 'הדיווח נשלח לשופט. תודה'))); },
   delSelf: (m) => { m.del = 'self'; commit({ menu: null }); },
   del: (m, ch) => { m.del = 'mod'; logIt(meN + ' מחק הודעה של ' + m.n + ' ב־#' + ch.name, m.text); commit(Object.assign({ menu: null }, say('ההודעה נמחקה ונשמרה בפנקס'))); },
-  warn: (n) => { const u = U(n); u.warns++; let t = 'נשלחה אזהרה ל־' + n + ' (' + u.warns + '/2)';
-    logIt(meN + ' הזהיר את ' + n + ' (' + u.warns + '/2)');
+  warn: (n) => { const u = U(n); u.warns++; let t = 'נשלחה אזהרה ל־' + n + ' (' + wf(u.warns) + ')' + (u.warns > 2 ? '. שקול פסילה' : '');
+    logIt(meN + ' הזהיר את ' + n + ' (' + wf(u.warns) + ')');
     if (u.warns >= 2 && !u.muted) { u.muted = true; u.mutedUntil = Date.now() + 864e5; t += '. שתי אזהרות: הושתק ל־24 שעות'; logIt(n + ' הושתק אוטומטית אחרי שתי אזהרות'); }
     commit(Object.assign({ menu: null, pop: null }, say(t))); },
   mute: (n) => { const u = U(n); u.muted = !u.muted; u.mutedUntil = u.muted ? Date.now() + 864e5 : 0; logIt(meN + (u.muted ? ' השתיק את ' : ' ביטל השתקה של ') + n + (u.muted ? ' ל־24 שעות' : ''));
@@ -487,12 +487,13 @@ const msgMenu = (m, ch) => (e) => {
     mine && item('מחיקת ההודעה', () => A.delSelf(m), { danger: true, ic: '✕' }),
     other && !imMod && (hasRep(m, meN) ? item('כבר דיווחת', () => commit({ menu: null }), { ic: '⚑' }) : item('דיווח לשופט…', () => A.reportAsk(m, ch), { ic: '⚑' }))];
   if (imMod && other) {
-    items.push(SEP, item('מחיקת ההודעה', () => A.del(m, ch), { danger: true, hint: 'נשמר בפנקס', ic: '✕' }), item('אזהרה ל־' + m.n, () => A.warn(m.n), { hint: U(m.n).warns + '/2', ic: '!' }),
+    items.push(SEP, item('מחיקת ההודעה', () => A.del(m, ch), { danger: true, hint: 'נשמר בפנקס', ic: '✕' }), item('אזהרה ל־' + m.n, () => A.warn(m.n), { hint: wf(U(m.n).warns), ic: '!' }),
       item(U(m.n).muted ? 'ביטול השתקה' : 'השתקה ל־24 שעות', () => A.mute(m.n), { ic: '◔' }));
     if (imJudge && !isMod(m.n)) { if (ch.type !== 'ann' && inCh(m.n, ch)) items.push(item('הסרה מ־#' + ch.name, () => A.leave(m.n, ch), { ic: '−' }));
       items.push(item(U(m.n).banned ? 'ביטול הפסילה' : 'פסילה מהמועדון', () => U(m.n).banned ? A.unban(m.n) : A.ban(m.n), { danger: true, hint: 'חסימה', ic: '⊘' })); }
   }
   showMenu(e, m.n + ': "' + m.text.slice(0, 28) + (m.text.length > 28 ? '…' : '') + '"', items); };
+const wf = (w) => w > 2 ? w + ' · מעל הסף' : w + '/2';
 const inCh = (n, ch) => ch.kicked.indexOf(n) < 0 && (!ch.locked || isMod(n) || (ch.allowed || []).indexOf(n) >= 0);
 const userMenu = (n) => (e) => {
   const self = n === meN, ch = cur, canAct = imMod && !self && (!isMod(n) || imJudge && role(n) === 'assist');
@@ -501,7 +502,7 @@ const userMenu = (n) => (e) => {
     const can = live.filter((x) => x.type !== 'ann');
     items.push(SEP, can.some((x) => !inCh(n, x)) && item('צירוף לערוץ…', () => chMenu(n, true), { ic: '+' }),
       can.some((x) => inCh(n, x)) && item('הסרה מערוץ…', () => chMenu(n, false), { ic: '−' }),
-      SEP, item('אזהרה', () => A.warn(n), { hint: U(n).warns + '/2', ic: '!' }), item(U(n).muted ? 'ביטול השתקה' : 'השתקה ל־24 שעות', () => A.mute(n), { ic: '◔' }));
+      SEP, item('אזהרה', () => A.warn(n), { hint: wf(U(n).warns), ic: '!' }), item(U(n).muted ? 'ביטול השתקה' : 'השתקה ל־24 שעות', () => A.mute(n), { ic: '◔' }));
     if (imJudge) items.push(item(role(n) === 'assist' ? 'הורדה מעוזר שופט' : 'מינוי לעוזר שופט', () => A.assist(n), { ic: '★' }), item(U(n).banned ? 'ביטול הפסילה' : 'פסילה מהמועדון', () => U(n).banned ? A.unban(n) : A.ban(n), { danger: true, hint: 'חסימה', ic: '⊘' }));
   }
   showMenu(e, n + ' · ' + label(n), items.filter((x, i, arr) => !(x && x.sep && (!arr[i + 1] || arr[i + 1].sep)))); };
@@ -534,7 +535,7 @@ v.chanNote = cur.archived ? 'ארכיון: לקריאה בלבד' : cur.type ===
 const RC = { 'רוקי': '#9aa3ae', 'בראולר': '#d9a93f', 'קונטנדר': '#e8553e', "צ'מפ": '#b9a2ff' };
 const look = (n) => { const c = role(n) === 'judge' ? '#efe6d4' : role(n) === 'assist' ? '#8fd3c4' : (n === meN && !judge ? (this._ring || RC[U(n).rank]) : RC[U(n).rank]) || '#9aa3ae';
   return { bg: '#26221c', fg: c, ring: '0 0 0 2px ' + c + (n === meN ? ', 0 0 0 4px rgba(239,230,212,.25)' : '') }; };
-const popFor = (n) => (e) => { const p = at(e, 260, 230); commit({ pop: Object.assign({ n: n }, p), menu: null }); };
+const popFor = (n) => (e) => { if (imMod && n !== meN) return userMenu(n)(e); const p = at(e, 260, 230); commit({ pop: Object.assign({ n: n }, p), menu: null }); };
 const dv = this._div && this._div.id === c ? this._div.at : -1;
 v.msgs = cur.msgs.map((m, i) => {
   const hiddenRep = m.k === 'm' && !m.del && m.reporters.length >= 3 && !m.dismissed;
@@ -613,7 +614,7 @@ v.dashUsers = shown.map((n) => { const um = userMenu(n); const u = U(n), self = 
   const hrs = u.muted && u.mutedUntil ? Math.max(1, Math.ceil((u.mutedUntil - Date.now()) / 36e5)) : 0;
   const outs = live.filter((x) => x.type !== 'ann' && x.kicked.indexOf(n) >= 0).length;
   const chips = [{ t: u.banned ? 'נפסל' : everyone.indexOf(n) >= 0 ? 'בפנים עכשיו' : 'לא מחובר', cls: u.banned ? 'bad' : everyone.indexOf(n) >= 0 ? 'ok' : '' }];
-  if (role(n) !== 'judge') { chips.push({ t: 'אזהרות ' + u.warns + '/2', cls: u.warns ? 'warn' : 'dim' });
+  if (role(n) !== 'judge') { chips.push({ t: 'אזהרות ' + wf(u.warns), cls: u.warns ? 'warn' : 'dim' });
     if (u.muted && !u.banned) chips.push({ t: 'מושתק · עוד ' + hrs + ' שע׳', cls: 'warn' });
     if (outs) chips.push({ t: 'הוסר מ־' + outs + (outs === 1 ? ' ערוץ' : ' ערוצים'), cls: 'dim' }); }
   return { menu: um, n: n + (self ? ' (אתה)' : ''), role: label(n), chips: chips, aria: n + ', ' + chips.map((c) => c.t).join(', ') + '. לחיצה לפעולות',
