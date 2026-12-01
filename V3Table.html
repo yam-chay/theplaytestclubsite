@@ -61,8 +61,11 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
  background:radial-gradient(ellipse 38% 26% at 20% 24%,rgba(238,240,234,.06),transparent 70%),radial-gradient(ellipse 34% 24% at 76% 66%,rgba(238,240,234,.05),transparent 70%),radial-gradient(ellipse 75% 70% at 50% 48%,rgba(24,33,29,.92) 30%,rgba(24,33,29,.55) 62%,rgba(24,33,29,0) 82%)}
 .board-tag{position:absolute;top:-6px;right:clamp(8px,2vw,28px);z-index:1;display:flex;align-items:center;gap:2px;padding:3px 4px;background:#e8553e;color:#241514;font:700 var(--fs-sm,15px) 'Frank Ruhl Libre',serif;transform:rotate(-2deg);box-shadow:3px 3px 0 rgba(0,0,0,.4)}
 .bt-name{padding:0 8px;white-space:nowrap}
-.bt-arrow{width:26px;height:26px;padding:0;border:0;background:rgba(36,21,20,.15);color:#241514;font:700 18px/1 'Frank Ruhl Libre',serif;cursor:pointer}
-.bt-arrow:hover,.bt-arrow:focus-visible{background:#241514;color:#e8553e;outline:none}
+.bt-arrow{display:grid;place-items:center;width:26px;height:26px;background:rgba(36,21,20,.15);color:#241514;font:700 18px/1 'Frank Ruhl Libre',serif;transition:background .15s,color .15s}
+.board-tag{border:0;cursor:pointer;transition:transform .12s ease,box-shadow .12s ease}
+.board-tag:hover .bt-arrow,.board-tag:focus-visible .bt-arrow{background:#241514;color:#e8553e}
+.board-tag:focus-visible{outline:2px solid #efe6d4;outline-offset:2px}
+.board-tag:active{transform:rotate(-2deg) translate(1px,2px);box-shadow:1px 1px 0 rgba(0,0,0,.4)}
 .lbrows.lbscroll{max-height:min(70vh,640px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(238,240,234,.3) transparent;
  -webkit-mask-image:linear-gradient(transparent 0,#000 18px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(transparent 0,#000 18px,#000 calc(100% - 22px),transparent)}
 .lbrows::-webkit-scrollbar{width:5px}.lbrows::-webkit-scrollbar-thumb{background:rgba(238,240,234,.3);border-radius:3px}
@@ -117,6 +120,19 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 .sc-v{flex:none;width:62px;direction:ltr;unicode-bidi:isolate;text-align:center;color:#c8371f;font-size:var(--fs-xl);transform:rotate(-3deg);display:grid;place-items:center}
 .sc-row b{font-weight:700}
 .sc-foot{margin:16px 0 0;padding-top:12px;border-top:2px dashed rgba(36,21,20,.3);font-size:var(--fs-xs);line-height:1.45}
+:target{scroll-margin-top:90px}
+.regs{position:relative;margin-top:var(--sp-7,48px);padding:clamp(22px,3vw,36px);background:#efe6d4;color:#241514;transform:rotate(-.6deg);box-shadow:8px 10px 0 rgba(0,0,0,.45);
+ background-image:repeating-linear-gradient(0deg,transparent 0 31px,rgba(36,21,20,.09) 31px 32px),linear-gradient(90deg,transparent 0 calc(100% - 34px),rgba(232,85,62,.45) calc(100% - 34px) calc(100% - 33px),transparent calc(100% - 33px))}
+.regs .tape{position:absolute;top:-12px;right:42%;width:90px;height:24px;background:rgba(232,85,62,.7);transform:rotate(-4deg)}
+.regs-hd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px;padding-bottom:14px;border-bottom:2px dashed rgba(36,21,20,.3)}
+.regs-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:12px 48px}
+.regs-h{margin:22px 0 8px;font:400 var(--fs-xl) 'Rubik Dirt',sans-serif;color:#c8371f}
+.regs-dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font-size:var(--fs-base);line-height:1.5}
+.regs-dl dt{font-weight:700}.regs-dl dd{margin:0}
+.regs-p{margin:0;font-size:var(--fs-base);line-height:1.55}
+.regs-ol{margin:0;padding-inline-start:1.6em;font-size:var(--fs-md);font-weight:700;line-height:1.9}
+.regs-ol li::marker{font-family:'Rubik Dirt';color:#c8371f}
+.tbd{display:inline-block;padding:0 8px;border:1.5px dashed rgba(36,21,20,.45);color:rgba(36,21,20,.7);font-size:.9em;font-weight:500;line-height:1.5}
 </style>
 <link rel="stylesheet" href="ptc-layout.css">
 <link rel="stylesheet" href="ptc-pages.css">
@@ -188,7 +204,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
     <section class="t-rise" style="display: flex; flex-wrap: wrap; gap: var(--sp-6); justify-content: space-between; align-items: flex-end">
       <div>
         <h1 class="h1">הטבלה</h1>
-        <p style="margin: 18px 0 0; font-size: var(--fs-lg); font-weight: 500">עונה 1. נשארו 3 קרבות. טופ 3 מקבלים עותקים.</p>
+        <p style="margin: 18px 0 0; font-size: var(--fs-lg); font-weight: 500">עונה 1. נשארו 3 קרבות. טופ 3 זוכים בפרס. <a href="#rules" style="color: #e8553e; border-bottom: 2px solid currentColor; text-decoration: none">התקנון</a></p>
       </div>
       <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
         <button type="button" class="t-ghost" onClick="{{ shuffle }}" style="padding: 10px 16px; background: none; border: 2px dashed rgba(239,230,212,.45); color: #efe6d4; font: 700 16px 'Frank Ruhl Libre', serif">בדיקות: טבלה אקראית</button>
@@ -200,7 +216,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
     </section>
 
     <div class="board t-rise" style="animation-delay: .15s">
-    <div class="board-tag wave{{ boardKey }}" role="group" aria-label="איזה לוח"><button type="button" class="bt-arrow" onClick="{{ boardPrev }}" aria-label="הלוח הקודם" data-peel="1">‹</button><span class="bt-name">{{ boardTag }}</span><button type="button" class="bt-arrow" onClick="{{ boardNext }}" aria-label="הלוח הבא" data-peel="1">›</button></div>
+    <button type="button" class="board-tag" onClick="{{ boardNext }}" aria-label="{{ boardTag }} · להחליף לוח"><span class="bt-arrow" aria-hidden="true">‹</span><span class="bt-name">{{ boardTag }}</span></button>
     <div style="display: flex; flex-wrap: wrap; gap: var(--sp-7) var(--sp-8); align-items: center">
     <section aria-label="הפודיום" class="pin{{ boardKey }}" style="flex: 1 1 460px; display: flex; gap: clamp(12px, 3vw, 40px); align-items: flex-end; max-width: 720px">
       <sc-for list="{{ podium }}" as="p" hint-placeholder-count="3">
@@ -367,6 +383,41 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
       </aside>
     </div>
     </div>
+    <section id="rules" class="regs" aria-label="התקנון">
+      <span class="tape" aria-hidden="true"></span>
+      <div class="regs-hd">
+        <div class="dirt" style="font-size: var(--fs-4xl); line-height: 1">התקנון</div>
+        <div style="font-weight: 700; color: #c8371f">עונה 1 · <span class="tbd">תאריך עדכון ייקבע</span></div>
+      </div>
+      <div class="regs-cols">
+        <div>
+          <h3 class="regs-h">פרס העונה</h3>
+          <dl class="regs-dl">
+            <dt>מה זוכים</dt><dd><span class="tbd">ייקבע</span></dd>
+            <dt>איך זוכים</dt><dd>שלושת החברים עם הכי הרבה נקודות בטבלה בסוף העונה.</dd>
+            <dt>מי זכאי</dt><dd><span class="tbd">ייקבע</span></dd>
+            <dt>שוויון בנקודות</dt><dd><span class="tbd">ייקבע</span></dd>
+            <dt>מתי</dt><dd>עונה 1 · נשארו 3 קרבות. <span class="tbd">תאריך סיום ייקבע</span></dd>
+          </dl>
+          <h3 class="regs-h">ניקוד</h3>
+          <p class="regs-p">כמו בפתק "איך נספרות נקודות" ליד הטבלה. הניקוד מתעדכן עד 48 שעות אחרי כל קרב.</p>
+          <h3 class="regs-h">פסילה</h3>
+          <p class="regs-p">שופט יכול לפסול חבר שעובר על חוקי המועדון. <span class="tbd">מה קורה לנקודות ולזכאות: ייקבע</span></p>
+        </div>
+        <div>
+          <h3 class="regs-h">חוקי המועדון</h3>
+          <ol class="regs-ol">
+            <li>לא עוזרים לשחקן.</li>
+            <li>לא עוזרים לשחקן.</li>
+            <li>מה שקורה בפלייטסט, נשאר בפלייטסט.</li>
+            <li>שוברים את המשחק, לא את המפתח.</li>
+            <li>מספרים מה קרה, לא איך לתקן.</li>
+            <li>זה לא משחק. זה פלייטסט.</li>
+            <li>אם זה הערב הראשון שלך במועדון, אתה משחק.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
   </main>
 </div>
 </template>

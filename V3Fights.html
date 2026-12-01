@@ -35,26 +35,23 @@ a{color:#d7ff3a;text-decoration:none}a:hover{color:#ff4f8b}
 @keyframes t-pulse{0%,100%{opacity:1}50%{opacity:.25}}
 .t-pulse{animation:t-pulse 1.4s infinite}
 html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}.t-medal{transition:transform .6s cubic-bezier(.3,1.5,.5,1)}.t-mwrap{transition:transform .2s cubic-bezier(.3,1.6,.5,1), filter .2s}.t-mbtn:hover .t-mwrap,.t-mbtn:focus-visible .t-mwrap{transform:scale(1.14) rotate(-4deg);filter:drop-shadow(0 0 10px rgba(255,255,255,.35))}.t-mbtn:active .t-mwrap{transform:scale(.94)}.t-pel{transition:transform .35s cubic-bezier(.3,1.8,.5,1)}
-.belt{position:relative;overflow:hidden;background:#d7ff3a;color:#0d100c;transform:rotate(-1deg);margin-inline:calc(var(--gutter,20px) * -1);border-block:3px solid #0d100c;padding:14px 0;
- -webkit-mask:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
-.belt-track{display:flex;width:max-content;animation:v-tick 48s linear infinite}
-.belt:hover .belt-track,.belt:focus-within .belt-track,.belt:active .belt-track{animation-play-state:paused}
-.belt-set{display:flex;align-items:center;gap:22px;padding-inline-end:22px}
-.belt-say{white-space:nowrap;font-size:var(--fs-xl)}
-.tk{flex:none;display:block;box-sizing:border-box;width:250px;min-height:126px;padding:14px 16px;background:#141913;color:#efe6d8;text-decoration:none;box-shadow:5px 5px 0 #0d100c;transform:rotate(1.2deg);transition:transform .18s}
-.tk:nth-of-type(even){transform:rotate(-1.4deg)}
-a.tk:hover,.tk:hover{transform:rotate(0) translateY(-3px)}
-.tk-k{font-family:'Frank Ruhl Libre',serif;font-size:var(--fs-2xs);color:#8fb8a0}
-.tk-n{font-size:var(--fs-2xl);line-height:1.05;margin-top:6px}
-.tk-s{margin-top:8px;font-size:var(--fs-sm,14px);color:rgba(239,230,216,.7)}
-.tk-next{background:#0d100c;outline:3px solid #ff4f8b;outline-offset:-3px}
-.tk-next .tk-k{color:#ff4f8b}
-.tk-past,.tk-lock{background:transparent;color:#0d100c;box-shadow:none;border:2px dashed rgba(13,16,12,.55)}
-.tk-past .tk-k,.tk-lock .tk-k,.tk-past .tk-s,.tk-lock .tk-s{color:rgba(13,16,12,.7)}
-.tk-btn{display:inline-flex;align-items:center;justify-content:center;margin-top:10px;min-height:40px;padding:0 14px;background:#d7ff3a;color:#0d100c;font-family:'Frank Ruhl Libre',serif;font-weight:700;text-decoration:none;box-shadow:3px 3px 0 #ff4f8b}
-.tk-btn:hover{background:#fff}
-.tk-stamp{display:inline-block;margin-top:10px;padding:5px 10px;border:2px dashed #d7ff3a;color:#d7ff3a;font-family:'Frank Ruhl Libre',serif;font-weight:700;transform:rotate(-2deg)}
-@media (prefers-reduced-motion:reduce){.belt-track{animation:none}.belt{overflow-x:auto}.belt-set[aria-hidden]{display:none}}
+.fbelt{position:relative;display:flex;flex-direction:column;gap:22px;margin-inline:calc(var(--gutter,20px) * -1);user-select:none}
+.fb-band{position:relative;overflow:hidden;direction:ltr;background:#d7ff3a;color:#0d100c;white-space:nowrap;transform:rotate(-1deg);margin-inline:-30px;border-block:2px solid #0d100c;touch-action:pan-y;cursor:grab}
+.fb-text{display:flex;width:max-content;direction:ltr;will-change:transform}
+.fb-half{display:flex;justify-content:space-around;gap:var(--sp-7);padding:8px 0;font-family:'Rubik Dirt';font-size:var(--fs-xl);direction:rtl;box-sizing:border-box}
+.fb-scroll{overflow-x:auto;overflow-y:hidden;direction:ltr;scrollbar-width:none;padding-block:10px 14px;cursor:grab}
+.fb-scroll::-webkit-scrollbar{display:none}
+.fbelt.drag .fb-scroll,.fbelt.drag .fb-band{cursor:grabbing}
+.fb-track{display:flex;width:max-content}
+.fb-cards{display:flex;direction:rtl;gap:18px;padding-inline:9px}
+.fb-cards > sc-if{display:contents}
+.fb-cards article{flex:none;width:min(300px,78vw);box-sizing:border-box}
+.noloop .fb-scroll{padding-inline:var(--gutter,20px);cursor:auto}
+.noloop .fb-track{width:auto}
+.noloop .fb-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));width:100%;padding:0}
+.noloop .fb-cards[aria-hidden]{display:none}
+.noloop .fb-cards article{width:auto}
+@media (prefers-reduced-motion:reduce){.fb-text{transition:none}}
 </style>
 <link rel="stylesheet" href="ptc-layout.css">
 <link rel="stylesheet" href="ptc-pages.css">
@@ -135,31 +132,48 @@ a.tk:hover,.tk:hover{transform:rotate(0) translateY(-3px)}
       </div>
     </section>
 
-    <section class="belt" aria-label="לוח הקרבות">
-      <div class="belt-track">
-        <div class="belt-set">
-        <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><div class="tk tk-past"><div class="tk-k">היה · 5.12</div><div class="tk-n dirt">ג'אב וורס #2</div><div class="tk-s">ההכרזה ביום א' ב־20:00</div></div></sc-if>
-        <span class="belt-say dirt">לא עוזרים לשחקן</span>
-        <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><a class="tk tk-next" href="#next"><div class="tk-k">הקרב הבא · 12.12</div><div class="tk-n dirt">ג'אב וורס #3</div><div class="tk-s">20:30 · 8 מקומות ↓</div></a></sc-if>
-        <span class="belt-say dirt">שוברים את המשחק, לא את המפתח</span>
-        <sc-if value="{{ showOpen }}" hint-placeholder-val="{{ true }}"><div class="tk"><div class="tk-k">שבוע פתוח · פתוח</div><div class="tk-n dirt">Ashfall</div><a class="tk-btn" href="V3Arena.html">לשחק עכשיו ←</a></div></sc-if>
-        <span class="belt-say dirt">מה שקורה בפלייטסט, נשאר בפלייטסט</span>
-        <sc-if value="{{ showPis }}" hint-placeholder-val="{{ true }}"><div class="tk"><div class="tk-k">פיספול מוד · 19.12</div><div class="tk-n dirt">פיספול מוד #1</div><div class="tk-stamp">ביקשת · ממתין</div></div></sc-if>
-        <span class="belt-say dirt">מספרים מה קרה, לא מה לתקן</span>
-        <sc-if value="{{ showPres }}" hint-placeholder-val="{{ true }}"><div class="tk tk-lock"><div class="tk-k">טאג טים · בקרוב · 🔒</div><div class="tk-n dirt">מולטיפלייר וקו־אופ</div><div class="tk-s">נפתח בדרגת קונטנדר</div></div></sc-if>
-        <span class="belt-say dirt">×</span>
-        </div>
-        <div class="belt-set" aria-hidden="true">
-        <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><div class="tk tk-past"><div class="tk-k">היה · 5.12</div><div class="tk-n dirt">ג'אב וורס #2</div><div class="tk-s">ההכרזה ביום א' ב־20:00</div></div></sc-if>
-        <span class="belt-say dirt">לא עוזרים לשחקן</span>
-        <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><a class="tk tk-next" href="#next" tabindex="-1"><div class="tk-k">הקרב הבא · 12.12</div><div class="tk-n dirt">ג'אב וורס #3</div><div class="tk-s">20:30 · 8 מקומות ↓</div></a></sc-if>
-        <span class="belt-say dirt">שוברים את המשחק, לא את המפתח</span>
-        <sc-if value="{{ showOpen }}" hint-placeholder-val="{{ true }}"><div class="tk"><div class="tk-k">שבוע פתוח · פתוח</div><div class="tk-n dirt">Ashfall</div><a class="tk-btn" href="V3Arena.html" tabindex="-1">לשחק עכשיו ←</a></div></sc-if>
-        <span class="belt-say dirt">מה שקורה בפלייטסט, נשאר בפלייטסט</span>
-        <sc-if value="{{ showPis }}" hint-placeholder-val="{{ true }}"><div class="tk"><div class="tk-k">פיספול מוד · 19.12</div><div class="tk-n dirt">פיספול מוד #1</div><div class="tk-stamp">ביקשת · ממתין</div></div></sc-if>
-        <span class="belt-say dirt">מספרים מה קרה, לא מה לתקן</span>
-        <sc-if value="{{ showPres }}" hint-placeholder-val="{{ true }}"><div class="tk tk-lock"><div class="tk-k">טאג טים · בקרוב · 🔒</div><div class="tk-n dirt">מולטיפלייר וקו־אופ</div><div class="tk-s">נפתח בדרגת קונטנדר</div></div></sc-if>
-        <span class="belt-say dirt">×</span>
+    <section class="fbelt" aria-label="לוח הקרבות">
+      <div class="fb-band" aria-hidden="true"><div class="fb-text"><div class="fb-half"><span>החוק הראשון: לא עוזרים לשחקן</span><span>×</span><span>ג'אב וורס #3 · 12.12</span><span>×</span><span>ההכרזה של #2 ביום א'</span><span>×</span><span>שוברים את המשחק, לא את המפתח</span><span>×</span><span>מה שקורה בפלייטסט, נשאר בפלייטסט</span><span>×</span></div><div class="fb-half"><span>החוק הראשון: לא עוזרים לשחקן</span><span>×</span><span>ג'אב וורס #3 · 12.12</span><span>×</span><span>ההכרזה של #2 ביום א'</span><span>×</span><span>שוברים את המשחק, לא את המפתח</span><span>×</span><span>מה שקורה בפלייטסט, נשאר בפלייטסט</span><span>×</span></div></div></div>
+      <div class="fb-scroll">
+        <div class="fb-track">
+          <div class="fb-cards">
+      <sc-if value="{{ showPres }}" hint-placeholder-val="{{ false }}"><article style="border: 2px dashed rgba(239,230,216,.25); padding: 24px; color: rgba(239,230,216,.75)"><div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs)">טאג טים · בקרוב · 🔒</div><div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">מולטיפלייר וקו־אופ</div><div style="margin-top: 10px">קרב חי שנרשמים אליו בזוגות או בקבוצות. נפתח בדרגת קונטנדר. עוד 88 נקודות.</div></article></sc-if>
+      <sc-if value="{{ showPis }}" hint-placeholder-val="{{ true }}"><article class="v-rise v-card" style="animation-delay: .15s; background: #1a2019; border: 2px solid rgba(239,230,216,.18); padding: 24px">
+        <div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: #8fb8a0">פיספול מוד · 19.12</div>
+        <div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">פיספול מוד #1</div>
+        <div style="margin-top: 14px; display: inline-block; padding: 8px 12px; border: 2px dashed #d7ff3a; color: #d7ff3a; font-family: 'Frank Ruhl Libre', serif; font-weight: 700; transform: rotate(-2deg)">ביקשת · ממתין</div>
+      </article></sc-if>
+      <sc-if value="{{ showOpen }}" hint-placeholder-val="{{ true }}"><article class="v-rise v-card" style="animation-delay: .25s; background: #1a2019; border: 2px solid rgba(239,230,216,.18); padding: 24px">
+        <div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: rgba(239,230,216,.6)">שבוע פתוח · פתוח</div>
+        <div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">Ashfall</div>
+        <a href="V3Arena.html" style="margin-top: 14px; display: inline-flex; align-items: center; padding: 0 16px; min-height: var(--tap); border: 2px solid #efe6d8; color: #efe6d8; font-family: 'Frank Ruhl Libre', serif; font-weight: 700">לשחק עכשיו</a>
+      </article></sc-if>
+      <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="v-rise" style="animation-delay: .35s; border: 2px dashed rgba(239,230,216,.2); padding: 24px; color: rgba(239,230,216,.6)">
+        <div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs)">היה · 5.12</div>
+        <div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">ג'אב וורס #2</div>
+        <div style="margin-top: 10px">ההכרזה ביום א' ב-20:00</div>
+      </article></sc-if>
+    
+          </div>
+          <div class="fb-cards" aria-hidden="true">
+      <sc-if value="{{ showPres }}" hint-placeholder-val="{{ false }}"><article style="border: 2px dashed rgba(239,230,216,.25); padding: 24px; color: rgba(239,230,216,.75)"><div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs)">טאג טים · בקרוב · 🔒</div><div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">מולטיפלייר וקו־אופ</div><div style="margin-top: 10px">קרב חי שנרשמים אליו בזוגות או בקבוצות. נפתח בדרגת קונטנדר. עוד 88 נקודות.</div></article></sc-if>
+      <sc-if value="{{ showPis }}" hint-placeholder-val="{{ true }}"><article class="v-rise v-card" style="animation-delay: .15s; background: #1a2019; border: 2px solid rgba(239,230,216,.18); padding: 24px">
+        <div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: #8fb8a0">פיספול מוד · 19.12</div>
+        <div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">פיספול מוד #1</div>
+        <div style="margin-top: 14px; display: inline-block; padding: 8px 12px; border: 2px dashed #d7ff3a; color: #d7ff3a; font-family: 'Frank Ruhl Libre', serif; font-weight: 700; transform: rotate(-2deg)">ביקשת · ממתין</div>
+      </article></sc-if>
+      <sc-if value="{{ showOpen }}" hint-placeholder-val="{{ true }}"><article class="v-rise v-card" style="animation-delay: .25s; background: #1a2019; border: 2px solid rgba(239,230,216,.18); padding: 24px">
+        <div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: rgba(239,230,216,.6)">שבוע פתוח · פתוח</div>
+        <div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">Ashfall</div>
+        <a href="V3Arena.html" tabindex="-1" style="margin-top: 14px; display: inline-flex; align-items: center; padding: 0 16px; min-height: var(--tap); border: 2px solid #efe6d8; color: #efe6d8; font-family: 'Frank Ruhl Libre', serif; font-weight: 700">לשחק עכשיו</a>
+      </article></sc-if>
+      <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="v-rise" style="animation-delay: .35s; border: 2px dashed rgba(239,230,216,.2); padding: 24px; color: rgba(239,230,216,.6)">
+        <div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs)">היה · 5.12</div>
+        <div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">ג'אב וורס #2</div>
+        <div style="margin-top: 10px">ההכרזה ביום א' ב-20:00</div>
+      </article></sc-if>
+    
+          </div>
         </div>
       </div>
     </section>
@@ -235,10 +249,48 @@ a.tk:hover,.tk:hover{transform:rotate(0) translateY(-3px)}
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1500}}'>
 class Component extends DCLogic {
 pageVals() {
+
+if (!window._fbLoop) { window._fbLoop = true;
+  let idleUntil = 0, hover = false, drag = null;
+  const rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const idle = (ms) => { idleUntil = performance.now() + ms; };
+  document.addEventListener('pointerover', (e) => { hover = !!(e.target.closest && e.target.closest('.fbelt')); });
+  document.addEventListener('wheel', (e) => { if (e.target.closest && e.target.closest('.fbelt')) idle(2500); }, { passive: true });
+  document.addEventListener('touchstart', (e) => { if (e.target.closest && e.target.closest('.fbelt')) idle(3500); }, { passive: true });
+  document.addEventListener('pointerdown', (e) => { const w = e.target.closest && e.target.closest('.fbelt'); if (!w || e.pointerType === 'touch' && !e.target.closest('.fb-band')) return;
+    drag = { w, x: e.clientX, sl: w.querySelector('.fb-scroll').scrollLeft, moved: false }; idle(3000); });
+  document.addEventListener('pointermove', (e) => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 5) { drag.moved = true; drag.w.classList.add('drag'); }
+    if (drag.moved) drag.w.querySelector('.fb-scroll').scrollLeft = drag.sl - dx; idle(3000); });
+  document.addEventListener('pointerup', () => { if (!drag) return; const d = drag; drag = null; d.w.classList.remove('drag');
+    if (d.moved) { const stop = (ev) => { ev.preventDefault(); ev.stopPropagation(); }; document.addEventListener('click', stop, { capture: true, once: true }); setTimeout(() => document.removeEventListener('click', stop, true), 50); } });
+  const tick = () => { const w = document.querySelector('.fbelt');
+    if (w) { const sc = w.querySelector('.fb-scroll'), halves = w.querySelectorAll('.fb-cards'), th = w.querySelectorAll('.fb-half'), tx = w.querySelector('.fb-text');
+      if (halves.length === 2) {
+        const n = halves[0].querySelectorAll('article').length, cw = Math.min(300, innerWidth * .78);
+        const loop = n * cw + (n - 1) * 18 + 18 > sc.clientWidth + 4;
+        if (w.classList.contains('noloop') === loop) { w.classList.toggle('noloop', !loop); sc.dataset.init = ''; sc._pos = undefined; }
+        const run = !rm && !hover && !drag && performance.now() > idleUntil;
+        if (!loop) {
+          th.forEach((h) => { if (h.style.width) h.style.width = ''; });
+          const H = th[0].offsetWidth || 1; if (run) w._t = ((w._t || 0) + 0.6) % H;
+          tx.style.transform = 'translateX(' + (-H + (w._t || 0)) + 'px)';
+        } else {
+          const W = halves[0].offsetWidth;
+          th.forEach((h) => { if (h.style.width) h.style.width = ''; });
+          if (!sc.dataset.init && W) { sc.dataset.init = '1'; sc.scrollLeft = Math.max(0, 2 * W - sc.clientWidth); sc._pos = sc.scrollLeft; }
+          if (sc._pos === undefined || Math.abs(sc.scrollLeft - sc._pos) > 1.5) sc._pos = sc.scrollLeft;
+          if (run) sc._pos -= 0.6;
+          if (sc._pos < 2) sc._pos += W; else if (sc._pos > 2 * W - sc.clientWidth - 1) sc._pos -= W;
+          if (Math.abs(sc.scrollLeft - sc._pos) > .3) sc.scrollLeft = sc._pos;
+          const H = th[0].offsetWidth || 1, t = ((-sc._pos * H / W) % H + H) % H;
+          tx.style.transform = 'translateX(' + (-H + t) + 'px)';
+        } } }
+    requestAnimationFrame(tick); };
+  requestAnimationFrame(tick); }
 const r = !!(this.state && this.state.requested);
 const f = (this.state && this.state.fmt) || 'all';
 const on = (k) => f === 'all' || f === k;
-const out = { showJab: on('jab'), showPis: on('pis'), showOpen: on('open'), showPres: on('pres') };
+const out = { showJab: on('jab'), showPis: on('pis'), showOpen: on('open'), showPres: f === 'pres' };
 ['all', 'jab', 'pis', 'pres', 'open'].forEach((k, i) => { const a = f === k;
   out['f' + i] = () => this.setState({ fmt: k }); out['fp' + i] = a ? 'true' : 'false';
   out['fb' + i] = a ? '#efe6d8' : 'none'; out['fc' + i] = a ? '#0d100c' : '#efe6d8';
