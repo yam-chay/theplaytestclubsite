@@ -200,7 +200,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
     </section>
 
     <div class="board t-rise" style="animation-delay: .15s">
-    <div class="board-tag wave{{ boardKey }}" role="group" aria-label="איזה לוח"><button type="button" class="bt-arrow" onClick="{{ boardPrev }}" aria-label="הלוח הקודם" data-peel="1">›</button><span class="bt-name">{{ boardTag }}</span><button type="button" class="bt-arrow" onClick="{{ boardNext }}" aria-label="הלוח הבא" data-peel="1">‹</button></div>
+    <div class="board-tag wave{{ boardKey }}" role="group" aria-label="איזה לוח"><button type="button" class="bt-arrow" onClick="{{ boardPrev }}" aria-label="הלוח הקודם" data-peel="1">‹</button><span class="bt-name">{{ boardTag }}</span><button type="button" class="bt-arrow" onClick="{{ boardNext }}" aria-label="הלוח הבא" data-peel="1">›</button></div>
     <div style="display: flex; flex-wrap: wrap; gap: var(--sp-7) var(--sp-8); align-items: center">
     <section aria-label="הפודיום" class="pin{{ boardKey }}" style="flex: 1 1 460px; display: flex; gap: clamp(12px, 3vw, 40px); align-items: flex-end; max-width: 720px">
       <sc-for list="{{ podium }}" as="p" hint-placeholder-count="3">
@@ -243,7 +243,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
         <div class="lbctl">
           <div class="lb-per" role="group" aria-label="כמה להציג"><span class="mut">שורות בעמוד:</span><sc-for list="{{ perOpts }}" as="o" hint-placeholder-count="3"><button type="button" class="lbb" aria-pressed="{{ o.on }}" onClick="{{ o.go }}">{{ o.l }}</button></sc-for></div>
           <button type="button" class="lbb lb-me" onClick="{{ toMe }}">↧ לקפוץ אליי</button>
-          <sc-if value="{{ multi }}"><div class="lb-pg" role="group" aria-label="עמודים"><button type="button" class="lbb" onClick="{{ pgPrev }}" disabled="{{ noPrev }}" aria-label="העמוד הקודם">›</button><span class="dirt">{{ pgLbl }}</span><button type="button" class="lbb" onClick="{{ pgNext }}" disabled="{{ noNext }}" aria-label="העמוד הבא">‹</button></div></sc-if>
+          <sc-if value="{{ multi }}"><div class="lb-pg" role="group" aria-label="עמודים"><button type="button" class="lbb" onClick="{{ pgPrev }}" disabled="{{ noPrev }}" aria-label="העמוד הקודם">‹</button><span class="dirt">{{ pgLbl }}</span><button type="button" class="lbb" onClick="{{ pgNext }}" disabled="{{ noNext }}" aria-label="העמוד הבא">›</button></div></sc-if>
         </div>
         <sc-if value="{{ popOpen }}" hint-placeholder-val="{{ false }}">
           <button type="button" aria-label="סגירה" onClick="{{ closePop }}" style="position: fixed; inset: 0; z-index: 4; background: transparent; border: 0; padding: 0; cursor: default"></button>
