@@ -85,6 +85,19 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 .ty-lock{opacity:.6}
 .types-foot{display:grid;gap:6px;margin-top:20px;padding-top:14px;border-top:2px dashed rgba(20,25,19,.3);font-size:var(--fs-base);line-height:1.5}
 .types-foot a{color:#c2185b;font-weight:700}
+.openc{animation:v-rise .7s cubic-bezier(.2,.8,.2,1) both;display:grid;grid-template-columns:minmax(0,1.3fr) auto minmax(0,1fr);gap:20px 36px;align-items:center;padding:clamp(18px,2.6vw,28px) clamp(20px,3vw,34px);background:#1a2019;border:3px solid #d7ff3a;box-shadow:7px 7px 0 #d7ff3a;position:relative}
+.openc::before{content:"היום";position:absolute;top:-15px;right:22px;padding:2px 12px;background:#d7ff3a;color:#0d100c;font:400 var(--fs-lg) 'Rubik Dirt';transform:rotate(-3deg)}
+.openc-tag{font:700 var(--fs-2xs) 'Frank Ruhl Libre',serif;color:#d7ff3a}
+.openc h2{margin:6px 0 0;font-weight:400;font-size:var(--fs-5xl);line-height:.95}
+.openc-meta{margin-top:8px;font:var(--fs-xs) 'Frank Ruhl Libre',serif;color:rgba(239,230,216,.7)}
+.openc-stats{display:flex;gap:28px}
+.openc-stats div{display:flex;flex-direction:column;font:var(--fs-2xs) 'Frank Ruhl Libre',serif;color:rgba(239,230,216,.6)}
+.openc-stats .dirt{direction:ltr;unicode-bidi:isolate;text-align:right;font-size:var(--fs-4xl);line-height:1;color:#efe6d8;order:-1}
+.openc-go{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.openc-go span{font-size:var(--fs-sm,14px);color:rgba(239,230,216,.65)}
+.openc-btn{display:inline-flex;align-items:center;padding:14px 26px;background:#d7ff3a;color:#0d100c;font-size:var(--fs-xl);text-decoration:none;transition:transform .12s}
+.openc-btn:hover{transform:translate(-2px,-2px)}
+@media (max-width:760px){.openc{grid-template-columns:1fr;gap:16px}}
 </style>
 <link rel="stylesheet" href="ptc-layout.css">
 <link rel="stylesheet" href="ptc-pages.css">
@@ -218,7 +231,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
       <sc-if value="{{ showPis }}" hint-placeholder-val="{{ true }}"><article class="fc v-card">
         <div class="fc-k">פיספול מוד · 19.12</div>
         <div class="fc-n dirt">פיספול מוד #1</div>
-        <div class="fc-stamp">ביקשת · ממתין</div>
+        <a class="fc-link" href="#next2">6 מקומות · לבקש ↓</a>
       </article></sc-if>
       <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc v-card">
         <div class="fc-k">26.12</div>
@@ -266,7 +279,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
       <sc-if value="{{ showPis }}" hint-placeholder-val="{{ true }}"><article class="fc v-card">
         <div class="fc-k">פיספול מוד · 19.12</div>
         <div class="fc-n dirt">פיספול מוד #1</div>
-        <div class="fc-stamp">ביקשת · ממתין</div>
+        <a class="fc-link" href="#next2">6 מקומות · לבקש ↓</a>
       </article></sc-if>
       <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc v-card">
         <div class="fc-k">26.12</div>
@@ -314,7 +327,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
       <sc-if value="{{ showPis }}" hint-placeholder-val="{{ true }}"><article class="fc v-card">
         <div class="fc-k">פיספול מוד · 19.12</div>
         <div class="fc-n dirt">פיספול מוד #1</div>
-        <div class="fc-stamp">ביקשת · ממתין</div>
+        <a class="fc-link" href="#next2">6 מקומות · לבקש ↓</a>
       </article></sc-if>
       <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc v-card">
         <div class="fc-k">26.12</div>
@@ -362,7 +375,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
       <sc-if value="{{ showPis }}" hint-placeholder-val="{{ true }}"><article class="fc v-card">
         <div class="fc-k">פיספול מוד · 19.12</div>
         <div class="fc-n dirt">פיספול מוד #1</div>
-        <div class="fc-stamp">ביקשת · ממתין</div>
+        <a class="fc-link" href="#next2">6 מקומות · לבקש ↓</a>
       </article></sc-if>
       <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc v-card">
         <div class="fc-k">26.12</div>
@@ -410,7 +423,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
       <sc-if value="{{ showPis }}" hint-placeholder-val="{{ true }}"><article class="fc v-card">
         <div class="fc-k">פיספול מוד · 19.12</div>
         <div class="fc-n dirt">פיספול מוד #1</div>
-        <div class="fc-stamp">ביקשת · ממתין</div>
+        <a class="fc-link" href="#next2">6 מקומות · לבקש ↓</a>
       </article></sc-if>
       <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc v-card">
         <div class="fc-k">26.12</div>
@@ -458,7 +471,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
       <sc-if value="{{ showPis }}" hint-placeholder-val="{{ true }}"><article class="fc v-card">
         <div class="fc-k">פיספול מוד · 19.12</div>
         <div class="fc-n dirt">פיספול מוד #1</div>
-        <div class="fc-stamp">ביקשת · ממתין</div>
+        <a class="fc-link" href="#next2">6 מקומות · לבקש ↓</a>
       </article></sc-if>
       <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc v-card">
         <div class="fc-k">26.12</div>
@@ -506,7 +519,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
       <sc-if value="{{ showPis }}" hint-placeholder-val="{{ true }}"><article class="fc v-card">
         <div class="fc-k">פיספול מוד · 19.12</div>
         <div class="fc-n dirt">פיספול מוד #1</div>
-        <div class="fc-stamp">ביקשת · ממתין</div>
+        <a class="fc-link" href="#next2">6 מקומות · לבקש ↓</a>
       </article></sc-if>
       <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc v-card">
         <div class="fc-k">26.12</div>
@@ -554,7 +567,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
       <sc-if value="{{ showPis }}" hint-placeholder-val="{{ true }}"><article class="fc v-card">
         <div class="fc-k">פיספול מוד · 19.12</div>
         <div class="fc-n dirt">פיספול מוד #1</div>
-        <div class="fc-stamp">ביקשת · ממתין</div>
+        <a class="fc-link" href="#next2">6 מקומות · לבקש ↓</a>
       </article></sc-if>
       <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc v-card">
         <div class="fc-k">26.12</div>
@@ -638,6 +651,83 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
       </div>
     </section>
     </sc-if>
+    <sc-if value="{{ showOpen }}" hint-placeholder-val="{{ true }}">
+    <section id="open" class="openc" aria-label="שבוע פתוח · Ashfall">
+      <div class="openc-main">
+        <div class="openc-tag">שבוע פתוח · פתוח עכשיו</div>
+        <h2 class="dirt">Ashfall</h2>
+        <div class="openc-meta">אקשן־הישרדות · PC · בלי הגבלת זמן</div>
+      </div>
+      <div class="openc-stats"><div><span class="dirt">23</span>חברים שיחקו</div><div><span class="dirt">+5</span>להופיע</div></div>
+      <div class="openc-go">
+        <a class="openc-btn dirt" href="V3Arena.html">לשחק עכשיו</a>
+        <span>משחקים מתי שנוח. הנקודות נצברות דרך הטופס בסוף.</span>
+      </div>
+    </section>
+    </sc-if>
+
+    <sc-if value="{{ showPis }}" hint-placeholder-val="{{ true }}">
+    <section id="next2" aria-label="פיספול מוד #1" class="v-rise" style="position: relative; background: #1a2019; border: 2px solid rgba(239,230,216,.18); padding: clamp(22px, 3.5vw, 40px); display: flex; flex-direction: column; gap: var(--sp-6); clip-path: polygon(0 0, 100% 0, 100% 100%, 36px 100%, 0 calc(100% - 36px))">
+      <div aria-hidden="true" style="position: absolute; top: 18px; left: 24px; font-family: 'Rubik Dirt'; font-size: var(--fs-hero); line-height: .8; color: transparent; -webkit-text-stroke: 1px rgba(255,79,139,.35)">#1</div>
+
+      <div style="position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px">
+        <div>
+          <div style="display: inline-block; padding: 6px 12px; background: #ff4f8b; color: #0d100c; font-family: 'Frank Ruhl Libre', serif; font-weight: 700; font-size: var(--fs-2xs); transform: rotate(-2deg)">פיספול מוד · 30 דקות לקרב</div>
+          <h2 style="margin: 14px 0 0; font-family: 'Rubik Dirt'; font-weight: 400; font-size: var(--fs-6xl); line-height: .9">פיספול מוד #1</h2>
+          <div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-xs); color: rgba(239,230,216,.7); margin-top: 10px">יום חמישי 19.12 · 20:30–22:00 · אונליין</div>
+        </div>
+      </div>
+
+      <div style="position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(8.5rem, 100%), 1fr)); gap: 0; border-block: 1px dashed rgba(239,230,216,.25)">
+        <div style="padding: 18px 0"><div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: rgba(239,230,216,.6)">ההתאמה שלך</div><div style="font-family: 'Rubik Dirt'; font-size: var(--fs-5xl); line-height: 1; color: #d7ff3a">72%</div></div>
+        <div style="padding: 18px 0"><div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: rgba(239,230,216,.6)">מקומות</div><div style="font-family: 'Rubik Dirt'; font-size: var(--fs-5xl); line-height: 1">6</div></div>
+        <div style="padding: 18px 0"><div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: rgba(239,230,216,.6)">ממתינים</div><div style="font-family: 'Rubik Dirt'; font-size: var(--fs-5xl); line-height: 1">{{waiting2}}</div></div>
+        <div style="padding: 18px 0"><div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: rgba(239,230,216,.6)">ההרשמה נסגרת בעוד</div><div style="font-family: 'Rubik Dirt'; font-size: var(--fs-5xl); line-height: 1; color: #ff4f8b">4 ימים</div></div>
+      </div>
+
+      <div style="position: relative; display: flex; flex-wrap: wrap; gap: var(--sp-7)">
+        <div style="flex: 1 1 320px">
+          <h3 style="margin: 0 0 12px; font-family: 'Rubik Dirt'; font-weight: 400; font-size: var(--fs-3xl)">על מה נלחמים</h3>
+          <div style="display: flex; flex-direction: column; gap: 10px">
+            <div style="display: flex; gap: 14px; align-items: center; padding: 14px; border: 2px dashed rgba(239,230,216,.25)">
+              <span style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); color: #ff4f8b">1</span>
+              <div><div style="font-weight: 700">[השם נחשף לנבחרים]</div><div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: rgba(239,230,216,.65)">הרפתקת טקסט · PC · בילד מוקדם</div></div>
+            </div>
+            <div style="display: flex; gap: 14px; align-items: center; padding: 14px; border: 2px solid rgba(239,230,216,.25)">
+              <span style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); color: #d7ff3a">2</span>
+              <div><div style="font-weight: 700">Lantern Road</div><div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: rgba(239,230,216,.65)">סיפורי · PC, Mac · המפתח אישר הצגת שם</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="flex: 1 1 320px">
+          <h3 style="margin: 0 0 12px; font-family: 'Rubik Dirt'; font-weight: 400; font-size: var(--fs-3xl)">למה 72%</h3>
+          <ul style="list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-xs)">
+            <li style="display: grid; grid-template-columns: 120px 1fr 44px; gap: 12px; align-items: center"><span>ז'אנרים</span><span style="height: 10px; background: rgba(239,230,216,.12)"><span class="v-fill" style="display: block; width: 60%; height: 100%; background: #d7ff3a"></span></span><span>60%</span></li>
+            <li style="display: grid; grid-template-columns: 120px 1fr 44px; gap: 12px; align-items: center"><span>פלטפורמה</span><span style="height: 10px; background: rgba(239,230,216,.12)"><span class="v-fill" style="display: block; width: 100%; height: 100%; background: #d7ff3a"></span></span><span>100%</span></li>
+            <li style="display: grid; grid-template-columns: 120px 1fr 44px; gap: 12px; align-items: center"><span>ניסיון בקרבות</span><span style="height: 10px; background: rgba(239,230,216,.12)"><span class="v-fill" style="display: block; width: 55%; height: 100%; background: #ff4f8b"></span></span><span>55%</span></li>
+          </ul>
+          <p style="margin: 14px 0 0; color: rgba(239,230,216,.7)">מה מעלה את הסיכוי להיבחר: התאמה, הופעות, וכוח פגיעה בפידבק.</p>
+        </div>
+      </div>
+
+      <div style="position: relative">
+        <sc-if value="{{ notRequested2 }}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-wrap: wrap; gap: 18px; align-items: center">
+            <button type="button" class="v-cta" onClick="{{ request2 }}" style="padding: 20px 34px; background: #d7ff3a; color: #0d100c; border: 0; font-family: 'Rubik Dirt'; font-size: var(--fs-2xl); cursor: pointer">לבקש מקום בזירה</button>
+            <span style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-xs); color: rgba(239,230,216,.65)">השיבוץ יוצא עד 72 שעות לפני הקרב.</span>
+          </div>
+        </sc-if>
+        <sc-if value="{{ requested2 }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-wrap: wrap; gap: 18px; align-items: center; padding: 20px 24px; border: 2px dashed #d7ff3a">
+            <div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); color: #d7ff3a; transform: rotate(-3deg)">בתור.</div>
+            <div style="flex: 1; min-width: 240px; color: rgba(239,230,216,.8)">הבקשה נשלחה. אם לא תיבחרי, תקבלי עדיפות בקרב הבא ואפשרות לשחק את המשחק בשבוע פתוח.</div>
+            <button type="button" onClick="{{ cancel2 }}" style="padding: 10px 16px; background: none; color: #efe6d8; border: 2px solid rgba(239,230,216,.3); font: 500 15px 'Frank Ruhl Libre', serif; cursor: pointer">ביטול</button>
+          </div>
+        </sc-if>
+      </div>
+    </section>
+    </sc-if>
 
 </main>
 </div>
@@ -688,7 +778,9 @@ const out = { typesExp: this._types ? 'true' : 'false', typesCls: this._types ? 
   out['f' + i] = () => this.setState({ fmt: k }); out['fp' + i] = a ? 'true' : 'false';
   out['fb' + i] = a ? '#efe6d8' : 'none'; out['fc' + i] = a ? '#0d100c' : '#efe6d8';
   out['fd' + i] = a ? '0' : '2px solid rgba(239,230,216,.25)'; out['fw' + i] = a ? '700' : '500'; out['ft' + i] = a ? 'rotate(-2deg)' : 'none'; });
-return Object.assign(out, { requested: r, notRequested: !r, waiting: r ? 18 : 17,
+const r2 = !!(this.state && this.state.requested2);
+return Object.assign(out, { requested2: r2, notRequested2: !r2, waiting2: r2 ? 12 : 11, request2: () => this.setState({ requested2: true }), cancel2: () => this.setState({ requested2: false }),
+requested: r, notRequested: !r, waiting: r ? 18 : 17,
 request: () => this.setState({ requested: true }),
 cancel: () => this.setState({ requested: false }) });
 }
