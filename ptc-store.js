@@ -58,7 +58,9 @@
   function fromFile() { return fetch('club.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
   function load() {
     return fromSupabase().then(function (d) { return d || fromFile(); }).then(function (d) {
-      if (d && d.v === 1 && Array.isArray(d.events)) { club = d; lsSet(LS.club, JSON.stringify(d)); }
+      if (d && d.v === 1 && Array.isArray(d.events)) { club = d; lsSet(LS.club, JSON.stringify(d));
+        // פרסום חדש מכלי הבקרה מבטל מצבי בדיקה ("נקי"/"דמה") שנשארו בדפדפן, כדי שתראו מיד את מה שפרסמתם
+        var stamp = d.updated || JSON.stringify(d).length + ''; if (lsGet('ptc_seen_pub') !== stamp) { lsSet('ptc_seen_pub', stamp); lsSet('ptc_demo', null); lsSet('ptc_empty', null); } }
       return resolveMe();
     }).catch(function () { return resolveMe(); }).then(fire);
   }
