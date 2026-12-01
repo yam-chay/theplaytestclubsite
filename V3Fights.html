@@ -47,6 +47,24 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 .fb-cards > sc-if{display:contents}
 .fb-cards article{flex:none;width:min(300px,78vw);box-sizing:border-box}
 @media (prefers-reduced-motion:reduce){.fb-text{transition:none}}
+.fc{position:relative;box-sizing:border-box;padding:24px;background:#1a2019;border:2px solid rgba(239,230,216,.18);color:#efe6d8}
+.fc-k{font-family:'Frank Ruhl Libre',serif;font-size:var(--fs-2xs);color:#8fb8a0}
+.fc-n{font-size:var(--fs-4xl);margin-top:8px;line-height:1.05}
+.fc-s{margin-top:10px;color:rgba(239,230,216,.7)}
+.fc-past{background:transparent;border-style:dashed;border-color:rgba(239,230,216,.2);color:rgba(239,230,216,.6)}
+.fc-past .fc-k{color:inherit}
+.fc-btn{margin-top:14px;display:inline-flex;align-items:center;padding:0 16px;min-height:var(--tap);background:#d7ff3a;color:#0d100c;font-family:'Frank Ruhl Libre',serif;font-weight:700;text-decoration:none}
+.fc-link{display:inline-block;margin-top:14px;color:#ff4f8b;font-weight:700;text-decoration:none;border-bottom:2px solid currentColor}
+.fc-stamp{margin-top:14px;display:inline-block;padding:8px 12px;border:2px dashed #d7ff3a;color:#d7ff3a;font-family:'Frank Ruhl Libre',serif;font-weight:700;transform:rotate(-2deg)}
+.fc-today{border:3px solid #d7ff3a;box-shadow:6px 6px 0 #d7ff3a;transform:rotate(-1deg)}
+.fc-today::before{content:"היום";position:absolute;top:-14px;right:16px;padding:2px 12px;background:#d7ff3a;color:#0d100c;font:400 var(--fs-lg) 'Rubik Dirt';transform:rotate(-3deg)}
+.fc-today .fc-k{color:#d7ff3a}
+.fc-final{border:3px solid #d9a93f;background:linear-gradient(160deg,rgba(217,169,63,.16),transparent 60%),#1a2019;box-shadow:6px 6px 0 rgba(217,169,63,.55)}
+.fc-final::before{content:"🏆 גמר העונה";position:absolute;top:-14px;right:16px;padding:2px 12px;background:#d9a93f;color:#1f1b16;font:400 var(--fs-lg) 'Rubik Dirt';transform:rotate(2deg)}
+.fc-final .fc-k{color:#d9a93f}
+.fb-scroll{padding-block:22px 18px!important}
+.fc-final.v-card:hover{border-color:#d9a93f}
+.fc-today.v-card:hover{border-color:#d7ff3a}
 </style>
 <link rel="stylesheet" href="ptc-layout.css">
 <link rel="stylesheet" href="ptc-pages.css">
@@ -132,156 +150,388 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
       <div class="fb-scroll">
         <div class="fb-track">
           <div class="fb-cards">
-      <sc-if value="{{ showPres }}" hint-placeholder-val="{{ false }}"><article style="border: 2px dashed rgba(239,230,216,.25); padding: 24px; color: rgba(239,230,216,.75)"><div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs)">טאג טים · בקרוב · 🔒</div><div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">מולטיפלייר וקו־אופ</div><div style="margin-top: 10px">קרב חי שנרשמים אליו בזוגות או בקבוצות. נפתח בדרגת קונטנדר. עוד 88 נקודות.</div></article></sc-if>
-      <sc-if value="{{ showPis }}" hint-placeholder-val="{{ true }}"><article class="v-rise v-card" style="animation-delay: .15s; background: #1a2019; border: 2px solid rgba(239,230,216,.18); padding: 24px">
-        <div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: #8fb8a0">פיספול מוד · 19.12</div>
-        <div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">פיספול מוד #1</div>
-        <div style="margin-top: 14px; display: inline-block; padding: 8px 12px; border: 2px dashed #d7ff3a; color: #d7ff3a; font-family: 'Frank Ruhl Libre', serif; font-weight: 700; transform: rotate(-2deg)">ביקשת · ממתין</div>
+      <sc-if value="{{ showPres }}" hint-placeholder-val="{{ false }}"><article class="fc fc-past"><div class="fc-k">טאג טים · בקרוב · 🔒</div><div class="fc-n dirt">מולטיפלייר וקו־אופ</div><div class="fc-s">קרב חי שנרשמים אליו בזוגות או בקבוצות. נפתח בדרגת קונטנדר. עוד 88 נקודות.</div></article></sc-if>
+      <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc fc-past">
+        <div class="fc-k">היה · 21.11</div>
+        <div class="fc-n dirt">ג'אב וורס #1</div>
+        <div class="fc-s">התוצאות בטבלה</div>
       </article></sc-if>
-      <sc-if value="{{ showOpen }}" hint-placeholder-val="{{ true }}"><article class="v-rise v-card" style="animation-delay: .25s; background: #1a2019; border: 2px solid rgba(239,230,216,.18); padding: 24px">
-        <div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: rgba(239,230,216,.6)">שבוע פתוח · פתוח</div>
-        <div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">Ashfall</div>
-        <a href="V3Arena.html" style="margin-top: 14px; display: inline-flex; align-items: center; padding: 0 16px; min-height: var(--tap); border: 2px solid #efe6d8; color: #efe6d8; font-family: 'Frank Ruhl Libre', serif; font-weight: 700">לשחק עכשיו</a>
+      <sc-if value="{{ showPis }}" hint-placeholder-val="{{ true }}"><article class="fc fc-past">
+        <div class="fc-k">היה · 28.11</div>
+        <div class="fc-n dirt">פיספול מוד #0</div>
+        <div class="fc-s">ניסוי. 4 לוחמים, 2 משחקים</div>
       </article></sc-if>
-      <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="v-rise" style="animation-delay: .35s; border: 2px dashed rgba(239,230,216,.2); padding: 24px; color: rgba(239,230,216,.6)">
-        <div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs)">היה · 5.12</div>
-        <div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">ג'אב וורס #2</div>
-        <div style="margin-top: 10px">ההכרזה ביום א' ב-20:00</div>
+      <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc fc-past">
+        <div class="fc-k">היה · 5.12</div>
+        <div class="fc-n dirt">ג'אב וורס #2</div>
+        <div class="fc-s">ההכרזה ביום א' ב־20:00</div>
       </article></sc-if>
-    
+      <sc-if value="{{ showOpen }}" hint-placeholder-val="{{ true }}"><article class="fc v-card fc-today" data-today="1">
+        <div class="fc-k">שבוע פתוח · פתוח עכשיו</div>
+        <div class="fc-n dirt">Ashfall</div>
+        <a class="fc-btn" href="V3Arena.html">לשחק עכשיו</a>
+      </article></sc-if>
+      <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc v-card">
+        <div class="fc-k">12.12 · הקרב הבא</div>
+        <div class="fc-n dirt">ג'אב וורס #3</div>
+        <a class="fc-link" href="#next">8 מקומות · לבקש ↓</a>
+      </article></sc-if>
+      <sc-if value="{{ showPis }}" hint-placeholder-val="{{ true }}"><article class="fc v-card">
+        <div class="fc-k">פיספול מוד · 19.12</div>
+        <div class="fc-n dirt">פיספול מוד #1</div>
+        <div class="fc-stamp">ביקשת · ממתין</div>
+      </article></sc-if>
+      <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc v-card">
+        <div class="fc-k">26.12</div>
+        <div class="fc-n dirt">ג'אב וורס #4</div>
+        <div class="fc-s">ההרשמה נפתחת ב־15.12</div>
+      </article></sc-if>
+      <sc-if value="{{ showOpen }}" hint-placeholder-val="{{ true }}"><article class="fc v-card">
+        <div class="fc-k">שבוע פתוח · 2.1</div>
+        <div class="fc-n dirt">Night Shift</div>
+        <div class="fc-s">נפתח לכל החברים ל־7 ימים</div>
+      </article></sc-if>
+      <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc v-card fc-final">
+        <div class="fc-k">9.1 · גמר עונה 1</div>
+        <div class="fc-n dirt">ג'אב וורס #5</div>
+        <div class="fc-s">הקרב האחרון בעונה. אחריו נקבע הטופ 3.</div>
+      </article></sc-if>
           </div>
           <div class="fb-cards" aria-hidden="true">
-      <sc-if value="{{ showPres }}" hint-placeholder-val="{{ false }}"><article style="border: 2px dashed rgba(239,230,216,.25); padding: 24px; color: rgba(239,230,216,.75)"><div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs)">טאג טים · בקרוב · 🔒</div><div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">מולטיפלייר וקו־אופ</div><div style="margin-top: 10px">קרב חי שנרשמים אליו בזוגות או בקבוצות. נפתח בדרגת קונטנדר. עוד 88 נקודות.</div></article></sc-if>
-      <sc-if value="{{ showPis }}" hint-placeholder-val="{{ true }}"><article class="v-rise v-card" style="animation-delay: .15s; background: #1a2019; border: 2px solid rgba(239,230,216,.18); padding: 24px">
-        <div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: #8fb8a0">פיספול מוד · 19.12</div>
-        <div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">פיספול מוד #1</div>
-        <div style="margin-top: 14px; display: inline-block; padding: 8px 12px; border: 2px dashed #d7ff3a; color: #d7ff3a; font-family: 'Frank Ruhl Libre', serif; font-weight: 700; transform: rotate(-2deg)">ביקשת · ממתין</div>
+      <sc-if value="{{ showPres }}" hint-placeholder-val="{{ false }}"><article class="fc fc-past"><div class="fc-k">טאג טים · בקרוב · 🔒</div><div class="fc-n dirt">מולטיפלייר וקו־אופ</div><div class="fc-s">קרב חי שנרשמים אליו בזוגות או בקבוצות. נפתח בדרגת קונטנדר. עוד 88 נקודות.</div></article></sc-if>
+      <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc fc-past">
+        <div class="fc-k">היה · 21.11</div>
+        <div class="fc-n dirt">ג'אב וורס #1</div>
+        <div class="fc-s">התוצאות בטבלה</div>
       </article></sc-if>
-      <sc-if value="{{ showOpen }}" hint-placeholder-val="{{ true }}"><article class="v-rise v-card" style="animation-delay: .25s; background: #1a2019; border: 2px solid rgba(239,230,216,.18); padding: 24px">
-        <div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: rgba(239,230,216,.6)">שבוע פתוח · פתוח</div>
-        <div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">Ashfall</div>
-        <a href="V3Arena.html" tabindex="-1" style="margin-top: 14px; display: inline-flex; align-items: center; padding: 0 16px; min-height: var(--tap); border: 2px solid #efe6d8; color: #efe6d8; font-family: 'Frank Ruhl Libre', serif; font-weight: 700">לשחק עכשיו</a>
+      <sc-if value="{{ showPis }}" hint-placeholder-val="{{ true }}"><article class="fc fc-past">
+        <div class="fc-k">היה · 28.11</div>
+        <div class="fc-n dirt">פיספול מוד #0</div>
+        <div class="fc-s">ניסוי. 4 לוחמים, 2 משחקים</div>
       </article></sc-if>
-      <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="v-rise" style="animation-delay: .35s; border: 2px dashed rgba(239,230,216,.2); padding: 24px; color: rgba(239,230,216,.6)">
-        <div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs)">היה · 5.12</div>
-        <div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">ג'אב וורס #2</div>
-        <div style="margin-top: 10px">ההכרזה ביום א' ב-20:00</div>
+      <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc fc-past">
+        <div class="fc-k">היה · 5.12</div>
+        <div class="fc-n dirt">ג'אב וורס #2</div>
+        <div class="fc-s">ההכרזה ביום א' ב־20:00</div>
       </article></sc-if>
-    
+      <sc-if value="{{ showOpen }}" hint-placeholder-val="{{ true }}"><article class="fc v-card fc-today" data-today="1">
+        <div class="fc-k">שבוע פתוח · פתוח עכשיו</div>
+        <div class="fc-n dirt">Ashfall</div>
+        <a class="fc-btn" href="V3Arena.html" tabindex="-1">לשחק עכשיו</a>
+      </article></sc-if>
+      <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc v-card">
+        <div class="fc-k">12.12 · הקרב הבא</div>
+        <div class="fc-n dirt">ג'אב וורס #3</div>
+        <a class="fc-link" href="#next" tabindex="-1">8 מקומות · לבקש ↓</a>
+      </article></sc-if>
+      <sc-if value="{{ showPis }}" hint-placeholder-val="{{ true }}"><article class="fc v-card">
+        <div class="fc-k">פיספול מוד · 19.12</div>
+        <div class="fc-n dirt">פיספול מוד #1</div>
+        <div class="fc-stamp">ביקשת · ממתין</div>
+      </article></sc-if>
+      <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc v-card">
+        <div class="fc-k">26.12</div>
+        <div class="fc-n dirt">ג'אב וורס #4</div>
+        <div class="fc-s">ההרשמה נפתחת ב־15.12</div>
+      </article></sc-if>
+      <sc-if value="{{ showOpen }}" hint-placeholder-val="{{ true }}"><article class="fc v-card">
+        <div class="fc-k">שבוע פתוח · 2.1</div>
+        <div class="fc-n dirt">Night Shift</div>
+        <div class="fc-s">נפתח לכל החברים ל־7 ימים</div>
+      </article></sc-if>
+      <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc v-card fc-final">
+        <div class="fc-k">9.1 · גמר עונה 1</div>
+        <div class="fc-n dirt">ג'אב וורס #5</div>
+        <div class="fc-s">הקרב האחרון בעונה. אחריו נקבע הטופ 3.</div>
+      </article></sc-if>
           </div>
           <div class="fb-cards" aria-hidden="true">
-      <sc-if value="{{ showPres }}" hint-placeholder-val="{{ false }}"><article style="border: 2px dashed rgba(239,230,216,.25); padding: 24px; color: rgba(239,230,216,.75)"><div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs)">טאג טים · בקרוב · 🔒</div><div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">מולטיפלייר וקו־אופ</div><div style="margin-top: 10px">קרב חי שנרשמים אליו בזוגות או בקבוצות. נפתח בדרגת קונטנדר. עוד 88 נקודות.</div></article></sc-if>
-      <sc-if value="{{ showPis }}" hint-placeholder-val="{{ true }}"><article class="v-rise v-card" style="animation-delay: .15s; background: #1a2019; border: 2px solid rgba(239,230,216,.18); padding: 24px">
-        <div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: #8fb8a0">פיספול מוד · 19.12</div>
-        <div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">פיספול מוד #1</div>
-        <div style="margin-top: 14px; display: inline-block; padding: 8px 12px; border: 2px dashed #d7ff3a; color: #d7ff3a; font-family: 'Frank Ruhl Libre', serif; font-weight: 700; transform: rotate(-2deg)">ביקשת · ממתין</div>
+      <sc-if value="{{ showPres }}" hint-placeholder-val="{{ false }}"><article class="fc fc-past"><div class="fc-k">טאג טים · בקרוב · 🔒</div><div class="fc-n dirt">מולטיפלייר וקו־אופ</div><div class="fc-s">קרב חי שנרשמים אליו בזוגות או בקבוצות. נפתח בדרגת קונטנדר. עוד 88 נקודות.</div></article></sc-if>
+      <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc fc-past">
+        <div class="fc-k">היה · 21.11</div>
+        <div class="fc-n dirt">ג'אב וורס #1</div>
+        <div class="fc-s">התוצאות בטבלה</div>
       </article></sc-if>
-      <sc-if value="{{ showOpen }}" hint-placeholder-val="{{ true }}"><article class="v-rise v-card" style="animation-delay: .25s; background: #1a2019; border: 2px solid rgba(239,230,216,.18); padding: 24px">
-        <div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: rgba(239,230,216,.6)">שבוע פתוח · פתוח</div>
-        <div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">Ashfall</div>
-        <a href="V3Arena.html" tabindex="-1" style="margin-top: 14px; display: inline-flex; align-items: center; padding: 0 16px; min-height: var(--tap); border: 2px solid #efe6d8; color: #efe6d8; font-family: 'Frank Ruhl Libre', serif; font-weight: 700">לשחק עכשיו</a>
+      <sc-if value="{{ showPis }}" hint-placeholder-val="{{ true }}"><article class="fc fc-past">
+        <div class="fc-k">היה · 28.11</div>
+        <div class="fc-n dirt">פיספול מוד #0</div>
+        <div class="fc-s">ניסוי. 4 לוחמים, 2 משחקים</div>
       </article></sc-if>
-      <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="v-rise" style="animation-delay: .35s; border: 2px dashed rgba(239,230,216,.2); padding: 24px; color: rgba(239,230,216,.6)">
-        <div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs)">היה · 5.12</div>
-        <div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">ג'אב וורס #2</div>
-        <div style="margin-top: 10px">ההכרזה ביום א' ב-20:00</div>
+      <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc fc-past">
+        <div class="fc-k">היה · 5.12</div>
+        <div class="fc-n dirt">ג'אב וורס #2</div>
+        <div class="fc-s">ההכרזה ביום א' ב־20:00</div>
       </article></sc-if>
-    
+      <sc-if value="{{ showOpen }}" hint-placeholder-val="{{ true }}"><article class="fc v-card fc-today" data-today="1">
+        <div class="fc-k">שבוע פתוח · פתוח עכשיו</div>
+        <div class="fc-n dirt">Ashfall</div>
+        <a class="fc-btn" href="V3Arena.html" tabindex="-1">לשחק עכשיו</a>
+      </article></sc-if>
+      <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc v-card">
+        <div class="fc-k">12.12 · הקרב הבא</div>
+        <div class="fc-n dirt">ג'אב וורס #3</div>
+        <a class="fc-link" href="#next" tabindex="-1">8 מקומות · לבקש ↓</a>
+      </article></sc-if>
+      <sc-if value="{{ showPis }}" hint-placeholder-val="{{ true }}"><article class="fc v-card">
+        <div class="fc-k">פיספול מוד · 19.12</div>
+        <div class="fc-n dirt">פיספול מוד #1</div>
+        <div class="fc-stamp">ביקשת · ממתין</div>
+      </article></sc-if>
+      <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc v-card">
+        <div class="fc-k">26.12</div>
+        <div class="fc-n dirt">ג'אב וורס #4</div>
+        <div class="fc-s">ההרשמה נפתחת ב־15.12</div>
+      </article></sc-if>
+      <sc-if value="{{ showOpen }}" hint-placeholder-val="{{ true }}"><article class="fc v-card">
+        <div class="fc-k">שבוע פתוח · 2.1</div>
+        <div class="fc-n dirt">Night Shift</div>
+        <div class="fc-s">נפתח לכל החברים ל־7 ימים</div>
+      </article></sc-if>
+      <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc v-card fc-final">
+        <div class="fc-k">9.1 · גמר עונה 1</div>
+        <div class="fc-n dirt">ג'אב וורס #5</div>
+        <div class="fc-s">הקרב האחרון בעונה. אחריו נקבע הטופ 3.</div>
+      </article></sc-if>
           </div>
           <div class="fb-cards" aria-hidden="true">
-      <sc-if value="{{ showPres }}" hint-placeholder-val="{{ false }}"><article style="border: 2px dashed rgba(239,230,216,.25); padding: 24px; color: rgba(239,230,216,.75)"><div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs)">טאג טים · בקרוב · 🔒</div><div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">מולטיפלייר וקו־אופ</div><div style="margin-top: 10px">קרב חי שנרשמים אליו בזוגות או בקבוצות. נפתח בדרגת קונטנדר. עוד 88 נקודות.</div></article></sc-if>
-      <sc-if value="{{ showPis }}" hint-placeholder-val="{{ true }}"><article class="v-rise v-card" style="animation-delay: .15s; background: #1a2019; border: 2px solid rgba(239,230,216,.18); padding: 24px">
-        <div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: #8fb8a0">פיספול מוד · 19.12</div>
-        <div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">פיספול מוד #1</div>
-        <div style="margin-top: 14px; display: inline-block; padding: 8px 12px; border: 2px dashed #d7ff3a; color: #d7ff3a; font-family: 'Frank Ruhl Libre', serif; font-weight: 700; transform: rotate(-2deg)">ביקשת · ממתין</div>
+      <sc-if value="{{ showPres }}" hint-placeholder-val="{{ false }}"><article class="fc fc-past"><div class="fc-k">טאג טים · בקרוב · 🔒</div><div class="fc-n dirt">מולטיפלייר וקו־אופ</div><div class="fc-s">קרב חי שנרשמים אליו בזוגות או בקבוצות. נפתח בדרגת קונטנדר. עוד 88 נקודות.</div></article></sc-if>
+      <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc fc-past">
+        <div class="fc-k">היה · 21.11</div>
+        <div class="fc-n dirt">ג'אב וורס #1</div>
+        <div class="fc-s">התוצאות בטבלה</div>
       </article></sc-if>
-      <sc-if value="{{ showOpen }}" hint-placeholder-val="{{ true }}"><article class="v-rise v-card" style="animation-delay: .25s; background: #1a2019; border: 2px solid rgba(239,230,216,.18); padding: 24px">
-        <div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: rgba(239,230,216,.6)">שבוע פתוח · פתוח</div>
-        <div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">Ashfall</div>
-        <a href="V3Arena.html" tabindex="-1" style="margin-top: 14px; display: inline-flex; align-items: center; padding: 0 16px; min-height: var(--tap); border: 2px solid #efe6d8; color: #efe6d8; font-family: 'Frank Ruhl Libre', serif; font-weight: 700">לשחק עכשיו</a>
+      <sc-if value="{{ showPis }}" hint-placeholder-val="{{ true }}"><article class="fc fc-past">
+        <div class="fc-k">היה · 28.11</div>
+        <div class="fc-n dirt">פיספול מוד #0</div>
+        <div class="fc-s">ניסוי. 4 לוחמים, 2 משחקים</div>
       </article></sc-if>
-      <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="v-rise" style="animation-delay: .35s; border: 2px dashed rgba(239,230,216,.2); padding: 24px; color: rgba(239,230,216,.6)">
-        <div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs)">היה · 5.12</div>
-        <div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">ג'אב וורס #2</div>
-        <div style="margin-top: 10px">ההכרזה ביום א' ב-20:00</div>
+      <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc fc-past">
+        <div class="fc-k">היה · 5.12</div>
+        <div class="fc-n dirt">ג'אב וורס #2</div>
+        <div class="fc-s">ההכרזה ביום א' ב־20:00</div>
       </article></sc-if>
-    
+      <sc-if value="{{ showOpen }}" hint-placeholder-val="{{ true }}"><article class="fc v-card fc-today" data-today="1">
+        <div class="fc-k">שבוע פתוח · פתוח עכשיו</div>
+        <div class="fc-n dirt">Ashfall</div>
+        <a class="fc-btn" href="V3Arena.html" tabindex="-1">לשחק עכשיו</a>
+      </article></sc-if>
+      <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc v-card">
+        <div class="fc-k">12.12 · הקרב הבא</div>
+        <div class="fc-n dirt">ג'אב וורס #3</div>
+        <a class="fc-link" href="#next" tabindex="-1">8 מקומות · לבקש ↓</a>
+      </article></sc-if>
+      <sc-if value="{{ showPis }}" hint-placeholder-val="{{ true }}"><article class="fc v-card">
+        <div class="fc-k">פיספול מוד · 19.12</div>
+        <div class="fc-n dirt">פיספול מוד #1</div>
+        <div class="fc-stamp">ביקשת · ממתין</div>
+      </article></sc-if>
+      <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc v-card">
+        <div class="fc-k">26.12</div>
+        <div class="fc-n dirt">ג'אב וורס #4</div>
+        <div class="fc-s">ההרשמה נפתחת ב־15.12</div>
+      </article></sc-if>
+      <sc-if value="{{ showOpen }}" hint-placeholder-val="{{ true }}"><article class="fc v-card">
+        <div class="fc-k">שבוע פתוח · 2.1</div>
+        <div class="fc-n dirt">Night Shift</div>
+        <div class="fc-s">נפתח לכל החברים ל־7 ימים</div>
+      </article></sc-if>
+      <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc v-card fc-final">
+        <div class="fc-k">9.1 · גמר עונה 1</div>
+        <div class="fc-n dirt">ג'אב וורס #5</div>
+        <div class="fc-s">הקרב האחרון בעונה. אחריו נקבע הטופ 3.</div>
+      </article></sc-if>
           </div>
           <div class="fb-cards" aria-hidden="true">
-      <sc-if value="{{ showPres }}" hint-placeholder-val="{{ false }}"><article style="border: 2px dashed rgba(239,230,216,.25); padding: 24px; color: rgba(239,230,216,.75)"><div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs)">טאג טים · בקרוב · 🔒</div><div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">מולטיפלייר וקו־אופ</div><div style="margin-top: 10px">קרב חי שנרשמים אליו בזוגות או בקבוצות. נפתח בדרגת קונטנדר. עוד 88 נקודות.</div></article></sc-if>
-      <sc-if value="{{ showPis }}" hint-placeholder-val="{{ true }}"><article class="v-rise v-card" style="animation-delay: .15s; background: #1a2019; border: 2px solid rgba(239,230,216,.18); padding: 24px">
-        <div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: #8fb8a0">פיספול מוד · 19.12</div>
-        <div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">פיספול מוד #1</div>
-        <div style="margin-top: 14px; display: inline-block; padding: 8px 12px; border: 2px dashed #d7ff3a; color: #d7ff3a; font-family: 'Frank Ruhl Libre', serif; font-weight: 700; transform: rotate(-2deg)">ביקשת · ממתין</div>
+      <sc-if value="{{ showPres }}" hint-placeholder-val="{{ false }}"><article class="fc fc-past"><div class="fc-k">טאג טים · בקרוב · 🔒</div><div class="fc-n dirt">מולטיפלייר וקו־אופ</div><div class="fc-s">קרב חי שנרשמים אליו בזוגות או בקבוצות. נפתח בדרגת קונטנדר. עוד 88 נקודות.</div></article></sc-if>
+      <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc fc-past">
+        <div class="fc-k">היה · 21.11</div>
+        <div class="fc-n dirt">ג'אב וורס #1</div>
+        <div class="fc-s">התוצאות בטבלה</div>
       </article></sc-if>
-      <sc-if value="{{ showOpen }}" hint-placeholder-val="{{ true }}"><article class="v-rise v-card" style="animation-delay: .25s; background: #1a2019; border: 2px solid rgba(239,230,216,.18); padding: 24px">
-        <div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: rgba(239,230,216,.6)">שבוע פתוח · פתוח</div>
-        <div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">Ashfall</div>
-        <a href="V3Arena.html" tabindex="-1" style="margin-top: 14px; display: inline-flex; align-items: center; padding: 0 16px; min-height: var(--tap); border: 2px solid #efe6d8; color: #efe6d8; font-family: 'Frank Ruhl Libre', serif; font-weight: 700">לשחק עכשיו</a>
+      <sc-if value="{{ showPis }}" hint-placeholder-val="{{ true }}"><article class="fc fc-past">
+        <div class="fc-k">היה · 28.11</div>
+        <div class="fc-n dirt">פיספול מוד #0</div>
+        <div class="fc-s">ניסוי. 4 לוחמים, 2 משחקים</div>
       </article></sc-if>
-      <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="v-rise" style="animation-delay: .35s; border: 2px dashed rgba(239,230,216,.2); padding: 24px; color: rgba(239,230,216,.6)">
-        <div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs)">היה · 5.12</div>
-        <div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">ג'אב וורס #2</div>
-        <div style="margin-top: 10px">ההכרזה ביום א' ב-20:00</div>
+      <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc fc-past">
+        <div class="fc-k">היה · 5.12</div>
+        <div class="fc-n dirt">ג'אב וורס #2</div>
+        <div class="fc-s">ההכרזה ביום א' ב־20:00</div>
       </article></sc-if>
-    
+      <sc-if value="{{ showOpen }}" hint-placeholder-val="{{ true }}"><article class="fc v-card fc-today" data-today="1">
+        <div class="fc-k">שבוע פתוח · פתוח עכשיו</div>
+        <div class="fc-n dirt">Ashfall</div>
+        <a class="fc-btn" href="V3Arena.html" tabindex="-1">לשחק עכשיו</a>
+      </article></sc-if>
+      <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc v-card">
+        <div class="fc-k">12.12 · הקרב הבא</div>
+        <div class="fc-n dirt">ג'אב וורס #3</div>
+        <a class="fc-link" href="#next" tabindex="-1">8 מקומות · לבקש ↓</a>
+      </article></sc-if>
+      <sc-if value="{{ showPis }}" hint-placeholder-val="{{ true }}"><article class="fc v-card">
+        <div class="fc-k">פיספול מוד · 19.12</div>
+        <div class="fc-n dirt">פיספול מוד #1</div>
+        <div class="fc-stamp">ביקשת · ממתין</div>
+      </article></sc-if>
+      <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc v-card">
+        <div class="fc-k">26.12</div>
+        <div class="fc-n dirt">ג'אב וורס #4</div>
+        <div class="fc-s">ההרשמה נפתחת ב־15.12</div>
+      </article></sc-if>
+      <sc-if value="{{ showOpen }}" hint-placeholder-val="{{ true }}"><article class="fc v-card">
+        <div class="fc-k">שבוע פתוח · 2.1</div>
+        <div class="fc-n dirt">Night Shift</div>
+        <div class="fc-s">נפתח לכל החברים ל־7 ימים</div>
+      </article></sc-if>
+      <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc v-card fc-final">
+        <div class="fc-k">9.1 · גמר עונה 1</div>
+        <div class="fc-n dirt">ג'אב וורס #5</div>
+        <div class="fc-s">הקרב האחרון בעונה. אחריו נקבע הטופ 3.</div>
+      </article></sc-if>
           </div>
           <div class="fb-cards" aria-hidden="true">
-      <sc-if value="{{ showPres }}" hint-placeholder-val="{{ false }}"><article style="border: 2px dashed rgba(239,230,216,.25); padding: 24px; color: rgba(239,230,216,.75)"><div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs)">טאג טים · בקרוב · 🔒</div><div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">מולטיפלייר וקו־אופ</div><div style="margin-top: 10px">קרב חי שנרשמים אליו בזוגות או בקבוצות. נפתח בדרגת קונטנדר. עוד 88 נקודות.</div></article></sc-if>
-      <sc-if value="{{ showPis }}" hint-placeholder-val="{{ true }}"><article class="v-rise v-card" style="animation-delay: .15s; background: #1a2019; border: 2px solid rgba(239,230,216,.18); padding: 24px">
-        <div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: #8fb8a0">פיספול מוד · 19.12</div>
-        <div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">פיספול מוד #1</div>
-        <div style="margin-top: 14px; display: inline-block; padding: 8px 12px; border: 2px dashed #d7ff3a; color: #d7ff3a; font-family: 'Frank Ruhl Libre', serif; font-weight: 700; transform: rotate(-2deg)">ביקשת · ממתין</div>
+      <sc-if value="{{ showPres }}" hint-placeholder-val="{{ false }}"><article class="fc fc-past"><div class="fc-k">טאג טים · בקרוב · 🔒</div><div class="fc-n dirt">מולטיפלייר וקו־אופ</div><div class="fc-s">קרב חי שנרשמים אליו בזוגות או בקבוצות. נפתח בדרגת קונטנדר. עוד 88 נקודות.</div></article></sc-if>
+      <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc fc-past">
+        <div class="fc-k">היה · 21.11</div>
+        <div class="fc-n dirt">ג'אב וורס #1</div>
+        <div class="fc-s">התוצאות בטבלה</div>
       </article></sc-if>
-      <sc-if value="{{ showOpen }}" hint-placeholder-val="{{ true }}"><article class="v-rise v-card" style="animation-delay: .25s; background: #1a2019; border: 2px solid rgba(239,230,216,.18); padding: 24px">
-        <div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: rgba(239,230,216,.6)">שבוע פתוח · פתוח</div>
-        <div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">Ashfall</div>
-        <a href="V3Arena.html" tabindex="-1" style="margin-top: 14px; display: inline-flex; align-items: center; padding: 0 16px; min-height: var(--tap); border: 2px solid #efe6d8; color: #efe6d8; font-family: 'Frank Ruhl Libre', serif; font-weight: 700">לשחק עכשיו</a>
+      <sc-if value="{{ showPis }}" hint-placeholder-val="{{ true }}"><article class="fc fc-past">
+        <div class="fc-k">היה · 28.11</div>
+        <div class="fc-n dirt">פיספול מוד #0</div>
+        <div class="fc-s">ניסוי. 4 לוחמים, 2 משחקים</div>
       </article></sc-if>
-      <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="v-rise" style="animation-delay: .35s; border: 2px dashed rgba(239,230,216,.2); padding: 24px; color: rgba(239,230,216,.6)">
-        <div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs)">היה · 5.12</div>
-        <div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">ג'אב וורס #2</div>
-        <div style="margin-top: 10px">ההכרזה ביום א' ב-20:00</div>
+      <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc fc-past">
+        <div class="fc-k">היה · 5.12</div>
+        <div class="fc-n dirt">ג'אב וורס #2</div>
+        <div class="fc-s">ההכרזה ביום א' ב־20:00</div>
       </article></sc-if>
-    
+      <sc-if value="{{ showOpen }}" hint-placeholder-val="{{ true }}"><article class="fc v-card fc-today" data-today="1">
+        <div class="fc-k">שבוע פתוח · פתוח עכשיו</div>
+        <div class="fc-n dirt">Ashfall</div>
+        <a class="fc-btn" href="V3Arena.html" tabindex="-1">לשחק עכשיו</a>
+      </article></sc-if>
+      <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc v-card">
+        <div class="fc-k">12.12 · הקרב הבא</div>
+        <div class="fc-n dirt">ג'אב וורס #3</div>
+        <a class="fc-link" href="#next" tabindex="-1">8 מקומות · לבקש ↓</a>
+      </article></sc-if>
+      <sc-if value="{{ showPis }}" hint-placeholder-val="{{ true }}"><article class="fc v-card">
+        <div class="fc-k">פיספול מוד · 19.12</div>
+        <div class="fc-n dirt">פיספול מוד #1</div>
+        <div class="fc-stamp">ביקשת · ממתין</div>
+      </article></sc-if>
+      <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc v-card">
+        <div class="fc-k">26.12</div>
+        <div class="fc-n dirt">ג'אב וורס #4</div>
+        <div class="fc-s">ההרשמה נפתחת ב־15.12</div>
+      </article></sc-if>
+      <sc-if value="{{ showOpen }}" hint-placeholder-val="{{ true }}"><article class="fc v-card">
+        <div class="fc-k">שבוע פתוח · 2.1</div>
+        <div class="fc-n dirt">Night Shift</div>
+        <div class="fc-s">נפתח לכל החברים ל־7 ימים</div>
+      </article></sc-if>
+      <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc v-card fc-final">
+        <div class="fc-k">9.1 · גמר עונה 1</div>
+        <div class="fc-n dirt">ג'אב וורס #5</div>
+        <div class="fc-s">הקרב האחרון בעונה. אחריו נקבע הטופ 3.</div>
+      </article></sc-if>
           </div>
           <div class="fb-cards" aria-hidden="true">
-      <sc-if value="{{ showPres }}" hint-placeholder-val="{{ false }}"><article style="border: 2px dashed rgba(239,230,216,.25); padding: 24px; color: rgba(239,230,216,.75)"><div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs)">טאג טים · בקרוב · 🔒</div><div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">מולטיפלייר וקו־אופ</div><div style="margin-top: 10px">קרב חי שנרשמים אליו בזוגות או בקבוצות. נפתח בדרגת קונטנדר. עוד 88 נקודות.</div></article></sc-if>
-      <sc-if value="{{ showPis }}" hint-placeholder-val="{{ true }}"><article class="v-rise v-card" style="animation-delay: .15s; background: #1a2019; border: 2px solid rgba(239,230,216,.18); padding: 24px">
-        <div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: #8fb8a0">פיספול מוד · 19.12</div>
-        <div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">פיספול מוד #1</div>
-        <div style="margin-top: 14px; display: inline-block; padding: 8px 12px; border: 2px dashed #d7ff3a; color: #d7ff3a; font-family: 'Frank Ruhl Libre', serif; font-weight: 700; transform: rotate(-2deg)">ביקשת · ממתין</div>
+      <sc-if value="{{ showPres }}" hint-placeholder-val="{{ false }}"><article class="fc fc-past"><div class="fc-k">טאג טים · בקרוב · 🔒</div><div class="fc-n dirt">מולטיפלייר וקו־אופ</div><div class="fc-s">קרב חי שנרשמים אליו בזוגות או בקבוצות. נפתח בדרגת קונטנדר. עוד 88 נקודות.</div></article></sc-if>
+      <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc fc-past">
+        <div class="fc-k">היה · 21.11</div>
+        <div class="fc-n dirt">ג'אב וורס #1</div>
+        <div class="fc-s">התוצאות בטבלה</div>
       </article></sc-if>
-      <sc-if value="{{ showOpen }}" hint-placeholder-val="{{ true }}"><article class="v-rise v-card" style="animation-delay: .25s; background: #1a2019; border: 2px solid rgba(239,230,216,.18); padding: 24px">
-        <div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: rgba(239,230,216,.6)">שבוע פתוח · פתוח</div>
-        <div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">Ashfall</div>
-        <a href="V3Arena.html" tabindex="-1" style="margin-top: 14px; display: inline-flex; align-items: center; padding: 0 16px; min-height: var(--tap); border: 2px solid #efe6d8; color: #efe6d8; font-family: 'Frank Ruhl Libre', serif; font-weight: 700">לשחק עכשיו</a>
+      <sc-if value="{{ showPis }}" hint-placeholder-val="{{ true }}"><article class="fc fc-past">
+        <div class="fc-k">היה · 28.11</div>
+        <div class="fc-n dirt">פיספול מוד #0</div>
+        <div class="fc-s">ניסוי. 4 לוחמים, 2 משחקים</div>
       </article></sc-if>
-      <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="v-rise" style="animation-delay: .35s; border: 2px dashed rgba(239,230,216,.2); padding: 24px; color: rgba(239,230,216,.6)">
-        <div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs)">היה · 5.12</div>
-        <div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">ג'אב וורס #2</div>
-        <div style="margin-top: 10px">ההכרזה ביום א' ב-20:00</div>
+      <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc fc-past">
+        <div class="fc-k">היה · 5.12</div>
+        <div class="fc-n dirt">ג'אב וורס #2</div>
+        <div class="fc-s">ההכרזה ביום א' ב־20:00</div>
       </article></sc-if>
-    
+      <sc-if value="{{ showOpen }}" hint-placeholder-val="{{ true }}"><article class="fc v-card fc-today" data-today="1">
+        <div class="fc-k">שבוע פתוח · פתוח עכשיו</div>
+        <div class="fc-n dirt">Ashfall</div>
+        <a class="fc-btn" href="V3Arena.html" tabindex="-1">לשחק עכשיו</a>
+      </article></sc-if>
+      <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc v-card">
+        <div class="fc-k">12.12 · הקרב הבא</div>
+        <div class="fc-n dirt">ג'אב וורס #3</div>
+        <a class="fc-link" href="#next" tabindex="-1">8 מקומות · לבקש ↓</a>
+      </article></sc-if>
+      <sc-if value="{{ showPis }}" hint-placeholder-val="{{ true }}"><article class="fc v-card">
+        <div class="fc-k">פיספול מוד · 19.12</div>
+        <div class="fc-n dirt">פיספול מוד #1</div>
+        <div class="fc-stamp">ביקשת · ממתין</div>
+      </article></sc-if>
+      <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc v-card">
+        <div class="fc-k">26.12</div>
+        <div class="fc-n dirt">ג'אב וורס #4</div>
+        <div class="fc-s">ההרשמה נפתחת ב־15.12</div>
+      </article></sc-if>
+      <sc-if value="{{ showOpen }}" hint-placeholder-val="{{ true }}"><article class="fc v-card">
+        <div class="fc-k">שבוע פתוח · 2.1</div>
+        <div class="fc-n dirt">Night Shift</div>
+        <div class="fc-s">נפתח לכל החברים ל־7 ימים</div>
+      </article></sc-if>
+      <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc v-card fc-final">
+        <div class="fc-k">9.1 · גמר עונה 1</div>
+        <div class="fc-n dirt">ג'אב וורס #5</div>
+        <div class="fc-s">הקרב האחרון בעונה. אחריו נקבע הטופ 3.</div>
+      </article></sc-if>
           </div>
           <div class="fb-cards" aria-hidden="true">
-      <sc-if value="{{ showPres }}" hint-placeholder-val="{{ false }}"><article style="border: 2px dashed rgba(239,230,216,.25); padding: 24px; color: rgba(239,230,216,.75)"><div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs)">טאג טים · בקרוב · 🔒</div><div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">מולטיפלייר וקו־אופ</div><div style="margin-top: 10px">קרב חי שנרשמים אליו בזוגות או בקבוצות. נפתח בדרגת קונטנדר. עוד 88 נקודות.</div></article></sc-if>
-      <sc-if value="{{ showPis }}" hint-placeholder-val="{{ true }}"><article class="v-rise v-card" style="animation-delay: .15s; background: #1a2019; border: 2px solid rgba(239,230,216,.18); padding: 24px">
-        <div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: #8fb8a0">פיספול מוד · 19.12</div>
-        <div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">פיספול מוד #1</div>
-        <div style="margin-top: 14px; display: inline-block; padding: 8px 12px; border: 2px dashed #d7ff3a; color: #d7ff3a; font-family: 'Frank Ruhl Libre', serif; font-weight: 700; transform: rotate(-2deg)">ביקשת · ממתין</div>
+      <sc-if value="{{ showPres }}" hint-placeholder-val="{{ false }}"><article class="fc fc-past"><div class="fc-k">טאג טים · בקרוב · 🔒</div><div class="fc-n dirt">מולטיפלייר וקו־אופ</div><div class="fc-s">קרב חי שנרשמים אליו בזוגות או בקבוצות. נפתח בדרגת קונטנדר. עוד 88 נקודות.</div></article></sc-if>
+      <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc fc-past">
+        <div class="fc-k">היה · 21.11</div>
+        <div class="fc-n dirt">ג'אב וורס #1</div>
+        <div class="fc-s">התוצאות בטבלה</div>
       </article></sc-if>
-      <sc-if value="{{ showOpen }}" hint-placeholder-val="{{ true }}"><article class="v-rise v-card" style="animation-delay: .25s; background: #1a2019; border: 2px solid rgba(239,230,216,.18); padding: 24px">
-        <div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: rgba(239,230,216,.6)">שבוע פתוח · פתוח</div>
-        <div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">Ashfall</div>
-        <a href="V3Arena.html" tabindex="-1" style="margin-top: 14px; display: inline-flex; align-items: center; padding: 0 16px; min-height: var(--tap); border: 2px solid #efe6d8; color: #efe6d8; font-family: 'Frank Ruhl Libre', serif; font-weight: 700">לשחק עכשיו</a>
+      <sc-if value="{{ showPis }}" hint-placeholder-val="{{ true }}"><article class="fc fc-past">
+        <div class="fc-k">היה · 28.11</div>
+        <div class="fc-n dirt">פיספול מוד #0</div>
+        <div class="fc-s">ניסוי. 4 לוחמים, 2 משחקים</div>
       </article></sc-if>
-      <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="v-rise" style="animation-delay: .35s; border: 2px dashed rgba(239,230,216,.2); padding: 24px; color: rgba(239,230,216,.6)">
-        <div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs)">היה · 5.12</div>
-        <div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">ג'אב וורס #2</div>
-        <div style="margin-top: 10px">ההכרזה ביום א' ב-20:00</div>
+      <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc fc-past">
+        <div class="fc-k">היה · 5.12</div>
+        <div class="fc-n dirt">ג'אב וורס #2</div>
+        <div class="fc-s">ההכרזה ביום א' ב־20:00</div>
       </article></sc-if>
-    
+      <sc-if value="{{ showOpen }}" hint-placeholder-val="{{ true }}"><article class="fc v-card fc-today" data-today="1">
+        <div class="fc-k">שבוע פתוח · פתוח עכשיו</div>
+        <div class="fc-n dirt">Ashfall</div>
+        <a class="fc-btn" href="V3Arena.html" tabindex="-1">לשחק עכשיו</a>
+      </article></sc-if>
+      <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc v-card">
+        <div class="fc-k">12.12 · הקרב הבא</div>
+        <div class="fc-n dirt">ג'אב וורס #3</div>
+        <a class="fc-link" href="#next" tabindex="-1">8 מקומות · לבקש ↓</a>
+      </article></sc-if>
+      <sc-if value="{{ showPis }}" hint-placeholder-val="{{ true }}"><article class="fc v-card">
+        <div class="fc-k">פיספול מוד · 19.12</div>
+        <div class="fc-n dirt">פיספול מוד #1</div>
+        <div class="fc-stamp">ביקשת · ממתין</div>
+      </article></sc-if>
+      <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc v-card">
+        <div class="fc-k">26.12</div>
+        <div class="fc-n dirt">ג'אב וורס #4</div>
+        <div class="fc-s">ההרשמה נפתחת ב־15.12</div>
+      </article></sc-if>
+      <sc-if value="{{ showOpen }}" hint-placeholder-val="{{ true }}"><article class="fc v-card">
+        <div class="fc-k">שבוע פתוח · 2.1</div>
+        <div class="fc-n dirt">Night Shift</div>
+        <div class="fc-s">נפתח לכל החברים ל־7 ימים</div>
+      </article></sc-if>
+      <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc v-card fc-final">
+        <div class="fc-k">9.1 · גמר עונה 1</div>
+        <div class="fc-n dirt">ג'אב וורס #5</div>
+        <div class="fc-s">הקרב האחרון בעונה. אחריו נקבע הטופ 3.</div>
+      </article></sc-if>
           </div>
         </div>
       </div>
@@ -360,7 +610,7 @@ class Component extends DCLogic {
 pageVals() {
 
 if (!window._fbLoop) { window._fbLoop = true;
-  let idleUntil = 0, hover = false, drag = null;
+  let idleUntil = 0, hover = false, drag = null, vel = -0.6; const BASE = -0.6;
   const rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const idle = (ms) => { idleUntil = performance.now() + ms; };
   document.addEventListener('pointerover', (e) => { hover = !!(e.target.closest && e.target.closest('.fbelt')); });
@@ -369,18 +619,21 @@ if (!window._fbLoop) { window._fbLoop = true;
   document.addEventListener('pointerdown', (e) => { const w = e.target.closest && e.target.closest('.fbelt'); if (!w || e.pointerType === 'touch' && !e.target.closest('.fb-band')) return;
     drag = { w, x: e.clientX, lx: e.clientX, moved: false }; e.preventDefault && e.pointerType === 'mouse' && e.preventDefault(); idle(3000); });
   document.addEventListener('pointermove', (e) => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 5) { drag.moved = true; drag.w.classList.add('drag'); }
-    if (drag.moved) drag.w.querySelector('.fb-scroll').scrollLeft -= (e.clientX - drag.lx); drag.lx = e.clientX; idle(3000); });
-  document.addEventListener('pointerup', () => { if (!drag) return; const d = drag; drag = null; d.w.classList.remove('drag');
+    const ddx = e.clientX - drag.lx; if (drag.moved) { drag.w.querySelector('.fb-scroll').scrollLeft -= ddx; const now = performance.now(), dt = Math.max(1, now - (drag.t || now - 16)); drag.v = 0.6 * (drag.v || 0) + 0.4 * (-ddx * 16 / dt); drag.t = now; } drag.lx = e.clientX; });
+  document.addEventListener('pointerup', () => { if (!drag) return; const d = drag; drag = null; d.w.classList.remove('drag'); if (d.moved) { vel = Math.max(-60, Math.min(60, d.v || 0)); if (performance.now() - (d.t || 0) > 120) vel = BASE; idleUntil = 0; }
     if (d.moved) { const stop = (ev) => { ev.preventDefault(); ev.stopPropagation(); }; document.addEventListener('click', stop, { capture: true, once: true }); setTimeout(() => document.removeEventListener('click', stop, true), 50); } });
   const tick = () => { const w = document.querySelector('.fbelt');
     if (w) { const sc = w.querySelector('.fb-scroll'), halves = w.querySelectorAll('.fb-cards'), th = w.querySelectorAll('.fb-half'), tx = w.querySelector('.fb-text');
       if (halves.length > 2) {
         const W = halves[0].offsetWidth + 0, k = halves.length, H = th[0].offsetWidth || 1;
-        const run = !rm && !hover && !drag && performance.now() > idleUntil;
-        if (!sc.dataset.init && W) { sc.dataset.init = '1'; sc.scrollLeft = Math.max(W, 2 * W - sc.clientWidth); sc._pos = sc.scrollLeft; w._d = 0; }
+        const coast = !drag && Math.abs(vel - BASE) > .05;
+        const run = !rm && !drag && performance.now() > idleUntil && (coast || !hover);
+        if (!sc.dataset.init && W) { sc.dataset.init = '1'; const td = halves[1].querySelector('[data-today]');
+          let x = 2 * W - sc.clientWidth; if (td) { const r = td.getBoundingClientRect(), sr = sc.getBoundingClientRect(); x = sc.scrollLeft + (r.right - sr.right) + Math.min(sc.clientWidth * .3, 360); }
+          sc.scrollLeft = Math.max(W, x); sc._pos = sc.scrollLeft; w._d = 0; }
         if (sc._pos === undefined) sc._pos = sc.scrollLeft;
         if (Math.abs(sc.scrollLeft - sc._pos) > 1.5) { w._d = (w._d || 0) + (sc.scrollLeft - sc._pos); sc._pos = sc.scrollLeft; }
-        if (run) { sc._pos -= 0.6; w._d = (w._d || 0) - 0.6; }
+        if (run) { const v = rm ? 0 : vel; sc._pos += v; w._d = (w._d || 0) + v; vel = BASE + (vel - BASE) * 0.95; }
         if (W && (k - 2) * W > sc.clientWidth) { if (sc._pos < W) sc._pos += W; else if (sc._pos > (k - 1) * W - sc.clientWidth) sc._pos -= W; }
         if (Math.abs(sc.scrollLeft - sc._pos) > .3) sc.scrollLeft = sc._pos;
         const t = ((-(w._d || 0)) % H + H) % H;
