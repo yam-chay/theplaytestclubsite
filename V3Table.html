@@ -146,6 +146,17 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 .regs-steps{margin:10px 0 0;padding-inline-start:1.4em;font-size:var(--fs-base);line-height:1.55;display:grid;gap:6px}
 .regs-steps li::marker{font-family:'Rubik Dirt';color:#c8371f}
 .regs .fold-btn:hover{background:#c8371f;color:#efe6d4!important}
+
+/* --- דף שחור (1.12): נייר כהה במקום לבן --- */
+.scorecard,.regs{background-color:#1a1312!important;color:#efe6d4!important;border:2px solid rgba(239,230,212,.7);
+ background-image:repeating-linear-gradient(0deg,transparent 0 31px,rgba(239,230,212,.06) 31px 32px),linear-gradient(90deg,transparent 0 calc(100% - 34px),rgba(232,85,62,.32) calc(100% - 34px) calc(100% - 33px),transparent calc(100% - 33px))!important}
+.sc-v,.regs-h,.regs-ol li::marker,.regs-steps li::marker{color:#e8553e!important}
+.sc-foot,.regs-hd{border-color:rgba(239,230,212,.25)!important}
+.sc-foot{color:rgba(239,230,212,.75)}
+.tbd{border-color:rgba(239,230,212,.4)!important;color:rgba(239,230,212,.65)!important}
+.regs .fold-btn:hover{background:#e8553e!important;color:#1a1312!important}
+.scorecard .tape,.regs .tape{background:rgba(232,85,62,.55)!important}
+.scorecard svg polygon{stroke:#1a1312}
 </style>
 <link rel="stylesheet" href="ptc-layout.css">
 <link rel="stylesheet" href="ptc-pages.css">
@@ -401,9 +412,9 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
       <div class="regs-hd">
         <div>
           <div class="dirt" style="font-size: var(--fs-4xl); line-height: 1">התקנון</div>
-          <div style="margin-top: 6px; font-weight: 700; color: #c8371f">עונה 1 · <span class="tbd">תאריך עדכון ייקבע</span></div>
+          <div style="margin-top: 6px; font-weight: 700; color: #e8553e">עונה 1 · <span class="tbd">תאריך עדכון ייקבע</span></div>
         </div>
-        <button type="button" class="fold-btn" style="color: #c8371f" onClick="{{ regsToggle }}" aria-expanded="{{ regsExp }}" aria-controls="regs-body">{{ regsLbl }} <i aria-hidden="true">▾</i></button>
+        <button type="button" class="fold-btn" style="color: #e8553e" onClick="{{ regsToggle }}" aria-expanded="{{ regsExp }}" aria-controls="regs-body">{{ regsLbl }} <i aria-hidden="true">▾</i></button>
       </div>
       <div class="fold {{ regsCls }}" id="regs-body"><div class="fold-in">
       <div class="regs-cols">

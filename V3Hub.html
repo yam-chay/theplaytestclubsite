@@ -118,6 +118,14 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 .tbd{display:inline-block;padding:0 8px;border:1.5px dashed rgba(36,21,20,.45);color:rgba(36,21,20,.7);font-size:.9em}
 @keyframes pvIn{from{opacity:0}}
 @keyframes pcIn{from{opacity:0;transform:translate(-50%,-44%) rotate(-4deg)}}
+
+/* --- דף שחור (1.12): נייר כהה במקום לבן --- */
+.paper{background-color:#151210!important;color:#efe6d4!important;border:2px solid rgba(239,230,212,.7);
+ background-image:repeating-linear-gradient(0deg,transparent 0 31px,rgba(239,230,212,.06) 31px 32px),linear-gradient(90deg,transparent 0 calc(100% - 34px),rgba(232,85,62,.32) calc(100% - 34px) calc(100% - 33px),transparent calc(100% - 33px))!important}
+.paper .mk,.prize-open,.prize-dl dt{color:#e8553e!important}
+.paper .t-more{color:#efe6d4!important}
+.tbd{border-color:rgba(239,230,212,.4)!important;color:rgba(239,230,212,.65)!important}
+.paper-tape{background:rgba(232,85,62,.55)!important}
 </style>
 <link rel="stylesheet" href="ptc-layout.css">
 <link rel="stylesheet" href="ptc-pages.css">
@@ -285,14 +293,14 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 
         <div class="paper" style="flex: 1 1 420px; padding: 26px 28px; position: relative">
           <span class="paper-tape" aria-hidden="true"></span>
-          <div class="dirt" style="font-size: var(--fs-2xl); line-height: 1.1; color: #c8371f">איך עוקפים את מאיה</div>
+          <div class="dirt" style="font-size: var(--fs-2xl); line-height: 1.1; color: #e8553e">איך עוקפים את מאיה</div>
           <div style="margin-top: 6px; font-size: var(--fs-xl); font-weight: 700">חסרות לך <span class="dirt" style="font-size: var(--fs-4xl); vertical-align: -.12em">19</span> נקודות</div>
           <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 22px; font-size: var(--fs-md); font-weight: 500">
             <div style="display: flex; gap: 14px; align-items: baseline"><span class="dirt mk" style="width: 64px; font-size: var(--fs-xl)">+5</span><span>להופיע ב־12.12</span></div>
             <div style="display: flex; gap: 14px; align-items: baseline"><span class="dirt mk" style="width: 64px; font-size: var(--fs-xl)">+2</span><span>כל ג׳אב: באג שמצאת</span></div>
             <div style="display: flex; gap: 14px; align-items: baseline"><span class="dirt mk" style="width: 64px; font-size: var(--fs-xl)">+10</span><span>אפרקאט: פידבק שמשנה את המשחק</span></div>
           </div>
-          <div style="margin-top: 22px; padding-top: 16px; border-top: 2px dashed rgba(36,21,20,.3); font-size: var(--fs-base); font-weight: 500">🏆 טופ 3 בסוף העונה זוכים בפרס. <button type="button" class="prize-open" onClick="{{ prizeOpen }}">מה הפרס?</button></div>
+          <div style="margin-top: 22px; padding-top: 16px; border-top: 2px dashed rgba(239,230,212,.25); font-size: var(--fs-base); font-weight: 500">🏆 טופ 3 בסוף העונה זוכים בפרס. <button type="button" class="prize-open" onClick="{{ prizeOpen }}">מה הפרס?</button></div>
         </div>
       </div>
     </section>
@@ -300,8 +308,8 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
     <sc-if value="{{ prizeOn }}"><div class="prize-veil" onClick="{{ prizeClose }}"></div>
     <div class="prize-card paper" role="dialog" aria-modal="true" aria-label="פרס העונה">
       <span class="paper-tape" aria-hidden="true"></span>
-      <button type="button" class="lad-x" onClick="{{ prizeClose }}" aria-label="סגירה" style="color: #241514">✕</button>
-      <div class="lbl" style="color: #c8371f">תקנון · עונה 1</div>
+      <button type="button" class="lad-x" onClick="{{ prizeClose }}" aria-label="סגירה" style="color: #efe6d4">✕</button>
+      <div class="lbl" style="color: #e8553e">תקנון · עונה 1</div>
       <div class="dirt" style="font-size: var(--fs-3xl); line-height: 1.1; margin-top: 4px">פרס העונה</div>
       <dl class="prize-dl">
         <dt>מה זוכים</dt><dd><span class="tbd">יפורסם בתקנון</span></dd>
@@ -309,7 +317,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
         <dt>מי זכאי</dt><dd><span class="tbd">יפורסם בתקנון</span></dd>
         <dt>מתי</dt><dd>עונה 1 · נשארו 3 קרבות. <span class="tbd">תאריך סיום ייקבע</span></dd>
       </dl>
-      <a class="t-more" href="V3Table.html#rules" style="display: inline-block; margin-top: 16px; color: #241514">לתקנון המלא ←</a>
+      <a class="t-more" href="V3Table.html#rules" style="display: inline-block; margin-top: 16px; color: #efe6d4">לתקנון המלא ←</a>
     </div></sc-if>
 
     <!-- 5 · שתי דלתות: הצ'אט + הגשת משחק -->
