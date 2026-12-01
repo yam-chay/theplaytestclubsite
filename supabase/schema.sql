@@ -1,5 +1,5 @@
 -- מועדון הפלייטסט · סכמת Supabase (טיוטה, טרם הורצה)
--- עיקרון: בטבלאות שהאתר קורא יש רק מזהה ושם תצוגה. מייל נשאר ב־auth.users, טלפון/דיסקורד/הערות ב־member_private (שופט בלבד).
+-- עיקרון: בטבלאות שהאתר קורא יש רק מזהה ושם תצוגה. מייל נשאר ב־auth.users, טלפון, דיסקורד והערות לא נכנסים ל־Supabase בכלל: הם בכלי הבקרה, שהוא מקור האמת (הוחלט 2.12).
 -- הניקוד הוא פנקס (score_events): הטבלה, הדרגה והרקורד מחושבים ממנו ולא נשמרים בנפרד.
 
 create extension if not exists pgcrypto;
@@ -19,15 +19,10 @@ create table if not exists public.profiles (            -- גלוי לחברים
   status text not null default 'active' check (status in ('active','muted','dq')),
   muted_until timestamptz,
   warns int not null default 0,
-  bio text default '',
   hide_on_board boolean not null default false,
   created_at timestamptz not null default now()
 );
 
-create table if not exists public.member_private (      -- שופט בלבד
-  id uuid primary key references public.profiles(id) on delete cascade,
-  phone text, discord text, notes text, tags text[] default '{}'
-);
 
 create or replace function public.is_judge() returns boolean language sql stable security definer set search_path = public as $$
   select exists (select 1 from public.profiles where id = auth.uid() and role = 'judge');
@@ -174,7 +169,6 @@ create table if not exists public.mod_log (
 -- ---------- הרשאות (RLS) ----------
 alter table public.allowlist enable row level security;
 alter table public.profiles enable row level security;
-alter table public.member_private enable row level security;
 alter table public.games enable row level security;
 alter table public.events enable row level security;
 alter table public.event_games enable row level security;
@@ -190,7 +184,7 @@ alter table public.mod_log enable row level security;
 
 -- שופט: הכל
 do $$ declare t text; begin
-  foreach t in array array['allowlist','profiles','member_private','games','events','event_games','participants','feedback','ratings','score_events','channels','channel_access','messages','reports','mod_log'] loop
+  foreach t in array array['allowlist','profiles','games','events','event_games','participants','feedback','ratings','score_events','channels','channel_access','messages','reports','mod_log'] loop
     execute format('drop policy if exists judge_all on public.%I', t);
     execute format('create policy judge_all on public.%I for all using (public.is_judge()) with check (public.is_judge())', t);
   end loop;
