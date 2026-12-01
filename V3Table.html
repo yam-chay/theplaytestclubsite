@@ -63,7 +63,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 .bt-name{padding:0 8px;white-space:nowrap}
 .bt-arrow{width:26px;height:26px;padding:0;border:0;background:rgba(36,21,20,.15);color:#241514;font:700 18px/1 'Frank Ruhl Libre',serif;cursor:pointer}
 .bt-arrow:hover,.bt-arrow:focus-visible{background:#241514;color:#e8553e;outline:none}
-.lbrows{max-height:min(55vh,436px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(238,240,234,.3) transparent;
+.lbrows.lbscroll{max-height:min(70vh,640px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(238,240,234,.3) transparent;
  -webkit-mask-image:linear-gradient(transparent 0,#000 18px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(transparent 0,#000 18px,#000 calc(100% - 22px),transparent)}
 .lbrows::-webkit-scrollbar{width:5px}.lbrows::-webkit-scrollbar-thumb{background:rgba(238,240,234,.3);border-radius:3px}
 @keyframes rinA{0%{opacity:0;transform:translateY(-14px) rotateX(55deg)}100%{opacity:1;transform:none}}
@@ -231,7 +231,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
         <div class="ptc-lb" style="overflow-x: auto; --cols: 56px 1.3fr 1fr .8fr .8fr .9fr 1fr">
           <div style="min-width: 560px">
           <div class="chalk-hd" style="display: grid; grid-template-columns: var(--cols); padding: 8px 12px; font-size: var(--fs-xs); font-weight: 700"><span>#</span><span>שם</span><span>דרגה</span><span>הופעות</span><span>ג'אבים</span><span>אפרקאטים</span><span>נק'</span></div>
-          <div id="lbrows" class="lbrows">
+          <div id="lbrows" class="lbrows {{ lbCls }}">
           <sc-for list="{{ rows }}" as="r" hint-placeholder-count="8">
             <button type="button" class="t-tr rin{{ rowsKey }}" data-me="{{ r.isMe }}" onClick="{{ r.open }}" aria-label="{{ r.name }}, מקום {{ r.place }}" style="display: grid; grid-template-columns: var(--cols); align-items: baseline; width: 100%; padding: 14px 12px; border: 0; border-top: 2px dashed rgba(233,236,230,.16); text-align: right; cursor: pointer; font: inherit; background: {{ r.rowBg }}; background-repeat: no-repeat; background-origin: border-box; animation-delay: {{ r.delay }}; color: {{ r.rowInk }}; font-weight: {{ r.fw }}">
               <span class="dirt" style="font-size: var(--fs-2xl)">{{ r.place }}</span><span style="font-size: var(--fs-lg); font-weight: 700">{{ r.label }}</span><span style="font-weight: 700; color: {{ r.rankInk }}">{{ r.rank }}</span><span class="dirt" style="font-size: var(--fs-lg)">{{ r.ap }}</span><span class="dirt" style="font-size: var(--fs-lg)">{{ r.jb }}</span><span class="dirt" style="font-size: var(--fs-lg)">{{ r.up }}</span><span class="dirt" style="font-size: var(--fs-2xl)">{{ r.pts }}</span>
@@ -241,7 +241,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
           </div>
         </div>
         <div class="lbctl">
-          <div class="lb-per" role="group" aria-label="כמה להציג"><span class="mut">להציג:</span><sc-for list="{{ perOpts }}" as="o" hint-placeholder-count="3"><button type="button" class="lbb" aria-pressed="{{ o.on }}" onClick="{{ o.go }}">{{ o.l }}</button></sc-for></div>
+          <div class="lb-per" role="group" aria-label="כמה להציג"><span class="mut">שורות בעמוד:</span><sc-for list="{{ perOpts }}" as="o" hint-placeholder-count="3"><button type="button" class="lbb" aria-pressed="{{ o.on }}" onClick="{{ o.go }}">{{ o.l }}</button></sc-for></div>
           <button type="button" class="lbb lb-me" onClick="{{ toMe }}">↧ לקפוץ אליי</button>
           <sc-if value="{{ multi }}"><div class="lb-pg" role="group" aria-label="עמודים"><button type="button" class="lbb" onClick="{{ pgPrev }}" disabled="{{ noPrev }}" aria-label="העמוד הקודם">›</button><span class="dirt">{{ pgLbl }}</span><button type="button" class="lbb" onClick="{{ pgNext }}" disabled="{{ noNext }}" aria-label="העמוד הבא">‹</button></div></sc-if>
         </div>
@@ -415,7 +415,7 @@ const podium = [PL[1], PL[0], PL[2]].map((d) => Object.assign({}, d, {
 if (!this._peelOn) { this._peelOn = true; document.addEventListener('pointerdown', (e) => { const b = e.target.closest && e.target.closest('[data-peel]'); if (!b) return;
   const host = b.closest('.board-tag') || b; host.classList.remove('peel'); void host.offsetWidth; host.classList.add('peel'); setTimeout(() => host.classList.remove('peel'), 600); }); }
 const bk = this._bk || 0, rk = this._rk || 0;
-const rest = PL.slice(3), meI = rest.findIndex((r) => r.isMe === 'true'), per = st.per === undefined ? 8 : st.per;
+const rest = PL.slice(3), meI = rest.findIndex((r) => r.isMe === 'true'), per = st.per || 10;
 const pages = per ? Math.max(1, Math.ceil(rest.length / per)) : 1;
 const page = Math.min(pages - 1, st.page === undefined || st.page === null ? (per && meI >= 0 ? Math.floor(meI / per) : 0) : st.page);
 const shown = per ? rest.slice(page * per, page * per + per) : rest;
@@ -429,8 +429,8 @@ boardTag: all ? 'כל הזמנים · לוח האלופים' : 'עונה 1 · ל
 boardKey: bk % 2 ? 'A0' : 'B0', rowsKey: rk % 2 ? 'A0' : 'B0',
 setSeason: () => { bumpB(); this.setState({ all: false, sel: null, page: null }); }, setAll: () => { bumpB(); this.setState({ all: true, sel: null, page: null }); },
 podium: podium, rows: shown.map((r, i) => Object.assign(r, { delay: (i * 40) + 'ms' })),
-perOpts: [[8, '8'], [15, '15'], [0, 'הכול']].map((o) => ({ l: o[1], on: per === o[0] ? 'true' : 'false', go: () => { bumpR(); this.setState({ per: o[0], page: null, sel: null }); } })),
-multi: pages > 1, pgLbl: 'עמוד ' + (page + 1) + ' מתוך ' + pages, noPrev: page === 0, noNext: page >= pages - 1,
+perOpts: [[10, '10'], [50, '50'], [100, '100']].map((o) => ({ l: o[1], on: per === o[0] ? 'true' : 'false', go: () => { bumpR(); this.setState({ per: o[0], page: null, sel: null }); } })),
+lbCls: per > 10 ? 'lbscroll' : '', multi: pages > 1, pgLbl: 'עמוד ' + (page + 1) + ' מתוך ' + pages, noPrev: page === 0, noNext: page >= pages - 1,
 pgPrev: () => { bumpR(); this.setState({ page: Math.max(0, page - 1), sel: null }); }, pgNext: () => { bumpR(); this.setState({ page: Math.min(pages - 1, page + 1), sel: null }); },
 toMe: () => { bumpR(); this.setState({ page: null, sel: null }); },
 popOpen: st.sel !== undefined && st.sel !== null, pop: PL[st.sel || 0], popX: (st.px || 0) + 'px', popY: (st.py || 0) + 'px',
