@@ -207,7 +207,7 @@ b.who:hover,b.who:focus-visible{box-shadow:none;text-decoration:underline;text-u
         <div class="ptc-chat-extra"><div class="lbl" style="margin: 28px 0 10px">בפנים</div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap">
           <sc-for list="{{ faces }}" as="f" hint-placeholder-count="4"><button type="button" class="dirt t-tip who" onClick="{{ f.pop }}" onContextMenu="{{ f.menu }}" data-n="{{ f.n }}" aria-label="{{ f.n }}" style="width: 40px; height: 40px; border-radius: 50%; background: {{ f.bg }}; color: {{ f.fg }}; display: grid; place-items: center; font-size: var(--fs-md)">{{ f.l }}</button></sc-for>
-          <sc-if value="{{ moreN }}"><span class="dirt t-tip" tabindex="0" data-n="{{ moreNames }}" style="width: 40px; height: 40px; border-radius: 50%; border: 2px dashed rgba(239,230,212,.4); box-sizing: border-box; display: grid; place-items: center; font-size: var(--fs-base); direction: ltr">+{{ moreN }}</span></sc-if>
+          <sc-if value="{{ moreN }}"><button type="button" class="dirt who" onClick="{{ allList }}" aria-label="כל מי שבפנים ({{ onlineCount }})" aria-haspopup="menu" style="width: 40px; height: 40px; border-radius: 50%; border: 2px dashed rgba(239,230,212,.4); box-sizing: border-box; display: grid; place-items: center; font-size: var(--fs-base); direction: ltr">+{{ moreN }}</button></sc-if>
         </div>
         <aside class="t-rule" aria-label="חוק 3" style="--r: 3deg; position: relative; max-width: 300px; box-sizing: border-box; padding: 18px 20px 16px; border: 2px solid #8fd3c4; background: rgba(0,0,0,.3); box-shadow: 6px 8px 0 rgba(0,0,0,.35); margin-top: 40px">
       <span aria-hidden="true" style="position: absolute; top: -11px; right: 34%; width: 64px; height: 20px; background: #8fd3c4; opacity: .6; transform: rotate(-6deg)"></span>
@@ -543,6 +543,8 @@ v.veil = veil; v.threadCls = veil ? 'veiled' : ''; v.veilAria = veil ? 'true' : 
 const everyone = [meN].concat(st.online.filter((n) => n !== meN && !U(n).banned));
 v.onlineCount = everyone.length;
 v.faces = everyone.slice(0, 4).map((n) => { const o = look(n); return { l: n.charAt(0), n: n + ' · ' + label(n), bg: o.bg, fg: o.fg, pop: popFor(n), menu: userMenu(n) }; });
+v.allList = (e) => { const r = e.currentTarget.getBoundingClientRect();
+  showMenu({ clientX: r.right, clientY: r.bottom }, 'בפנים עכשיו · ' + everyone.length, everyone.map((n) => item(n + (n === meN ? ' (אתה)' : ''), () => { commit({ menu: null }); setTimeout(() => popFor(n)({ clientX: r.right, clientY: r.bottom }), 20); }, { ic: n.charAt(0), hint: label(n) + (U(n).muted && imMod ? ' · מושתק' : '') }))); };
 v.moreN = Math.max(0, everyone.length - 4); v.moreNames = everyone.slice(4).join(', ');
 
 const w = canWrite(cur, meN);
