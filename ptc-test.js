@@ -24,11 +24,11 @@
   // דמה בכוח: גם כשיש נתונים שפורסמו מכלי הבקרה, להציג את נתוני הדמה
   function getD() { return rd('ptc_demo'); }
   // תחומים שכבר מחוברים לנתונים שפורסמו (שאר התחומים עדיין דמה)
-  var LIVE = ['fights', 'chat'];
+  var LIVE = ['fights', 'chat', 'board'];
   function hasReal() { return !!(window.PTC && !PTC.isDemo()); }
   function mode(d) {
     if (get().indexOf(d) >= 0) return 'empty';
-    if (LIVE.indexOf(d) >= 0 && hasReal() && getD().indexOf(d) < 0) { if (d === 'fights' && !PTC.events().length) return 'empty'; return 'real'; }
+    if (LIVE.indexOf(d) >= 0 && hasReal() && getD().indexOf(d) < 0) { if (d === 'fights' && !PTC.events().length) return 'empty'; if (d === 'board' && !(PTC.board() || []).length) return 'empty'; return 'real'; }
     return 'demo';
   }
   var ZERO = { name: 'נועה ב.', rank: 0, pts: 0, t: [1, 1, 1, 1], ap: 0, jb: 0, pw: '0', up: 0 };
@@ -95,7 +95,7 @@
       if (hasReal() && P.doms.some(function (d) { return LIVE.indexOf(d) >= 0; })) r1.appendChild(btn('מה שפורסם', function () { setDoms(P.doms, false); location.reload(); }, '', false, 'הנתונים שפרסמת מכלי הבקרה'));
       p.appendChild(r1);
       p.appendChild(document.createElement('hr'));
-      var h2 = document.createElement('div'); h2.className = 'st'; h2.textContent = 'כל האתר' + (hasReal() ? ' · יש נתונים מכלי הבקרה (קרבות וצ׳אט)' : ' · עוד לא פורסם כלום מכלי הבקרה'); p.appendChild(h2);
+      var h2 = document.createElement('div'); h2.className = 'st'; h2.textContent = 'כל האתר' + (hasReal() ? ' · יש נתונים מכלי הבקרה (קרבות, טבלה וצ׳אט)' : ' · עוד לא פורסם כלום מכלי הבקרה'); p.appendChild(h2);
       var r2 = document.createElement('div'); r2.className = 'row';
       r2.appendChild(btn('לנקות הכל', function () { setDoms(ALL, true); location.reload(); }, 'red'));
       r2.appendChild(btn('דמה בכל האתר', function () { setDoms(ALL, 'demo'); location.reload(); }));

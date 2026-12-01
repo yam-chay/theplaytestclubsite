@@ -359,6 +359,10 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
       <div class="hd"><h2><a class="room-link" href="V3Table.html">הטבלה</a></h2><span style="font-size: var(--fs-base); font-weight: 500">עונה 1 · נשארו 3 קרבות</span></div>
       <div style="display: flex; flex-wrap: wrap; gap: var(--sp-9); align-items: flex-start">
         <div class="ptc-empty" data-empty="board" style="flex: 1 1 380px"><b>הטבלה ריקה</b>עוד לא היה קרב. אחרי הקרב הראשון תראו כאן מי לפנייך וכמה חסר לך.</div>
+        <ol data-real="board" style="flex: 1 1 380px; list-style: none; margin: 0; padding: 0; font-size: var(--fs-lg); font-weight: 500">
+          <sc-for list="{{ hubBoard }}" as="r" hint-placeholder-count="3"><li class="{{ r.cls }}" style="display: flex; gap: 18px; align-items: baseline; padding: 10px 0"><span class="dirt" style="width: 36px; font-size: var(--fs-2xl)">{{ r.i }}</span><span style="flex: 1">{{ r.n }}</span><span class="dirt" style="font-size: var(--fs-xl)">{{ r.s }}</span></li></sc-for>
+          <li style="display: flex; justify-content: space-between; padding-top: 18px"><a class="t-more" href="V3Table.html">לטבלה המלאה</a><span style="font-size: var(--fs-base); opacity: .7">{{ hubBoardNote }}</span></li>
+        </ol>
         <ol data-demo="board" style="flex: 1 1 380px; list-style: none; margin: 0; padding: 0; font-size: var(--fs-lg); font-weight: 500">
           <li style="display: flex; gap: 18px; align-items: baseline; padding: 8px 0; opacity: .55"><span class="dirt" style="width: 36px; font-size: var(--fs-xl)">1</span><span style="flex: 1">איתי</span><span class="dirt" style="font-size: var(--fs-xl)">521</span></li>
           <li style="padding: 2px 0 6px 0; opacity: .4; font-size: var(--fs-md)">⋯</li>
@@ -442,7 +446,11 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 class Component extends DCLogic {
 pageVals() {
 // הקרב הבא והכרטיסים מהנתונים שפורסמו מכלי הבקרה (כשיש)
-if (!(window.PTCT && PTCT.real('fights') && window.PTC)) return { hubNext: false, hn: {}, hubCards: [] };
+const BR = !!(window.PTCT && PTCT.real('board') && window.PTC);
+const meNm = BR && PTC.me() ? PTC.me().name : null;
+const brd = BR ? (PTC.board() || []).slice().sort((a, b) => (b.s || 0) - (a.s || 0)) : [];
+const hb = { hubBoard: brd.slice(0, 6).map((x, i) => ({ i: i + 1, n: x.n, s: x.s || 0, cls: x.n === meNm ? 'me-row' : '' })), hubBoardNote: brd.length > 6 ? 'ועוד ' + (brd.length - 6) : brd.length + ' בטבלה' };
+if (!(window.PTCT && PTCT.real('fights') && window.PTC)) return Object.assign({ hubNext: false, hn: {}, hubCards: [] }, hb);
 const evs = PTC.events();
 const tdy = (() => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); })();
 const MON = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
@@ -452,7 +460,7 @@ const ne = up[0];
 const hn = ne ? { day: ne.date ? +ne.date.slice(8, 10) : '?', mon: ne.date ? MON[+ne.date.slice(5, 7) - 1] : 'ייקבע', name: ne.name,
   sub: (ne.games || []).length ? 'על מה נלחמים: ' + ne.games.join(', ') : 'המשחקים ייחשפו לנבחרים.' } : {};
 const hubCards = up.slice(0, 3).map((e, i) => ({ d: e.date === tdy ? 'היום' : dm(e.date), n: e.name, s: (e.games || []).join(', ') || 'המשחקים ייחשפו לנבחרים.', meta: (e.time ? e.time + ' · ' : '') + 'אונליין', cta: i === 0 ? 'לבקש מקום ←' : 'פרטים ←' }));
-return { hubNext: !!ne, hubNoNext: !ne, hn: hn, hubCards: hubCards };
+return Object.assign({ hubNext: !!ne, hubNoNext: !ne, hn: hn, hubCards: hubCards }, hb);
 }
 renderVals() {
 if (this._r === undefined) this._r = Math.floor(Math.random() * 7);

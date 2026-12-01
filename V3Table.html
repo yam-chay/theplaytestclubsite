@@ -479,12 +479,16 @@ const toAll = (base) => { const ex = POOL.filter((n) => !base.some((b) => b.name
     .concat(ex.map((n, k) => ({ name: n, rk: k < 3 ? 2 : k < 6 ? 1 : 0, pts: 720 - k * 47, ap: 9 - Math.floor(k / 2), jb: 40 - k * 3, pw: 3.4 - k * .12, up: Math.max(0, 3 - Math.floor(k / 3)), me: false })));
   return lst.sort((a, b) => b.pts - a.pts); };
 const EB = !!(window.PTCT && PTCT.empty('board'));
-const base = EB ? [] : (st.players || DEF);
-const players = EB ? [] : all ? (this._allFor === base ? this._allList : (this._allFor = base, this._allList = toAll(base))) : base;
+const RB = !EB && !!(window.PTCT && PTCT.real('board') && window.PTC);
+// הטבלה מכלי הבקרה: s נקודות, e הופעות, b ג'אבים, g אפרקאטים. אין עדיין כוח פגיעה ממוצע בנתונים
+const myNm = RB && PTC.me() ? PTC.me().name : null;
+const fromPub = () => (PTC.board() || []).map((x) => ({ name: x.n, rk: x.s >= 800 ? 3 : x.s >= 400 ? 2 : x.s >= 150 ? 1 : 0, pts: x.s || 0, ap: x.e || 0, jb: x.b || 0, pw: 0, up: x.g || 0, me: !!myNm && x.n === myNm })).sort((a, b) => b.pts - a.pts);
+const base = EB ? [] : RB && !st.players ? fromPub() : (st.players || DEF);
+const players = EB ? [] : (all && !RB) ? (this._allFor === base ? this._allList : (this._allFor = base, this._allList = toAll(base))) : base;
 const on = '#e8553e', off = 'transparent', dark = '#241514', ink = '#efe6d4';
 const PL = players.map((p, i) => {
   const R = RK[p.rk], t = [tier(p.ap, [3, 5, 8]), tier(p.jb, [10, 20, 30]), tier(p.pw, [2.5, 3.5, 4.3]), tier(p.up, [1, 2, 4])];
-  const d = { name: p.me ? 'נועה ב.' : p.name, label: p.name, letter: p.name.charAt(0), rank: R.n, place: i + 1, pts: p.pts, ap: p.ap, jb: p.jb, up: p.up,
+  const d = { name: p.me && !RB ? 'נועה ב.' : p.name, label: p.name, letter: p.name.charAt(0), rank: R.n, place: i + 1, pts: p.pts, ap: p.ap, jb: p.jb, up: p.up,
     m1: R.m[0], m2: R.m[1], m3: R.m[2], nap: p.ap, njb: p.jb, npw: p.pw, nup: p.up,
     rowBg: p.me ? 'linear-gradient(178deg, transparent 0 14%, rgba(232,85,62,.82) 16% 84%, transparent 86%)' : 'linear-gradient(270deg, ' + R.m[1] + '33, ' + R.m[1] + '0d 50%, transparent 85%)',
     isMe: p.me ? 'true' : 'false', rowInk: '#eef0ea', rankInk: p.me ? '#fff3e6' : R.m[1], fw: p.me ? 700 : 400 };
