@@ -231,8 +231,8 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
         <h2 class="dirt" style="margin: 6px 0 0; font-size: var(--fs-5xl); line-height: .95">{{ hn.name }}</h2>
         <p style="margin: 14px 0 0; font-size: var(--fs-lg); font-weight: 500">{{ hn.sub }}</p>
         <div style="display: flex; flex-wrap: wrap; gap: var(--sp-6); align-items: center; margin-top: 28px">
-          <a class="t-btn dirt" href="V3Fights.html" style="padding: 16px 32px; background: #d9a93f; color: #1f1b16; font-size: var(--fs-2xl)">לבקש מקום</a>
-          <a class="t-more" href="V3Fights.html">מה בקרב</a>
+          <a class="t-btn dirt" href="{{ hn.reqHref }}" style="padding: 16px 32px; background: #d9a93f; color: #1f1b16; font-size: var(--fs-2xl)">לבקש מקום</a>
+          <a class="t-more" href="{{ hn.typeHref }}">מה בקרב</a>
         </div>
       </div>
     </section></sc-if>
@@ -279,7 +279,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
     <section class="t-rise ptc-hub-s3" style="animation-delay: .25s">
       <div class="hd"><h2>לוח הקרבות</h2><a class="t-more" href="V3Fights.html">כל הלוח</a></div>
       <div data-real="fights" class="ptc-tickets" style="display: grid; gap: 0">
-        <sc-for list="{{ hubCards }}" as="c" hint-placeholder-count="2"><a class="t-ticket" href="V3Fights.html" style="display: flex; flex-direction: column; gap: 14px; padding: 22px 22px 26px; border-left: 2px dashed rgba(239,230,212,.3); border-bottom: 2px dashed rgba(239,230,212,.3); min-height: 280px">
+        <sc-for list="{{ hubCards }}" as="c" hint-placeholder-count="2"><a class="t-ticket" href="{{ c.href }}" style="display: flex; flex-direction: column; gap: 14px; padding: 22px 22px 26px; border-left: 2px dashed rgba(239,230,212,.3); border-bottom: 2px dashed rgba(239,230,212,.3); min-height: 280px">
           <span class="dirt gold" style="font-size: var(--fs-4xl); line-height: 1">{{ c.d }}</span>
           <span class="dirt" style="font-size: var(--fs-3xl); line-height: 1">{{ c.n }}</span>
           <span style="font-size: var(--fs-md); font-weight: 500; flex: 1">{{ c.s }}</span>
@@ -488,9 +488,9 @@ const MON = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'י
 const dm = (iso) => { const p = (iso || '').split('-'); return p.length === 3 ? (+p[2]) + '.' + (+p[1]) : 'ייקבע'; };
 const up = evs.filter((e) => e.date >= tdy);
 const ne = up[0];
-const hn = ne ? { day: ne.date ? +ne.date.slice(8, 10) : '?', mon: ne.date ? MON[+ne.date.slice(5, 7) - 1] : 'ייקבע', name: ne.name,
+const hn = ne ? { reqHref: 'V3Fights.html#ev-' + ne.id, typeHref: 'V3Fights.html#types-' + (ne.type || 'jab'), day: ne.date ? +ne.date.slice(8, 10) : '?', mon: ne.date ? MON[+ne.date.slice(5, 7) - 1] : 'ייקבע', name: ne.name,
   sub: (ne.games || []).length ? 'על מה נלחמים: ' + ne.games.join(', ') : 'המשחקים ייחשפו לנבחרים.' } : {};
-const hubCards = up.slice(0, 3).map((e, i) => ({ d: e.date === tdy ? 'היום' : dm(e.date), n: e.name, s: (e.games || []).join(', ') || 'המשחקים ייחשפו לנבחרים.', meta: ({ jab: "ג'אב וורס", pis: 'פיספול מוד', open: 'שבוע פתוח', tag: 'טאג טים' }[e.type || 'jab']) + (e.time ? ' · ' + e.time : '') + ' · אונליין', cta: i === 0 ? 'לבקש מקום ←' : 'פרטים ←' }));
+const hubCards = up.slice(0, 3).map((e, i) => ({ href: 'V3Fights.html#ev-' + e.id, d: e.date === tdy ? 'היום' : dm(e.date), n: e.name, s: (e.games || []).join(', ') || 'המשחקים ייחשפו לנבחרים.', meta: ({ jab: "ג'אב וורס", pis: 'פיספול מוד', open: 'שבוע פתוח', tag: 'טאג טים' }[e.type || 'jab']) + (e.time ? ' · ' + e.time : '') + ' · אונליין', cta: i === 0 ? 'לבקש מקום ←' : 'פרטים ←' }));
 return Object.assign({ hubNext: !!ne, hubNoNext: !ne, hn: hn, hubCards: hubCards }, hb);
 }
 renderVals() {
