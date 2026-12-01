@@ -117,7 +117,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
         <button type="button" onClick="{{ f0 }}" aria-pressed="{{ fp0 }}" style="padding: 10px 14px; min-height: var(--tap); background: {{ fb0 }}; color: {{ fc0 }}; border: {{ fd0 }}; font: {{ fw0 }} 15px 'Frank Ruhl Libre', serif; transform: {{ ft0 }}; cursor: pointer">הכול</button>
         <button type="button" onClick="{{ f1 }}" aria-pressed="{{ fp1 }}" style="padding: 10px 14px; min-height: var(--tap); background: {{ fb1 }}; color: {{ fc1 }}; border: {{ fd1 }}; font: {{ fw1 }} 15px 'Frank Ruhl Libre', serif; transform: {{ ft1 }}; cursor: pointer">ג'אב וורס</button>
         <button type="button" onClick="{{ f2 }}" aria-pressed="{{ fp2 }}" style="padding: 10px 14px; min-height: var(--tap); background: {{ fb2 }}; color: {{ fc2 }}; border: {{ fd2 }}; font: {{ fw2 }} 15px 'Frank Ruhl Libre', serif; transform: {{ ft2 }}; cursor: pointer">פיספול מוד</button>
-        <button type="button" onClick="{{ f3 }}" aria-pressed="{{ fp3 }}" style="padding: 10px 14px; min-height: var(--tap); background: {{ fb3 }}; color: {{ fc3 }}; border: {{ fd3 }}; font: {{ fw3 }} 15px 'Frank Ruhl Libre', serif; transform: {{ ft3 }}; cursor: pointer">פרשר טסט</button>
+        <button type="button" onClick="{{ f3 }}" aria-pressed="{{ fp3 }}" style="padding: 10px 14px; min-height: var(--tap); background: {{ fb3 }}; color: {{ fc3 }}; border: {{ fd3 }}; font: {{ fw3 }} 15px 'Frank Ruhl Libre', serif; transform: {{ ft3 }}; cursor: pointer">טאג טים</button>
         <button type="button" onClick="{{ f4 }}" aria-pressed="{{ fp4 }}" style="padding: 10px 14px; min-height: var(--tap); background: {{ fb4 }}; color: {{ fc4 }}; border: {{ fd4 }}; font: {{ fw4 }} 15px 'Frank Ruhl Libre', serif; transform: {{ ft4 }}; cursor: pointer">שבוע פתוח</button>
       </div>
     </section>
@@ -186,14 +186,14 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
     </sc-if>
 
     <section aria-label="עוד קרבות" class="ptc-fights-more" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 18px">
-      <sc-if value="{{ showPres }}" hint-placeholder-val="{{ false }}"><article style="border: 2px dashed rgba(239,230,216,.25); padding: 24px; color: rgba(239,230,216,.75)"><div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs)">פרשר טסט</div><div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">אין קרבות כרגע</div><div style="margin-top: 10px">הפורמט נפתח בדרגת קונטנדר. עוד 88 נקודות.</div></article></sc-if>
+      <sc-if value="{{ showPres }}" hint-placeholder-val="{{ false }}"><article style="border: 2px dashed rgba(239,230,216,.25); padding: 24px; color: rgba(239,230,216,.75)"><div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs)">טאג טים · בקרוב · 🔒</div><div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">מולטיפלייר וקו־אופ</div><div style="margin-top: 10px">קרב חי שנרשמים אליו בזוגות או בקבוצות. נפתח בדרגת קונטנדר. עוד 88 נקודות.</div></article></sc-if>
       <sc-if value="{{ showPis }}" hint-placeholder-val="{{ true }}"><article class="v-rise v-card" style="animation-delay: .15s; background: #1a2019; border: 2px solid rgba(239,230,216,.18); padding: 24px">
         <div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: #8fb8a0">פיספול מוד · 19.12</div>
         <div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">פיספול מוד #1</div>
         <div style="margin-top: 14px; display: inline-block; padding: 8px 12px; border: 2px dashed #d7ff3a; color: #d7ff3a; font-family: 'Frank Ruhl Libre', serif; font-weight: 700; transform: rotate(-2deg)">ביקשת · ממתין</div>
       </article></sc-if>
       <sc-if value="{{ showOpen }}" hint-placeholder-val="{{ true }}"><article class="v-rise v-card" style="animation-delay: .25s; background: #1a2019; border: 2px solid rgba(239,230,216,.18); padding: 24px">
-        <div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: rgba(239,230,216,.6)">שבוע פתוח · עד יום א'</div>
+        <div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: rgba(239,230,216,.6)">שבוע פתוח · פתוח</div>
         <div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); margin-top: 8px">Ashfall</div>
         <a href="V3Arena.html" style="margin-top: 14px; display: inline-block; padding: 10px 14px; min-height: var(--tap); border: 2px solid #efe6d8; color: #efe6d8; font-family: 'Frank Ruhl Libre', serif; font-weight: 700">לשחק עכשיו</a>
       </article></sc-if>

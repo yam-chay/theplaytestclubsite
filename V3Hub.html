@@ -175,7 +175,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
         <a class="t-ticket" href="V3Fights.html" style="position: relative; display: flex; flex-direction: column; gap: 14px; padding: 22px 22px 26px; border-left: 2px dashed rgba(239,230,212,.3); border-bottom: 2px dashed rgba(239,230,212,.3); min-height: 280px">
           <span class="dirt gold" style="font-size: var(--fs-4xl); line-height: 1">19.12</span>
           <span class="dirt" style="font-size: var(--fs-3xl); line-height: 1">פיספול מוד</span>
-          <span style="font-size: var(--fs-md); font-weight: 500; flex: 1">משחקים לא נכון. בכוונה.</span>
+          <span style="font-size: var(--fs-md); font-weight: 500; flex: 1">קוראים כל מילה: דיאלוג, טקסט, טון וסיפור.</span>
           <span style="font-size: var(--fs-base); opacity: .7">חי · 30 דק' · 6 מקומות</span>
           <span class="dirt" style="font-size: var(--fs-lg); border-top: 2px solid rgba(239,230,212,.4); padding-top: 10px">ביקשת. מחכה לשיבוץ</span>
           <span class="dirt" style="position: absolute; top: 18px; left: 16px; padding: 4px 12px; border: 2px solid #d9a93f; color: #d9a93f; font-size: var(--fs-md); transform: rotate(-6deg)">ממתין</span>
@@ -183,16 +183,16 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
         <a class="t-ticket" href="V3Arena.html" style="display: flex; flex-direction: column; gap: 14px; padding: 22px 22px 26px; border-left: 2px dashed rgba(239,230,212,.3); border-bottom: 2px dashed rgba(239,230,212,.3); min-height: 280px">
           <span class="dirt gold" style="font-size: var(--fs-4xl); line-height: 1">עכשיו</span>
           <span class="dirt" style="font-size: var(--fs-3xl); line-height: 1">שבוע פתוח</span>
-          <span style="font-size: var(--fs-md); font-weight: 500; flex: 1">Ashfall. מתי שבא לך, עד שבת.</span>
-          <span style="font-size: var(--fs-base); opacity: .7">אסינכרוני · 23 כבר שיחקו</span>
+          <span style="font-size: var(--fs-md); font-weight: 500; flex: 1"><b>Ashfall</b><br>משחקים ונותנים פידבק, בלי הגבלת זמן.</span>
+          <span style="font-size: var(--fs-base); opacity: .7">פתוח · 23 כבר שיחקו</span>
           <span class="dirt" style="font-size: var(--fs-lg); border-top: 2px solid #d9a93f; padding-top: 10px; color: #d9a93f">להוריד בילד ←</span>
         </a>
         <div class="t-ticket" style="display: flex; flex-direction: column; gap: 14px; padding: 22px 22px 26px; min-height: 280px; opacity: .5; border-bottom: 2px dashed rgba(239,230,212,.3)">
-          <span class="dirt" style="font-size: var(--fs-4xl); line-height: 1">ינו'</span>
-          <span class="dirt" style="font-size: var(--fs-3xl); line-height: 1">פרז'ור טסט</span>
-          <span style="font-size: var(--fs-md); font-weight: 500; flex: 1">לחץ זמן, בלי הוראות.</span>
-          <span style="font-size: var(--fs-base)">נפתח בקונטנדר</span>
-          <span class="dirt" style="font-size: var(--fs-lg); border-top: 2px solid rgba(239,230,212,.4); padding-top: 10px">נעול · עוד 88</span>
+          <span class="dirt" style="font-size: var(--fs-4xl); line-height: 1">בקרוב</span>
+          <span class="dirt" style="font-size: var(--fs-3xl); line-height: 1">טאג טים</span>
+          <span style="font-size: var(--fs-md); font-weight: 500; flex: 1">מולטיפלייר וקו־אופ. נרשמים בזוגות או בקבוצות.</span>
+          <span style="font-size: var(--fs-base)">חי · נפתח בקונטנדר</span>
+          <span class="dirt" style="font-size: var(--fs-lg); border-top: 2px solid rgba(239,230,212,.4); padding-top: 10px">🔒 נעול · עוד 88</span>
         </div>
       </div>
     </section>
@@ -285,7 +285,7 @@ ruleNo: this._r + 1, ruleText: RULES[this._r],
 meName: me.name, meFirst: me.name.split(' ')[0], meLetter: me.name.charAt(0),
 ladStops: RANKS.map((k, i) => ({ n: k.n, min: k.min, x: (i * 100 / 3) + '%', c: k.m[1], cls: i < me.rank ? 'done' : i === me.rank ? 'cur' : '' })),
 ladFill: Math.min(100, (me.rank + (R.next ? Math.max(0, Math.min(1, (me.pts - R.min) / (R.next - R.min))) : 0)) * 100 / 3) + '%',
-ladNext: nx ? 'עוד ' + Math.max(0, R.next - me.pts) + ' עד ' + nx.n + (me.rank + 1 === 2 ? ' · פותח את פרשר טסט' : '') : 'הגעת לפסגה. עכשיו שומרים עליה.',
+ladNext: nx ? 'עוד ' + Math.max(0, R.next - me.pts) + ' עד ' + nx.n + (me.rank + 1 === 2 ? ' · פותח את טאג טים' : '') : 'הגעת לפסגה. עכשיו שומרים עליה.',
 rankName: R.n, pts: me.pts, nextName: nx ? nx.n : 'הפסגה', nextPts: R.next || me.pts, pctW: pct + '%',
 navRing: 'conic-gradient(' + R.m[1] + ' 0 ' + pct + '%, rgba(239,230,212,.15) ' + pct + '% 100%)',
 m1: R.m[0], m2: R.m[1], m3: R.m[2], rankBg: R.bg,
