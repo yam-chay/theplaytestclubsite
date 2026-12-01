@@ -1,5 +1,5 @@
 /* מועדון הפלייטסט · נתונים משותפים לאתר.
-   המקור: club.json שכלי הבקרה מפרסם (ערבים, טפסים, משתתפים לפי שם תצוגה ומזהה אקראי, בלי פרטים אישיים).
+   המקור: Supabase (טבלת site_snapshot) שכלי הבקרה מפרסם אליה; גיבוי: club.json הישן (ערבים, טפסים, משתתפים לפי שם תצוגה ומזהה אקראי, בלי פרטים אישיים).
    מי אני: הקישור האישי מכלי הבקרה (?m=…). הקוד נשמר בדפדפן ומושווה לטביעה (SHA-256) שבקובץ.
    כל עוד אין club.json, האתר מציג נתוני דמה. בבנייה האמיתית מחליפים את זה ב־Supabase וכניסה עם גוגל. */
 (function () {
@@ -48,8 +48,16 @@
     if (as && /^[A-Za-z0-9_-]{12,64}$/.test(as)) { ssSet('ptc_as', as); u.searchParams.delete('as'); }
     if (t || as) history.replaceState(null, '', u.pathname + (u.search || '') + u.hash);
   } catch (e) {}
+  // מקור הנתונים: Supabase (כלי הבקרה כותב לשם ב"פרסום לאתר"). אם אין שם עדיין כלום, club.json הישן.
+  var SB = 'https://aohjdtrrwshvlsnvevtz.supabase.co/rest/v1/site_snapshot?id=eq.1&select=data';
+  var SB_KEY = 'sb_publishable_bL9cdNrqbsicHggkfDEoeg_FDGOYQ0j'; // מפתח ציבורי: קורא רק מה שהמסד מתיר לכולם
+  function fromSupabase() {
+    return fetch(SB, { cache: 'no-store', headers: { apikey: SB_KEY } }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (rows) { return rows && rows[0] && rows[0].data; }).catch(function () { return null; });
+  }
+  function fromFile() { return fetch('club.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
   function load() {
-    return fetch('club.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+    return fromSupabase().then(function (d) { return d || fromFile(); }).then(function (d) {
       if (d && d.v === 1 && Array.isArray(d.events)) { club = d; lsSet(LS.club, JSON.stringify(d)); }
       return resolveMe();
     }).catch(function () { return resolveMe(); }).then(fire);
