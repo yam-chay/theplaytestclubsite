@@ -32,8 +32,7 @@
   apply();
 
   var css = '' +
-    '[data-empty]{display:none!important}' +
-    ALL.map(function (d) { return 'html.ptc-x-' + d + ' [data-demo~="' + d + '"]{display:none!important}html.ptc-x-' + d + ' [data-empty~="' + d + '"]{display:block!important}'; }).join('') +
+    ALL.map(function (d) { return 'html.ptc-x-' + d + ' [data-demo~="' + d + '"]{display:none!important}html:not(.ptc-x-' + d + ') [data-empty~="' + d + '"]{display:none!important}'; }).join('') +
     '.ptc-empty{box-sizing:border-box;padding:22px 24px;border:2px dashed rgba(239,230,212,.35);font-family:"Frank Ruhl Libre",serif;font-size:var(--fs-md,18px);font-weight:500;line-height:1.45}' +
     '.ptc-empty b{display:block;margin-bottom:6px;font:400 var(--fs-2xl,26px)/1.1 "Rubik Dirt",sans-serif}' +
     '.ptc-tb{position:fixed;left:14px;bottom:14px;z-index:95;font-family:"Frank Ruhl Libre",serif;direction:rtl}' +

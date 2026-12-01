@@ -221,7 +221,21 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
     </section>
 
     <!-- 2 · הקרב הבא -->
-    <section class="t-rise" data-empty="fights" style="animation-delay: .15s"><div class="ptc-empty" style="border-color: rgba(217,169,63,.5)"><b>אין קרב פתוח כרגע</b>הקרב הבא יופיע כאן ברגע שהשופט יפתח אותו להרשמה.</div></section>
+    <section data-empty="fights" class="t-rise ptc-hub-s2" style="animation-delay: .15s; display: flex; flex-wrap: wrap; gap: var(--sp-8); align-items: flex-start">
+      <div style="flex: 0 0 auto; text-align: center; opacity: .45">
+        <div class="dirt gold" style="font-size: var(--fs-hero); line-height: .8">?</div>
+        <div class="dirt" style="font-size: var(--fs-2xl); margin-top: 12px">ייקבע</div>
+      </div>
+      <div style="flex: 1 1 420px; position: relative">
+        <div class="lbl">הקרב הבא</div>
+        <h2 class="dirt" style="margin: 6px 0 0; font-size: var(--fs-5xl); line-height: .95">עוד לא נקבע</h2>
+        <p style="margin: 14px 0 0; font-size: var(--fs-lg); font-weight: 500">כשהשופט יפתח קרב, אפשר יהיה לבקש בו מקום מכאן.</p>
+        <div style="display: flex; flex-wrap: wrap; gap: var(--sp-6); align-items: center; margin-top: 28px">
+          <span class="dirt" style="padding: 14px 30px; border: 2px dashed rgba(217,169,63,.5); color: rgba(217,169,63,.75); font-size: var(--fs-2xl)">ההרשמה עוד לא נפתחה</span>
+          <a class="t-more" href="V3Fights.html">ללוח הקרבות</a>
+        </div>
+      </div>
+    </section>
     <section data-demo="fights" class="t-rise ptc-hub-s2" style="animation-delay: .15s; display: flex; flex-wrap: wrap; gap: var(--sp-8); align-items: flex-start">
       <div style="flex: 0 0 auto; text-align: center">
         <div class="dirt gold" style="font-size: var(--fs-hero); line-height: .8">12</div>
@@ -248,7 +262,33 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
     <!-- 3 · לוח הקרבות: כל פורמט = כרטיס עם הפועל שלו -->
     <section class="t-rise ptc-hub-s3" style="animation-delay: .25s">
       <div class="hd"><h2>לוח הקרבות</h2><a class="t-more" href="V3Fights.html">כל הלוח</a></div>
-      <div class="ptc-empty" data-empty="fights">לוח הקרבות ריק. <a class="t-more" href="V3Fights.html">ללוח</a></div>
+      <div data-empty="fights" class="ptc-tickets" style="display: grid; gap: 0">
+        <div class="t-ticket" style="display: flex; flex-direction: column; gap: 14px; padding: 22px 22px 26px; border-left: 2px dashed rgba(239,230,212,.3); border-bottom: 2px dashed rgba(239,230,212,.3); min-height: 280px; opacity: .55">
+          <span class="dirt" style="font-size: var(--fs-4xl); line-height: 1">ייקבע</span>
+          <span class="dirt" style="font-size: var(--fs-3xl); line-height: 1">קרב #1</span>
+          <span style="font-size: var(--fs-md); font-weight: 500; flex: 1">יופיע כאן כשהשופט יפתח אותו.</span>
+          <span class="dirt" style="font-size: var(--fs-lg); border-top: 2px solid rgba(239,230,212,.4); padding-top: 10px">בקרוב</span>
+        </div>
+        <div class="t-ticket" style="display: flex; flex-direction: column; gap: 14px; padding: 22px 22px 26px; border-left: 2px dashed rgba(239,230,212,.3); border-bottom: 2px dashed rgba(239,230,212,.3); min-height: 280px; opacity: .55">
+          <span class="dirt" style="font-size: var(--fs-4xl); line-height: 1">ייקבע</span>
+          <span class="dirt" style="font-size: var(--fs-3xl); line-height: 1">קרב #2</span>
+          <span style="font-size: var(--fs-md); font-weight: 500; flex: 1">יופיע כאן כשהשופט יפתח אותו.</span>
+          <span class="dirt" style="font-size: var(--fs-lg); border-top: 2px solid rgba(239,230,212,.4); padding-top: 10px">בקרוב</span>
+        </div>
+        <div class="t-ticket" style="display: flex; flex-direction: column; gap: 14px; padding: 22px 22px 26px; border-left: 2px dashed rgba(239,230,212,.3); border-bottom: 2px dashed rgba(239,230,212,.3); min-height: 280px; opacity: .55">
+          <span class="dirt" style="font-size: var(--fs-4xl); line-height: 1">ייקבע</span>
+          <span class="dirt" style="font-size: var(--fs-3xl); line-height: 1">קרב #3</span>
+          <span style="font-size: var(--fs-md); font-weight: 500; flex: 1">יופיע כאן כשהשופט יפתח אותו.</span>
+          <span class="dirt" style="font-size: var(--fs-lg); border-top: 2px solid rgba(239,230,212,.4); padding-top: 10px">בקרוב</span>
+        </div>
+        <div class="t-ticket" style="display: flex; flex-direction: column; gap: 14px; padding: 22px 22px 26px; min-height: 280px; opacity: .5; border-bottom: 2px dashed rgba(239,230,212,.3)">
+          <span class="dirt" style="font-size: var(--fs-4xl); line-height: 1">בקרוב</span>
+          <span class="dirt" style="font-size: var(--fs-3xl); line-height: 1">טאג טים</span>
+          <span style="font-size: var(--fs-md); font-weight: 500; flex: 1">מולטיפלייר וקו־אופ. נרשמים בזוגות או בקבוצות.</span>
+          <span style="font-size: var(--fs-base)">חי · נפתח בקונטנדר</span>
+          <span class="dirt" style="font-size: var(--fs-lg); border-top: 2px solid rgba(239,230,212,.4); padding-top: 10px">🔒 נעול</span>
+        </div>
+      </div>
       <div data-demo="fights" class="ptc-tickets" style="display: grid; gap: 0">
         <a class="t-ticket" href="V3Fights.html" style="display: flex; flex-direction: column; gap: 14px; padding: 22px 22px 26px; border-left: 2px dashed rgba(239,230,212,.3); border-bottom: 2px dashed rgba(239,230,212,.3); min-height: 280px">
           <span class="dirt gold" style="font-size: var(--fs-4xl); line-height: 1">12.12</span>

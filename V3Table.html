@@ -245,8 +245,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
     <div class="board t-rise" style="animation-delay: .15s">
     <button type="button" class="board-tag" onClick="{{ boardNext }}" aria-label="{{ boardTag }} · להחליף לוח"><span class="bt-arrow" aria-hidden="true">‹</span><span class="bt-name">{{ boardTag }}</span></button>
     <div style="display: flex; flex-wrap: wrap; gap: var(--sp-7) var(--sp-8); align-items: center">
-    <div class="ptc-empty" data-empty="board" style="flex: 999 1 460px; border-color: rgba(238,240,234,.35)"><b>הלוח ריק</b>עוד לא היה קרב בעונה הזו. הנקודות הראשונות נכנסות עד 48 שעות אחרי הקרב הראשון.</div>
-    <section data-demo="board" aria-label="הפודיום" class="pin{{ boardKey }}" style="flex: 1 1 460px; display: flex; gap: clamp(12px, 3vw, 40px); align-items: flex-end; max-width: 720px">
+    <section aria-label="הפודיום" class="pin{{ boardKey }}" style="flex: 1 1 460px; display: flex; gap: clamp(12px, 3vw, 40px); align-items: flex-end; max-width: 720px">
       <sc-for list="{{ podium }}" as="p" hint-placeholder-count="3">
         <button type="button" class="t-podium" onClick="{{ p.open }}" aria-label="{{ p.name }}, מקום {{ p.place }}" style="flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: 8px; background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer">
           <span style="height: 34px; display: grid; place-items: end center">
@@ -270,12 +269,13 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
     </div>
 
     <div class="t-fade" style="animation-delay: .3s; display: flex; flex-wrap: wrap; gap: var(--sp-8); align-items: flex-start; margin-top: var(--sp-7)">
-      <section data-demo="board" data-pop-host="1" style="position: relative; flex: 999 1 560px; min-width: 0">
+      <section data-pop-host="1" style="position: relative; flex: 999 1 560px; min-width: 0">
         <div class="hd"><h2>כל השאר</h2><span class="mut" style="font-size: var(--fs-base)">{{ periodNote }}</span></div>
         <div class="ptc-lb" style="overflow-x: auto; --cols: 56px 1.3fr 1fr .8fr .8fr .9fr 1fr">
           <div style="min-width: 560px">
           <div class="chalk-hd" style="display: grid; grid-template-columns: var(--cols); padding: 8px 12px; font-size: var(--fs-xs); font-weight: 700"><span>#</span><span>שם</span><span>דרגה</span><span>הופעות</span><span>ג'אבים</span><span>אפרקאטים</span><span>נק'</span></div>
           <div id="lbrows" class="lbrows {{ lbCls }}">
+            <div class="ptc-empty" data-empty="board" style="margin: 14px 0; border-color: rgba(238,240,234,.3)">הלוח ריק. עוד לא היה קרב בעונה הזו, והנקודות הראשונות נכנסות עד 48 שעות אחרי הקרב הראשון.</div>
           <sc-for list="{{ rows }}" as="r" hint-placeholder-count="8">
             <button type="button" class="t-tr rin{{ rowsKey }}" data-me="{{ r.isMe }}" onClick="{{ r.open }}" aria-label="{{ r.name }}, מקום {{ r.place }}" style="display: grid; grid-template-columns: var(--cols); align-items: baseline; width: 100%; padding: 14px 12px; border: 0; border-top: 2px dashed rgba(233,236,230,.16); text-align: right; cursor: pointer; font: inherit; background: {{ r.rowBg }}; background-repeat: no-repeat; background-origin: border-box; animation-delay: {{ r.delay }}; color: {{ r.rowInk }}; font-weight: {{ r.fw }}">
               <span class="dirt" style="font-size: var(--fs-2xl)">{{ r.place }}</span><span style="font-size: var(--fs-lg); font-weight: 700">{{ r.label }}</span><span style="font-weight: 700; color: {{ r.rankInk }}">{{ r.rank }}</span><span class="dirt" style="font-size: var(--fs-lg)">{{ r.ap }}</span><span class="dirt" style="font-size: var(--fs-lg)">{{ r.jb }}</span><span class="dirt" style="font-size: var(--fs-lg)">{{ r.up }}</span><span class="dirt" style="font-size: var(--fs-2xl)">{{ r.pts }}</span>
@@ -478,8 +478,9 @@ const toAll = (base) => { const ex = POOL.filter((n) => !base.some((b) => b.name
   const lst = base.map((b, i) => Object.assign({}, b, { pts: Math.round(b.pts * (1.6 + ((i * 37) % 11) / 20)), ap: b.ap * 2 + (i % 3), jb: Math.round(b.jb * 1.9), up: b.up * 2 }))
     .concat(ex.map((n, k) => ({ name: n, rk: k < 3 ? 2 : k < 6 ? 1 : 0, pts: 720 - k * 47, ap: 9 - Math.floor(k / 2), jb: 40 - k * 3, pw: 3.4 - k * .12, up: Math.max(0, 3 - Math.floor(k / 3)), me: false })));
   return lst.sort((a, b) => b.pts - a.pts); };
-const base = st.players || DEF;
-const players = all ? (this._allFor === base ? this._allList : (this._allFor = base, this._allList = toAll(base))) : base;
+const EB = !!(window.PTCT && PTCT.empty('board'));
+const base = EB ? [] : (st.players || DEF);
+const players = EB ? [] : all ? (this._allFor === base ? this._allList : (this._allFor = base, this._allList = toAll(base))) : base;
 const on = '#e8553e', off = 'transparent', dark = '#241514', ink = '#efe6d4';
 const PL = players.map((p, i) => {
   const R = RK[p.rk], t = [tier(p.ap, [3, 5, 8]), tier(p.jb, [10, 20, 30]), tier(p.pw, [2.5, 3.5, 4.3]), tier(p.up, [1, 2, 4])];
@@ -499,7 +500,8 @@ const PL = players.map((p, i) => {
   return d;
 });
 const HG = { 1: '210px', 2: '150px', 3: '110px' };
-const podium = [PL[1], PL[0], PL[2]].map((d) => Object.assign({}, d, {
+const PH = (n) => ({ name: 'פנוי', label: '', letter: '?', rank: 'עוד לא נקבע', place: n, pts: '—', m1: '#8a8f96', m2: '#6b7078', m3: '#3a3e44', open: () => {} });
+const podium = [PL[1] || PH(2), PL[0] || PH(1), PL[2] || PH(3)].map((d) => Object.assign({}, d, {
   is1: d.place === 1, is2: d.place === 2, is3: d.place === 3, h: HG[d.place], metal: METAL[d.place - 1],
   avBg: 'radial-gradient(circle at 35% 30%, ' + d.m2 + '66, rgba(0,0,0,.35))',
   blockBg: 'repeating-linear-gradient(135deg, rgba(238,240,234,' + (d.place === 1 ? '.10' : '.06') + ') 0 2px, transparent 2px 9px), rgba(0,0,0,.18)',
@@ -528,7 +530,7 @@ perOpts: [[10, '10'], [50, '50'], [100, '100']].map((o) => ({ l: o[1], on: per =
 lbCls: per > 10 ? 'lbscroll' : '', multi: pages > 1, pgLbl: 'עמוד ' + (page + 1) + ' מתוך ' + pages, noPrev: page === 0, noNext: page >= pages - 1,
 pgPrev: () => { bumpR(); this.setState({ page: Math.max(0, page - 1), sel: null }); }, pgNext: () => { bumpR(); this.setState({ page: Math.min(pages - 1, page + 1), sel: null }); },
 toMe: () => { bumpR(); this.setState({ page: null, sel: null }); },
-popOpen: st.sel !== undefined && st.sel !== null, pop: PL[st.sel || 0], popX: (st.px || 0) + 'px', popY: (st.py || 0) + 'px',
+popOpen: st.sel !== undefined && st.sel !== null, pop: PL[st.sel || 0] || PH(1), popX: (st.px || 0) + 'px', popY: (st.py || 0) + 'px',
 closePop: () => this.setState({ sel: null }),
 shuffle: () => {
   const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));

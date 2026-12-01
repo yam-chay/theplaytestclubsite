@@ -44,7 +44,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 .fbelt.drag .fb-scroll,.fbelt.drag .fb-band{cursor:grabbing}
 .fb-track{display:flex;width:max-content}
 .fb-cards{display:flex;direction:rtl;gap:18px;padding-inline:9px}
-.fb-cards > sc-if{display:contents}
+.fb-cards > sc-if{display:contents}html.ptc-x-fights .fb-cards > sc-if,html.ptc-x-fights .fb-cards > article:not(.fc-tbd){display:none!important}
 .fb-cards article{flex:none;width:min(300px,78vw);box-sizing:border-box}
 @media (prefers-reduced-motion:reduce){.fb-text{transition:none}}
 .fc{position:relative;box-sizing:border-box;padding:24px;background:#1a2019;border:2px solid rgba(239,230,216,.18);color:#efe6d8}
@@ -208,12 +208,12 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
       </section>
     </div></div>
 
-    <section data-empty="fights" aria-label="לוח הקרבות"><div class="ptc-empty" style="border-color: rgba(215,255,58,.45); padding: clamp(26px, 4vw, 44px)"><b>הלוח ריק</b>עוד אין קרבות בעונה הזו. כשהשופט יפתח קרב הוא יופיע כאן, ותוכלו לבקש בו מקום.</div></section>
-    <section data-demo="fights" class="fbelt" aria-label="לוח הקרבות">
-      <div class="fb-band" aria-hidden="true"><div class="fb-text"><div class="fb-half"><span>החוק הראשון: לא עוזרים לשחקן</span><span>×</span><span>ג'אב וורס #3 · 12.12</span><span>×</span><span>ההכרזה של #2 ביום א'</span><span>×</span><span>שוברים את המשחק, לא את המפתח</span><span>×</span><span>מה שקורה בפלייטסט, נשאר בפלייטסט</span><span>×</span></div><div class="fb-half"><span>החוק הראשון: לא עוזרים לשחקן</span><span>×</span><span>ג'אב וורס #3 · 12.12</span><span>×</span><span>ההכרזה של #2 ביום א'</span><span>×</span><span>שוברים את המשחק, לא את המפתח</span><span>×</span><span>מה שקורה בפלייטסט, נשאר בפלייטסט</span><span>×</span></div></div></div>
+    <section class="fbelt" aria-label="לוח הקרבות">
+      <div class="fb-band" aria-hidden="true"><div class="fb-text"><div class="fb-half"><span>החוק הראשון: לא עוזרים לשחקן</span><span>×</span><span data-demo="fights">ג'אב וורס #3 · 12.12</span><span data-demo="fights">×</span><span data-demo="fights">ההכרזה של #2 ביום א'</span><span data-demo="fights">×</span><span>שוברים את המשחק, לא את המפתח</span><span>×</span><span>מה שקורה בפלייטסט, נשאר בפלייטסט</span><span>×</span></div><div class="fb-half"><span>החוק הראשון: לא עוזרים לשחקן</span><span>×</span><span data-demo="fights">ג'אב וורס #3 · 12.12</span><span data-demo="fights">×</span><span data-demo="fights">ההכרזה של #2 ביום א'</span><span data-demo="fights">×</span><span>שוברים את המשחק, לא את המפתח</span><span>×</span><span>מה שקורה בפלייטסט, נשאר בפלייטסט</span><span>×</span></div></div></div>
       <div class="fb-scroll">
         <div class="fb-track">
           <div class="fb-cards">
+      <article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #1</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #2</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #3</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #4</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #5</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article>
       <sc-if value="{{ showPres }}" hint-placeholder-val="{{ false }}"><article class="fc fc-past"><div class="fc-k">טאג טים · בקרוב · 🔒</div><div class="fc-n dirt">מולטיפלייר וקו־אופ</div><div class="fc-s">קרב חי שנרשמים אליו בזוגות או בקבוצות. נפתח בדרגת קונטנדר. עוד 88 נקודות.</div></article></sc-if>
       <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc fc-past">
         <div class="fc-k">היה · 21.11</div>
@@ -262,6 +262,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
       </article></sc-if>
           </div>
           <div class="fb-cards" aria-hidden="true">
+      <article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #1</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #2</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #3</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #4</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #5</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article>
       <sc-if value="{{ showPres }}" hint-placeholder-val="{{ false }}"><article class="fc fc-past"><div class="fc-k">טאג טים · בקרוב · 🔒</div><div class="fc-n dirt">מולטיפלייר וקו־אופ</div><div class="fc-s">קרב חי שנרשמים אליו בזוגות או בקבוצות. נפתח בדרגת קונטנדר. עוד 88 נקודות.</div></article></sc-if>
       <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc fc-past">
         <div class="fc-k">היה · 21.11</div>
@@ -310,6 +311,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
       </article></sc-if>
           </div>
           <div class="fb-cards" aria-hidden="true">
+      <article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #1</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #2</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #3</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #4</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #5</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article>
       <sc-if value="{{ showPres }}" hint-placeholder-val="{{ false }}"><article class="fc fc-past"><div class="fc-k">טאג טים · בקרוב · 🔒</div><div class="fc-n dirt">מולטיפלייר וקו־אופ</div><div class="fc-s">קרב חי שנרשמים אליו בזוגות או בקבוצות. נפתח בדרגת קונטנדר. עוד 88 נקודות.</div></article></sc-if>
       <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc fc-past">
         <div class="fc-k">היה · 21.11</div>
@@ -358,6 +360,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
       </article></sc-if>
           </div>
           <div class="fb-cards" aria-hidden="true">
+      <article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #1</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #2</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #3</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #4</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #5</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article>
       <sc-if value="{{ showPres }}" hint-placeholder-val="{{ false }}"><article class="fc fc-past"><div class="fc-k">טאג טים · בקרוב · 🔒</div><div class="fc-n dirt">מולטיפלייר וקו־אופ</div><div class="fc-s">קרב חי שנרשמים אליו בזוגות או בקבוצות. נפתח בדרגת קונטנדר. עוד 88 נקודות.</div></article></sc-if>
       <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc fc-past">
         <div class="fc-k">היה · 21.11</div>
@@ -406,6 +409,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
       </article></sc-if>
           </div>
           <div class="fb-cards" aria-hidden="true">
+      <article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #1</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #2</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #3</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #4</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #5</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article>
       <sc-if value="{{ showPres }}" hint-placeholder-val="{{ false }}"><article class="fc fc-past"><div class="fc-k">טאג טים · בקרוב · 🔒</div><div class="fc-n dirt">מולטיפלייר וקו־אופ</div><div class="fc-s">קרב חי שנרשמים אליו בזוגות או בקבוצות. נפתח בדרגת קונטנדר. עוד 88 נקודות.</div></article></sc-if>
       <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc fc-past">
         <div class="fc-k">היה · 21.11</div>
@@ -454,6 +458,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
       </article></sc-if>
           </div>
           <div class="fb-cards" aria-hidden="true">
+      <article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #1</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #2</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #3</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #4</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #5</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article>
       <sc-if value="{{ showPres }}" hint-placeholder-val="{{ false }}"><article class="fc fc-past"><div class="fc-k">טאג טים · בקרוב · 🔒</div><div class="fc-n dirt">מולטיפלייר וקו־אופ</div><div class="fc-s">קרב חי שנרשמים אליו בזוגות או בקבוצות. נפתח בדרגת קונטנדר. עוד 88 נקודות.</div></article></sc-if>
       <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc fc-past">
         <div class="fc-k">היה · 21.11</div>
@@ -502,6 +507,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
       </article></sc-if>
           </div>
           <div class="fb-cards" aria-hidden="true">
+      <article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #1</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #2</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #3</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #4</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #5</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article>
       <sc-if value="{{ showPres }}" hint-placeholder-val="{{ false }}"><article class="fc fc-past"><div class="fc-k">טאג טים · בקרוב · 🔒</div><div class="fc-n dirt">מולטיפלייר וקו־אופ</div><div class="fc-s">קרב חי שנרשמים אליו בזוגות או בקבוצות. נפתח בדרגת קונטנדר. עוד 88 נקודות.</div></article></sc-if>
       <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc fc-past">
         <div class="fc-k">היה · 21.11</div>
@@ -550,6 +556,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
       </article></sc-if>
           </div>
           <div class="fb-cards" aria-hidden="true">
+      <article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #1</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #2</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #3</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #4</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #5</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article>
       <sc-if value="{{ showPres }}" hint-placeholder-val="{{ false }}"><article class="fc fc-past"><div class="fc-k">טאג טים · בקרוב · 🔒</div><div class="fc-n dirt">מולטיפלייר וקו־אופ</div><div class="fc-s">קרב חי שנרשמים אליו בזוגות או בקבוצות. נפתח בדרגת קונטנדר. עוד 88 נקודות.</div></article></sc-if>
       <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc fc-past">
         <div class="fc-k">היה · 21.11</div>
@@ -601,6 +608,23 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
       </div>
     </section>
 
+    <section data-empty="fights" aria-label="הקרב הבא" style="position: relative; background: #1a2019; border: 2px solid rgba(239,230,216,.18); padding: clamp(22px, 3.5vw, 40px)">
+      <div aria-hidden="true" style="position: absolute; top: 18px; left: 24px; font-family: 'Rubik Dirt'; font-size: var(--fs-hero); line-height: .8; color: transparent; -webkit-text-stroke: 1px rgba(255,79,139,.35)">#1</div>
+      <div style="position: relative">
+        <div style="display: inline-block; padding: 6px 12px; background: #ff4f8b; color: #0d100c; font-family: 'Frank Ruhl Libre', serif; font-weight: 700; font-size: var(--fs-2xs); transform: rotate(-2deg)">הקרב הבא</div>
+        <h2 style="margin: 14px 0 0; font-family: 'Rubik Dirt'; font-weight: 400; font-size: var(--fs-6xl); line-height: .9">ייקבע</h2>
+        <div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-xs); color: rgba(239,230,216,.7); margin-top: 10px">התאריך, השעה והמשחקים יופיעו כאן כשהשופט יפתח את הקרב.</div>
+      </div>
+      <div style="position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(8.5rem, 100%), 1fr)); gap: 0; border-block: 1px dashed rgba(239,230,216,.25); margin-top: var(--sp-6)">
+        <div style="padding: 18px 0"><div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: rgba(239,230,216,.6)">מקומות</div><div style="font-family: 'Rubik Dirt'; font-size: var(--fs-5xl); line-height: 1; opacity: .5">—</div></div>
+        <div style="padding: 18px 0"><div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: rgba(239,230,216,.6)">ממתינים</div><div style="font-family: 'Rubik Dirt'; font-size: var(--fs-5xl); line-height: 1; opacity: .5">0</div></div>
+        <div style="padding: 18px 0"><div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: rgba(239,230,216,.6)">ההרשמה נסגרת בעוד</div><div style="font-family: 'Rubik Dirt'; font-size: var(--fs-5xl); line-height: 1; opacity: .5">—</div></div>
+      </div>
+      <div style="position: relative; display: flex; flex-wrap: wrap; gap: 18px; align-items: center; margin-top: var(--sp-6)">
+        <button type="button" disabled style="padding: 20px 34px; background: none; color: rgba(239,230,216,.55); border: 2px dashed rgba(239,230,216,.35); font-family: 'Rubik Dirt'; font-size: var(--fs-2xl); cursor: not-allowed">ההרשמה עוד לא נפתחה</button>
+        <span style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-xs); color: rgba(239,230,216,.65)">כשהיא תיפתח, מבקשים כאן מקום בזירה.</span>
+      </div>
+    </section>
     <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}">
     <section data-demo="fights" id="next" aria-label="ג'אב וורס #3" class="v-rise" style="position: relative; background: #1a2019; border: 2px solid rgba(239,230,216,.18); padding: clamp(22px, 3.5vw, 40px); display: flex; flex-direction: column; gap: var(--sp-6); clip-path: polygon(0 0, 100% 0, 100% 100%, 36px 100%, 0 calc(100% - 36px))">
       <div aria-hidden="true" style="position: absolute; top: 18px; left: 24px; font-family: 'Rubik Dirt'; font-size: var(--fs-hero); line-height: .8; color: transparent; -webkit-text-stroke: 1px rgba(255,79,139,.35)">#3</div>
