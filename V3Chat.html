@@ -254,35 +254,6 @@ b.who:hover,b.who:focus-visible{outline:none;filter:none;text-decoration:underli
       </section>
     </div>
 
-    <sc-if value="{{ pop }}"><div onClick="{{ closeAll }}" onContextMenu="{{ closeAll }}" style="position: fixed; inset: 0; z-index: 8"></div>
-      <div role="dialog" aria-label="{{ pop.n }}" class="t-pop card" style="top: {{ pop.y }}; left: {{ pop.x }}; width: 260px"><span class="tape" aria-hidden="true"></span>
-        <div style="display: flex; gap: 12px; align-items: center"><span class="dirt" style="width: 44px; height: 44px; border-radius: 50%; background: {{ pop.bg }}; color: {{ pop.fg }}; box-shadow: {{ pop.ring }}; display: grid; place-items: center; font-size: var(--fs-lg)">{{ pop.l }}</span><div><b class="dirt" style="font-size: var(--fs-lg); font-weight: 400">{{ pop.n }}</b><div class="acc" style="font-size: var(--fs-xs); font-weight: 700">{{ pop.rank }} · {{ pop.status }}</div></div></div>
-        <div style="display: grid; gap: 8px; margin-top: 14px">
-          <sc-if value="{{ pop.canMention }}"><button type="button" class="ctx-i" onClick="{{ pop.mention }}" style="border: 1px solid rgba(239,230,212,.25)"><span class="ctx-ic">@</span><span class="ctx-l">תיוג בהודעה</span></button></sc-if>
-          <sc-if value="{{ pop.canInvite }}"><button type="button" class="ctx-i" onClick="{{ pop.invite }}" style="border: 1px solid rgba(239,230,212,.25)"><span class="ctx-ic">+</span><span class="ctx-l">הזמנה ל־#{{ chanName }}</span></button></sc-if>
-          <span aria-disabled="true" title="הפרופיל הציבורי עוד לא פתוח" style="display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; border: 2px solid rgba(239,230,212,.18); color: rgba(239,230,212,.55); font: 700 15px 'Frank Ruhl Libre', serif; cursor: default">לפרופיל<span style="padding: 2px 8px; background: rgba(143,211,196,.16); color: #8fd3c4; font-size: var(--fs-xs)">בקרוב</span></span>
-        </div>
-      </div></sc-if>
-
-    <sc-if value="{{ menu }}"><div onClick="{{ closeAll }}" onContextMenu="{{ closeAll }}" style="position: fixed; inset: 0; z-index: 8"></div>
-      <div role="menu" id="ctx" aria-label="{{ menu.title }}" class="t-pop ctx {{ menu.cls }}" style="top: {{ menu.y }}; left: {{ menu.x }}">
-        <span class="tape" aria-hidden="true"></span><div class="ctx-h">{{ menu.title }}</div>
-        <sc-for list="{{ menu.items }}" as="it" hint-placeholder-count="4">
-          <sc-if value="{{ it.sep }}"><div class="ctx-sep" role="separator"></div></sc-if>
-          <sc-if value="{{ it.label }}"><button type="button" role="menuitem" class="{{ it.cls }}" onClick="{{ it.act }}"><span class="ctx-ic" aria-hidden="true">{{ it.ic }}</span><span class="ctx-l">{{ it.label }}</span><span class="ctx-k">{{ it.hint }}</span></button></sc-if>
-        </sc-for>
-      </div></sc-if>
-
-    <sc-if value="{{ confirm }}"><div style="position: fixed; inset: 0; z-index: 12; background: rgba(0,0,0,.55); display: grid; place-items: center; padding: 24px">
-      <div role="alertdialog" aria-label="{{ confirm.title }}" class="t-pop card redcard" style="position: relative; width: min(440px, 100%); padding: 26px 24px 22px"><span class="tape" aria-hidden="true"></span><span class="stamp" aria-hidden="true">החלטת השופט</span>
-        <div class="dirt" style="font-size: var(--fs-3xl); line-height: 1; color: #e8553e">{{ confirm.title }}</div>
-        <div style="font-size: var(--fs-md); line-height: 1.5; margin-top: 10px">{{ confirm.body }}</div>
-        <div style="display: flex; gap: 12px; margin-top: 20px; flex-wrap: wrap">
-          <button type="button" id="cfm-yes" class="t-btn dirt" onClick="{{ confirm.yes }}" style="padding: 8px 22px; background: #e8553e; border: 0; color: #171c21; font-size: var(--fs-xl)">{{ confirm.ok }}</button>
-          <button type="button" class="dbtn" onClick="{{ closeAll }}" style="padding: 8px 18px; font-size: 16px">ביטול</button>
-        </div>
-      </div></div></sc-if>
-
     <sc-if value="{{ dash }}"><div style="position: fixed; inset: 0; z-index: 10; background: rgba(0,0,0,.6); display: grid; place-items: center; padding: 16px">
       <div role="dialog" aria-label="פנקס השופט" class="t-pop dash"><span class="tape" aria-hidden="true"></span>
         <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; border-bottom: 2px solid #efe6d4; padding-bottom: 10px">
@@ -353,6 +324,35 @@ b.who:hover,b.who:focus-visible{outline:none;filter:none;text-decoration:underli
         </div>
       </div></div></sc-if>
 
+    <sc-if value="{{ pop }}"><div onClick="{{ closeAll }}" onContextMenu="{{ closeAll }}" style="position: fixed; inset: 0; z-index: 11"></div>
+      <div role="dialog" aria-label="{{ pop.n }}" class="t-pop card" style="z-index: 12; top: {{ pop.y }}; left: {{ pop.x }}; width: 260px"><span class="tape" aria-hidden="true"></span>
+        <div style="display: flex; gap: 12px; align-items: center"><span class="dirt" style="width: 44px; height: 44px; border-radius: 50%; background: {{ pop.bg }}; color: {{ pop.fg }}; box-shadow: {{ pop.ring }}; display: grid; place-items: center; font-size: var(--fs-lg)">{{ pop.l }}</span><div><b class="dirt" style="font-size: var(--fs-lg); font-weight: 400">{{ pop.n }}</b><div class="acc" style="font-size: var(--fs-xs); font-weight: 700">{{ pop.rank }} · {{ pop.status }}</div></div></div>
+        <div style="display: grid; gap: 8px; margin-top: 14px">
+          <sc-if value="{{ pop.canMention }}"><button type="button" class="ctx-i" onClick="{{ pop.mention }}" style="border: 1px solid rgba(239,230,212,.25)"><span class="ctx-ic">@</span><span class="ctx-l">תיוג בהודעה</span></button></sc-if>
+          <sc-if value="{{ pop.canInvite }}"><button type="button" class="ctx-i" onClick="{{ pop.invite }}" style="border: 1px solid rgba(239,230,212,.25)"><span class="ctx-ic">+</span><span class="ctx-l">הזמנה ל־#{{ chanName }}</span></button></sc-if>
+          <span aria-disabled="true" title="הפרופיל הציבורי עוד לא פתוח" style="display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; border: 2px solid rgba(239,230,212,.18); color: rgba(239,230,212,.55); font: 700 15px 'Frank Ruhl Libre', serif; cursor: default">לפרופיל<span style="padding: 2px 8px; background: rgba(143,211,196,.16); color: #8fd3c4; font-size: var(--fs-xs)">בקרוב</span></span>
+        </div>
+      </div></sc-if>
+
+    <sc-if value="{{ menu }}"><div onClick="{{ closeAll }}" onContextMenu="{{ closeAll }}" style="position: fixed; inset: 0; z-index: 11"></div>
+      <div role="menu" id="ctx" aria-label="{{ menu.title }}" class="t-pop ctx {{ menu.cls }}" style="top: {{ menu.y }}; left: {{ menu.x }}">
+        <span class="tape" aria-hidden="true"></span><div class="ctx-h">{{ menu.title }}</div>
+        <sc-for list="{{ menu.items }}" as="it" hint-placeholder-count="4">
+          <sc-if value="{{ it.sep }}"><div class="ctx-sep" role="separator"></div></sc-if>
+          <sc-if value="{{ it.label }}"><button type="button" role="menuitem" class="{{ it.cls }}" onClick="{{ it.act }}"><span class="ctx-ic" aria-hidden="true">{{ it.ic }}</span><span class="ctx-l">{{ it.label }}</span><span class="ctx-k">{{ it.hint }}</span></button></sc-if>
+        </sc-for>
+      </div></sc-if>
+
+    <sc-if value="{{ confirm }}"><div style="position: fixed; inset: 0; z-index: 12; background: rgba(0,0,0,.55); display: grid; place-items: center; padding: 24px">
+      <div role="alertdialog" aria-label="{{ confirm.title }}" class="t-pop card redcard" style="position: relative; width: min(440px, 100%); padding: 26px 24px 22px"><span class="tape" aria-hidden="true"></span><span class="stamp" aria-hidden="true">החלטת השופט</span>
+        <div class="dirt" style="font-size: var(--fs-3xl); line-height: 1; color: #e8553e">{{ confirm.title }}</div>
+        <div style="font-size: var(--fs-md); line-height: 1.5; margin-top: 10px">{{ confirm.body }}</div>
+        <div style="display: flex; gap: 12px; margin-top: 20px; flex-wrap: wrap">
+          <button type="button" id="cfm-yes" class="t-btn dirt" onClick="{{ confirm.yes }}" style="padding: 8px 22px; background: #e8553e; border: 0; color: #171c21; font-size: var(--fs-xl)">{{ confirm.ok }}</button>
+          <button type="button" class="dbtn" onClick="{{ closeAll }}" style="padding: 8px 18px; font-size: 16px">ביטול</button>
+        </div>
+      </div></div></sc-if>
+
     <sc-if value="{{ toast }}"><div style="position: fixed; z-index: 11; bottom: 22px; left: 0; right: 0; display: flex; justify-content: center; pointer-events: none"><button type="button" class="t-pop" onClick="{{ toastGo }}" style="pointer-events: auto; max-width: calc(100vw - 48px); padding: 12px 20px; background: #8fd3c4; color: #171c21; border: 0; box-shadow: 5px 5px 0 rgba(0,0,0,.45); font: 700 var(--fs-md) 'Frank Ruhl Libre', serif; cursor: pointer">{{ toast }}</button></div></sc-if>
   </main>
 </div>
@@ -416,7 +416,7 @@ const deliver = (ch, m) => { ch.msgs.push(m);
   if (m.k === 'm' && !ch.archived) { ch.unread++; const tot = st.chs.reduce((a, x) => a + x.unread, 0);
     commit(say((ch.unread === 1 ? 'הודעה חדשה' : ch.unread + ' הודעות חדשות') + ' ב־#' + ch.name + (tot > ch.unread ? ' · ' + tot + ' בסך הכול' : '') + ' ←', ch.id)); }
   else commit(); };
-const closeAll = () => commit({ menu: null, pop: null, confirm: null, dash: S.confirm ? S.dash : null });
+const closeAll = () => { const st2 = this.state || {}; commit({ menu: null, pop: null, confirm: null, dash: (st2.menu || st2.pop || st2.confirm) ? st2.dash : null }); };
 const ask = (title, body, ok, fn) => commit({ menu: null, pop: null, confirm: { title: title, body: body, ok: ok, fn: fn } });
 const at = (e, w, h) => { let x = e && e.clientX, y = e && e.clientY;
   if (!x && !y && e && e.currentTarget && e.currentTarget.getBoundingClientRect) { const r = e.currentTarget.getBoundingClientRect(); x = r.left + 20; y = r.top + 20; }
