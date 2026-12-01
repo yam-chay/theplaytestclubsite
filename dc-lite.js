@@ -138,6 +138,7 @@
 
   function render() {
     var vals = (comp.renderVals && comp.renderVals()) || {};
+    window.DCVals = vals; // לכלי הבדיקות (ptc-test.js)
     var holder = document.createElement('div');
     tpl.content.childNodes.forEach(function (c) { build(c, vals, holder); });
     patchChildren(root, holder);

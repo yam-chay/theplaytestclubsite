@@ -109,6 +109,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 </style>
 <link rel="stylesheet" href="ptc-layout.css">
 <link rel="stylesheet" href="ptc-pages.css">
+<script src="ptc-test.js" defer></script>
 <script src="dc-lite.js" defer></script>
 <script src="ptc-store.js" defer></script>
 <script src="ptc-notify.js" defer></script>
@@ -207,7 +208,8 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
       </section>
     </div></div>
 
-    <section class="fbelt" aria-label="לוח הקרבות">
+    <section data-empty="fights" aria-label="לוח הקרבות"><div class="ptc-empty" style="border-color: rgba(215,255,58,.45); padding: clamp(26px, 4vw, 44px)"><b>הלוח ריק</b>עוד אין קרבות בעונה הזו. כשהשופט יפתח קרב הוא יופיע כאן, ותוכלו לבקש בו מקום.</div></section>
+    <section data-demo="fights" class="fbelt" aria-label="לוח הקרבות">
       <div class="fb-band" aria-hidden="true"><div class="fb-text"><div class="fb-half"><span>החוק הראשון: לא עוזרים לשחקן</span><span>×</span><span>ג'אב וורס #3 · 12.12</span><span>×</span><span>ההכרזה של #2 ביום א'</span><span>×</span><span>שוברים את המשחק, לא את המפתח</span><span>×</span><span>מה שקורה בפלייטסט, נשאר בפלייטסט</span><span>×</span></div><div class="fb-half"><span>החוק הראשון: לא עוזרים לשחקן</span><span>×</span><span>ג'אב וורס #3 · 12.12</span><span>×</span><span>ההכרזה של #2 ביום א'</span><span>×</span><span>שוברים את המשחק, לא את המפתח</span><span>×</span><span>מה שקורה בפלייטסט, נשאר בפלייטסט</span><span>×</span></div></div></div>
       <div class="fb-scroll">
         <div class="fb-track">
@@ -600,7 +602,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
     </section>
 
     <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}">
-    <section id="next" aria-label="ג'אב וורס #3" class="v-rise" style="position: relative; background: #1a2019; border: 2px solid rgba(239,230,216,.18); padding: clamp(22px, 3.5vw, 40px); display: flex; flex-direction: column; gap: var(--sp-6); clip-path: polygon(0 0, 100% 0, 100% 100%, 36px 100%, 0 calc(100% - 36px))">
+    <section data-demo="fights" id="next" aria-label="ג'אב וורס #3" class="v-rise" style="position: relative; background: #1a2019; border: 2px solid rgba(239,230,216,.18); padding: clamp(22px, 3.5vw, 40px); display: flex; flex-direction: column; gap: var(--sp-6); clip-path: polygon(0 0, 100% 0, 100% 100%, 36px 100%, 0 calc(100% - 36px))">
       <div aria-hidden="true" style="position: absolute; top: 18px; left: 24px; font-family: 'Rubik Dirt'; font-size: var(--fs-hero); line-height: .8; color: transparent; -webkit-text-stroke: 1px rgba(255,79,139,.35)">#3</div>
 
       <div style="position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px">
@@ -662,7 +664,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
     </section>
     </sc-if>
     <sc-if value="{{ showOpen }}" hint-placeholder-val="{{ true }}">
-    <section id="open" class="openc" aria-label="שבוע פתוח · Ashfall">
+    <section data-demo="fights" id="open" class="openc" aria-label="שבוע פתוח · Ashfall">
       <div class="openc-main">
         <div class="openc-tag">שבוע פתוח · פתוח עכשיו</div>
         <h2 class="dirt">Ashfall</h2>
@@ -677,7 +679,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
     </sc-if>
 
     <sc-if value="{{ showPis }}" hint-placeholder-val="{{ true }}">
-    <section id="next2" aria-label="פיספול מוד #1" class="v-rise" style="position: relative; background: #1a2019; border: 2px solid rgba(239,230,216,.18); padding: clamp(22px, 3.5vw, 40px); display: flex; flex-direction: column; gap: var(--sp-6); clip-path: polygon(0 0, 100% 0, 100% 100%, 36px 100%, 0 calc(100% - 36px))">
+    <section data-demo="fights" id="next2" aria-label="פיספול מוד #1" class="v-rise" style="position: relative; background: #1a2019; border: 2px solid rgba(239,230,216,.18); padding: clamp(22px, 3.5vw, 40px); display: flex; flex-direction: column; gap: var(--sp-6); clip-path: polygon(0 0, 100% 0, 100% 100%, 36px 100%, 0 calc(100% - 36px))">
       <div aria-hidden="true" style="position: absolute; top: 18px; left: 24px; font-family: 'Rubik Dirt'; font-size: var(--fs-hero); line-height: .8; color: transparent; -webkit-text-stroke: 1px rgba(255,79,139,.35)">#1</div>
 
       <div style="position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px">

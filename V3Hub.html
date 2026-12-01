@@ -129,6 +129,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 </style>
 <link rel="stylesheet" href="ptc-layout.css">
 <link rel="stylesheet" href="ptc-pages.css">
+<script src="ptc-test.js" defer></script>
 <script src="dc-lite.js" defer></script>
 <script src="ptc-store.js" defer></script>
 <script src="ptc-notify.js" defer></script>
@@ -220,7 +221,8 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
     </section>
 
     <!-- 2 · הקרב הבא -->
-    <section class="t-rise ptc-hub-s2" style="animation-delay: .15s; display: flex; flex-wrap: wrap; gap: var(--sp-8); align-items: flex-start">
+    <section class="t-rise" data-empty="fights" style="animation-delay: .15s"><div class="ptc-empty" style="border-color: rgba(217,169,63,.5)"><b>אין קרב פתוח כרגע</b>הקרב הבא יופיע כאן ברגע שהשופט יפתח אותו להרשמה.</div></section>
+    <section data-demo="fights" class="t-rise ptc-hub-s2" style="animation-delay: .15s; display: flex; flex-wrap: wrap; gap: var(--sp-8); align-items: flex-start">
       <div style="flex: 0 0 auto; text-align: center">
         <div class="dirt gold" style="font-size: var(--fs-hero); line-height: .8">12</div>
         <div class="dirt" style="font-size: var(--fs-2xl); margin-top: 12px">דצמבר</div>
@@ -246,7 +248,8 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
     <!-- 3 · לוח הקרבות: כל פורמט = כרטיס עם הפועל שלו -->
     <section class="t-rise ptc-hub-s3" style="animation-delay: .25s">
       <div class="hd"><h2>לוח הקרבות</h2><a class="t-more" href="V3Fights.html">כל הלוח</a></div>
-      <div class="ptc-tickets" style="display: grid; gap: 0">
+      <div class="ptc-empty" data-empty="fights">לוח הקרבות ריק. <a class="t-more" href="V3Fights.html">ללוח</a></div>
+      <div data-demo="fights" class="ptc-tickets" style="display: grid; gap: 0">
         <a class="t-ticket" href="V3Fights.html" style="display: flex; flex-direction: column; gap: 14px; padding: 22px 22px 26px; border-left: 2px dashed rgba(239,230,212,.3); border-bottom: 2px dashed rgba(239,230,212,.3); min-height: 280px">
           <span class="dirt gold" style="font-size: var(--fs-4xl); line-height: 1">12.12</span>
           <span class="dirt" style="font-size: var(--fs-3xl); line-height: 1">ג'אב וורס</span>
@@ -283,7 +286,8 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
     <section class="t-rise ptc-hub-s4 room room-table" style="animation-delay: .35s">
       <div class="hd"><h2><a class="room-link" href="V3Table.html">הטבלה</a></h2><span style="font-size: var(--fs-base); font-weight: 500">עונה 1 · נשארו 3 קרבות</span></div>
       <div style="display: flex; flex-wrap: wrap; gap: var(--sp-9); align-items: flex-start">
-        <ol style="flex: 1 1 380px; list-style: none; margin: 0; padding: 0; font-size: var(--fs-lg); font-weight: 500">
+        <div class="ptc-empty" data-empty="board" style="flex: 1 1 380px"><b>הטבלה ריקה</b>עוד לא היה קרב. אחרי הקרב הראשון תראו כאן מי לפנייך וכמה חסר לך.</div>
+        <ol data-demo="board" style="flex: 1 1 380px; list-style: none; margin: 0; padding: 0; font-size: var(--fs-lg); font-weight: 500">
           <li style="display: flex; gap: 18px; align-items: baseline; padding: 8px 0; opacity: .55"><span class="dirt" style="width: 36px; font-size: var(--fs-xl)">1</span><span style="flex: 1">איתי</span><span class="dirt" style="font-size: var(--fs-xl)">521</span></li>
           <li style="padding: 2px 0 6px 0; opacity: .4; font-size: var(--fs-md)">⋯</li>
           <li style="display: flex; gap: 18px; align-items: baseline; padding: 10px 0"><span class="dirt" style="width: 36px; font-size: var(--fs-2xl)">5</span><span style="flex: 1">דניאל</span><span class="dirt" style="font-size: var(--fs-xl)">344</span></li>
@@ -293,7 +297,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
           <li style="display: flex; justify-content: space-between; padding-top: 18px"><a class="t-more" href="V3Table.html">לטבלה המלאה</a><span style="font-size: var(--fs-base); opacity: .7">עומר במרחק ג'אב אחד ממך</span></li>
         </ol>
 
-        <div class="paper" style="flex: 1 1 420px; padding: 26px 28px; position: relative">
+        <div data-demo="board" class="paper" style="flex: 1 1 420px; padding: 26px 28px; position: relative">
           <span class="paper-tape" aria-hidden="true"></span>
           <div class="dirt" style="font-size: var(--fs-2xl); line-height: 1.1; color: #e8553e">איך עוקפים את מאיה</div>
           <div style="margin-top: 6px; font-size: var(--fs-xl); font-weight: 700">חסרות לך <span class="dirt" style="font-size: var(--fs-4xl); vertical-align: -.12em">19</span> נקודות</div>
@@ -325,8 +329,9 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
     <!-- 5 · שתי דלתות: הצ'אט + הגשת משחק -->
     <section class="t-rise ptc-hub-s5" style="animation-delay: .45s; display: flex; flex-wrap: wrap; gap: var(--sp-9)">
       <a href="V3Chat.html" class="room room-chat" style="flex: 1 1 440px; display: block">
-        <div class="hd" style="margin-bottom: 18px"><h2 style="font-size: var(--fs-4xl)">הצ'אט</h2><span class="dirt room-badge">14 חדשות</span></div>
-        <div style="display: flex; flex-direction: column; gap: 14px; font-size: var(--fs-md)">
+        <div class="hd" style="margin-bottom: 18px"><h2 style="font-size: var(--fs-4xl)">הצ'אט</h2><span data-demo="chat" class="dirt room-badge">14 חדשות</span></div>
+        <div class="ptc-empty" data-empty="chat" style="border-color: rgba(80,200,190,.4)">עוד אין הודעות. מישהו צריך לפתוח.</div>
+        <div data-demo="chat" style="display: flex; flex-direction: column; gap: 14px; font-size: var(--fs-md)">
           <div class="cmsg"><span class="cav dirt" style="--c: #d9a93f">ר</span><div><b>רז מ.</b><span>מישהו הצליח לעבור את הגשר באשפול בלי לקפוץ?</span></div></div>
           <div class="cmsg"><span class="cav dirt" style="--c: #e8553e">ש</span><div><b>שקד ה.</b><span>כן, אם הולכים אחורה. זה באג או פיצ'ר?</span></div></div>
           <div class="cmsg" style="opacity: .6"><span class="cav dirt" style="--c: #b9a2ff">א</span><div><b>איתי ל.</b><span>זה ג'אב. תכתבו בטופס 😄</span></div></div>

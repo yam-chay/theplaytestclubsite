@@ -140,6 +140,7 @@ b.who:hover,b.who:focus-visible{outline:none;filter:none;text-decoration:underli
 </style>
 <link rel="stylesheet" href="ptc-layout.css">
 <link rel="stylesheet" href="ptc-pages.css">
+<script src="ptc-test.js" defer></script>
 <script src="dc-lite.js" defer></script>
 <script src="ptc-store.js" defer></script>
 <script src="ptc-notify.js" defer></script>
@@ -401,7 +402,9 @@ const seed = () => {
   const f2 = chan("ג'אב-וורס-2", 'fight', [msg('מאיה ש.', 'תודה לכולם, היה ערב מטורף', tm(60 * 24 * 14))], { archived: true });
   return { users: users, online: [JN, 'רז מ.', 'שקד ה.', 'איתי ל.', 'עומר ק.', 'ליה ד.'], chs: [ann, lobby, f3, f2], log: [] };
 };
-if (!this._chat) this._chat = seed();
+if (!this._chat) { this._chat = seed();
+  // כלי הבדיקות: צ'אט נקי = הכרזות והלובי בלי הודעות, ורק השופט בפנים
+  if (window.PTCT && PTCT.empty('chat')) { const z = this._chat; z.chs = z.chs.slice(0, 2); z.chs.forEach((ch) => { ch.msgs = []; ch.seen = 0; ch.unread = 0; }); z.online = [JN]; } }
 const st = this._chat, S = this.state || {};
 const judge = !!S.judge;
 const meN = judge ? JN : prof.name;

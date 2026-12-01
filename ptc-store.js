@@ -69,7 +69,7 @@
     hasToken: function () { return !!lsGet(LS.tok); },
     short: short,
     formsFor: function () {
-      if (!myId) return [];
+      if (!myId || (window.PTCT && PTCT.empty('me'))) return [];
       var now = nowIso();
       var today = now.slice(0, 10);
       return club.forms.filter(function (f) { var e = ev(f.e); if (audience(f).indexOf(myId) < 0) return false; if (club.demo || !e) return true; return f.when === 'before' ? e.date >= today : e.date <= today; }).map(function (f) {

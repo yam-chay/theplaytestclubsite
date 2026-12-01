@@ -112,6 +112,7 @@ a.req:hover{transform:translateX(-4px)}
 </style>
 <link rel="stylesheet" href="ptc-layout.css">
 <link rel="stylesheet" href="ptc-pages.css">
+<script src="ptc-test.js" defer></script>
 <script src="dc-lite.js" defer></script>
 <script src="ptc-store.js" defer></script>
 <script src="ptc-notify.js" defer></script>
@@ -378,7 +379,8 @@ a.req:hover{transform:translateX(-4px)}
     <div class="t-rise pf-split" style="animation-delay: .3s">
       <section style="flex: 1 1 420px">
         <div class="hd"><h2>הבקשות שלי</h2></div>
-        <div class="reqs">
+        <div class="ptc-empty" data-empty="me">עוד לא ביקשת מקום בקרב. <a class="t-more" href="V3Fights.html">ללוח הקרבות</a></div>
+        <div data-demo="me" class="reqs">
           <a class="req" href="V3Fights.html#next">
             <span class="dirt req-d">12<small>.12</small></span>
             <span class="req-b"><b>ג'אב וורס #3</b><span>17 ממתינים · השיבוץ עד 72 שעות לפני</span></span>
@@ -392,7 +394,8 @@ a.req:hover{transform:translateX(-4px)}
         </div>
 
         <div class="hd" style="margin-top: 52px"><h2>הרקורד</h2><span class="pf-sub">כל הופעה שלך במועדון</span></div>
-        <ol class="rec">
+        <div class="ptc-empty" data-empty="me"><b>עוד אין רקורד</b>ההופעה הראשונה שלך תופיע כאן אחרי הקרב.</div>
+        <ol data-demo="me" class="rec">
           <li><span class="rec-dot" style="--c: {{ m2 }}"></span><div class="rec-b"><span class="rec-k">5.12 · קרב</span><b>ג'אב וורס #2</b><span>ההכרזה ביום א'</span></div><span class="rec-p rec-wait">בבדיקה</span></li>
           <li><span class="rec-dot" style="--c: {{ m2 }}"></span><div class="rec-b"><span class="rec-k">נוב' · שבוע פתוח</span><b>Night Shift</b><span>הופעה · 4 ג'אבים · כוח פגיעה 4</span></div><span class="rec-p dirt" style="color: {{ m2 }}">+46</span></li>
           <li class="rec-big"><span class="rec-dot" style="--c: {{ m2 }}"></span><div class="rec-b"><span class="rec-k">נוב' · קרב</span><b>ג'אב וורס #1</b><span>הופעה · 9 ג'אבים · <b style="color: {{ m2 }}">אפרקאט</b></span></div><span class="rec-p dirt" style="color: {{ m2 }}">+118</span></li>

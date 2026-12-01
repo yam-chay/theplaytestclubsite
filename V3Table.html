@@ -160,6 +160,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 </style>
 <link rel="stylesheet" href="ptc-layout.css">
 <link rel="stylesheet" href="ptc-pages.css">
+<script src="ptc-test.js" defer></script>
 <script src="dc-lite.js" defer></script>
 <script src="ptc-store.js" defer></script>
 <script src="ptc-notify.js" defer></script>
@@ -244,7 +245,8 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
     <div class="board t-rise" style="animation-delay: .15s">
     <button type="button" class="board-tag" onClick="{{ boardNext }}" aria-label="{{ boardTag }} · להחליף לוח"><span class="bt-arrow" aria-hidden="true">‹</span><span class="bt-name">{{ boardTag }}</span></button>
     <div style="display: flex; flex-wrap: wrap; gap: var(--sp-7) var(--sp-8); align-items: center">
-    <section aria-label="הפודיום" class="pin{{ boardKey }}" style="flex: 1 1 460px; display: flex; gap: clamp(12px, 3vw, 40px); align-items: flex-end; max-width: 720px">
+    <div class="ptc-empty" data-empty="board" style="flex: 999 1 460px; border-color: rgba(238,240,234,.35)"><b>הלוח ריק</b>עוד לא היה קרב בעונה הזו. הנקודות הראשונות נכנסות עד 48 שעות אחרי הקרב הראשון.</div>
+    <section data-demo="board" aria-label="הפודיום" class="pin{{ boardKey }}" style="flex: 1 1 460px; display: flex; gap: clamp(12px, 3vw, 40px); align-items: flex-end; max-width: 720px">
       <sc-for list="{{ podium }}" as="p" hint-placeholder-count="3">
         <button type="button" class="t-podium" onClick="{{ p.open }}" aria-label="{{ p.name }}, מקום {{ p.place }}" style="flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: 8px; background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer">
           <span style="height: 34px; display: grid; place-items: end center">
@@ -268,7 +270,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
     </div>
 
     <div class="t-fade" style="animation-delay: .3s; display: flex; flex-wrap: wrap; gap: var(--sp-8); align-items: flex-start; margin-top: var(--sp-7)">
-      <section data-pop-host="1" style="position: relative; flex: 999 1 560px; min-width: 0">
+      <section data-demo="board" data-pop-host="1" style="position: relative; flex: 999 1 560px; min-width: 0">
         <div class="hd"><h2>כל השאר</h2><span class="mut" style="font-size: var(--fs-base)">{{ periodNote }}</span></div>
         <div class="ptc-lb" style="overflow-x: auto; --cols: 56px 1.3fr 1fr .8fr .8fr .9fr 1fr">
           <div style="min-width: 560px">
