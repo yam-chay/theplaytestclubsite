@@ -75,3 +75,10 @@ img, video { max-width: 100%; }  /* not svg: decorative grain layers are deliber
     scroll-behavior: auto !important;
   }
 }
+
+/* מסכים רחבים (מ־1536px): הכול גדל קצת והתוכן מתרחב, כדי שלא יישארו שוליים ריקים ענקיים.
+   מתחת ל־1536 שום דבר לא משתנה. */
+@media (min-width: 96rem) {
+  html { font-size: clamp(16px, 0.5vw + 8.5px, 19px); }
+  :root { --maxw: max(72.5rem, 76vw); --maxw-wide: max(77.5rem, 80vw); }
+}
