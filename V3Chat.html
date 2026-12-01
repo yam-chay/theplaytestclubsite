@@ -491,7 +491,7 @@ const msgMenu = (m, ch) => (e) => {
 const userMenu = (n) => (e) => {
   const self = n === meN, ch = cur;
   const items = [!self && canWrite(ch, meN) && item('תיוג', () => A.mention(n), { ic: '@' }),
-    !self && ch.type === 'open' && !ch.archived && canWrite(ch, meN) && item('הזמנה ל־#' + ch.name, () => A.invite(n), { ic: '+' })];
+    imMod && !self && ch.type === 'open' && !ch.archived && item('הזמנה ל־#' + ch.name, () => A.invite(n), { ic: '+' })];
   if (imMod && !self && !isMod(n) || imJudge && !self && role(n) === 'assist') {
     items.push(SEP, item('אזהרה', () => A.warn(n), { hint: U(n).warns + '/2', ic: '!' }), item(U(n).muted ? 'ביטול השתקה' : 'השתקה ל־24 שעות', () => A.mute(n), { ic: '◔' }));
     if (imJudge) { if (ch.type !== 'ann') items.push(ch.kicked.indexOf(n) < 0 ? item('הוצאה מ־#' + ch.name, () => A.kick(n, ch), { ic: '⇥' }) : item('החזרה ל־#' + ch.name, () => A.unkick(n, ch), { ic: '⇤' }));
@@ -574,7 +574,7 @@ v.sendSubmit = (e) => { if (e && e.preventDefault) e.preventDefault(); v.send();
 const P = S.pop; v.pop = null;
 if (P) { const o = look(P.n), self = P.n === meN, here = everyone.indexOf(P.n) >= 0;
   v.pop = { n: P.n + (self ? ' (אתה)' : ''), l: P.n.charAt(0), rank: label(P.n), status: U(P.n).banned ? 'נפסל' : here ? 'בפנים עכשיו' : 'לא מחובר', bg: o.bg, fg: o.fg, ring: o.ring, x: P.x, y: P.y,
-    canMention: !self && canWrite(cur, meN), canInvite: !self && cur.type === 'open' && canWrite(cur, meN),
+    canMention: !self && canWrite(cur, meN), canInvite: imMod && !self && cur.type === 'open' && !cur.archived,
     mention: () => A.mention(P.n), invite: () => A.invite(P.n) }; }
 const M = S.menu; v.menu = M ? { cls: M.cls || '', title: M.title, x: M.x, y: M.y, items: M.items.map((it) => it.sep ? { sep: true } : { label: it.label, hint: it.hint || '', ic: it.ic || '·', cls: it.danger ? 'ctx-i danger' : 'ctx-i', act: it.fn }) } : null;
 const CF = S.confirm; v.confirm = CF ? { title: CF.title, body: CF.body, ok: CF.ok, yes: CF.fn } : null;
