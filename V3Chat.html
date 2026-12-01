@@ -54,6 +54,13 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 .hd h2{margin:0;font-family:'Rubik Dirt';font-weight:400;font-size:var(--fs-4xl);line-height:1}
 .fld{width:100%;box-sizing:border-box;padding:14px 16px;background:rgba(0,0,0,.25);border:2px solid rgba(239,230,212,.3);color:#efe6d4;font:500 var(--fs-md) 'Frank Ruhl Libre',serif}
 .fld:focus{outline:none;border-color:#8fd3c4}
+#thread{overflow-x:hidden}
+.ptc-pg-chat .t-row:hover{transform:none;box-shadow:inset -3px 0 0 #8fd3c4}
+.ptc-pg-chat .ptc-rooms .t-ghost:hover{transform:none;background:rgba(255,255,255,.06)}
+.ptc-pg-chat .ptc-rooms{overflow-y:hidden}
+.who{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;transition:box-shadow .15s, filter .15s}
+.who:hover,.who:focus-visible{outline:none;filter:brightness(1.15);box-shadow:0 0 0 3px rgba(143,211,196,.55)}
+b.who:hover,b.who:focus-visible{box-shadow:none;text-decoration:underline;text-underline-offset:3px}
 
 </style>
 <link rel="stylesheet" href="ptc-layout.css">
@@ -140,7 +147,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
         </div>
         <div class="ptc-chat-extra"><div class="lbl" style="margin: 28px 0 10px">בפנים</div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap">
-          <sc-for list="{{ faces }}" as="f" hint-placeholder-count="4"><span class="dirt t-tip" tabindex="0" data-n="{{ f.n }}" style="width: 40px; height: 40px; border-radius: 50%; background: {{ f.bg }}; color: {{ f.fg }}; display: grid; place-items: center; font-size: var(--fs-md)">{{ f.l }}</span></sc-for>
+          <sc-for list="{{ faces }}" as="f" hint-placeholder-count="4"><button type="button" class="dirt t-tip who" onClick="{{ f.pop }}" data-n="{{ f.n }}" aria-label="{{ f.n }}" style="width: 40px; height: 40px; border-radius: 50%; background: {{ f.bg }}; color: {{ f.fg }}; display: grid; place-items: center; font-size: var(--fs-md)">{{ f.l }}</button></sc-for>
           <sc-if value="{{ moreN }}"><span class="dirt t-tip" tabindex="0" data-n="{{ moreNames }}" style="width: 40px; height: 40px; border-radius: 50%; border: 2px dashed rgba(239,230,212,.4); box-sizing: border-box; display: grid; place-items: center; font-size: var(--fs-base); direction: ltr">+{{ moreN }}</span></sc-if>
         </div>
         <aside class="t-rule" aria-label="חוק 3" style="--r: 3deg; position: relative; max-width: 300px; box-sizing: border-box; padding: 18px 20px 16px; border: 2px solid #8fd3c4; background: rgba(0,0,0,.3); box-shadow: 6px 8px 0 rgba(0,0,0,.35); margin-top: 40px">
@@ -158,8 +165,8 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
             <sc-if value="{{ m.divider }}"><div style="padding: 8px; display: flex; gap: 12px; align-items: center"><span style="flex: 1; height: 2px; background: #e8553e"></span><span style="font-size: var(--fs-xs); font-weight: 700; color: #e8553e">הודעות חדשות</span><span style="flex: 1; height: 2px; background: #e8553e"></span></div></sc-if>
             <sc-if value="{{ m.sys }}"><div style="padding: 14px 8px; display: flex; gap: 12px; align-items: center"><span style="flex: 1; height: 1px; background: rgba(239,230,212,.25)"></span><span class="dirt acc" style="font-size: var(--fs-md); text-align: center">{{ m.text }}</span><span style="flex: 1; height: 1px; background: rgba(239,230,212,.25)"></span></div></sc-if>
             <sc-if value="{{ m.msg }}"><div class="t-row" style="display: flex; gap: 16px; padding: 14px 8px">
-              <span class="dirt" style="flex: none; width: 48px; height: 48px; border-radius: 50%; background: {{ m.bg }}; color: {{ m.fg }}; display: grid; place-items: center; font-size: var(--fs-xl)">{{ m.l }}</span>
-              <div style="min-width: 0"><div style="display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap"><b style="font-size: var(--fs-md)">{{ m.n }}</b><span class="acc" style="font-size: var(--fs-xs); font-weight: 700">{{ m.rank }}</span><span class="mut" style="font-size: var(--fs-xs)">{{ m.t }}</span></div><div style="font-size: var(--fs-md); margin-top: 4px; line-height: 1.45; overflow-wrap: anywhere">{{ m.text }}</div></div>
+              <button type="button" class="dirt who" onClick="{{ m.pop }}" aria-label="{{ m.n }}" style="flex: none; width: 48px; height: 48px; border-radius: 50%; background: {{ m.bg }}; color: {{ m.fg }}; display: grid; place-items: center; font-size: var(--fs-xl)">{{ m.l }}</button>
+              <div style="min-width: 0"><div style="display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap"><b class="who" role="button" tabindex="0" onClick="{{ m.pop }}" style="font-size: var(--fs-md)">{{ m.n }}</b><span class="acc" style="font-size: var(--fs-xs); font-weight: 700">{{ m.rank }}</span><span class="mut" style="font-size: var(--fs-xs)">{{ m.t }}</span></div><div style="font-size: var(--fs-md); margin-top: 4px; line-height: 1.45; overflow-wrap: anywhere">{{ m.text }}</div></div>
             </div></sc-if>
           </sc-for>
         </div>
@@ -170,6 +177,15 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
         </form>
       </section>
     </div>
+    <sc-if value="{{ pop }}"><div onClick="{{ popClose }}" style="position: fixed; inset: 0; z-index: 8"></div>
+      <div role="dialog" aria-label="{{ pop.n }}" class="t-pop" style="position: fixed; z-index: 9; top: {{ pop.y }}; left: {{ pop.x }}; width: 260px; box-sizing: border-box; padding: 16px; background: #1f262c; border: 2px solid #8fd3c4; box-shadow: 6px 6px 0 rgba(0,0,0,.5)">
+        <div style="display: flex; gap: 12px; align-items: center"><span class="dirt" style="width: 44px; height: 44px; border-radius: 50%; background: {{ pop.bg }}; color: {{ pop.fg }}; display: grid; place-items: center; font-size: var(--fs-lg)">{{ pop.l }}</span><div><b style="font-size: var(--fs-md)">{{ pop.n }}</b><div class="acc" style="font-size: var(--fs-xs); font-weight: 700">{{ pop.rank }} · {{ pop.status }}</div></div></div>
+        <div style="display: grid; gap: 8px; margin-top: 14px">
+          <sc-if value="{{ pop.canMention }}"><button type="button" class="t-ghost" onClick="{{ pop.mention }}" style="padding: 9px 12px; background: none; border: 2px solid rgba(239,230,212,.35); color: #efe6d4; font: 700 15px 'Frank Ruhl Libre', serif; text-align: right">@ לתייג בהודעה</button></sc-if>
+          <sc-if value="{{ pop.canInvite }}"><button type="button" class="t-ghost" onClick="{{ pop.invite }}" style="padding: 9px 12px; background: none; border: 2px solid rgba(239,230,212,.35); color: #efe6d4; font: 700 15px 'Frank Ruhl Libre', serif; text-align: right">להזמין ל־#{{ chanName }}</button></sc-if>
+          <a href="V3Profile.html" class="t-ghost" style="padding: 9px 12px; border: 2px dashed rgba(239,230,212,.3); color: #efe6d4; opacity: .75; font: 700 15px 'Frank Ruhl Libre', serif">לפרופיל (בקרוב)</a>
+        </div>
+      </div></sc-if>
     <sc-if value="{{ toast }}"><div style="position: fixed; z-index: 7; bottom: 22px; left: 0; right: 0; display: flex; justify-content: center; pointer-events: none"><button type="button" class="t-pop" onClick="{{ toastGo }}" style="pointer-events: auto; max-width: calc(100vw - 48px); padding: 12px 20px; background: #8fd3c4; color: #171c21; border: 0; box-shadow: 5px 5px 0 rgba(0,0,0,.45); font: 700 var(--fs-md) 'Frank Ruhl Libre', serif; cursor: pointer">{{ toast }} ←</button></div></sc-if>
   </main>
 </div>
@@ -226,16 +242,26 @@ v.rooms = CH.map((x, i) => ({ name: x.name, lock: x.ro ? '🔒 ' : '', unread: i
 v.chanName = CH[c].name; v.chanNote = CH[c].note;
 const isMe = (n) => n === me.name;
 const look = (n, r) => isMe(n) ? { bg: this._ring || '#8fd3c4', fg: '#171c21' } : r === 'שופט' ? { bg: '#efe6d4', fg: '#171c21' } : { bg: 'rgba(239,230,212,.12)', fg: '#efe6d4' };
+const popFor = (n, r) => (e) => { const x = e && e.clientX != null ? e.clientX : innerWidth / 2, y = e && e.clientY != null ? e.clientY : innerHeight / 2;
+  this.setState({ pop: { n: n, r: r, x: Math.max(12, Math.min(innerWidth - 272, x - 130)) + 'px', y: Math.max(12, Math.min(innerHeight - 230, y + 14)) + 'px' } }); };
 const div = this._div;
 v.msgs = st.chs[c].msgs.map((m, i) => { const o = look(m.n, m.rank);
-  return { divider: i === div && div >= 0, sys: m.k === 's', msg: m.k === 'm', n: m.n, l: (m.n || '?').charAt(0), rank: m.rank, t: m.t, text: m.text, bg: o.bg, fg: o.fg }; });
+  return { pop: popFor(m.n, m.rank), divider: i === div && div >= 0, sys: m.k === 's', msg: m.k === 'm', n: m.n, l: (m.n || '?').charAt(0), rank: m.rank, t: m.t, text: m.text, bg: o.bg, fg: o.fg }; });
 v.empty = st.chs[c].msgs.length === 0;
 const everyone = [usr(me.name, myRank)].concat(st.online.filter((u) => !isMe(u.n)));
 v.onlineCount = everyone.length;
-v.faces = everyone.slice(0, 4).map((u) => { const o = look(u.n, u.rank); return { l: u.n.charAt(0), n: u.n + ' · ' + u.rank, bg: o.bg, fg: o.fg }; });
+v.faces = everyone.slice(0, 4).map((u) => { const o = look(u.n, u.rank); return { l: u.n.charAt(0), n: u.n + ' · ' + u.rank, bg: o.bg, fg: o.fg, pop: popFor(u.n, u.rank) }; });
 v.moreN = Math.max(0, everyone.length - 4);
 v.moreNames = everyone.slice(4).map((u) => u.n).join(', ');
 v.ro = CH[c].ro ? true : false; v.ph = CH[c].ro ? 'רק השופט כותב בהכרזות' : 'לכתוב ל־#' + CH[c].name; v.sendOp = CH[c].ro ? '.4' : '1';
+const P = this.state && this.state.pop;
+v.popClose = () => this.setState({ pop: null });
+v.pop = null;
+if (P) { const o = look(P.n, P.r), self = isMe(P.n), here = everyone.some((u) => u.n === P.n);
+  v.pop = { n: P.n + (self ? ' (אתה)' : ''), l: P.n.charAt(0), rank: P.r, status: here ? 'בפנים עכשיו' : 'לא מחובר', bg: o.bg, fg: o.fg, x: P.x, y: P.y,
+    canMention: !self && !CH[c].ro, canInvite: !self && !CH[c].ro && c !== 1 && c !== 4,
+    mention: () => { const i = document.getElementById('msg'); this.setState({ pop: null }); setTimeout(() => { const el = document.getElementById('msg'); if (el) { el.value = '@' + P.n + ' ' + el.value; el.focus(); } }, 30); },
+    invite: () => { this.setState({ pop: null }); deliver(c, sys(me.name + ' הזמין את ' + P.n + ' ל־#' + CH[c].name)); } }; }
 v.toast = (this.state && this.state.toast) || ''; v.toastGo = () => open((this.state && this.state.toastCh) || 0);
 v.send = () => { if (CH[c].ro) return; const i = document.getElementById('msg'); const t = i && i.value.trim(); if (!t) return; i.value = ''; deliver(c, msg(usr(me.name, myRank), t.slice(0, 500))); };
 v.sendSubmit = (e) => { if (e && e.preventDefault) e.preventDefault(); v.send(); };
