@@ -214,8 +214,9 @@
   .ptc-pg-profile > div { gap: var(--sp-5) !important; }
 
   /* ---- Table: podium at phone scale ---- */
-  .ptc-pg-table > div:first-of-type > section:first-child { zoom: .74; }
-  .ptc-pg-table > div.t-fade > aside { padding: 16px !important; }
+  .ptc-pg-table .board > div:first-of-type > section:first-child { zoom: .74; }
+  .ptc-pg-table .board { padding: 18px 12px 26px !important; border-width: 6px !important; }
+  .ptc-pg-table .board > div.t-fade > aside { padding: 18px 16px !important; }
 
   /* ---- Submit: the 3 steps side by side ---- */
   .ptc-pg-submit > section:first-child > ol { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 8px !important; }
