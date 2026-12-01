@@ -415,7 +415,10 @@ if (!this._chat) { this._chat = seed();
 const st = this._chat, S = this.state || {};
 const judge = !!S.judge;
 const meN = judge ? JN : prof.name;
-if (!st.users[meN]) st.users[meN] = { rank: profRank, role: 'member', warns: 0, muted: false, banned: false };
+// כשיש נתונים מכלי הבקרה ואין חבר מזוהה, הפרופיל של הדמה לא נכנס לרשימת החברים
+const ghost = !!(window.PTCT && PTCT.real('chat') && window.PTC && !PTC.me()) && !judge;
+if (!st.users[meN] && !ghost) st.users[meN] = { rank: profRank, role: 'member', warns: 0, muted: false, banned: false };
+if (ghost && st.users[meN] && !st.chs.some((ch) => ch.msgs.some((m) => m.n === meN))) delete st.users[meN];
 const U = (n) => !n ? { rank: '', role: 'member', warns: 0, muted: false, banned: false } : st.users[n] || (st.users[n] = { rank: pick(RK), role: 'member', warns: 0, muted: false, banned: false });
 const role = (n) => U(n).role;
 const isMod = (n) => role(n) === 'judge' || role(n) === 'assist';
@@ -592,7 +595,7 @@ v.toggleFaces = () => commit({ facesOpen: !fo });
 
 const w = canWrite(cur, meN);
 v.ro = !w; v.sendOp = w ? '1' : '.4';
-v.ph = w ? 'לכתוב ל־#' + cur.name : cur.archived ? 'הערוץ בארכיון' : cur.type === 'ann' ? 'רק השופט כותב בהכרזות' : U(meN).muted ? 'אתה מושתק כרגע' : cur.kicked.indexOf(meN) >= 0 ? 'הוצאת מהערוץ הזה' : 'הערוץ נעול';
+v.ph = w ? 'לכתוב ל־#' + cur.name : cur.archived ? 'הערוץ בארכיון' : cur.type === 'ann' ? 'רק השופט כותב בהכרזות' : U(ghost ? "" : meN).muted ? 'אתה מושתק כרגע' : cur.kicked.indexOf(meN) >= 0 ? 'הוצאת מהערוץ הזה' : 'הערוץ נעול';
 v.send = () => { if (!canWrite(cur, meN)) return; const i = document.getElementById('msg'); const t = i && i.value.trim(); if (!t) return; i.value = ''; deliver(cur, msg(meN, t.slice(0, 500))); };
 v.sendSubmit = (e) => { if (e && e.preventDefault) e.preventDefault(); v.send(); };
 
@@ -629,7 +632,7 @@ const rkI = (n) => role(n) === 'judge' ? 9 : role(n) === 'assist' ? 8 : RK.index
 const onl = (n) => everyone.indexOf(n) >= 0 ? 1 : 0;
 const cmp = { online: (a, b) => onl(b) - onl(a) || a.localeCompare(b, 'he'), name: (a, b) => a.localeCompare(b, 'he'), rank: (a, b) => rkI(b) - rkI(a) || a.localeCompare(b, 'he'),
   warns: (a, b) => U(b).warns - U(a).warns || a.localeCompare(b, 'he'), status: (a, b) => ((U(b).banned ? 2 : U(b).muted ? 1 : 0) - (U(a).banned ? 2 : U(a).muted ? 1 : 0)) || a.localeCompare(b, 'he') }[sk];
-const allU = Object.keys(st.users), shown = allU.filter((n) => !q || n.indexOf(q) >= 0).sort((a, b) => (role(a) === 'judge' ? -1 : 0) - (role(b) === 'judge' ? -1 : 0) || cmp(a, b));
+const allU = Object.keys(st.users).filter((n) => !(ghost && n === meN && !st.chs.some((ch) => ch.msgs.some((m) => m.n === meN)))), shown = allU.filter((n) => !q || n.indexOf(q) >= 0).sort((a, b) => (role(a) === 'judge' ? -1 : 0) - (role(b) === 'judge' ? -1 : 0) || cmp(a, b));
 v.uq = S.uq || ''; v.uSorts = SORTS.map((x) => ({ k: x[0], l: 'מיון: ' + x[1], sel: x[0] === sk }));
 v.uSearch = (e) => { const val = e.target.value; this._uqf = true; this.setState({ uq: val }); };
 v.uSort = (e) => this.setState({ us: e.target.value });
@@ -672,6 +675,7 @@ v.shuffle = () => { const n = rnd(1, 11), names = others().sort(() => Math.rando
       arr.push(msg(ch.type === 'ann' ? JN : (pick(names) || JN), pick(TXT[ch.type]), tm(ago))); }
     ch.msgs = arr; ch.unread = ch.id === c ? 0 : Math.min(arr.filter((m) => m.k === 'm').length, rnd(0, 4)); ch.seen = arr.length - ch.unread; });
   this._div = null; commit({ toast: null }); toBottom(); };
+if (ghost && !st.chs.some((ch) => ch.msgs.some((m) => m.n === meN))) delete st.users[meN];
 // שמירה בדפדפן, כדי שהבית יראה את ההודעות האחרונות ואת מה שלא נקרא (עד שהצ'אט יעבור לשרת)
 clearTimeout(this._saveT); this._saveT = setTimeout(() => { try { localStorage.setItem('ptc_chat', JSON.stringify({ mode: this._chatMode, nid: this._nid || 0, online: st.online, users: st.users,
   chs: st.chs.map((ch) => Object.assign({}, ch, { msgs: ch.msgs.slice(-40), seen: Math.min(ch.seen, ch.msgs.slice(-40).length) })) })); } catch (e) {} }, 300);
