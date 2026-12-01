@@ -84,6 +84,11 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 .redcard .tape{background:#e8553e}
 .stamp{position:absolute;top:16px;left:16px;padding:3px 9px;border:2px solid #e8553e;color:#e8553e;font:700 var(--fs-xs) 'Frank Ruhl Libre',serif;transform:rotate(-8deg);opacity:.85}
 .ctx{width:250px;padding:16px 6px 6px;transform:rotate(-.6deg);z-index:13;max-height:calc(100vh - 24px);overflow-y:auto;overscroll-behavior:contain}
+.ctx.note{width:205px;padding:14px 4px 4px;border-color:#8fd3c4;background-color:rgba(10,14,17,.97);transform:rotate(2deg);box-shadow:5px 7px 0 rgba(0,0,0,.4)}
+.ctx.note .ctx-h{font-size:15px;padding:0 8px 6px;margin-bottom:2px}
+.ctx.note .ctx-i{padding:4px 8px;font-size:14px;gap:6px;grid-template-columns:18px 1fr auto}
+.ctx.note .ctx-ic{width:18px;height:18px;font-size:11px}
+.ctx.note .ctx-k{font-size:11px}
 .ctx-h{padding:2px 10px 10px;margin-bottom:4px;border-bottom:1px dashed rgba(239,230,212,.3);font-family:'Rubik Dirt';font-weight:400;font-size:18px;line-height:1.1;color:#8fd3c4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ctx-i{display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:8px;width:100%;padding:8px 10px;background:none;border:0;color:#efe6d4;font:700 16px 'Frank Ruhl Libre',serif;text-align:right;cursor:pointer;transition:background .12s,color .12s}
 .ctx-ic{display:grid;place-items:center;width:22px;height:22px;border:1px solid rgba(239,230,212,.35);border-radius:50%;font-size:12px;line-height:1}
@@ -253,7 +258,7 @@ b.who:hover,b.who:focus-visible{box-shadow:none;text-decoration:underline;text-u
       </div></sc-if>
 
     <sc-if value="{{ menu }}"><div onClick="{{ closeAll }}" onContextMenu="{{ closeAll }}" style="position: fixed; inset: 0; z-index: 8"></div>
-      <div role="menu" id="ctx" aria-label="{{ menu.title }}" class="t-pop ctx" style="top: {{ menu.y }}; left: {{ menu.x }}">
+      <div role="menu" id="ctx" aria-label="{{ menu.title }}" class="t-pop ctx {{ menu.cls }}" style="top: {{ menu.y }}; left: {{ menu.x }}">
         <span class="tape" aria-hidden="true"></span><div class="ctx-h">{{ menu.title }}</div>
         <sc-for list="{{ menu.items }}" as="it" hint-placeholder-count="4">
           <sc-if value="{{ it.sep }}"><div class="ctx-sep" role="separator"></div></sc-if>
@@ -413,9 +418,16 @@ const at = (e, w, h) => { let x = e && e.clientX, y = e && e.clientY;
   if (!x && !y && e && e.currentTarget && e.currentTarget.getBoundingClientRect) { const r = e.currentTarget.getBoundingClientRect(); x = r.left + 20; y = r.top + 20; }
   x = x == null ? innerWidth / 2 : x; y = y == null ? innerHeight / 2 : y;
   return { x: Math.max(8, Math.min(innerWidth - w - 8, x - w + 20)) + 'px', y: Math.max(8, Math.min(innerHeight - h - 8, y + 6)) + 'px' }; };
-const showMenu = (e, title, items) => { if (e && e.preventDefault) e.preventDefault(); if (e && e.stopPropagation) e.stopPropagation();
+const showMenu = (e, title, items, cls) => { if (e && e.preventDefault) e.preventDefault(); if (e && e.stopPropagation) e.stopPropagation();
   const real = items.filter(Boolean); if (!real.length) return;
-  const p = at(e, 240, Math.min(innerHeight - 24, real.length * 42 + 64)); commit({ menu: Object.assign({ title: title, items: real }, p), pop: null });
+  const hh = Math.min(innerHeight - 24, real.length * (cls === 'note' ? 30 : 42) + 64);
+  let p = at(e, 240, hh);
+  const row = e && e.target && e.target.closest ? e.target.closest('.dash .drow') : null, dash = row && document.querySelector('.dash');
+  if (dash) { const d = dash.getBoundingClientRect(), r = row.getBoundingClientRect(), y = Math.max(8, Math.min(innerHeight - hh - 8, r.top)) + 'px';
+    if (d.left >= 262) p = { x: (d.left - 256) + 'px', y: y };
+    else if (innerWidth - d.right >= 262) p = { x: (d.right + 6) + 'px', y: y };
+    else p = { x: (d.left + 10) + 'px', y: Math.max(8, Math.min(innerHeight - hh - 8, r.bottom + 4)) + 'px' }; }
+  commit({ menu: Object.assign({ title: title, items: real, cls: cls || '' }, p), pop: null });
   setTimeout(() => { const b = document.querySelector('#ctx .ctx-i'); if (b) b.focus(); }, 40); };
 const SEP = { sep: true };
 const item = (label, fn, opt) => Object.assign({ label: label, fn: fn }, opt || {});
@@ -544,7 +556,7 @@ const everyone = [meN].concat(st.online.filter((n) => n !== meN && !U(n).banned)
 v.onlineCount = everyone.length;
 v.faces = everyone.slice(0, 4).map((n) => { const o = look(n); return { l: n.charAt(0), n: n + ' · ' + label(n), bg: o.bg, fg: o.fg, pop: popFor(n), menu: userMenu(n) }; });
 v.allList = (e) => { const r = e.currentTarget.getBoundingClientRect();
-  showMenu({ clientX: r.right, clientY: r.bottom }, 'בפנים עכשיו · ' + everyone.length, everyone.map((n) => item(n + (n === meN ? ' (אתה)' : ''), () => { commit({ menu: null }); setTimeout(() => popFor(n)({ clientX: r.right, clientY: r.bottom }), 20); }, { ic: n.charAt(0), hint: label(n) + (U(n).muted && imMod ? ' · מושתק' : '') }))); };
+  showMenu({ clientX: r.right, clientY: r.bottom }, 'בפנים עכשיו · ' + everyone.length, everyone.map((n) => item(n + (n === meN ? ' (אתה)' : ''), () => { commit({ menu: null }); setTimeout(() => popFor(n)({ clientX: r.right, clientY: r.bottom }), 20); }, { ic: n.charAt(0), hint: label(n) + (U(n).muted && imMod ? ' · מושתק' : '') })), 'note'); };
 v.moreN = Math.max(0, everyone.length - 4); v.moreNames = everyone.slice(4).join(', ');
 
 const w = canWrite(cur, meN);
@@ -558,7 +570,7 @@ if (P) { const o = look(P.n), self = P.n === meN, here = everyone.indexOf(P.n) >
   v.pop = { n: P.n + (self ? ' (אתה)' : ''), l: P.n.charAt(0), rank: label(P.n), status: U(P.n).banned ? 'נפסל' : here ? 'בפנים עכשיו' : 'לא מחובר', bg: o.bg, fg: o.fg, x: P.x, y: P.y,
     canMention: !self && canWrite(cur, meN), canInvite: !self && cur.type === 'open' && canWrite(cur, meN),
     mention: () => A.mention(P.n), invite: () => A.invite(P.n) }; }
-const M = S.menu; v.menu = M ? { title: M.title, x: M.x, y: M.y, items: M.items.map((it) => it.sep ? { sep: true } : { label: it.label, hint: it.hint || '', ic: it.ic || '·', cls: it.danger ? 'ctx-i danger' : 'ctx-i', act: it.fn }) } : null;
+const M = S.menu; v.menu = M ? { cls: M.cls || '', title: M.title, x: M.x, y: M.y, items: M.items.map((it) => it.sep ? { sep: true } : { label: it.label, hint: it.hint || '', ic: it.ic || '·', cls: it.danger ? 'ctx-i danger' : 'ctx-i', act: it.fn }) } : null;
 const CF = S.confirm; v.confirm = CF ? { title: CF.title, body: CF.body, ok: CF.ok, yes: CF.fn } : null;
 v.toast = S.toast || ''; v.toastGo = () => S.toastCh ? open(S.toastCh) : this.setState({ toast: null });
 
