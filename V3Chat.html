@@ -129,6 +129,14 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 .more-f:hover,.more-f:focus-visible{border-color:#8fd3c4;color:#8fd3c4;outline:none}
 b.who:hover,b.who:focus-visible{outline:none;filter:none;text-decoration:underline;text-underline-offset:3px}
 
+.ch-edit{margin-inline-start:10px;padding:0 8px;border:0;background:none;color:rgba(239,230,212,.45);font-size:.55em;vertical-align:middle;cursor:pointer}
+.ch-edit:hover,.ch-edit:focus-visible{color:#8fd3c4}
+.ch-ed{flex:1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ch-ed .dirt{font-size:var(--fs-3xl);color:#8fd3c4}
+.ch-ed input{flex:1 1 180px;min-height:44px;padding:6px 12px;background:#15191c;border:2px solid #8fd3c4;color:#efe6d4;font:700 var(--fs-md) 'Frank Ruhl Libre',serif}
+.ch-ed input#chEdName{flex:0 1 220px;font-family:'Rubik Dirt';font-weight:400}
+.ch-ed button{min-height:44px;padding:0 16px;font:700 var(--fs-base) 'Frank Ruhl Libre',serif;cursor:pointer}
+.ch-ok{background:#8fd3c4;border:0;color:#171c21}.ch-no{background:none;border:2px solid rgba(239,230,212,.5);color:#efe6d4}
 </style>
 <link rel="stylesheet" href="ptc-layout.css">
 <link rel="stylesheet" href="ptc-pages.css">
@@ -231,7 +239,7 @@ b.who:hover,b.who:focus-visible{outline:none;filter:none;text-decoration:underli
         </div>
       </aside>
       <section class="ptc-chat-thread" style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column">
-        <div class="hd" style="margin-bottom: 10px"><h2>{{ chanIcon }}# {{ chanName }}</h2><span style="font-size: var(--fs-base); font-weight: 700">{{ chanNote }}</span></div>
+        <div class="hd" style="margin-bottom: 10px"><sc-if value="{{ notEditing }}"><h2>{{ chanIcon }}# {{ chanName }}<sc-if value="{{ canEditCh }}"><button type="button" class="ch-edit" onClick="{{ editStart }}" title="עריכת שם ותיאור" aria-label="עריכת שם ותיאור הערוץ">✎</button></sc-if></h2><span style="font-size: var(--fs-base); font-weight: 700">{{ chanNote }}</span></sc-if><sc-if value="{{ editing }}"><div class="ch-ed"><span class="dirt">#</span><input id="chEdName" value="{{ chanName }}" maxlength="32" aria-label="שם הערוץ"><input id="chEdTopic" value="{{ chanTopic }}" maxlength="80" placeholder="תיאור קצר (לא חובה)" aria-label="תיאור הערוץ"><button type="button" class="ch-ok" onClick="{{ editSave }}">שמירה</button><button type="button" class="ch-no" onClick="{{ editCancel }}">ביטול</button></div></sc-if></div>
                 <div style="position: relative">
         <div id="thread" class="{{ threadCls }}" aria-hidden="{{ veilAria }}" style="max-height: min(62vh, 640px); overflow-y: auto; overscroll-behavior: contain">
           <sc-if value="{{ empty }}"><div class="mut" style="padding: 28px 8px; font-size: var(--fs-md)">עוד אין כאן הודעות. תהיה הראשון.</div></sc-if>
@@ -510,7 +518,7 @@ const chanAccessMenu = (ch, e) => { const ppl = Object.keys(st.users).filter((n)
   showMenu(e, '#' + ch.name + ': מי בפנים', ppl.map((n) => (ch.allowed || []).indexOf(n) >= 0 ? item(n, () => A.revoke(n, ch), { ic: '✓', hint: 'הסרה' }) : item(n, () => A.grant(n, ch), { ic: '+', hint: 'הוספה' }))); };
 const chanMenu = (ch) => (e) => {
   const items = [item('סימון כנקרא', () => { ch.unread = 0; ch.seen = ch.msgs.length; commit({ menu: null }); }, { ic: '✓' })];
-  if (imJudge) items.push(SEP, ch.type !== 'ann' && !ch.archived && item(ch.locked ? 'פתיחת הערוץ' : 'נעילת הערוץ', () => A.lock(ch), { ic: '🔒' }),
+  if (imJudge) items.push(SEP, !ch.archived && item('עריכת שם ותיאור…', () => { open(ch.id); commit({ edit: ch.id, menu: null }); }, { ic: '✎' }), ch.type !== 'ann' && !ch.archived && item(ch.locked ? 'פתיחת הערוץ' : 'נעילת הערוץ', () => A.lock(ch), { ic: '🔒' }),
     ch.locked && !ch.archived && item('מי בפנים…', () => chanAccessMenu(ch, subAt()), { ic: '✓', hint: (ch.allowed || []).length + ' עם גישה' }),
     item(ch.archived ? 'החזרה מהארכיון' : 'העברה לארכיון', () => A.archive(ch), { ic: '🗄' }), item('מחיקת הערוץ', () => A.delCh(ch), { danger: true, ic: '✕' }));
   showMenu(e, '#' + ch.name, items); };
@@ -527,7 +535,17 @@ v.hasArchive = arch.length > 0; v.archiveCount = arch.length; v.archiveArrow = S
 v.toggleArchive = () => commit({ showArch: !S.showArch });
 v.archRooms = S.showArch || cur.archived ? arch.map(roomRow) : [];
 v.chanName = cur.name; v.chanIcon = cur.archived ? '🗄 ' : cur.locked ? '🔒 ' : '';
-v.chanNote = cur.archived ? 'ארכיון: לקריאה בלבד' : cur.type === 'ann' ? 'רק השופט כותב כאן' : cur.locked ? (imMod ? 'נעול · מטושטש לחברים בלי גישה' : 'הערוץ נעול') : cur.type === 'fight' ? 'ערוץ הקרב · פתוח לכל החברים' : 'חוק 3: לא מצלמים בילדים';
+v.chanNote = cur.archived ? 'ארכיון: לקריאה בלבד' : cur.type === 'ann' ? 'רק השופט כותב כאן' : cur.locked ? (imMod ? 'נעול · מטושטש לחברים בלי גישה' : 'הערוץ נעול') : (cur.topic || (cur.type === 'fight' ? 'ערוץ הקרב · פתוח לכל החברים' : ''));
+v.chanTopic = cur.topic || ''; v.canEditCh = imJudge && !cur.archived;
+v.editing = !!S.edit && S.edit === cur.id; v.notEditing = !v.editing;
+v.editStart = () => commit({ edit: cur.id, menu: null });
+v.editCancel = () => commit({ edit: null });
+v.editSave = () => { const nEl = document.getElementById('chEdName'), tEl = document.getElementById('chEdTopic');
+  const nm = ((nEl && nEl.value) || '').trim().replace(/^#+/, '').replace(/\s+/g, '-').slice(0, 32); const tp = ((tEl && tEl.value) || '').trim().slice(0, 80);
+  if (!nm) { commit(say('לערוץ צריך שם')); return; }
+  const old = cur.name; const changed = nm !== old; cur.name = nm; cur.topic = tp;
+  if (changed) { logIt(meN + ' שינה את שם הערוץ #' + old + ' ל־#' + nm); deliver(cur, sys('שם הערוץ שונה ל־#' + nm)); } else logIt(meN + ' עדכן את תיאור #' + nm, tp);
+  commit({ edit: null }); };
 
 const RC = { 'רוקי': '#9aa3ae', 'בראולר': '#d9a93f', 'קונטנדר': '#e8553e', "צ'מפ": '#b9a2ff' };
 const look = (n) => { const c = role(n) === 'judge' ? '#efe6d4' : role(n) === 'assist' ? '#8fd3c4' : (n === meN && !judge ? (this._ring || RC[U(n).rank]) : RC[U(n).rank]) || '#9aa3ae';
