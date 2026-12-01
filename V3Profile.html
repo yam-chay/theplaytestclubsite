@@ -102,10 +102,18 @@ a.req:hover{transform:translateX(-4px)}
 .acct b{font-size:var(--fs-lg)}.acct > span:first-child > span{font-size:var(--fs-sm,14px);color:rgba(239,230,212,.6)}
 .acct .dirt{font-size:var(--fs-2xl)}
 @media (max-width:40rem){.tix-stub{width:78px}.tix-go{margin-inline-end:10px;padding:8px 12px;font-size:var(--fs-md)}.tix-t{flex-wrap:nowrap}}
+.tix-acts{align-self:center;display:flex;flex-direction:column;align-items:center;gap:6px;margin-inline-end:16px}
+.tix-acts .tix-go,.tix-acts .tix-stamp{margin:0}
+.tix-go{text-decoration:none}
+.tix-mark{padding:2px 8px;border:0;background:none;color:rgba(239,230,212,.65);font:700 var(--fs-xs) 'Frank Ruhl Libre',serif;text-decoration:underline;cursor:pointer}
+.tix-mark:hover{color:#efe6d4}
+.tix-done .tix-mark{opacity:1}
+.tix-empty{margin:8px 0 0;color:rgba(239,230,212,.65)}
 </style>
 <link rel="stylesheet" href="ptc-layout.css">
 <link rel="stylesheet" href="ptc-pages.css">
 <script src="dc-lite.js" defer></script>
+<script src="ptc-store.js" defer></script>
 <script src="ptc-notify.js" defer></script>
 </head>
 <body>
@@ -354,27 +362,17 @@ a.req:hover{transform:translateX(-4px)}
     <section id="forms" class="t-rise" style="animation-delay: .25s">
       <div class="hd"><h2>טפסי אחרי הקרב</h2><span class="pf-sub">הדרך היחידה לצבור נקודות. טופס אחד לכל משחק ששיחקת.</span></div>
       <div class="tix">
-        <a class="tix-t tix-hot" href="#forms" style="--c: {{ m2 }}">
-          <span class="tix-stub"><span class="dirt tix-d">12.12</span><span class="tix-k">קרב</span></span>
-          <span class="tix-body"><b>ג'אב וורס #3</b><span>Night Shift</span><span class="tix-clock">⏱ נסגר ב־22:30</span></span>
-          <span class="tix-go dirt">למלא ←</span>
-        </a>
-        <a class="tix-t tix-open" href="#forms" style="--c: {{ m2 }}">
-          <span class="tix-stub"><span class="dirt tix-d">עכשיו</span><span class="tix-k">שבוע פתוח</span></span>
-          <span class="tix-body"><b>Ashfall</b><span>שיחקת? הטופס פתוח</span></span>
-          <span class="tix-go dirt">למלא ←</span>
-        </a>
-        <div class="tix-t tix-done">
-          <span class="tix-stub"><span class="dirt tix-d">5.12</span><span class="tix-k">קרב</span></span>
-          <span class="tix-body"><b>ג'אב וורס #2</b><span>שני משחקים · המפתח בודק</span></span>
-          <span class="tix-stamp dirt">נשלח</span>
+        <sc-for list="{{ myForms }}" as="f" hint-placeholder-count="3">
+        <div class="tix-t {{ f.cls }}" style="--c: {{ m2 }}">
+          <span class="tix-stub"><span class="dirt tix-d">{{ f.date }}</span><span class="tix-k">{{ f.kind }}</span></span>
+          <span class="tix-body"><b>{{ f.event }}</b><span>{{ f.sub }}</span><sc-if value="{{ f.showClock }}"><span class="tix-clock">⏱ נסגר {{ f.closes }}</span></sc-if></span>
+          <sc-if value="{{ f.open }}"><span class="tix-acts"><a class="tix-go dirt" href="{{ f.url }}" target="_blank" rel="noopener">למלא ←</a><button type="button" class="tix-mark" onClick="{{ f.mark }}">שלחתי ✓</button></span></sc-if>
+          <sc-if value="{{ f.sent }}"><span class="tix-acts"><span class="tix-stamp dirt">נשלח</span><button type="button" class="tix-mark" onClick="{{ f.unmark }}">ביטול</button></span></sc-if>
+          <sc-if value="{{ f.closed }}"><span class="tix-acts"><span class="tix-stamp dirt" style="opacity: .6">נסגר</span></span></sc-if>
         </div>
-        <div class="tix-t tix-done">
-          <span class="tix-stub"><span class="dirt tix-d">נוב'</span><span class="tix-k">שבוע פתוח</span></span>
-          <span class="tix-body"><b>Night Shift</b><span>נספר · <b class="dirt" style="color: {{ m2 }}">+46</b></span></span>
-          <span class="tix-stamp dirt">נשלח</span>
-        </div>
+        </sc-for>
       </div>
+      <sc-if value="{{ noForms }}"><p class="tix-empty">אין כרגע טפסים בשבילך. הם מופיעים כאן אחרי שהשתתפת בקרב או בשבוע פתוח.</p></sc-if>
     </section>
 
     <div class="t-rise pf-split" style="animation-delay: .3s">
@@ -418,7 +416,18 @@ a.req:hover{transform:translateX(-4px)}
 <!-- ===== PAGE LOGIC (state, sample data, handlers) ===== -->
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":2400}}'>
 class Component extends DCLogic {
-pageVals() { return {}; }
+pageVals() {
+if (!this._ptcOn) { this._ptcOn = true; window.addEventListener('ptc-store', () => this.setState({ st: Date.now() })); }
+const P = window.PTC; if (!P) return { myForms: [], noForms: true };
+const me = P.me();
+const list = P.formsFor().map((f) => ({
+  date: f.date, kind: f.type === 'open' ? 'שבוע פתוח' : 'קרב', event: f.event, sub: (f.game ? f.game + ' · ' : '') + f.label, url: f.url, closes: f.closes,
+  showClock: !f.sent && !f.closed && !!f.closes, open: !f.sent && !f.closed, sent: f.sent, closed: f.closed && !f.sent,
+  cls: f.sent || f.closed ? 'tix-done' : 'tix-hot',
+  mark: () => P.markSent(f.id, me.id, true), unmark: () => P.markSent(f.id, me.id, false) }));
+let hot = false; list.forEach((x) => { if (x.cls === 'tix-hot') { if (hot) x.cls = 'tix-open'; hot = true; } });
+return { myForms: list, noForms: !list.length };
+}
 renderVals() {
 if (this._r === undefined) this._r = Math.floor(Math.random() * 7);
 const RULES = ["לא עוזרים לשחקן.", "לא עוזרים לשחקן.", "מה שקורה בפלייטסט, נשאר בפלייטסט.", "שוברים את המשחק, לא את המפתח.", "מספרים מה קרה, לא איך לתקן.", "זה לא משחק. זה פלייטסט.", "אם זה הערב הראשון שלך במועדון, אתה משחק."];

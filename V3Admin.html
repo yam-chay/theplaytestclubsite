@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>פנקס השופט · ניהול</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik+Dirt&amp;family=Frank+Ruhl+Libre:wght@400;500;700&amp;display=swap">
+<style>
+:root{--ink:#efe6d4;--mut:rgba(239,230,212,.62);--line:rgba(239,230,212,.18);--acc:#e8553e;--gold:#d9a93f;--bg:#14110f;--card:#1c1915}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 'Frank Ruhl Libre',serif;
+ background-image:repeating-linear-gradient(0deg,transparent 0 35px,rgba(239,230,212,.03) 35px 36px)}
+.dirt{font-family:'Rubik Dirt',sans-serif;font-weight:400}
+.wrap{max-width:1160px;margin:0 auto;padding:22px clamp(14px,3vw,32px) 80px}
+header{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between;padding-bottom:16px;border-bottom:2px solid var(--ink)}
+header h1{margin:0;font-size:clamp(30px,5vw,48px);line-height:1}
+header h1 small{display:block;font:700 14px 'Frank Ruhl Libre',serif;color:var(--acc);margin-top:6px}
+.viewas{display:flex;gap:10px;align-items:center;padding:10px 14px;border:2px dashed var(--gold);color:var(--gold);font-weight:700}
+select,input{font:inherit;color:var(--ink);background:#0f0d0b;border:1.5px solid var(--line);padding:8px 10px;min-height:40px}
+input:focus,select:focus{outline:2px solid var(--gold);outline-offset:1px}
+button{font:700 15px 'Frank Ruhl Libre',serif;cursor:pointer;min-height:40px;padding:6px 14px;border:2px solid var(--ink);background:none;color:var(--ink)}
+button.p{background:var(--ink);color:var(--bg)}
+button.p:hover{background:var(--gold);border-color:var(--gold)}
+button.x{border:0;color:var(--mut);padding:4px 8px;min-height:0;text-decoration:underline}
+button.x:hover{color:var(--acc)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:22px 0 18px}
+.tabs button{border-color:var(--line)}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);transform:rotate(-1.5deg)}
+.note{padding:12px 16px;border:1.5px dashed var(--line);color:var(--mut);font-size:14px;margin-bottom:18px}
+.ev{background:var(--card);border:2px solid var(--line);margin-bottom:16px}
+.ev > summary{list-style:none;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:16px 18px;cursor:pointer}
+.ev > summary::-webkit-details-marker{display:none}
+.ev[open] > summary{border-bottom:1px dashed var(--line)}
+.ev-d{font-size:28px;line-height:1;min-width:76px;color:var(--gold)}
+.ev-n{flex:1;min-width:160px}.ev-n b{font-size:20px;display:block}.ev-n span{color:var(--mut);font-size:14px}
+.chip{padding:2px 10px;border:1.5px solid var(--line);font-size:13px;font-weight:700;white-space:nowrap}
+.chip.warn{border-color:var(--acc);color:var(--acc)}
+.ev-body{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px;padding:18px}
+h3{margin:0 0 10px;font:400 22px 'Rubik Dirt',sans-serif}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.row .grow{flex:1;min-width:120px}
+.row .sub{display:block;color:var(--mut);font-size:13px;word-break:break-all}
+.add{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.add input{flex:1 1 160px}
+.ok{color:#9fd36a}.bad{color:var(--acc)}
+.pill-sent{font-size:13px;font-weight:700}
+.log .row{font-size:14px}.log time{color:var(--mut);min-width:120px;font-size:13px}
+.newev{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;padding:16px;border:2px dashed var(--line);margin-bottom:22px}
+.newev button{grid-column:1/-1}
+a{color:var(--gold)}
+.top-links{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);padding:10px 18px;background:var(--ink);color:var(--bg);font-weight:700;box-shadow:5px 5px 0 rgba(0,0,0,.5);animation:t .25s both}
+@keyframes t{from{opacity:0;transform:translate(-50%,10px)}}
+</style>
+<script src="ptc-store.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 class="dirt">פנקס השופט<small>ניהול · סימולציה בדפדפן (נתוני דמה, בלי שרת)</small></h1>
+    <label class="viewas">לראות את האתר כמו
+      <select id="viewas" aria-label="לראות את האתר כמו"></select>
+    </label>
+  </header>
+  <div class="top-links" style="margin-top:12px"><a href="V3Profile.html#forms">לפרופיל של מי שבחרת ←</a><a href="V3Hub.html">לאתר ←</a></div>
+
+  <div class="tabs" role="tablist">
+    <button data-tab="events" aria-pressed="true">אירועים וטפסים</button>
+    <button data-tab="members" aria-pressed="false">חברים</button>
+    <button data-tab="log" aria-pressed="false">יומן</button>
+  </div>
+  <section id="tab-events"></section>
+  <section id="tab-members" hidden></section>
+  <section id="tab-log" hidden></section>
+</div>
+<script>
+(function () {
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var ST = { requested: 'ביקש/ה מקום', selected: 'נבחר/ה', played: 'השתתף/ה', declined: 'לא הפעם' };
+  var TYPE = { jab: "ג'אב וורס", pis: 'פיספול מוד', open: 'שבוע פתוח', tag: 'טאג טים' };
+  var FOR = { testers: 'בודקים', devs: 'מפתחים', all: 'כולם' };
+  var openEv = {};
+  function toast(t) { var d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 1800); }
+  function render() {
+    var d = PTC.get();
+    $('#viewas').innerHTML = d.members.map(function (m) { return '<option value="' + m.id + '"' + (m.id === d.viewAs ? ' selected' : '') + '>' + esc(m.name) + (m.status !== 'approved' ? ' (ממתין)' : '') + '</option>'; }).join('');
+    // ---- events
+    var h = '<div class="note">כאן יוצרים אירוע, משייכים אליו חברים ומדביקים קישורים לטפסים (Google Forms או כל קישור https). הטופס מופיע בפרופיל ובהתראות רק למי שנבחר או השתתף, בתפקיד שהטופס מיועד לו. גוגל לא מדווח לנו מי שלח, ולכן החבר מסמן "שלחתי" ואת/ה רואה כאן מי סימן.</div>';
+    h += '<form class="newev" id="newev"><select name="type">' + Object.keys(TYPE).map(function (k) { return '<option value="' + k + '">' + TYPE[k] + '</option>'; }).join('') + '</select><input name="name" placeholder="שם האירוע (למשל ג\'אב וורס #4)" required><input name="game" placeholder="משחק"><input name="date" type="date" required><input name="time" type="time"><button class="p">+ אירוע חדש</button></form>';
+    d.events.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).forEach(function (e) {
+      var parts = d.parts.filter(function (p) { return p.eventId === e.id; });
+      var forms = d.forms.filter(function (f) { return f.eventId === e.id; });
+      var missing = forms.reduce(function (n, f) { var a = PTC.audience(d, f); return n + a.filter(function (m) { return !d.sent[f.id + '|' + m]; }).length; }, 0);
+      h += '<details class="ev" data-ev="' + e.id + '"' + (openEv[e.id] ? ' open' : '') + '><summary><span class="ev-d dirt">' + PTC.short(e.date) + '</span><span class="ev-n"><b>' + esc(e.name) + '</b><span>' + TYPE[e.type] + (e.game ? ' · ' + esc(e.game) : '') + (e.time ? ' · ' + e.time : '') + '</span></span>' +
+        '<span class="chip">' + parts.length + ' משתתפים</span><span class="chip">' + forms.length + ' טפסים</span>' + (missing ? '<span class="chip warn">' + missing + ' טרם סימנו</span>' : '') + '</summary><div class="ev-body">';
+      // participants
+      h += '<div><h3>משתתפים</h3>';
+      parts.forEach(function (p) {
+        var m = d.members.find(function (x) { return x.id === p.memberId; }) || { name: '?' };
+        h += '<div class="row"><span class="grow"><b>' + esc(m.name) + '</b></span><select data-act="pas" data-m="' + p.memberId + '"><option value="tester"' + (p.as === 'tester' ? ' selected' : '') + '>בודק</option><option value="dev"' + (p.as === 'dev' ? ' selected' : '') + '>מפתח</option></select>' +
+          '<select data-act="pst" data-m="' + p.memberId + '">' + Object.keys(ST).map(function (k) { return '<option value="' + k + '"' + (p.status === k ? ' selected' : '') + '>' + ST[k] + '</option>'; }).join('') + '</select><button class="x" data-act="prm" data-m="' + p.memberId + '">הסרה</button></div>';
+      });
+      var free = d.members.filter(function (m) { return !parts.some(function (p) { return p.memberId === m.id; }); });
+      h += '<div class="add"><select data-new="m">' + free.map(function (m) { return '<option value="' + m.id + '">' + esc(m.name) + '</option>'; }).join('') + '</select><select data-new="as"><option value="tester">בודק</option><option value="dev">מפתח</option></select><select data-new="st"><option value="selected">נבחר/ה</option><option value="played">השתתף/ה</option><option value="requested">ביקש/ה מקום</option></select><button data-act="padd"' + (free.length ? '' : ' disabled') + '>+ להוסיף</button></div></div>';
+      // forms
+      h += '<div><h3>טפסים</h3>';
+      if (!forms.length) h += '<div class="row" style="color:var(--mut)">עוד אין טפסים לאירוע הזה.</div>';
+      forms.forEach(function (f) {
+        var aud = PTC.audience(d, f), done = aud.filter(function (m) { return d.sent[f.id + '|' + m]; });
+        var who = aud.map(function (m) { var n = (d.members.find(function (x) { return x.id === m; }) || {}).name; return d.sent[f.id + '|' + m] ? '<span class="ok">✓ ' + esc(n) + '</span>' : '<span class="bad">' + esc(n) + '</span>'; }).join(' · ');
+        h += '<div class="row"><span class="grow"><b>' + esc(f.label) + '</b> <span class="chip">' + FOR[f.for] + '</span><span class="sub"><a href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc(f.url) + '</a>' + (f.closes ? ' · נסגר ' + f.closes.replace('T', ' ') : '') + '</span><span class="sub">' + (who || 'אין עדיין מי שזכאי (שייך משתתפים)') + '</span></span><span class="pill-sent">' + done.length + '/' + aud.length + '</span><button class="x" data-act="frm" data-f="' + f.id + '">הסרה</button></div>';
+      });
+      h += '<form class="add" data-act="fadd"><input name="label" placeholder="שם הטופס (למשל טופס אחרי הקרב)" required><input name="url" type="url" placeholder="https://forms.gle/…" required><select name="for"><option value="testers">לבודקים</option><option value="devs">למפתחים</option><option value="all">לכולם</option></select><input name="closes" type="datetime-local" title="נסגר ב (לא חובה)"><button class="p">+ להדביק טופס</button></form></div>';
+      h += '<div style="grid-column:1/-1;text-align:left"><button class="x" data-act="erm">מחיקת האירוע</button></div></div></details>';
+    });
+    $('#tab-events').innerHTML = h;
+    // ---- members
+    var mh = '<form class="add" id="addm" style="border:0;margin:0 0 14px;padding:0"><input name="n" placeholder="שם חבר חדש (כמו שיופיע באתר)" required><button class="p">+ חבר חדש</button></form>';
+    d.members.forEach(function (m) {
+      var ps = d.parts.filter(function (p) { return p.memberId === m.id; }).map(function (p) { var e = d.events.find(function (x) { return x.id === p.eventId; }); return e ? esc(e.name) + ' (' + ST[p.status] + (p.as === 'dev' ? ', מפתח' : '') + ')' : ''; }).join(' · ');
+      var open = PTC.tasksFor(m.id).length;
+      mh += '<div class="row"><span class="grow"><b>' + esc(m.name) + '</b>' + (m.id === d.viewAs ? ' <span class="chip" style="border-color:var(--gold);color:var(--gold)">צופים כמוהו/ה</span>' : '') + '<span class="sub">' + (ps || 'עוד לא השתתף/ה') + '</span></span>' +
+        (open ? '<span class="chip warn">' + open + ' משימות פתוחות</span>' : '') +
+        (m.status === 'approved' ? '<span class="chip ok" style="border-color:#9fd36a">מאושר/ת</span>' : '<button data-act="mok" data-m="' + m.id + '">לאשר</button>') +
+        '<button class="x" data-act="mview" data-m="' + m.id + '">לראות כמו</button></div>';
+    });
+    $('#tab-members').innerHTML = mh;
+    // ---- log
+    $('#tab-log').innerHTML = '<div class="log">' + (d.log.length ? d.log.map(function (l) { return '<div class="row"><time>' + l.t.replace('T', ' ') + '</time><span class="grow"><b>' + esc(l.who) + '</b> · ' + esc(l.text) + '</span></div>'; }).join('') : '<div class="row" style="color:var(--mut)">היומן ריק.</div>') + '</div><div style="margin-top:22px"><button data-act="reset">איפוס נתוני הדמה</button></div>';
+  }
+  document.addEventListener('toggle', function (e) { var ev = e.target.closest && e.target.closest('.ev'); if (ev) openEv[ev.dataset.ev] = ev.open; }, true);
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-tab]');
+    if (t) { document.querySelectorAll('[data-tab]').forEach(function (b) { b.setAttribute('aria-pressed', b === t); $('#tab-' + b.dataset.tab).hidden = b !== t; }); return; }
+    var b = e.target.closest('button[data-act]'); if (!b) return;
+    var ev = b.closest('.ev'), eid = ev && ev.dataset.ev, a = b.dataset.act;
+    if (a === 'prm') PTC.removePart(eid, b.dataset.m);
+    if (a === 'padd') { var wrap = b.parentNode; PTC.setPart(eid, $('[data-new=m]', wrap).value, $('[data-new=as]', wrap).value, $('[data-new=st]', wrap).value); toast('המשתתף/ת נוסף/ה'); }
+    if (a === 'frm') PTC.removeForm(b.dataset.f);
+    if (a === 'erm' && confirm('למחוק את האירוע, המשתתפים והטפסים שלו?')) PTC.removeEvent(eid);
+    if (a === 'mok') PTC.setMember(b.dataset.m, { status: 'approved' });
+    if (a === 'mview') { PTC.setViewAs(b.dataset.m); toast('צופים באתר כמו ' + PTC.me().name); }
+    if (a === 'reset' && confirm('לאפס את כל נתוני הדמה?')) PTC.reset();
+  });
+  document.addEventListener('change', function (e) {
+    var s = e.target;
+    if (s.id === 'viewas') { PTC.setViewAs(s.value); toast('צופים באתר כמו ' + PTC.me().name); return; }
+    var ev = s.closest('.ev'); if (!ev || !s.dataset.act) return;
+    if (s.dataset.act === 'pas') PTC.setPart(ev.dataset.ev, s.dataset.m, s.value, null);
+    if (s.dataset.act === 'pst') PTC.setPart(ev.dataset.ev, s.dataset.m, null, s.value);
+  });
+  document.addEventListener('submit', function (e) {
+    e.preventDefault(); var f = e.target, fd = new FormData(f);
+    if (f.id === 'newev') { var ne = PTC.addEvent({ type: fd.get('type'), name: fd.get('name').trim(), game: fd.get('game').trim(), date: fd.get('date'), time: fd.get('time') }); openEv[ne.id] = true; render(); toast('האירוע נוצר'); }
+    if (f.id === 'addm') { PTC.addMember(fd.get('n').trim()); toast('חבר נוסף · ממתין לאישור'); }
+    if (f.dataset.act === 'fadd') {
+      var url = fd.get('url').trim(); if (!/^https:\/\//.test(url)) { toast('קישור צריך להתחיל ב־https://'); return; }
+      PTC.addForm({ eventId: f.closest('.ev').dataset.ev, label: fd.get('label').trim(), url: url, for: fd.get('for'), closes: fd.get('closes') || '' }); toast('הטופס חובר');
+    }
+  });
+  window.addEventListener('ptc-store', render);
+  render();
+})();
+</script>
+</body>
+</html>
