@@ -67,7 +67,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 .fc-today.v-card:hover{border-color:#d7ff3a}
 .fold{display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s cubic-bezier(.3,1.1,.4,1)}
 .ftype{position:absolute;top:22px;left:26px;z-index:2;padding:8px 18px;background:#ff4f8b;color:#0d100c;font-family:'Rubik Dirt';font-weight:400;font-size:var(--fs-3xl);line-height:1;transform:rotate(-3deg);box-shadow:4px 4px 0 rgba(0,0,0,.45)}.ftype-sm{top:-16px;left:22px;font-size:var(--fs-xl);padding:5px 14px}@media (max-width:39.99rem){.ftype{position:static;align-self:flex-start;margin-bottom:-6px;font-size:var(--fs-2xl)}.ftype-sm{position:absolute;top:-16px;left:14px;font-size:var(--fs-lg)}}
-.ev-flash{animation:evFlash 1.4s ease}@keyframes evFlash{0%,60%{box-shadow:0 0 0 4px #d7ff3a}100%{box-shadow:none}}
+.ev-arrive{animation:evArrive 2.4s cubic-bezier(.2,.8,.2,1) both}@keyframes evArrive{0%{opacity:.55;transform:translateY(14px)}35%{opacity:1;transform:none;border-color:rgba(215,255,58,.55)}100%{border-color:rgba(239,230,216,.18)}}@media (prefers-reduced-motion:reduce){.ev-arrive{animation:none}}
 .ty.ty-hi{outline:3px solid #d7ff3a;outline-offset:4px}
 .fold > .fold-in{overflow:hidden;min-height:0;opacity:0;transform:translateY(-14px) rotateX(-25deg);transform-origin:50% 0;transition:opacity .35s ease,transform .55s cubic-bezier(.3,1.3,.5,1)}
 .fold.open{grid-template-rows:1fr}
@@ -978,8 +978,15 @@ v.snakeDown = (e) => { const r = e.currentTarget.getBoundingClientRect(); this._
 return Object.assign(v, this.pageVals());
 }
 componentDidMount() {
-{ const h = location.hash; if (/^#(ev-|types)/.test(h)) { let n = 0; const go = () => { const el = document.getElementById(h.slice(1).replace(/^types-.*/, 'types-body'));
-  if (el && el.offsetHeight) { window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - 24), behavior: 'smooth' }); el.classList.add('ev-flash'); setTimeout(() => el.classList.remove('ev-flash'), 1600); } else if (n++ < 20) setTimeout(go, 250); }; setTimeout(go, 400); } }
+{ const h = location.hash; if (/^#(ev-|types)/.test(h)) {
+  // מגיעים מהבית: מחכים שהדף יתייצב, ואז גלילה רכה ואיטית והיעד "נוחת" בעדינות
+  const ease = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const glide = (to, ms) => { const from = window.scrollY, d = to - from, t0 = performance.now(); if (Math.abs(d) < 4) return;
+    const step = (now) => { const k = Math.min(1, (now - t0) / ms); window.scrollTo(0, from + d * ease(k)); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); };
+  let n = 0; const go = () => { const el = document.getElementById(h.slice(1).replace(/^types-.*/, 'types-body'));
+    if (el && el.offsetHeight) { const to = Math.max(0, el.getBoundingClientRect().top + window.scrollY - 28); el.classList.add('ev-arrive');
+      glide(to, Math.min(1400, 600 + Math.abs(to - window.scrollY) * .35)); setTimeout(() => el.classList.remove('ev-arrive'), 2600); } else if (n++ < 20) setTimeout(go, 250); };
+  setTimeout(go, 700); } }
 const el = () => document.scrollingElement || document.documentElement;
 this._snake = () => { if (this._raf) return; this._raf = requestAnimationFrame(() => { this._raf = 0;
   const max = el().scrollHeight - window.innerHeight; const p = max > 4 ? Math.min(1, el().scrollTop / max) : 0;
