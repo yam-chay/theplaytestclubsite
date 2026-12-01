@@ -372,7 +372,7 @@ a.req:hover{transform:translateX(-4px)}
         </div>
         </sc-for>
       </div>
-      <sc-if value="{{ noForms }}"><p class="tix-empty">אין כרגע טפסים בשבילך. הם מופיעים כאן אחרי שהשתתפת בקרב או בשבוע פתוח.</p></sc-if>
+      <sc-if value="{{ noForms }}"><p class="tix-empty">{{ noFormsText }}</p></sc-if>
     </section>
 
     <div class="t-rise pf-split" style="animation-delay: .3s">
@@ -418,15 +418,14 @@ a.req:hover{transform:translateX(-4px)}
 class Component extends DCLogic {
 pageVals() {
 if (!this._ptcOn) { this._ptcOn = true; window.addEventListener('ptc-store', () => this.setState({ st: Date.now() })); }
-const P = window.PTC; if (!P) return { myForms: [], noForms: true };
-const me = P.me();
+const P = window.PTC; if (!P) return { myForms: [], noForms: true, noFormsText: '' };
 const list = P.formsFor().map((f) => ({
   date: f.date, kind: f.type === 'open' ? 'שבוע פתוח' : 'קרב', event: f.event, sub: (f.game ? f.game + ' · ' : '') + f.label, url: f.url, closes: f.closes,
   showClock: !f.sent && !f.closed && !!f.closes, open: !f.sent && !f.closed, sent: f.sent, closed: f.closed && !f.sent,
   cls: f.sent || f.closed ? 'tix-done' : 'tix-hot',
-  mark: () => P.markSent(f.id, me.id, true), unmark: () => P.markSent(f.id, me.id, false) }));
+  mark: () => P.markSent(f.id, null, true), unmark: () => P.markSent(f.id, null, false) }));
 let hot = false; list.forEach((x) => { if (x.cls === 'tix-hot') { if (hot) x.cls = 'tix-open'; hot = true; } });
-return { myForms: list, noForms: !list.length };
+return { myForms: list, noForms: !list.length, noFormsText: (!P.me() && !P.isDemo()) ? 'כדי לראות את הטפסים שלך, פתחו פעם אחת את הקישור האישי שקיבלתם מהמועדון.' : 'אין כרגע טפסים בשבילך. הם מופיעים כאן אחרי שהשתתפת בקרב או בשבוע פתוח.' };
 }
 renderVals() {
 if (this._r === undefined) this._r = Math.floor(Math.random() * 7);

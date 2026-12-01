@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>פרסום לאתר המועדון</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik+Dirt&amp;family=Frank+Ruhl+Libre:wght@400;500;700&amp;display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#14110f;color:#efe6d4;font:500 17px/1.55 'Frank Ruhl Libre',serif;display:grid;place-items:start center;padding:48px 16px}
+.paper{position:relative;width:min(640px,100%);padding:30px 28px 24px;background:#1a1613;border:2px solid rgba(239,230,212,.7);box-shadow:9px 11px 0 rgba(0,0,0,.55);transform:rotate(-.6deg);
+ background-image:repeating-linear-gradient(0deg,transparent 0 31px,rgba(239,230,212,.06) 31px 32px)}
+.paper::before{content:"";position:absolute;top:-12px;right:40%;width:84px;height:22px;background:rgba(232,85,62,.55);transform:rotate(-4deg)}
+h1{margin:0;font:400 40px/1 'Rubik Dirt',sans-serif}
+.k{color:#e8553e;font-weight:700;font-size:14px;margin-top:6px}
+.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:22px 0;padding:14px 0;border-block:2px dashed rgba(239,230,212,.25);text-align:center}
+.sum b{display:block;font:400 34px/1 'Rubik Dirt',sans-serif;color:#d9a93f}.sum span{font-size:13px;color:rgba(239,230,212,.65)}
+ul{margin:0;padding:0 18px 0 0;font-size:15px}li{margin:4px 0}
+.st{min-height:1.5em;margin:16px 0 0;font-weight:700}
+.st.ok{color:#9fd36a}.st.bad{color:#e8553e}
+button{font:400 22px 'Rubik Dirt',sans-serif;padding:12px 28px;border:0;background:#e8553e;color:#14110f;cursor:pointer;margin-top:18px}
+button:disabled{opacity:.4;cursor:default}
+details{margin-top:22px;padding-top:14px;border-top:1px dashed rgba(239,230,212,.25);font-size:15px}
+summary{cursor:pointer;font-weight:700}
+input{width:100%;margin-top:8px;padding:10px;font:inherit;color:#efe6d4;background:#0f0d0b;border:1.5px solid rgba(239,230,212,.3)}
+.sm{font:700 14px 'Frank Ruhl Libre',serif;padding:8px 14px;background:none;border:1.5px solid #efe6d4;color:#efe6d4;margin:10px 0 0 8px}
+.mut{color:rgba(239,230,212,.65);font-size:14px}
+a{color:#d9a93f}
+</style>
+</head>
+<body>
+<main class="paper">
+  <h1>פרסום לאתר</h1>
+  <div class="k">מכלי הבקרה לאתר המועדון</div>
+  <div id="box"><p class="mut" style="margin-top:22px">אין כאן נתונים. בכלי הבקרה: ערבים ← "פרסום לאתר המועדון".</p></div>
+  <p class="st" id="st" role="status"></p>
+  <details id="tok"><summary>מפתח GitHub</summary>
+    <p class="mut">מפתח fine-grained עם הרשאת Contents: Read and write על theplaytestclubsite (אפשר את אותו מפתח של דף הנחיתה, אם הוספת לו גם את הריפו הזה). נשמר רק בדפדפן הזה.</p>
+    <input id="tokIn" type="password" dir="ltr" placeholder="github_pat_…" autocomplete="off">
+    <button class="sm" id="tokSave">שמירה</button><button class="sm" id="tokDel">מחיקה מהדפדפן</button>
+  </details>
+</main>
+<script>
+(function(){
+  var REPO='yam-chay/theplaytestclubsite', PATH='club.json';
+  var $=function(s){return document.querySelector(s)};
+  var esc=function(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+  function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
+  var tok=function(){return ls('ptc_gh')};
+  var st=function(t,c){$('#st').textContent=t;$('#st').className='st '+(c||'')};
+  var data=null;
+  var m=location.hash.match(/[#&]c=([^&]+)/);
+  if(m){try{var bin=atob(decodeURIComponent(m[1])),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);data=JSON.parse(new TextDecoder().decode(u))}catch(e){st('הנתונים מהכלי לא נקראו. נסה שוב מהכלי.','bad')}
+    try{history.replaceState(null,'',location.pathname)}catch(e){}}
+  if(data&&data.v===1){
+    var bad=JSON.stringify(data).match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/);
+    if(bad){st('הנתונים כוללים כתובת מייל, ולכן לא יפורסמו. זה באג בכלי, תגיד לקלוד.','bad');data=null}
+  }
+  if(data&&data.v===1){
+    var up=data.events.filter(function(e){return true}).slice(0,6);
+    $('#box').innerHTML='<div class="sum"><div><b>'+data.events.length+'</b><span>ערבים</span></div><div><b>'+data.forms.length+'</b><span>טפסים</span></div><div><b>'+data.members.length+'</b><span>חברים</span></div><div><b>'+data.parts.length+'</b><span>שיבוצים</span></div></div>'+
+      '<ul>'+up.map(function(e){var f=data.forms.filter(function(x){return x.e===e.id}).length,p=data.parts.filter(function(x){return x.e===e.id}).length;return '<li><b>'+esc(e.name)+'</b> · '+esc(e.date)+' · '+p+' משתתפים · '+f+' טפסים</li>'}).join('')+'</ul>'+
+      '<p class="mut">עולים לאתר רק שמות תצוגה, ערבים, משחקים וקישורים לטפסים. בלי מיילים, טלפונים או הערות.</p><button id="pub">פרסום לאתר</button>';
+    if(!tok()){$('#tok').open=true;st('קודם צריך מפתח GitHub, למטה.')}
+    $('#pub').onclick=function(){
+      var t=tok();if(!t){st('חסר מפתח GitHub.','bad');$('#tok').open=true;return}
+      var b=this;b.disabled=true;st('מפרסם…');
+      var api='https://api.github.com/repos/'+REPO+'/contents/'+PATH,H={'Authorization':'Bearer '+t,'Accept':'application/vnd.github+json'};
+      var body=JSON.stringify(data,null,1)+'\n',enc=new TextEncoder().encode(body),s='';for(var i=0;i<enc.length;i++)s+=String.fromCharCode(enc[i]);
+      fetch(api+'?ref=main',{headers:H,cache:'no-store'}).then(function(r){if(r.status===401||r.status===403)throw'auth';return r.ok?r.json():{}}).then(function(cur){
+        return fetch(api,{method:'PUT',headers:H,body:JSON.stringify({message:'Publish club data from admin tool',content:btoa(s),branch:'main',sha:cur.sha})})
+      }).then(function(r){if(r.status===401||r.status===403)throw'auth';if(!r.ok)throw'http '+r.status;
+        try{localStorage.setItem('ptc_club_cache',JSON.stringify(data))}catch(e){}
+        st('פורסם ✓ האתר יתעדכן לכולם תוך דקה בערך.','ok');$('#box').insertAdjacentHTML('beforeend','<p><a href="V3Hub.html">לאתר ←</a></p>');
+      }).catch(function(e){b.disabled=false;st(e==='auth'?'GitHub דחה את המפתח. בדוק שהוא בתוקף ושיש לו Contents: Read and write על theplaytestclubsite.':'הפרסום נכשל ('+e+'). נסה שוב בעוד רגע.','bad')});
+    };
+  }
+  $('#tokSave').onclick=function(){var v=$('#tokIn').value.trim();if(!v)return;ls('ptc_gh',v);$('#tokIn').value='';$('#tok').open=false;st('המפתח נשמר בדפדפן הזה.'+(data?' אפשר לפרסם.':''),'ok')};
+  $('#tokDel').onclick=function(){ls('ptc_gh',null);st('המפתח נמחק מהדפדפן הזה.')};
+})();
+</script>
+</body>
+</html>
