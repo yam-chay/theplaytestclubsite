@@ -393,7 +393,7 @@ const PL = players.map((p, i) => {
   const R = RK[p.rk], t = [tier(p.ap, [3, 5, 8]), tier(p.jb, [10, 20, 30]), tier(p.pw, [2.5, 3.5, 4.3]), tier(p.up, [1, 2, 4])];
   const d = { name: p.me ? 'נועה ב.' : p.name, label: p.name, letter: p.name.charAt(0), rank: R.n, place: i + 1, pts: p.pts, ap: p.ap, jb: p.jb, up: p.up,
     m1: R.m[0], m2: R.m[1], m3: R.m[2], nap: p.ap, njb: p.jb, npw: p.pw, nup: p.up,
-    rowBg: p.me ? 'linear-gradient(178deg, transparent 0 14%, rgba(232,85,62,.82) 16% 84%, transparent 86%)' : 'transparent',
+    rowBg: p.me ? 'linear-gradient(178deg, transparent 0 14%, rgba(232,85,62,.82) 16% 84%, transparent 86%)' : 'linear-gradient(270deg, ' + R.m[1] + '33, ' + R.m[1] + '0d 50%, transparent 85%)',
     isMe: p.me ? 'true' : 'false', rowInk: '#eef0ea', rankInk: p.me ? '#fff3e6' : R.m[1], fw: p.me ? 700 : 400 };
   ['ap', 'jb', 'pw', 'up'].forEach((k, j) => { d['b' + k + '2'] = t[j] >= 2 ? 1 : 0; d['b' + k + '3'] = t[j] >= 3 ? 1 : 0; d['b' + k + '4'] = t[j] >= 4 ? 1 : 0; });
   d.open = (e) => {
