@@ -63,6 +63,21 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 .bt-name{padding:0 8px;white-space:nowrap}
 .bt-arrow{width:26px;height:26px;padding:0;border:0;background:rgba(36,21,20,.15);color:#241514;font:700 18px/1 'Frank Ruhl Libre',serif;cursor:pointer}
 .bt-arrow:hover,.bt-arrow:focus-visible{background:#241514;color:#e8553e;outline:none}
+.lbrows{max-height:min(55vh,436px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(238,240,234,.3) transparent;
+ -webkit-mask-image:linear-gradient(transparent 0,#000 18px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(transparent 0,#000 18px,#000 calc(100% - 22px),transparent)}
+.lbrows::-webkit-scrollbar{width:5px}.lbrows::-webkit-scrollbar-thumb{background:rgba(238,240,234,.3);border-radius:3px}
+@keyframes rinA{0%{opacity:0;transform:translateY(-14px) rotateX(55deg)}100%{opacity:1;transform:none}}
+@keyframes rinB{0%{opacity:0;transform:translateY(-14px) rotateX(55deg)}100%{opacity:1;transform:none}}
+.rinA0,.rinA1{animation:rinA .45s cubic-bezier(.2,.8,.2,1) both;transform-origin:50% 0}
+.rinB0,.rinB1{animation:rinB .45s cubic-bezier(.2,.8,.2,1) both;transform-origin:50% 0}
+.rinA1,.rinB1{animation-name:rinB}.rinB1{animation-name:rinA}
+@keyframes pinA{0%{opacity:0;transform:translateY(24px) scale(.97)}100%{opacity:1;transform:none}}
+@keyframes pinB{0%{opacity:0;transform:translateY(24px) scale(.97)}100%{opacity:1;transform:none}}
+.pinA0,.pinB1{animation:pinA .55s cubic-bezier(.2,.9,.3,1.2) both}.pinB0,.pinA1{animation:pinB .55s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes waveA{0%{transform:rotate(-2deg) skewY(0)}20%{transform:rotate(3deg) skewY(-4deg) scaleX(.96)}45%{transform:rotate(-5deg) skewY(3deg)}70%{transform:rotate(1deg) skewY(-1.5deg)}100%{transform:rotate(-2deg)}}
+@keyframes waveB{0%{transform:rotate(-2deg) skewY(0)}20%{transform:rotate(3deg) skewY(-4deg) scaleX(.96)}45%{transform:rotate(-5deg) skewY(3deg)}70%{transform:rotate(1deg) skewY(-1.5deg)}100%{transform:rotate(-2deg)}}
+.waveA0,.waveB1{animation:waveA .9s ease-out both;transform-origin:100% 0}.waveB0,.waveA1{animation:waveB .9s ease-out both;transform-origin:100% 0}
+@media (prefers-reduced-motion:reduce){[class*="rinA"],[class*="rinB"],[class*="pinA"],[class*="pinB"],[class*="waveA"],[class*="waveB"]{animation:none!important}}
 .board .dirt{text-shadow:0 0 1px rgba(238,240,234,.35)}
 .board .hd{border-bottom:3px solid rgba(238,240,234,.75);border-bottom-style:dashed}
 .board .t-tr:hover,.board .t-tr:focus-visible{box-shadow:inset 0 0 0 9999px rgba(238,240,234,.05),inset -5px 0 0 #e8553e}
@@ -158,9 +173,9 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
     </section>
 
     <div class="board t-rise" style="animation-delay: .15s">
-    <div class="board-tag" role="group" aria-label="איזה לוח"><button type="button" class="bt-arrow" onClick="{{ boardPrev }}" aria-label="הלוח הקודם">›</button><span class="bt-name">{{ boardTag }}</span><button type="button" class="bt-arrow" onClick="{{ boardNext }}" aria-label="הלוח הבא">‹</button></div>
+    <div class="board-tag wave{{ animKey }}" role="group" aria-label="איזה לוח"><button type="button" class="bt-arrow" onClick="{{ boardPrev }}" aria-label="הלוח הקודם">›</button><span class="bt-name">{{ boardTag }}</span><button type="button" class="bt-arrow" onClick="{{ boardNext }}" aria-label="הלוח הבא">‹</button></div>
     <div style="display: flex; flex-wrap: wrap; gap: var(--sp-7) var(--sp-8); align-items: center">
-    <section aria-label="הפודיום" style="flex: 1 1 460px; display: flex; gap: clamp(12px, 3vw, 40px); align-items: flex-end; max-width: 720px">
+    <section aria-label="הפודיום" class="pin{{ animKey }}" style="flex: 1 1 460px; display: flex; gap: clamp(12px, 3vw, 40px); align-items: flex-end; max-width: 720px">
       <sc-for list="{{ podium }}" as="p" hint-placeholder-count="3">
         <button type="button" class="t-podium" onClick="{{ p.open }}" aria-label="{{ p.name }}, מקום {{ p.place }}" style="flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: 8px; background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer">
           <span style="height: 34px; display: grid; place-items: end center">
@@ -189,11 +204,13 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
         <div class="ptc-lb" style="overflow-x: auto; --cols: 56px 1.3fr 1fr .8fr .8fr .9fr 1fr">
           <div style="min-width: 560px">
           <div class="chalk-hd" style="display: grid; grid-template-columns: var(--cols); padding: 8px 12px; font-size: var(--fs-xs); font-weight: 700"><span>#</span><span>שם</span><span>דרגה</span><span>הופעות</span><span>ג'אבים</span><span>אפרקאטים</span><span>נק'</span></div>
+          <div id="lbrows" class="lbrows">
           <sc-for list="{{ rows }}" as="r" hint-placeholder-count="8">
-            <button type="button" class="t-tr" onClick="{{ r.open }}" aria-label="{{ r.name }}, מקום {{ r.place }}" style="display: grid; grid-template-columns: var(--cols); align-items: baseline; width: 100%; padding: 14px 12px; border: 0; border-top: 2px dashed rgba(233,236,230,.16); text-align: right; cursor: pointer; font: inherit; background: {{ r.rowBg }}; color: {{ r.rowInk }}; font-weight: {{ r.fw }}">
+            <button type="button" class="t-tr rin{{ animKey }}" data-me="{{ r.isMe }}" onClick="{{ r.open }}" aria-label="{{ r.name }}, מקום {{ r.place }}" style="display: grid; grid-template-columns: var(--cols); align-items: baseline; width: 100%; padding: 14px 12px; border: 0; border-top: 2px dashed rgba(233,236,230,.16); text-align: right; cursor: pointer; font: inherit; background: {{ r.rowBg }}; background-repeat: no-repeat; background-origin: border-box; animation-delay: {{ r.delay }}; color: {{ r.rowInk }}; font-weight: {{ r.fw }}">
               <span class="dirt" style="font-size: var(--fs-2xl)">{{ r.place }}</span><span style="font-size: var(--fs-lg); font-weight: 700">{{ r.label }}</span><span style="font-weight: 700; color: {{ r.rankInk }}">{{ r.rank }}</span><span class="dirt" style="font-size: var(--fs-lg)">{{ r.ap }}</span><span class="dirt" style="font-size: var(--fs-lg)">{{ r.jb }}</span><span class="dirt" style="font-size: var(--fs-lg)">{{ r.up }}</span><span class="dirt" style="font-size: var(--fs-2xl)">{{ r.pts }}</span>
             </button>
           </sc-for>
+          </div>
           </div>
         </div>
         <sc-if value="{{ popOpen }}" hint-placeholder-val="{{ false }}">
@@ -332,15 +349,20 @@ const DEF = [{"name": "איתי", "rk": 3, "pts": 861, "ap": 12, "jb": 58, "pw":
 const POOL = ['איתי', 'רז', 'שקד', 'דניאל', 'מאיה', 'עומר', 'ליה', 'תום', 'גל', 'אור', 'נדב', 'יעל', 'עידו', 'הילה', 'בן', 'נועם', 'שירה', 'אלון', 'טל', 'רוני'];
 const METAL = ['#e9be52', '#c9cfd8', '#c27b46'];
 const tier = (v, c) => 1 + c.filter((x) => v >= x).length;
-const players = st.players || DEF;
 const all = !!st.all;
+const toAll = (base) => { const ex = POOL.filter((n) => !base.some((b) => b.name === n)).slice(0, 10);
+  const lst = base.map((b, i) => Object.assign({}, b, { pts: Math.round(b.pts * (1.6 + ((i * 37) % 11) / 20)), ap: b.ap * 2 + (i % 3), jb: Math.round(b.jb * 1.9), up: b.up * 2 }))
+    .concat(ex.map((n, k) => ({ name: n, rk: k < 3 ? 2 : k < 6 ? 1 : 0, pts: 720 - k * 47, ap: 9 - Math.floor(k / 2), jb: 40 - k * 3, pw: 3.4 - k * .12, up: Math.max(0, 3 - Math.floor(k / 3)), me: false })));
+  return lst.sort((a, b) => b.pts - a.pts); };
+const base = st.players || DEF;
+const players = all ? (this._allFor === base ? this._allList : (this._allFor = base, this._allList = toAll(base))) : base;
 const on = '#e8553e', off = 'transparent', dark = '#241514', ink = '#efe6d4';
 const PL = players.map((p, i) => {
   const R = RK[p.rk], t = [tier(p.ap, [3, 5, 8]), tier(p.jb, [10, 20, 30]), tier(p.pw, [2.5, 3.5, 4.3]), tier(p.up, [1, 2, 4])];
   const d = { name: p.me ? 'נועה ב.' : p.name, label: p.name, letter: p.name.charAt(0), rank: R.n, place: i + 1, pts: p.pts, ap: p.ap, jb: p.jb, up: p.up,
     m1: R.m[0], m2: R.m[1], m3: R.m[2], nap: p.ap, njb: p.jb, npw: p.pw, nup: p.up,
     rowBg: p.me ? 'linear-gradient(178deg, transparent 0 14%, rgba(232,85,62,.82) 16% 84%, transparent 86%)' : 'transparent',
-    rowInk: '#eef0ea', rankInk: p.me ? '#fff3e6' : R.m[1], fw: p.me ? 700 : 400 };
+    isMe: p.me ? 'true' : 'false', rowInk: '#eef0ea', rankInk: p.me ? '#fff3e6' : R.m[1], fw: p.me ? 700 : 400 };
   ['ap', 'jb', 'pw', 'up'].forEach((k, j) => { d['b' + k + '2'] = t[j] >= 2 ? 1 : 0; d['b' + k + '3'] = t[j] >= 3 ? 1 : 0; d['b' + k + '4'] = t[j] >= 4 ? 1 : 0; });
   d.open = (e) => {
     let px = 200, py = 120;
@@ -358,11 +380,14 @@ const podium = [PL[1], PL[0], PL[2]].map((d) => Object.assign({}, d, {
   avBg: 'radial-gradient(circle at 35% 30%, ' + d.m2 + '66, rgba(0,0,0,.35))',
   blockBg: 'repeating-linear-gradient(135deg, rgba(238,240,234,' + (d.place === 1 ? '.10' : '.06') + ') 0 2px, transparent 2px 9px), rgba(0,0,0,.18)',
   glow: d.place === 1 ? '0 0 36px ' + METAL[0] + '55, inset 0 1px 0 rgba(255,255,255,.35)' : 'inset 0 1px 0 rgba(255,255,255,.25)' }));
+const key = (all ? 'A' : 'B') + ((this._shufN || 0) % 2);
+if (this._lbKey !== key) { this._lbKey = key; setTimeout(() => { const box = document.getElementById('lbrows'), me = box && box.querySelector('[data-me="true"]');
+  if (box) box.scrollTop = me ? Math.max(0, me.offsetTop - box.offsetTop - me.offsetHeight * 2) : 0; }, 30); }
 const v = { seasonBg: all ? off : on, seasonInk: all ? ink : dark, allBg: all ? on : off, allInk: all ? dark : ink,
 periodNote: all ? 'מאז הקרב הראשון' : 'עונה 1 · עד ינואר',
-boardTag: all ? 'כל הזמנים · לוח האלופים' : 'עונה 1 · לוח הקרבות', boardPrev: () => this.setState({ all: !all }), boardNext: () => this.setState({ all: !all }),
-setSeason: () => this.setState({ all: false }), setAll: () => this.setState({ all: true }),
-podium: podium, rows: PL.slice(3),
+boardTag: all ? 'כל הזמנים · לוח האלופים' : 'עונה 1 · לוח הקרבות', boardPrev: () => this.setState({ all: !all, sel: null }), boardNext: () => this.setState({ all: !all, sel: null }),
+setSeason: () => this.setState({ all: false, sel: null }), setAll: () => this.setState({ all: true, sel: null }),
+podium: podium, rows: PL.slice(3).map((r, i) => Object.assign(r, { delay: (i * 45) + 'ms' })), animKey: (all ? 'A' : 'B') + (this._shufN || 0) % 2,
 popOpen: st.sel !== undefined && st.sel !== null, pop: PL[st.sel || 0], popX: (st.px || 0) + 'px', popY: (st.py || 0) + 'px',
 closePop: () => this.setState({ sel: null }),
 shuffle: () => {
@@ -372,7 +397,7 @@ shuffle: () => {
   const meAt = rnd(0, 10);
   const ps = names.map((n, i) => { const p = pts[i], rk = p >= 800 ? 3 : p >= 400 ? 2 : p >= 150 ? 1 : 0, ap = Math.max(1, Math.round(p / 70) + rnd(-1, 1));
     return { name: i === meAt ? 'את' : n, me: i === meAt, rk: rk, pts: p, ap: ap, jb: Math.max(ap, Math.round(p / 15) + rnd(-4, 4)), pw: +(1.5 + Math.random() * 3.3).toFixed(1), up: Math.max(0, Math.round(p / 220) + rnd(-1, 1)) }; });
-  this.setState({ players: ps, sel: null, flip: {} });
+  this._shufN = (this._shufN || 0) + 1; this.setState({ players: ps, sel: null, flip: {} });
 } };
 const fl = st.flip || {};
 ['ap', 'jb', 'pw', 'up'].forEach((k) => { v['f' + k] = fl[k] ? '180deg' : '0deg'; v['flip' + k] = () => this.setState({ flip: Object.assign({}, fl, { [k]: !fl[k] }) }); });
