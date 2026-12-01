@@ -76,9 +76,11 @@ img, video { max-width: 100%; }  /* not svg: decorative grain layers are deliber
   }
 }
 
-/* מסכים רחבים (מ־1536px): הכול גדל קצת והתוכן מתרחב, כדי שלא יישארו שוליים ריקים ענקיים.
-   מתחת ל־1536 שום דבר לא משתנה. */
+/* מסכים רחבים: כמו בעמוד הטבלה, מ־1408px התוכן נמתח עם החלון (80px שוליים בכל צד) במקום לעצור ב־1160.
+   מ־1536px גם הטקסט והריווחים גדלים קצת. מתחת ל־1408 שום דבר לא משתנה. */
+@media (min-width: 88rem) {
+  :root { --maxw: min(calc(100vw - 10rem), 120rem); --maxw-wide: min(calc(100vw - 8rem), 124rem); }
+}
 @media (min-width: 96rem) {
   html { font-size: clamp(16px, 0.5vw + 8.5px, 19px); }
-  :root { --maxw: max(72.5rem, 76vw); --maxw-wide: max(77.5rem, 80vw); }
 }
