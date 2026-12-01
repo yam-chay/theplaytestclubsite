@@ -57,11 +57,12 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 .fld{width:100%;box-sizing:border-box;padding:14px 16px;background:rgba(0,0,0,.25);border:2px solid rgba(239,230,212,.3);color:#efe6d4;font:500 var(--fs-md) 'Frank Ruhl Libre',serif}
 .fld:focus{outline:none;border-color:#e8553e}
 
-.board{position:relative;margin-top:var(--sp-6);padding:clamp(22px,3vw,40px) clamp(16px,3vw,40px) clamp(34px,4vw,48px);border:12px solid #3a2617;border-image:linear-gradient(135deg,#4a3120,#2b1b10 40%,#4d3423 70%,#2a190e) 1;
- background:radial-gradient(ellipse 40% 30% at 18% 22%,rgba(238,240,234,.07),transparent 70%),radial-gradient(ellipse 35% 28% at 78% 64%,rgba(238,240,234,.06),transparent 70%),radial-gradient(ellipse 50% 20% at 50% 96%,rgba(238,240,234,.05),transparent 70%),radial-gradient(rgba(238,240,234,.05) 1px,transparent 1.4px) 0 0/5px 5px,#18211d;
- box-shadow:inset 0 0 60px rgba(0,0,0,.65),0 14px 0 rgba(0,0,0,.35);color:#eef0ea}
-.board::after{content:"";position:absolute;left:8%;right:8%;bottom:-20px;height:10px;background:linear-gradient(#4a3120,#2a190e);box-shadow:0 4px 0 rgba(0,0,0,.35)}
-.board-tag{position:absolute;top:-30px;right:24px;padding:4px 14px;background:#e8553e;color:#241514;font:700 var(--fs-xs) 'Frank Ruhl Libre',serif;transform:rotate(-2deg);box-shadow:3px 3px 0 rgba(0,0,0,.4)}
+.board{position:relative;margin-top:var(--sp-5);padding:var(--sp-6) clamp(8px,2vw,28px) var(--sp-6);color:#eef0ea;
+ background:radial-gradient(ellipse 38% 26% at 20% 24%,rgba(238,240,234,.06),transparent 70%),radial-gradient(ellipse 34% 24% at 76% 66%,rgba(238,240,234,.05),transparent 70%),radial-gradient(ellipse 75% 70% at 50% 48%,rgba(24,33,29,.92) 30%,rgba(24,33,29,.55) 62%,rgba(24,33,29,0) 82%)}
+.board-tag{position:absolute;top:-6px;right:clamp(8px,2vw,28px);z-index:1;display:flex;align-items:center;gap:2px;padding:3px 4px;background:#e8553e;color:#241514;font:700 var(--fs-sm,15px) 'Frank Ruhl Libre',serif;transform:rotate(-2deg);box-shadow:3px 3px 0 rgba(0,0,0,.4)}
+.bt-name{padding:0 8px;white-space:nowrap}
+.bt-arrow{width:26px;height:26px;padding:0;border:0;background:rgba(36,21,20,.15);color:#241514;font:700 18px/1 'Frank Ruhl Libre',serif;cursor:pointer}
+.bt-arrow:hover,.bt-arrow:focus-visible{background:#241514;color:#e8553e;outline:none}
 .board .dirt{text-shadow:0 0 1px rgba(238,240,234,.35)}
 .board .hd{border-bottom:3px solid rgba(238,240,234,.75);border-bottom-style:dashed}
 .board .t-tr:hover,.board .t-tr:focus-visible{box-shadow:inset 0 0 0 9999px rgba(238,240,234,.05),inset -5px 0 0 #e8553e}
@@ -157,7 +158,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
     </section>
 
     <div class="board t-rise" style="animation-delay: .15s">
-    <span class="board-tag" aria-hidden="true">עונה 1 · לוח הקרבות</span>
+    <div class="board-tag" role="group" aria-label="איזה לוח"><button type="button" class="bt-arrow" onClick="{{ boardPrev }}" aria-label="הלוח הקודם">›</button><span class="bt-name">{{ boardTag }}</span><button type="button" class="bt-arrow" onClick="{{ boardNext }}" aria-label="הלוח הבא">‹</button></div>
     <div style="display: flex; flex-wrap: wrap; gap: var(--sp-7) var(--sp-8); align-items: center">
     <section aria-label="הפודיום" style="flex: 1 1 460px; display: flex; gap: clamp(12px, 3vw, 40px); align-items: flex-end; max-width: 720px">
       <sc-for list="{{ podium }}" as="p" hint-placeholder-count="3">
@@ -359,6 +360,7 @@ const podium = [PL[1], PL[0], PL[2]].map((d) => Object.assign({}, d, {
   glow: d.place === 1 ? '0 0 36px ' + METAL[0] + '55, inset 0 1px 0 rgba(255,255,255,.35)' : 'inset 0 1px 0 rgba(255,255,255,.25)' }));
 const v = { seasonBg: all ? off : on, seasonInk: all ? ink : dark, allBg: all ? on : off, allInk: all ? dark : ink,
 periodNote: all ? 'מאז הקרב הראשון' : 'עונה 1 · עד ינואר',
+boardTag: all ? 'כל הזמנים · לוח האלופים' : 'עונה 1 · לוח הקרבות', boardPrev: () => this.setState({ all: !all }), boardNext: () => this.setState({ all: !all }),
 setSeason: () => this.setState({ all: false }), setAll: () => this.setState({ all: true }),
 podium: podium, rows: PL.slice(3),
 popOpen: st.sel !== undefined && st.sel !== null, pop: PL[st.sel || 0], popX: (st.px || 0) + 'px', popY: (st.py || 0) + 'px',
