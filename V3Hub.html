@@ -77,6 +77,38 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 .lad-pop{margin-top:10px;padding-top:10px;border-top:1px dashed rgba(239,230,212,.25);font-size:var(--fs-base)}
 .lad-pop .dirt{font-size:var(--fs-xl);color:var(--c)}
 @media (prefers-reduced-motion:reduce){.lad *{animation:none!important}}
+.room{position:relative;box-sizing:border-box;color:#efe6d4;text-decoration:none;transition:transform .18s cubic-bezier(.3,1.4,.5,1),box-shadow .18s}
+.room:hover,.room:focus-within{transform:translate(-3px,-3px)}
+.room-table{padding:24px clamp(16px,2.5vw,30px) 28px;border-top:5px solid #e8553e;box-shadow:inset 0 0 50px rgba(0,0,0,.55);
+ background:radial-gradient(ellipse 40% 40% at 20% 30%,rgba(238,240,234,.06),transparent 70%),radial-gradient(rgba(238,240,234,.05) 1px,transparent 1.4px) 0 0/5px 5px,#18211d}
+.room-table:hover{box-shadow:inset 0 0 50px rgba(0,0,0,.55),6px 6px 0 #e8553e}
+.room-table .hd{border-bottom:2px dashed rgba(238,240,234,.6)}
+.room-link{color:inherit;text-decoration:none}
+.room-link::after{content:"";position:absolute;inset:0;z-index:0}
+.room-table a:not(.room-link){position:relative;z-index:1}
+.room-table ol > li{border-bottom:1px dashed rgba(238,240,234,.14)}
+.room-table ol > li .dirt:first-child{color:#e8553e}
+.room-table .me-row{background:linear-gradient(178deg,transparent 0 12%,rgba(232,85,62,.85) 14% 86%,transparent 88%)!important;border:0!important}
+.room-table .me-row .dirt:first-child{color:#fff3e6!important}
+.paper{background:#efe6d4;color:#241514;transform:rotate(-1.4deg);box-shadow:6px 9px 0 rgba(0,0,0,.45);
+ background-image:repeating-linear-gradient(0deg,transparent 0 31px,rgba(36,21,20,.1) 31px 32px),linear-gradient(90deg,transparent 0 calc(100% - 30px),rgba(232,85,62,.45) calc(100% - 30px) calc(100% - 29px),transparent calc(100% - 29px))}
+.paper-tape{position:absolute;top:-12px;right:38%;width:72px;height:22px;background:rgba(232,85,62,.7);transform:rotate(-5deg)}
+.paper .mk{color:#c8371f;transform:rotate(-3deg);direction:ltr;unicode-bidi:isolate}
+.paper .t-more{color:#241514}
+.room-chat{padding:22px clamp(16px,2.5vw,28px) 24px;background:#1f262c;border-top:5px solid #8fd3c4}
+.room-chat:hover{box-shadow:6px 6px 0 #8fd3c4}
+.room-chat .hd{border-bottom-color:rgba(143,211,196,.5)}
+.room-badge{padding:2px 10px;background:#8fd3c4;color:#171c21;font-size:var(--fs-lg);border-radius:14px}
+.cmsg{display:flex;gap:12px;align-items:flex-start}
+.cmsg b{display:block;font-size:var(--fs-base)}
+.cav{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#26221c;color:var(--c);box-shadow:0 0 0 2px var(--c);font-size:var(--fs-md)}
+.room-go{display:inline-block;margin-top:20px;font-weight:700;border-bottom:2px solid currentColor}
+.room-chat .room-go{color:#8fd3c4}
+.room-submit{padding:22px clamp(16px,2.5vw,28px) 26px;border-top:5px solid #ff8a3d;overflow:hidden;
+ background:repeating-linear-gradient(-45deg,rgba(255,138,61,.05) 0 14px,transparent 14px 28px),#262a2e}
+.room-submit:hover{box-shadow:6px 6px 0 #ff8a3d}
+.room-submit .hd{border-bottom-color:rgba(255,138,61,.55)}
+.crate-stamp{position:absolute;left:18px;bottom:14px;padding:2px 10px;border:3px solid rgba(255,138,61,.45);color:rgba(255,138,61,.45);font-size:var(--fs-2xl);transform:rotate(-8deg);pointer-events:none}
 </style>
 <link rel="stylesheet" href="ptc-layout.css">
 <link rel="stylesheet" href="ptc-pages.css">
@@ -229,48 +261,50 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
     </section>
 
     <!-- 4 · הטבלה: לא רשימה, אלא "מי לפנייך ואיך עוקפים" -->
-    <section class="t-rise ptc-hub-s4" style="animation-delay: .35s">
-      <div class="hd"><h2>הטבלה</h2><span style="font-size: var(--fs-base); font-weight: 500">עונה 1 · נשארו 3 קרבות</span></div>
+    <section class="t-rise ptc-hub-s4 room room-table" style="animation-delay: .35s">
+      <div class="hd"><h2><a class="room-link" href="V3Table.html">הטבלה</a></h2><span style="font-size: var(--fs-base); font-weight: 500">עונה 1 · נשארו 3 קרבות</span></div>
       <div style="display: flex; flex-wrap: wrap; gap: var(--sp-9); align-items: flex-start">
         <ol style="flex: 1 1 380px; list-style: none; margin: 0; padding: 0; font-size: var(--fs-lg); font-weight: 500">
           <li style="display: flex; gap: 18px; align-items: baseline; padding: 8px 0; opacity: .55"><span class="dirt" style="width: 36px; font-size: var(--fs-xl)">1</span><span style="flex: 1">איתי</span><span class="dirt" style="font-size: var(--fs-xl)">521</span></li>
           <li style="padding: 2px 0 6px 0; opacity: .4; font-size: var(--fs-md)">⋯</li>
-          <li style="display: flex; gap: 18px; align-items: baseline; padding: 10px 0"><span class="dirt gold" style="width: 36px; font-size: var(--fs-2xl)">5</span><span style="flex: 1">דניאל</span><span class="dirt" style="font-size: var(--fs-xl)">344</span></li>
-          <li style="display: flex; gap: 18px; align-items: baseline; padding: 10px 0"><span class="dirt gold" style="width: 36px; font-size: var(--fs-2xl)">6</span><span style="flex: 1">מאיה</span><span class="dirt" style="font-size: var(--fs-xl)">331</span></li>
-          <li style="display: flex; gap: 18px; align-items: baseline; padding: 14px 16px; margin: 4px -16px; background: #d9a93f; color: #1f1b16; font-weight: 700"><span class="dirt" style="width: 36px; font-size: var(--fs-3xl)">7</span><span style="flex: 1; font-size: var(--fs-xl)">את</span><span class="dirt" style="font-size: var(--fs-3xl)">312</span></li>
-          <li style="display: flex; gap: 18px; align-items: baseline; padding: 10px 0"><span class="dirt gold" style="width: 36px; font-size: var(--fs-2xl)">8</span><span style="flex: 1">עומר</span><span class="dirt" style="font-size: var(--fs-xl)">305</span></li>
+          <li style="display: flex; gap: 18px; align-items: baseline; padding: 10px 0"><span class="dirt" style="width: 36px; font-size: var(--fs-2xl)">5</span><span style="flex: 1">דניאל</span><span class="dirt" style="font-size: var(--fs-xl)">344</span></li>
+          <li style="display: flex; gap: 18px; align-items: baseline; padding: 10px 0"><span class="dirt" style="width: 36px; font-size: var(--fs-2xl)">6</span><span style="flex: 1">מאיה</span><span class="dirt" style="font-size: var(--fs-xl)">331</span></li>
+          <li class="me-row" style="display: flex; gap: 18px; align-items: baseline; padding: 14px 16px; margin: 4px -16px; color: #fff3e6; font-weight: 700"><span class="dirt" style="width: 36px; font-size: var(--fs-3xl)">7</span><span style="flex: 1; font-size: var(--fs-xl)">את</span><span class="dirt" style="font-size: var(--fs-3xl)">312</span></li>
+          <li style="display: flex; gap: 18px; align-items: baseline; padding: 10px 0"><span class="dirt" style="width: 36px; font-size: var(--fs-2xl)">8</span><span style="flex: 1">עומר</span><span class="dirt" style="font-size: var(--fs-xl)">305</span></li>
           <li style="display: flex; justify-content: space-between; padding-top: 18px"><a class="t-more" href="V3Table.html">לטבלה המלאה</a><span style="font-size: var(--fs-base); opacity: .7">עומר במרחק ג'אב אחד ממך</span></li>
         </ol>
 
-        <div style="flex: 1 1 420px; border: 2px solid rgba(239,230,212,.85); padding: 26px 28px; position: relative">
-          <div class="lbl">איך עוקפים את מאיה</div>
+        <div class="paper" style="flex: 1 1 420px; padding: 26px 28px; position: relative">
+          <span class="paper-tape" aria-hidden="true"></span>
+          <div class="lbl" style="color: #c8371f">איך עוקפים את מאיה</div>
           <div class="dirt" style="font-size: var(--fs-4xl); line-height: 1; margin-top: 8px">חסרות 19.</div>
           <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 22px; font-size: var(--fs-md); font-weight: 500">
-            <div style="display: flex; gap: 14px; align-items: baseline"><span class="dirt gold" style="width: 64px; font-size: var(--fs-xl)">+5</span><span>להופיע ב-12.12</span></div>
-            <div style="display: flex; gap: 14px; align-items: baseline"><span class="dirt gold" style="width: 64px; font-size: var(--fs-xl)">+2</span><span>כל באג שמצאת. עד 5 למשחק.</span></div>
-            <div style="display: flex; gap: 14px; align-items: baseline"><span class="dirt gold" style="width: 64px; font-size: var(--fs-xl)">+25</span><span>אפרקאט. תובנה שמשנה את המשחק.</span></div>
+            <div style="display: flex; gap: 14px; align-items: baseline"><span class="dirt mk" style="width: 64px; font-size: var(--fs-xl)">+5</span><span>להופיע ב־12.12</span></div>
+            <div style="display: flex; gap: 14px; align-items: baseline"><span class="dirt mk" style="width: 64px; font-size: var(--fs-xl)">+2</span><span>כל ג׳אב: באג שמצאת</span></div>
+            <div style="display: flex; gap: 14px; align-items: baseline"><span class="dirt mk" style="width: 64px; font-size: var(--fs-xl)">+10</span><span>אפרקאט: פידבק שמשנה את המשחק</span></div>
           </div>
-          <div style="margin-top: 22px; padding-top: 16px; border-top: 1px dashed rgba(239,230,212,.35); font-size: var(--fs-base); font-weight: 500">טופ 3 בסוף העונה מקבלים עותקים. <a class="t-more" href="V3Table.html" style="font-size: var(--fs-base)">החוקים</a></div>
+          <div style="margin-top: 22px; padding-top: 16px; border-top: 2px dashed rgba(36,21,20,.3); font-size: var(--fs-base); font-weight: 500">טופ 3 בסוף העונה מקבלים עותקים. <a class="t-more" href="V3Table.html" style="font-size: var(--fs-base)">החוקים</a></div>
         </div>
       </div>
     </section>
 
     <!-- 5 · שתי דלתות: הצ'אט + הגשת משחק -->
     <section class="t-rise ptc-hub-s5" style="animation-delay: .45s; display: flex; flex-wrap: wrap; gap: var(--sp-9)">
-      <a href="V3Chat.html" style="flex: 1 1 440px; display: block">
-        <div class="hd" style="margin-bottom: 18px"><h2 style="font-size: var(--fs-4xl)">הצ'אט</h2><span class="dirt gold" style="font-size: var(--fs-xl)">14 חדשות</span></div>
+      <a href="V3Chat.html" class="room room-chat" style="flex: 1 1 440px; display: block">
+        <div class="hd" style="margin-bottom: 18px"><h2 style="font-size: var(--fs-4xl)">הצ'אט</h2><span class="dirt room-badge">14 חדשות</span></div>
         <div style="display: flex; flex-direction: column; gap: 14px; font-size: var(--fs-md)">
-          <div><b>רז:</b> מישהו הצליח לעבור את הגשר באשפול בלי לקפוץ?</div>
-          <div><b>שקד:</b> כן, אם הולכים אחורה. זה באג או פיצ'ר?</div>
-          <div style="opacity: .6"><b>איתי:</b> זה ג'אב. תכתבו בטופס 😄</div>
+          <div class="cmsg"><span class="cav dirt" style="--c: #d9a93f">ר</span><div><b>רז מ.</b><span>מישהו הצליח לעבור את הגשר באשפול בלי לקפוץ?</span></div></div>
+          <div class="cmsg"><span class="cav dirt" style="--c: #e8553e">ש</span><div><b>שקד ה.</b><span>כן, אם הולכים אחורה. זה באג או פיצ'ר?</span></div></div>
+          <div class="cmsg" style="opacity: .6"><span class="cav dirt" style="--c: #b9a2ff">א</span><div><b>איתי ל.</b><span>זה ג'אב. תכתבו בטופס 😄</span></div></div>
         </div>
-        <div class="t-more" style="display: inline-block; margin-top: 20px">להיכנס לשיחה</div>
+        <div class="room-go">להיכנס לצ'אט ←</div>
       </a>
-      <a href="V3Submit.html" style="flex: 1 1 380px; display: block">
+      <a href="V3Submit.html" class="room room-submit" style="flex: 1 1 380px; display: block">
+        <span class="crate-stamp dirt" aria-hidden="true">BUILD</span>
         <div class="hd" style="margin-bottom: 18px"><h2 style="font-size: var(--fs-4xl)">יש לך משחק?</h2></div>
         <p style="margin: 0; font-size: var(--fs-xl); font-weight: 500; line-height: 1.4">שולחים בילד. המועדון שובר אותו בערב אחד. מקבלים דוח למחרת.</p>
         <div style="display: flex; gap: var(--sp-6); align-items: center; margin-top: 26px">
-          <span class="t-btn dirt" style="padding: 12px 26px; border: 2px solid #d9a93f; color: #d9a93f; font-size: var(--fs-xl)">להגיש משחק</span>
+          <span class="t-btn dirt" style="padding: 12px 26px; background: #ff8a3d; color: #1f1b16; font-size: var(--fs-xl)">להגיש משחק ←</span>
           <span style="font-size: var(--fs-base); opacity: .7">3 משחקים בתור לינואר</span>
         </div>
       </a>
