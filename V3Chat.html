@@ -423,7 +423,7 @@ const at = (e, w, h) => { let x = e && e.clientX, y = e && e.clientY;
   x = x == null ? innerWidth / 2 : x; y = y == null ? innerHeight / 2 : y;
   return { x: Math.max(8, Math.min(innerWidth - w - 8, x - w + 20)) + 'px', y: Math.max(8, Math.min(innerHeight - h - 8, y + 6)) + 'px' }; };
 const showMenu = (e, title, items, cls) => { if (e && e.preventDefault) e.preventDefault(); if (e && e.stopPropagation) e.stopPropagation();
-  const real = items.filter(Boolean); if (!real.length) return;
+  const real = items.filter(Boolean).filter((x, i, arr) => !(x.sep && (i === 0 || i === arr.length - 1 || arr[i - 1].sep))); if (!real.length) return;
   const hh = Math.min(innerHeight - 24, real.length * (cls === 'note' ? 30 : 42) + 64);
   let p = at(e, 240, hh);
   commit({ menu: Object.assign({ title: title, items: real, cls: cls || '' }, p), pop: null });
@@ -490,9 +490,9 @@ const msgMenu = (m, ch) => (e) => {
   showMenu(e, m.n + ': "' + m.text.slice(0, 28) + (m.text.length > 28 ? '…' : '') + '"', items); };
 const wf = (w) => w > 2 ? w + ' · מעל הסף' : w + '/2';
 const inCh = (n, ch) => ch.kicked.indexOf(n) < 0 && (!ch.locked || isMod(n) || (ch.allowed || []).indexOf(n) >= 0);
-const userMenu = (n) => (e) => {
+const userMenu = (n, inDash) => (e) => {
   const self = n === meN, ch = cur, canAct = imMod && !self && (!isMod(n) || imJudge && role(n) === 'assist');
-  const items = [!self && canWrite(ch, meN) && item('תיוג', () => A.mention(n), { ic: '@' })];
+  const items = [!inDash && !self && canWrite(ch, meN) && item('תיוג', () => A.mention(n), { ic: '@' })];
   if (canAct) {
     const can = live.filter((x) => x.type !== 'ann');
     items.push(SEP, can.some((x) => !inCh(n, x)) && item('צירוף לערוץ…', () => chMenu(n, true), { ic: '+' }),
@@ -605,7 +605,7 @@ v.uSearch = (e) => { const val = e.target.value; this._uqf = true; this.setState
 v.uSort = (e) => this.setState({ us: e.target.value });
 v.uCount = q ? shown.length + ' מתוך ' + allU.length + ' חברים' : allU.length + ' חברים';
 v.uNone = shown.length === 0;
-v.dashUsers = shown.map((n) => { const um = userMenu(n); const u = U(n), self = n === meN;
+v.dashUsers = shown.map((n) => { const um = userMenu(n, true); const u = U(n), self = n === meN;
   const hrs = u.muted && u.mutedUntil ? Math.max(1, Math.ceil((u.mutedUntil - Date.now()) / 36e5)) : 0;
   const outs = live.filter((x) => x.type !== 'ann' && x.kicked.indexOf(n) >= 0).length;
   const chips = [{ t: u.banned ? 'נפסל' : everyone.indexOf(n) >= 0 ? 'בפנים עכשיו' : 'לא מחובר', cls: u.banned ? 'bad' : everyone.indexOf(n) >= 0 ? 'ok' : '' }];
