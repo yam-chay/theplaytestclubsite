@@ -38,6 +38,23 @@ a:hover{color:#e0b552}
 .hd{display:flex;align-items:baseline;justify-content:space-between;gap:24px;margin-bottom:26px;border-bottom:2px solid rgba(239,230,212,.85);padding-bottom:10px}
 .hd h2{margin:0;font-family:'Rubik Dirt';font-weight:400;font-size:var(--fs-5xl);line-height:1}
 html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}.t-medal{transition:transform .6s cubic-bezier(.3,1.5,.5,1)}.t-mwrap{transition:transform .2s cubic-bezier(.3,1.6,.5,1), filter .2s}.t-mbtn:hover .t-mwrap,.t-mbtn:focus-visible .t-mwrap{transform:scale(1.14) rotate(-4deg);filter:drop-shadow(0 0 10px rgba(255,255,255,.35))}.t-mbtn:active .t-mwrap{transform:scale(.94)}.t-pel{transition:transform .35s cubic-bezier(.3,1.8,.5,1)}
+.lad{flex:0 1 380px;display:block;box-sizing:border-box;color:#efe6d4;text-decoration:none;padding:12px 6px 14px;transition:background .15s}
+.lad:hover,.lad:focus-visible{background:rgba(239,230,212,.04);outline:none}
+.lad-go{font-size:var(--fs-xs);font-weight:700;opacity:0;transition:opacity .15s}
+.lad:hover .lad-go,.lad:focus-visible .lad-go{opacity:.8}
+.lad-now{display:flex;justify-content:space-between;align-items:baseline;margin-top:6px;font-size:var(--fs-3xl);line-height:1}
+.lad-pts small{font-size:.45em;opacity:.7}
+.lad-track{position:relative;height:4px;margin:30px 22px 46px;background:repeating-linear-gradient(90deg,rgba(239,230,212,.25) 0 6px,transparent 6px 11px)}
+.lad-fill{position:absolute;right:0;top:0;bottom:0;border-radius:2px;box-shadow:0 0 10px var(--c,transparent)}
+.lad-stop{position:absolute;top:50%;transform:translate(50%,-50%);display:grid;justify-items:center}
+.lad-stop i{width:14px;height:14px;border-radius:50%;background:#1f1b16;border:3px solid rgba(239,230,212,.3)}
+.lad-stop.done i{background:var(--c);border-color:var(--c)}
+.lad-stop.cur i{border-color:var(--c);box-shadow:0 0 0 4px rgba(0,0,0,.4)}
+.lad-stop b{position:absolute;top:20px;white-space:nowrap;font-weight:400;font-size:var(--fs-sm,15px);color:rgba(239,230,212,.45)}
+.lad-stop.done b,.lad-stop.cur b{color:var(--c)}
+.lad-stop em{position:absolute;top:38px;font-style:normal;font-size:12px;opacity:.45}
+.lad-me{position:absolute;top:50%;transform:translate(50%,-50%);width:30px;height:30px;border-radius:50%;background:#1f1b16;border:3px solid var(--c);display:grid;place-items:center;font-size:15px;box-shadow:0 3px 0 rgba(0,0,0,.4);transition:right .8s cubic-bezier(.2,.8,.2,1)}
+.lad-next{font-size:var(--fs-base);font-weight:500}
 </style>
 <link rel="stylesheet" href="ptc-layout.css">
 <link rel="stylesheet" href="ptc-pages.css">
@@ -108,18 +125,15 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
     <!-- 1 · אני: ברכה + סולם דרגות -->
     <section class="t-rise ptc-hub-s1" style="display: flex; flex-wrap: wrap; gap: var(--sp-8); align-items: center; justify-content: space-between">
       <h1 class="dirt" style="margin: 0; font-size: var(--fs-greet); line-height: .85">ערב טוב,<br>{{ meFirst }}.</h1>
-      <a href="V3Profile.html" style="flex: 0 1 360px; display: block">
-        <div class="lbl">הסולם</div>
-        <ol style="list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column-reverse">
-          <li style="display: flex; align-items: center; gap: 14px; padding: 8px 0; opacity: .45"><span class="dirt" style="font-size: var(--fs-xl); flex: 1">רוקי</span><span style="font-size: var(--fs-base)">0</span></li>
-          <li style="display: flex; align-items: center; gap: 14px; padding: 10px 0; border-top: 2px solid #d9a93f; border-bottom: 2px solid #d9a93f"><span class="dirt gold" style="font-size: var(--fs-3xl); flex: 1">בראולר</span><span class="dirt" style="font-size: var(--fs-2xl)">312</span></li>
-          <li style="padding: 10px 0 8px">
-            <div style="display: flex; align-items: center; gap: 14px"><span class="dirt" style="font-size: var(--fs-xl); flex: 1">קונטנדר</span><span style="font-size: var(--fs-base)">400</span></div>
-            <div style="height: 3px; background: rgba(239,230,212,.15); margin-top: 8px"><div class="t-line" style="width: 78%; height: 100%; background: #d9a93f"></div></div>
-            <div style="margin-top: 8px; font-size: var(--fs-base); font-weight: 500">עוד 88. פותח את <b>פרז'ור טסט</b>.</div>
-          </li>
-          <li style="display: flex; align-items: center; gap: 14px; padding: 8px 0; opacity: .45"><span class="dirt" style="font-size: var(--fs-xl); flex: 1">צ'מפ</span><span style="font-size: var(--fs-base)">800</span></li>
-        </ol>
+      <a href="V3Profile.html" class="lad" aria-label="הסולם: {{ rankName }}, {{ pts }} נקודות. לפרופיל">
+        <div style="display: flex; justify-content: space-between; align-items: baseline"><span class="lbl">הסולם</span><span class="lad-go">לפרופיל ←</span></div>
+        <div class="lad-now"><span class="dirt" style="color: {{ m2 }}">{{ rankName }}</span><span class="dirt lad-pts">{{ pts }}<small> נק'</small></span></div>
+        <div class="lad-track" aria-hidden="true">
+          <span class="lad-fill" style="width: {{ ladFill }}; background: linear-gradient(270deg, {{ m2 }}, {{ m1 }})"></span>
+          <sc-for list="{{ ladStops }}" as="k" hint-placeholder-count="4"><span class="lad-stop {{ k.cls }}" style="right: {{ k.x }}; --c: {{ k.c }}"><i></i><b class="dirt">{{ k.n }}</b><em class="dirt">{{ k.min }}</em></span></sc-for>
+          <span class="lad-me" style="right: {{ ladFill }}; --c: {{ m2 }}"><span class="dirt">{{ meLetter }}</span></span>
+        </div>
+        <div class="lad-next">{{ ladNext }}</div>
       </a>
     </section>
 
@@ -137,11 +151,11 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
           <a class="t-btn dirt" href="V3Fights.html" style="padding: 16px 32px; background: #d9a93f; color: #1f1b16; font-size: var(--fs-2xl)">לבקש מקום</a>
           <a class="t-more" href="V3Fights.html">מה בקרב</a>
         </div>
-        <aside class="t-rule t-pin" aria-label="חוק 2" style="--r: -4deg; position: absolute; left: 0; bottom: -24px; max-width: 280px; box-sizing: border-box; padding: 18px 20px 16px; border: 2px solid #d9a93f; background: rgba(0,0,0,.3); box-shadow: 6px 8px 0 rgba(0,0,0,.35)">
+        <aside class="t-rule t-pin" aria-label="חוק 1" style="--r: -4deg; position: absolute; left: 0; bottom: -24px; max-width: 280px; box-sizing: border-box; padding: 18px 20px 16px; border: 2px solid #d9a93f; background: rgba(0,0,0,.3); box-shadow: 6px 8px 0 rgba(0,0,0,.35)">
           <span aria-hidden="true" style="position: absolute; top: -11px; right: 34%; width: 64px; height: 20px; background: #d9a93f; opacity: .6; transform: rotate(-6deg)"></span>
-          <div style="font-size: var(--fs-xs); font-weight: 700; color: #d9a93f">חוק 2</div>
+          <div style="font-size: var(--fs-xs); font-weight: 700; color: #d9a93f">חוק 1</div>
           <div class="dirt" style="font-size: var(--fs-xl); line-height: 1.1; margin-top: 4px">לא עוזרים לשחקן.</div>
-          <div style="font-size: var(--fs-base); font-weight: 500; margin-top: 6px; line-height: 1.4">כן, שוב. כל רגע שהשחקן נתקע הוא מידע.</div>
+          <div style="font-size: var(--fs-base); font-weight: 500; margin-top: 6px; line-height: 1.4">המשחק צריך להסביר את עצמו. אם לא, זה בדיוק מה שבאנו לגלות.</div>
         </aside>
         <div class="t-stamp dirt" aria-hidden="true" style="position: absolute; top: -10px; left: 0; padding: 8px 14px; border: 3px solid #d9a93f; color: #d9a93f; font-size: var(--fs-xl)">86% התאמה</div>
       </div>
@@ -269,6 +283,9 @@ const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const v = {
 ruleNo: this._r + 1, ruleText: RULES[this._r],
 meName: me.name, meFirst: me.name.split(' ')[0], meLetter: me.name.charAt(0),
+ladStops: RANKS.map((k, i) => ({ n: k.n, min: k.min, x: (i * 100 / 3) + '%', c: k.m[1], cls: i < me.rank ? 'done' : i === me.rank ? 'cur' : '' })),
+ladFill: Math.min(100, (me.rank + (R.next ? Math.max(0, Math.min(1, (me.pts - R.min) / (R.next - R.min))) : 0)) * 100 / 3) + '%',
+ladNext: nx ? 'עוד ' + Math.max(0, R.next - me.pts) + ' עד ' + nx.n + (me.rank + 1 === 2 ? ' · פותח את פרשר טסט' : '') : 'הגעת לפסגה. עכשיו שומרים עליה.',
 rankName: R.n, pts: me.pts, nextName: nx ? nx.n : 'הפסגה', nextPts: R.next || me.pts, pctW: pct + '%',
 navRing: 'conic-gradient(' + R.m[1] + ' 0 ' + pct + '%, rgba(239,230,212,.15) ' + pct + '% 100%)',
 m1: R.m[0], m2: R.m[1], m3: R.m[2], rankBg: R.bg,
