@@ -426,11 +426,6 @@ const showMenu = (e, title, items, cls) => { if (e && e.preventDefault) e.preven
   const real = items.filter(Boolean); if (!real.length) return;
   const hh = Math.min(innerHeight - 24, real.length * (cls === 'note' ? 30 : 42) + 64);
   let p = at(e, 240, hh);
-  const row = e && e.target && e.target.closest ? e.target.closest('.dash .drow') : null, dash = row && document.querySelector('.dash');
-  if (dash) { const d = dash.getBoundingClientRect(), r = row.getBoundingClientRect(), y = Math.max(8, Math.min(innerHeight - hh - 8, r.top)) + 'px';
-    if (d.left >= 262) p = { x: (d.left - 256) + 'px', y: y };
-    else if (innerWidth - d.right >= 262) p = { x: (d.right + 6) + 'px', y: y };
-    else p = { x: (d.left + 10) + 'px', y: Math.max(8, Math.min(innerHeight - hh - 8, r.bottom + 4)) + 'px' }; }
   commit({ menu: Object.assign({ title: title, items: real, cls: cls || '' }, p), pop: null });
   setTimeout(() => { const b = document.querySelector('#ctx .ctx-i'); if (b) b.focus(); }, 40); };
 const SEP = { sep: true };
