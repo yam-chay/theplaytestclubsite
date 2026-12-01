@@ -61,6 +61,11 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 .veil-s{font-size:var(--fs-md);font-weight:700}
 .veil-n{font-size:var(--fs-xs);opacity:.7}
 .repchip{padding:3px 8px;border:1px solid rgba(232,85,62,.55);background:rgba(232,85,62,.08);font-size:var(--fs-xs)}
+.dscroll,.ctx,#thread{scrollbar-width:thin;scrollbar-color:#8fd3c4 transparent}
+.dscroll::-webkit-scrollbar,.ctx::-webkit-scrollbar,#thread::-webkit-scrollbar{width:8px}
+.dscroll::-webkit-scrollbar-track,.ctx::-webkit-scrollbar-track,#thread::-webkit-scrollbar-track{background:repeating-linear-gradient(180deg,rgba(239,230,212,.14) 0 4px,transparent 4px 9px)}
+.dscroll::-webkit-scrollbar-thumb,.ctx::-webkit-scrollbar-thumb,#thread::-webkit-scrollbar-thumb{background:#8fd3c4;border-radius:4px}
+.dscroll::-webkit-scrollbar-button,.ctx::-webkit-scrollbar-button,#thread::-webkit-scrollbar-button{display:none;height:0}
 .locknote{margin:0 0 8px;padding:8px 12px;border:1px dashed #e8553e;color:#e8553e;font-size:var(--fs-xs);font-weight:700}
 .tbtn{padding:8px 14px;background:none;border:2px dashed rgba(239,230,212,.45);color:#efe6d4;font:700 15px 'Frank Ruhl Libre',serif}
 .more{position:absolute;top:12px;left:6px;padding:2px 8px;border:0;background:none;color:rgba(239,230,212,.55);font:700 13px 'Frank Ruhl Libre',serif;letter-spacing:2px;cursor:pointer;opacity:0;transition:opacity .15s,color .15s}
@@ -274,7 +279,7 @@ b.who:hover,b.who:focus-visible{box-shadow:none;text-decoration:underline;text-u
         <div role="tablist" style="display: flex; gap: 22px; margin: 10px 0 6px; flex-wrap: wrap">
           <sc-for list="{{ tabs }}" as="tb" hint-placeholder-count="4"><button type="button" role="tab" aria-selected="{{ tb.on }}" class="dtab" onClick="{{ tb.go }}">{{ tb.label }}</button></sc-for>
         </div>
-        <div style="overflow-y: auto; flex: 1; min-height: 0">
+        <div class="dscroll" style="overflow-y: auto; flex: 1; min-height: 0">
 
           <sc-if value="{{ tabCh }}">
             <form onSubmit="{{ addChannel }}" style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px">
@@ -295,6 +300,16 @@ b.who:hover,b.who:focus-visible{box-shadow:none;text-decoration:underline;text-u
           </sc-if>
 
           <sc-if value="{{ tabUsers }}">
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; position: sticky; top: 0; z-index: 1; background: #12171b; padding: 4px 0 8px">
+              <label for="usrq" style="position: absolute; width: 1px; height: 1px; overflow: hidden">חיפוש חבר</label>
+              <input id="usrq" class="fld" type="search" placeholder="חיפוש לפי שם" autocomplete="off" value="{{ uq }}" onInput="{{ uSearch }}" style="flex: 1 1 180px; padding: 9px 12px">
+              <label for="usrs" style="position: absolute; width: 1px; height: 1px; overflow: hidden">מיון</label>
+              <select id="usrs" class="fld" onChange="{{ uSort }}" style="flex: 0 1 190px; padding: 9px 12px">
+                <sc-for list="{{ uSorts }}" as="o" hint-placeholder-count="5"><option value="{{ o.k }}" selected="{{ o.sel }}">{{ o.l }}</option></sc-for>
+              </select>
+            </div>
+            <div class="mut" style="font-size: var(--fs-xs); margin-bottom: 4px">{{ uCount }}</div>
+            <sc-if value="{{ uNone }}"><div class="mut" style="padding: 16px 4px">אף חבר לא מתאים לחיפוש.</div></sc-if>
             <sc-for list="{{ dashUsers }}" as="u" hint-placeholder-count="5"><div class="drow">
               <div style="min-width: 0"><b>{{ u.n }}</b> <span class="acc" style="font-size: var(--fs-xs); font-weight: 700">{{ u.role }}</span><div class="mut" style="font-size: var(--fs-xs)">{{ u.desc }}</div></div>
               <div style="display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end">
@@ -563,7 +578,19 @@ v.addChannel = (e) => { if (e && e.preventDefault) e.preventDefault(); const i =
   if (st.chs.some((x) => x.name === name)) { commit(say('כבר יש ערוץ בשם הזה')); return; }
   const ch = chan(name, ty ? ty.value : 'open', []); st.chs.splice(st.chs.filter((x) => !x.archived).length, 0, ch); i.value = '';
   logIt(meN + ' יצר את #' + name + ' (' + TY[ch.type] + ')'); commit(say('#' + name + ' נוצר')); };
-v.dashUsers = Object.keys(st.users).sort((a, b) => (role(a) === 'judge' ? -1 : 0) - (role(b) === 'judge' ? -1 : 0)).map((n) => { const u = U(n), self = n === meN;
+const SORTS = [['online', 'מחוברים קודם'], ['name', 'שם (א-ת)'], ['rank', 'דרגה (גבוהה קודם)'], ['warns', 'הכי הרבה אזהרות'], ['status', 'מושתקים ונפסלים קודם']];
+const sk = S.us || 'online', q = (S.uq || '').trim();
+const rkI = (n) => role(n) === 'judge' ? 9 : role(n) === 'assist' ? 8 : RK.indexOf(U(n).rank);
+const onl = (n) => everyone.indexOf(n) >= 0 ? 1 : 0;
+const cmp = { online: (a, b) => onl(b) - onl(a) || a.localeCompare(b, 'he'), name: (a, b) => a.localeCompare(b, 'he'), rank: (a, b) => rkI(b) - rkI(a) || a.localeCompare(b, 'he'),
+  warns: (a, b) => U(b).warns - U(a).warns || a.localeCompare(b, 'he'), status: (a, b) => ((U(b).banned ? 2 : U(b).muted ? 1 : 0) - (U(a).banned ? 2 : U(a).muted ? 1 : 0)) || a.localeCompare(b, 'he') }[sk];
+const allU = Object.keys(st.users), shown = allU.filter((n) => !q || n.indexOf(q) >= 0).sort((a, b) => (role(a) === 'judge' ? -1 : 0) - (role(b) === 'judge' ? -1 : 0) || cmp(a, b));
+v.uq = S.uq || ''; v.uSorts = SORTS.map((x) => ({ k: x[0], l: 'מיון: ' + x[1], sel: x[0] === sk }));
+v.uSearch = (e) => { const val = e.target.value; this._uqf = true; this.setState({ uq: val }); };
+v.uSort = (e) => this.setState({ us: e.target.value });
+v.uCount = q ? shown.length + ' מתוך ' + allU.length + ' חברים' : allU.length + ' חברים';
+v.uNone = shown.length === 0;
+v.dashUsers = shown.map((n) => { const u = U(n), self = n === meN;
   return { n: n + (self ? ' (אתה)' : ''), role: label(n), desc: [u.banned ? 'נפסל' : everyone.indexOf(n) >= 0 ? 'בפנים עכשיו' : 'לא מחובר', u.warns ? u.warns + ' אזהרות' : '', u.muted && !u.banned ? 'מושתק' : ''].filter(Boolean).join(' · '),
     act: !self && role(n) !== 'judge' && !u.banned && imMod, canBan: !self && role(n) !== 'judge' && imJudge,
     warn: () => A.warn(n), mute: () => A.mute(n), muteLabel: u.muted ? 'ביטול השתקה' : 'השתקה', assist: () => A.assist(n), assistLabel: u.role === 'assist' ? 'הורדה מעוזר' : 'עוזר שופט',
