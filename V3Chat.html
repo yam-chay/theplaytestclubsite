@@ -119,8 +119,11 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 .ptc-pg-chat .ptc-rooms .t-ghost:hover{transform:none;background:rgba(255,255,255,.06)}
 .ptc-pg-chat .ptc-rooms{overflow-y:hidden}
 .who{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;transition:box-shadow .15s, filter .15s}
-.who:hover,.who:focus-visible{outline:none;filter:brightness(1.15);box-shadow:0 0 0 3px rgba(143,211,196,.55)}
-b.who:hover,b.who:focus-visible{box-shadow:none;text-decoration:underline;text-underline-offset:3px}
+.who:hover,.who:focus-visible{outline:2px solid #8fd3c4;outline-offset:3px;filter:brightness(1.15)}
+.face{width:40px;height:40px;border-radius:50%;border:0;display:grid;place-items:center;font-size:var(--fs-md);padding:0;cursor:pointer}
+.more-f{background:none;border:2px dashed rgba(239,230,212,.4);box-sizing:border-box;color:#efe6d4;font-size:var(--fs-base);direction:ltr}
+.more-f:hover,.more-f:focus-visible{border-color:#8fd3c4;color:#8fd3c4;outline:none}
+b.who:hover,b.who:focus-visible{outline:none;filter:none;text-decoration:underline;text-underline-offset:3px}
 
 </style>
 <link rel="stylesheet" href="ptc-layout.css">
@@ -211,8 +214,8 @@ b.who:hover,b.who:focus-visible{box-shadow:none;text-decoration:underline;text-u
         </div>
         <div class="ptc-chat-extra"><div class="lbl" style="margin: 28px 0 10px">בפנים</div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap">
-          <sc-for list="{{ faces }}" as="f" hint-placeholder-count="4"><button type="button" class="dirt t-tip who" onClick="{{ f.pop }}" onContextMenu="{{ f.menu }}" data-n="{{ f.n }}" aria-label="{{ f.n }}" style="width: 40px; height: 40px; border-radius: 50%; background: {{ f.bg }}; color: {{ f.fg }}; display: grid; place-items: center; font-size: var(--fs-md)">{{ f.l }}</button></sc-for>
-          <sc-if value="{{ moreN }}"><button type="button" class="dirt who" onClick="{{ allList }}" aria-label="כל מי שבפנים ({{ onlineCount }})" aria-haspopup="menu" style="width: 40px; height: 40px; border-radius: 50%; border: 2px dashed rgba(239,230,212,.4); box-sizing: border-box; display: grid; place-items: center; font-size: var(--fs-base); direction: ltr">+{{ moreN }}</button></sc-if>
+          <sc-for list="{{ faces }}" as="f" hint-placeholder-count="4"><button type="button" class="dirt t-tip who face" onClick="{{ f.pop }}" onContextMenu="{{ f.menu }}" data-n="{{ f.n }}" aria-label="{{ f.n }}" style="background: {{ f.bg }}; color: {{ f.fg }}; box-shadow: {{ f.ring }}">{{ f.l }}</button></sc-for>
+          <sc-if value="{{ moreLbl }}"><button type="button" class="dirt face more-f" onClick="{{ toggleFaces }}" aria-expanded="{{ facesOpen }}" aria-label="{{ moreAria }}" title="{{ moreAria }}">{{ moreLbl }}</button></sc-if>
         </div>
         <aside class="t-rule" aria-label="חוק 3" style="--r: 3deg; position: relative; max-width: 300px; box-sizing: border-box; padding: 18px 20px 16px; border: 2px solid #8fd3c4; background: rgba(0,0,0,.3); box-shadow: 6px 8px 0 rgba(0,0,0,.35); margin-top: 40px">
       <span aria-hidden="true" style="position: absolute; top: -11px; right: 34%; width: 64px; height: 20px; background: #8fd3c4; opacity: .6; transform: rotate(-6deg)"></span>
@@ -231,7 +234,7 @@ b.who:hover,b.who:focus-visible{box-shadow:none;text-decoration:underline;text-u
             <sc-if value="{{ m.sys }}"><div style="padding: 14px 8px; display: flex; gap: 12px; align-items: center"><span style="flex: 1; height: 1px; background: rgba(239,230,212,.25)"></span><span class="dirt" style="font-size: var(--fs-md); text-align: center; color: {{ m.sysColor }}">{{ m.text }}</span><span style="flex: 1; height: 1px; background: rgba(239,230,212,.25)"></span></div></sc-if>
             <sc-if value="{{ m.gone }}"><div class="mut" style="padding: 10px 8px 10px 8px; padding-right: 72px; font-size: var(--fs-base); font-style: italic">{{ m.goneText }}</div></sc-if>
             <sc-if value="{{ m.msg }}"><div class="t-row msgrow" tabindex="0" onContextMenu="{{ m.menu }}" onPointerDown="{{ m.press }}" onPointerUp="{{ m.release }}" onPointerLeave="{{ m.release }}" aria-label="{{ m.aria }}" style="position: relative; display: flex; gap: 16px; padding: 14px 8px; background: {{ m.rowBg }}">
-              <button type="button" class="dirt who" onClick="{{ m.pop }}" onContextMenu="{{ m.umenu }}" aria-label="{{ m.n }}" style="flex: none; width: 48px; height: 48px; border-radius: 50%; background: {{ m.bg }}; color: {{ m.fg }}; display: grid; place-items: center; font-size: var(--fs-xl)">{{ m.l }}</button>
+              <button type="button" class="dirt who" onClick="{{ m.pop }}" onContextMenu="{{ m.umenu }}" aria-label="{{ m.n }}" style="flex: none; width: 48px; height: 48px; border-radius: 50%; background: {{ m.bg }}; color: {{ m.fg }}; box-shadow: {{ m.ring }}; display: grid; place-items: center; font-size: var(--fs-xl)">{{ m.l }}</button>
               <div style="min-width: 0; flex: 1"><div style="display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap"><b class="who" role="button" tabindex="0" onClick="{{ m.pop }}" onContextMenu="{{ m.umenu }}" style="font-size: var(--fs-md)">{{ m.n }}</b><span class="acc" style="font-size: var(--fs-xs); font-weight: 700">{{ m.rank }}</span><span class="mut" style="font-size: var(--fs-xs)">{{ m.t }}</span><sc-if value="{{ m.flag }}"><button type="button" class="flag t-tip" onClick="{{ m.flagGo }}" data-n="{{ m.flagTip }}" aria-label="{{ m.flagTip }}">⚑ {{ m.flag }}</button></sc-if></div><div style="font-size: var(--fs-md); margin-top: 4px; line-height: 1.45; overflow-wrap: anywhere; opacity: {{ m.textOp }}">{{ m.text }}</div></div>
               <button type="button" class="more" onClick="{{ m.menu }}" aria-label="פעולות על ההודעה" title="פעולות (גם לחצן ימני)">•••</button>
             </div></sc-if>
@@ -249,7 +252,7 @@ b.who:hover,b.who:focus-visible{box-shadow:none;text-decoration:underline;text-u
 
     <sc-if value="{{ pop }}"><div onClick="{{ closeAll }}" onContextMenu="{{ closeAll }}" style="position: fixed; inset: 0; z-index: 8"></div>
       <div role="dialog" aria-label="{{ pop.n }}" class="t-pop card" style="top: {{ pop.y }}; left: {{ pop.x }}; width: 260px"><span class="tape" aria-hidden="true"></span>
-        <div style="display: flex; gap: 12px; align-items: center"><span class="dirt" style="width: 44px; height: 44px; border-radius: 50%; background: {{ pop.bg }}; color: {{ pop.fg }}; display: grid; place-items: center; font-size: var(--fs-lg)">{{ pop.l }}</span><div><b class="dirt" style="font-size: var(--fs-lg); font-weight: 400">{{ pop.n }}</b><div class="acc" style="font-size: var(--fs-xs); font-weight: 700">{{ pop.rank }} · {{ pop.status }}</div></div></div>
+        <div style="display: flex; gap: 12px; align-items: center"><span class="dirt" style="width: 44px; height: 44px; border-radius: 50%; background: {{ pop.bg }}; color: {{ pop.fg }}; box-shadow: {{ pop.ring }}; display: grid; place-items: center; font-size: var(--fs-lg)">{{ pop.l }}</span><div><b class="dirt" style="font-size: var(--fs-lg); font-weight: 400">{{ pop.n }}</b><div class="acc" style="font-size: var(--fs-xs); font-weight: 700">{{ pop.rank }} · {{ pop.status }}</div></div></div>
         <div style="display: grid; gap: 8px; margin-top: 14px">
           <sc-if value="{{ pop.canMention }}"><button type="button" class="ctx-i" onClick="{{ pop.mention }}" style="border: 1px solid rgba(239,230,212,.25)"><span class="ctx-ic">@</span><span class="ctx-l">תיוג בהודעה</span></button></sc-if>
           <sc-if value="{{ pop.canInvite }}"><button type="button" class="ctx-i" onClick="{{ pop.invite }}" style="border: 1px solid rgba(239,230,212,.25)"><span class="ctx-ic">+</span><span class="ctx-l">הזמנה ל־#{{ chanName }}</span></button></sc-if>
@@ -529,7 +532,9 @@ v.archRooms = S.showArch || cur.archived ? arch.map(roomRow) : [];
 v.chanName = cur.name; v.chanIcon = cur.archived ? '🗄 ' : cur.locked ? '🔒 ' : '';
 v.chanNote = cur.archived ? 'ארכיון: לקריאה בלבד' : cur.type === 'ann' ? 'רק השופט כותב כאן' : cur.locked ? (imMod ? 'נעול · מטושטש לחברים בלי גישה' : 'הערוץ נעול') : cur.type === 'fight' ? 'ערוץ הקרב · פתוח לכל החברים' : 'חוק 3: לא מצלמים בילדים';
 
-const look = (n) => n === meN ? { bg: judge ? '#efe6d4' : (this._ring || '#8fd3c4'), fg: '#171c21' } : role(n) === 'judge' ? { bg: '#efe6d4', fg: '#171c21' } : role(n) === 'assist' ? { bg: 'rgba(143,211,196,.35)', fg: '#efe6d4' } : { bg: 'rgba(239,230,212,.12)', fg: '#efe6d4' };
+const RC = { 'רוקי': '#9aa3ae', 'בראולר': '#d9a93f', 'קונטנדר': '#e8553e', "צ'מפ": '#b9a2ff' };
+const look = (n) => { const c = role(n) === 'judge' ? '#efe6d4' : role(n) === 'assist' ? '#8fd3c4' : (n === meN && !judge ? (this._ring || RC[U(n).rank]) : RC[U(n).rank]) || '#9aa3ae';
+  return { bg: '#26221c', fg: c, ring: '0 0 0 2px ' + c + (n === meN ? ', 0 0 0 4px rgba(239,230,212,.25)' : '') }; };
 const popFor = (n) => (e) => { const p = at(e, 260, 230); commit({ pop: Object.assign({ n: n }, p), menu: null }); };
 const dv = this._div && this._div.id === c ? this._div.at : -1;
 v.msgs = cur.msgs.map((m, i) => {
@@ -543,7 +548,7 @@ v.msgs = cur.msgs.map((m, i) => {
   return { divider: i === dv && dv >= 0, sys: m.k === 's', sysColor: m.tone === 'bad' ? '#e8553e' : '#8fd3c4',
     gone: gone, goneText: m.del === 'self' ? 'ההודעה נמחקה' : m.del ? 'ההודעה נמחקה ע״י השופט' : 'ההודעה הוסתרה בעקבות דיווחים וממתינה לבדיקה',
     msg: m.k === 'm' && !gone, n: m.n + (U0.banned ? ' (נפסל)' : ''), l: (m.n || '?').charAt(0), rank: m.k === 'm' ? label(m.n) + (U0.muted && !U0.banned && imMod ? ' · מושתק' : '') : '', t: m.t, text: m.text,
-    bg: o.bg, fg: o.fg, pop: popFor(m.n), umenu: m.k === 'm' ? userMenu(m.n) : null, menu: m.k === 'm' ? msgMenu(m, cur) : null, press: press, release: release,
+    bg: o.bg, fg: o.fg, ring: o.ring, pop: popFor(m.n), umenu: m.k === 'm' ? userMenu(m.n) : null, menu: m.k === 'm' ? msgMenu(m, cur) : null, press: press, release: release,
     flag: imMod && m.reporters && m.reporters.length && !m.dismissed ? (m.reporters.length === 1 ? 'דיווח אחד' : m.reporters.length + ' דיווחים') + (hiddenRep ? ' · מוסתר' : '') : '', flagGo: () => commit({ dash: 'rep', menu: null, pop: null }),
     flagTip: (m.reporters || []).map((r) => r.n + ': ' + whyL(r.why)).join(' · ') + '. רק השופטים רואים את זה' + ((m.reporters || []).length >= 3 ? ', וההודעה מוסתרת מהחברים עד שתבדוק' : '') + '. לחיצה פותחת את הדיווחים',
     rowBg: imMod && hiddenRep ? 'rgba(232,85,62,.08)' : 'transparent', textOp: imMod && hiddenRep ? '.6' : '1',
@@ -554,10 +559,11 @@ v.veil = veil; v.threadCls = veil ? 'veiled' : ''; v.veilAria = veil ? 'true' : 
 
 const everyone = [meN].concat(st.online.filter((n) => n !== meN && !U(n).banned));
 v.onlineCount = everyone.length;
-v.faces = everyone.slice(0, 4).map((n) => { const o = look(n); return { l: n.charAt(0), n: n + ' · ' + label(n), bg: o.bg, fg: o.fg, pop: popFor(n), menu: userMenu(n) }; });
-v.allList = (e) => { const r = e.currentTarget.getBoundingClientRect();
-  showMenu({ clientX: r.right, clientY: r.bottom }, 'בפנים עכשיו · ' + everyone.length, everyone.map((n) => item(n + (n === meN ? ' (אתה)' : ''), () => { commit({ menu: null }); setTimeout(() => popFor(n)({ clientX: r.right, clientY: r.bottom }), 20); }, { ic: n.charAt(0), hint: label(n) + (U(n).muted && imMod ? ' · מושתק' : '') })), 'note'); };
-v.moreN = Math.max(0, everyone.length - 4); v.moreNames = everyone.slice(4).join(', ');
+const FN = 4, fo = !!S.facesOpen && everyone.length > FN;
+v.faces = (fo ? everyone : everyone.slice(0, FN)).map((n) => { const o = look(n); return { l: n.charAt(0), n: n + ' · ' + label(n), bg: o.bg, fg: o.fg, ring: o.ring, pop: popFor(n), menu: userMenu(n) }; });
+v.moreLbl = everyone.length > FN ? (fo ? '−' : '+' + (everyone.length - FN)) : ''; v.facesOpen = fo ? 'true' : 'false';
+v.moreAria = fo ? 'לצמצם את הרשימה' : 'להציג את כל ' + everyone.length + ' שבפנים';
+v.toggleFaces = () => commit({ facesOpen: !fo });
 
 const w = canWrite(cur, meN);
 v.ro = !w; v.sendOp = w ? '1' : '.4';
@@ -567,7 +573,7 @@ v.sendSubmit = (e) => { if (e && e.preventDefault) e.preventDefault(); v.send();
 
 const P = S.pop; v.pop = null;
 if (P) { const o = look(P.n), self = P.n === meN, here = everyone.indexOf(P.n) >= 0;
-  v.pop = { n: P.n + (self ? ' (אתה)' : ''), l: P.n.charAt(0), rank: label(P.n), status: U(P.n).banned ? 'נפסל' : here ? 'בפנים עכשיו' : 'לא מחובר', bg: o.bg, fg: o.fg, x: P.x, y: P.y,
+  v.pop = { n: P.n + (self ? ' (אתה)' : ''), l: P.n.charAt(0), rank: label(P.n), status: U(P.n).banned ? 'נפסל' : here ? 'בפנים עכשיו' : 'לא מחובר', bg: o.bg, fg: o.fg, ring: o.ring, x: P.x, y: P.y,
     canMention: !self && canWrite(cur, meN), canInvite: !self && cur.type === 'open' && canWrite(cur, meN),
     mention: () => A.mention(P.n), invite: () => A.invite(P.n) }; }
 const M = S.menu; v.menu = M ? { cls: M.cls || '', title: M.title, x: M.x, y: M.y, items: M.items.map((it) => it.sep ? { sep: true } : { label: it.label, hint: it.hint || '', ic: it.ic || '·', cls: it.danger ? 'ctx-i danger' : 'ctx-i', act: it.fn }) } : null;
