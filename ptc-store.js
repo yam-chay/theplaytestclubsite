@@ -55,6 +55,14 @@
     return fetch(SB, { cache: 'no-store', headers: { apikey: SB_KEY } }).then(function (r) { return r.ok ? r.json() : null; })
       .then(function (rows) { return rows && rows[0] && rows[0].data; }).catch(function () { return null; });
   }
+  // בקשות מקום: החבר מזוהה לפי הקוד מהקישור האישי. השרת בודק אותו מול הטביעה שפורסמה.
+  function rpc(fn, body) {
+    return fetch(SB.split('/rest/')[0] + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+  }
+  var spots = { counts: {}, mine: {} };
+  function myTok() { return ssGet('ptc_as') || lsGet(LS.tok); }
+  function loadSpots() { return rpc('spot_status', { p_tok: myTok() }).then(function (d) { if (d && d.counts) { spots = d; fire(); } }); }
   function fromFile() { return fetch('club.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
   function load() {
     return fromSupabase().then(function (d) { return d || fromFile(); }).then(function (d) {
@@ -100,6 +108,12 @@
     // "שלחתי" נשמר רק בדפדפן של החבר. מי שלח באמת, כלי הבקרה יודע מגיליון התשובות.
     markSent: function (formId, _m, on) { if (on) sent[formId] = nowIso(); else delete sent[formId]; lsSet(LS.sent, JSON.stringify(sent)); fire(); },
     forget: function () { lsSet(LS.tok, null); lsSet(LS.mid, null); myId = club.demo ? 'm1' : null; fire(); },
+    spots: function () { return spots; },
+    // on=true: לבקש מקום, false: לבטל. מחזיר {ok} או {ok:false, err: not_member | closed | no_event | network}
+    requestSpot: function (eventId, on) {
+      var tok = myTok(); if (!tok) return Promise.resolve({ ok: false, err: 'not_member' });
+      return rpc('request_spot', { p_event: eventId, p_tok: tok, p_on: on !== false }).then(function (d) { if (!d) return { ok: false, err: 'network' }; return loadSpots().then(function () { return d; }); });
+    },
     reload: load
   };
   function banner() {
@@ -117,5 +131,5 @@
   window.addEventListener('ptc-store', banner);
   window.PTC = PTC;
   window.addEventListener('storage', function (e) { if (e.key === LS.sent) { try { sent = JSON.parse(e.newValue || '{}'); } catch (x) {} fire(); } });
-  resolveMe().then(fire); load();
+  resolveMe().then(fire); load().then(loadSpots);
 })();

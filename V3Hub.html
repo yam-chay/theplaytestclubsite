@@ -417,8 +417,11 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
     <!-- 5 · שתי דלתות: הצ'אט + הגשת משחק -->
     <section class="t-rise ptc-hub-s5" style="animation-delay: .45s; display: flex; flex-wrap: wrap; gap: var(--sp-9)">
       <a href="V3Chat.html" class="room room-chat" style="flex: 1 1 440px; display: block">
-        <div class="hd" style="margin-bottom: 18px"><h2 style="font-size: var(--fs-4xl)">הצ'אט</h2><span data-demo="chat" class="dirt room-badge">14 חדשות</span></div>
-        <div class="ptc-empty" data-empty="chat" style="border-color: rgba(80,200,190,.4)">עוד אין הודעות. מישהו צריך לפתוח.</div>
+        <div class="hd" style="margin-bottom: 18px"><h2 style="font-size: var(--fs-4xl)">הצ'אט</h2><span data-demo="chat" class="dirt room-badge">14 חדשות</span><sc-if value="{{ hcUnread }}"><span class="dirt room-badge">{{ hcUnreadLbl }}</span></sc-if></div>
+        <sc-if value="{{ hcNone }}"><div class="ptc-empty" style="border-color: rgba(80,200,190,.4)">עוד אין הודעות. מישהו צריך לפתוח.</div></sc-if>
+        <sc-if value="{{ hcSome }}"><div style="display: flex; flex-direction: column; gap: 14px; font-size: var(--fs-md)">
+          <sc-for list="{{ hcMsgs }}" as="m" hint-placeholder-count="3"><div class="cmsg"><span class="cav dirt" style="--c: {{ m.c }}">{{ m.l }}</span><div><b>{{ m.n }} <small style="opacity: .6; font-weight: 400">#{{ m.ch }}</small></b><span>{{ m.text }}</span></div></div></sc-for>
+        </div></sc-if>
         <div data-demo="chat" style="display: flex; flex-direction: column; gap: 14px; font-size: var(--fs-md)">
           <div class="cmsg"><span class="cav dirt" style="--c: #d9a93f">ר</span><div><b>רז מ.</b><span>מישהו הצליח לעבור את הגשר באשפול בלי לקפוץ?</span></div></div>
           <div class="cmsg"><span class="cav dirt" style="--c: #e8553e">ש</span><div><b>שקד ה.</b><span>כן, אם הולכים אחורה. זה באג או פיצ'ר?</span></div></div>
@@ -469,7 +472,15 @@ const ov = { appear: nxt ? 'להופיע ב־' + (+nxt.date.slice(8, 10)) + '.' 
   pre: above ? 'חסרות לך' : 'מוביל ב־', gap: above ? (above.s || 0) - (brd[mi].s || 0) + 1 : below ? (brd[0].s || 0) - (below.s || 0) : 0,
   line: mi === 0 ? 'אין אחריך אף אחד עדיין. שומרים על זה.' : meNm ? 'עוד אין לך נקודות. ההופעה הראשונה מכניסה אותך לטבלה.' : 'כל טופס פידבק אחרי קרב מכניס נקודות. ככה עולים:' };
 ov.hasGap = !!(above || below); ov.noGap = !ov.hasGap;
-const hb = { ov: ov, hubBoard: brd.slice(0, 6).map((x, i) => ({ i: i + 1, n: x.n, s: x.s || 0, cls: x.n === meNm ? 'me-row' : '' })), hubBoardNote: brd.length > 6 ? 'ועוד ' + (brd.length - 6) : brd.length + ' בטבלה' };
+// הצ'אט: מה ששמור בדפדפן מדף הצ'אט (עד שהצ'אט יעבור לשרת)
+const chatMode = window.PTCT ? PTCT.mode('chat') : 'demo';
+let hcMsgs = [], hcUn = 0;
+if (chatMode !== 'demo') { try { const sv = JSON.parse(localStorage.getItem('ptc_chat') || 'null'); if (sv && sv.mode === chatMode + '!') {
+  const COL = ['#d9a93f', '#e8553e', '#b9a2ff', '#5fd3c4', '#9aa3ae'];
+  sv.chs.forEach((ch) => { hcUn += ch.unread || 0; ch.msgs.forEach((m) => { if (m.k === 'm' && !m.del) hcMsgs.push({ id: m.id, n: m.n, text: m.text, ch: ch.name, l: (m.n || '?').charAt(0), c: COL[(m.n || '').length % COL.length] }); }); });
+  hcMsgs = hcMsgs.sort((a, b) => a.id - b.id).slice(-3); } } catch (e) {} }
+const hc = { hcSome: chatMode !== 'demo' && hcMsgs.length > 0, hcNone: chatMode !== 'demo' && !hcMsgs.length, hcMsgs: hcMsgs, hcUnread: chatMode !== 'demo' && hcUn > 0, hcUnreadLbl: hcUn === 1 ? 'הודעה חדשה' : hcUn + ' חדשות' };
+const hb = { ...hc, ov: ov, hubBoard: brd.slice(0, 6).map((x, i) => ({ i: i + 1, n: x.n, s: x.s || 0, cls: x.n === meNm ? 'me-row' : '' })), hubBoardNote: brd.length > 6 ? 'ועוד ' + (brd.length - 6) : brd.length + ' בטבלה' };
 if (!(window.PTCT && PTCT.real('fights') && window.PTC)) return Object.assign({ hubNext: false, hn: {}, hubCards: [] }, hb);
 const evs = PTC.events();
 const tdy = (() => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); })();

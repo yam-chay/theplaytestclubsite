@@ -37,6 +37,7 @@
   function setDoms(doms, on) {
     put(get().filter(function (d) { return doms.indexOf(d) < 0; }).concat(on === true ? doms : []));
     wr('ptc_demo', getD().filter(function (d) { return doms.indexOf(d) < 0; }).concat(on === 'demo' ? doms : []));
+    if (doms.indexOf('chat') >= 0) { try { localStorage.removeItem('ptc_chat'); } catch (e) {} }
     if (doms.indexOf('me') >= 0) { try { if (on === true) localStorage.setItem('ptc_me', JSON.stringify(Object.assign({}, ZERO, { name: myName() }))); else localStorage.removeItem('ptc_me'); } catch (e) {} }
   }
   function myName() { try { var m = JSON.parse(localStorage.getItem('ptc_me') || 'null'); return (m && m.name) || ZERO.name; } catch (e) { return ZERO.name; } }

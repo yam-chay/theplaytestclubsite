@@ -409,6 +409,8 @@ if (!this._chat) { this._chat = seed();
 { const want = window.PTCT ? (PTCT.empty('chat') ? 'empty' : PTCT.real('chat') ? 'real' : 'demo') : 'demo';
   if (want !== 'demo' && this._chatMode !== want + '!') { const z = this._chat; z.chs = z.chs.slice(0, 2); z.chs.forEach((ch) => { ch.msgs = []; ch.seen = 0; ch.unread = 0; });
     z.online = [JN]; const keep = {}; keep[JN] = z.users[JN]; z.users = keep; this._chatMode = want + '!'; }
+  if (this._restored !== this._chatMode) { this._restored = this._chatMode; try { const sv = JSON.parse(localStorage.getItem('ptc_chat') || 'null');
+    if (sv && sv.mode === this._chatMode && sv.chs && sv.chs.length) { const z = this._chat; z.chs = sv.chs; z.users = sv.users || z.users; z.online = sv.online || z.online; this._nid = Math.max(this._nid || 0, sv.nid || 0); } } catch (e) {} }
   if (want === 'real' && window.PTC) (PTC.members() || []).forEach((n) => { if (n && !this._chat.users[n]) this._chat.users[n] = { rank: RK[0], role: 'member', warns: 0, muted: false, banned: false }; }); }
 const st = this._chat, S = this.state || {};
 const judge = !!S.judge;
@@ -670,6 +672,9 @@ v.shuffle = () => { const n = rnd(1, 11), names = others().sort(() => Math.rando
       arr.push(msg(ch.type === 'ann' ? JN : (pick(names) || JN), pick(TXT[ch.type]), tm(ago))); }
     ch.msgs = arr; ch.unread = ch.id === c ? 0 : Math.min(arr.filter((m) => m.k === 'm').length, rnd(0, 4)); ch.seen = arr.length - ch.unread; });
   this._div = null; commit({ toast: null }); toBottom(); };
+// שמירה בדפדפן, כדי שהבית יראה את ההודעות האחרונות ואת מה שלא נקרא (עד שהצ'אט יעבור לשרת)
+clearTimeout(this._saveT); this._saveT = setTimeout(() => { try { localStorage.setItem('ptc_chat', JSON.stringify({ mode: this._chatMode, nid: this._nid || 0, online: st.online, users: st.users,
+  chs: st.chs.map((ch) => Object.assign({}, ch, { msgs: ch.msgs.slice(-40), seen: Math.min(ch.seen, ch.msgs.slice(-40).length) })) })); } catch (e) {} }, 300);
 return v;
 }
 renderVals() {
