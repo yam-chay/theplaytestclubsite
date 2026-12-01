@@ -44,7 +44,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 .fbelt.drag .fb-scroll,.fbelt.drag .fb-band{cursor:grabbing}
 .fb-track{display:flex;width:max-content}
 .fb-cards{display:flex;direction:rtl;gap:18px;padding-inline:9px}
-.fb-cards > sc-if{display:contents}html.ptc-x-fights .fb-cards > sc-if,html.ptc-x-fights .fb-cards > article:not(.fc-tbd){display:none!important}
+.fb-cards > sc-if{display:contents}html.ptc-x-fights .fb-cards > sc-if,html.ptc-x-fights .fb-cards > article:not(.fc-tbd){display:none!important}html.ptc-r-fights .fb-cards > sc-if,html.ptc-r-fights .fb-cards > article:not(.fc-real){display:none!important}
 .fb-cards article{flex:none;width:min(300px,78vw);box-sizing:border-box}
 @media (prefers-reduced-motion:reduce){.fb-text{transition:none}}
 .fc{position:relative;box-sizing:border-box;padding:24px;background:#1a2019;border:2px solid rgba(239,230,216,.18);color:#efe6d8}
@@ -214,6 +214,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
         <div class="fb-track">
           <div class="fb-cards">
       <article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #1</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #2</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #3</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #4</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #5</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article>
+      <sc-for list="{{ realCards }}" as="c" hint-placeholder-count="0"><article class="fc fc-real {{ c.cls }}"><div class="fc-k">{{ c.k }}</div><div class="fc-n dirt">{{ c.n }}</div><div class="fc-s">{{ c.s }}</div></article></sc-for>
       <sc-if value="{{ showPres }}" hint-placeholder-val="{{ false }}"><article class="fc fc-past"><div class="fc-k">טאג טים · בקרוב · 🔒</div><div class="fc-n dirt">מולטיפלייר וקו־אופ</div><div class="fc-s">קרב חי שנרשמים אליו בזוגות או בקבוצות. נפתח בדרגת קונטנדר. עוד 88 נקודות.</div></article></sc-if>
       <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc fc-past">
         <div class="fc-k">היה · 21.11</div>
@@ -263,6 +264,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
           </div>
           <div class="fb-cards" aria-hidden="true">
       <article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #1</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #2</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #3</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #4</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #5</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article>
+      <sc-for list="{{ realCards }}" as="c" hint-placeholder-count="0"><article class="fc fc-real {{ c.cls }}"><div class="fc-k">{{ c.k }}</div><div class="fc-n dirt">{{ c.n }}</div><div class="fc-s">{{ c.s }}</div></article></sc-for>
       <sc-if value="{{ showPres }}" hint-placeholder-val="{{ false }}"><article class="fc fc-past"><div class="fc-k">טאג טים · בקרוב · 🔒</div><div class="fc-n dirt">מולטיפלייר וקו־אופ</div><div class="fc-s">קרב חי שנרשמים אליו בזוגות או בקבוצות. נפתח בדרגת קונטנדר. עוד 88 נקודות.</div></article></sc-if>
       <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc fc-past">
         <div class="fc-k">היה · 21.11</div>
@@ -312,6 +314,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
           </div>
           <div class="fb-cards" aria-hidden="true">
       <article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #1</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #2</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #3</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #4</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #5</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article>
+      <sc-for list="{{ realCards }}" as="c" hint-placeholder-count="0"><article class="fc fc-real {{ c.cls }}"><div class="fc-k">{{ c.k }}</div><div class="fc-n dirt">{{ c.n }}</div><div class="fc-s">{{ c.s }}</div></article></sc-for>
       <sc-if value="{{ showPres }}" hint-placeholder-val="{{ false }}"><article class="fc fc-past"><div class="fc-k">טאג טים · בקרוב · 🔒</div><div class="fc-n dirt">מולטיפלייר וקו־אופ</div><div class="fc-s">קרב חי שנרשמים אליו בזוגות או בקבוצות. נפתח בדרגת קונטנדר. עוד 88 נקודות.</div></article></sc-if>
       <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc fc-past">
         <div class="fc-k">היה · 21.11</div>
@@ -361,6 +364,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
           </div>
           <div class="fb-cards" aria-hidden="true">
       <article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #1</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #2</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #3</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #4</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #5</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article>
+      <sc-for list="{{ realCards }}" as="c" hint-placeholder-count="0"><article class="fc fc-real {{ c.cls }}"><div class="fc-k">{{ c.k }}</div><div class="fc-n dirt">{{ c.n }}</div><div class="fc-s">{{ c.s }}</div></article></sc-for>
       <sc-if value="{{ showPres }}" hint-placeholder-val="{{ false }}"><article class="fc fc-past"><div class="fc-k">טאג טים · בקרוב · 🔒</div><div class="fc-n dirt">מולטיפלייר וקו־אופ</div><div class="fc-s">קרב חי שנרשמים אליו בזוגות או בקבוצות. נפתח בדרגת קונטנדר. עוד 88 נקודות.</div></article></sc-if>
       <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc fc-past">
         <div class="fc-k">היה · 21.11</div>
@@ -410,6 +414,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
           </div>
           <div class="fb-cards" aria-hidden="true">
       <article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #1</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #2</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #3</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #4</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #5</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article>
+      <sc-for list="{{ realCards }}" as="c" hint-placeholder-count="0"><article class="fc fc-real {{ c.cls }}"><div class="fc-k">{{ c.k }}</div><div class="fc-n dirt">{{ c.n }}</div><div class="fc-s">{{ c.s }}</div></article></sc-for>
       <sc-if value="{{ showPres }}" hint-placeholder-val="{{ false }}"><article class="fc fc-past"><div class="fc-k">טאג טים · בקרוב · 🔒</div><div class="fc-n dirt">מולטיפלייר וקו־אופ</div><div class="fc-s">קרב חי שנרשמים אליו בזוגות או בקבוצות. נפתח בדרגת קונטנדר. עוד 88 נקודות.</div></article></sc-if>
       <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc fc-past">
         <div class="fc-k">היה · 21.11</div>
@@ -459,6 +464,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
           </div>
           <div class="fb-cards" aria-hidden="true">
       <article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #1</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #2</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #3</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #4</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #5</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article>
+      <sc-for list="{{ realCards }}" as="c" hint-placeholder-count="0"><article class="fc fc-real {{ c.cls }}"><div class="fc-k">{{ c.k }}</div><div class="fc-n dirt">{{ c.n }}</div><div class="fc-s">{{ c.s }}</div></article></sc-for>
       <sc-if value="{{ showPres }}" hint-placeholder-val="{{ false }}"><article class="fc fc-past"><div class="fc-k">טאג טים · בקרוב · 🔒</div><div class="fc-n dirt">מולטיפלייר וקו־אופ</div><div class="fc-s">קרב חי שנרשמים אליו בזוגות או בקבוצות. נפתח בדרגת קונטנדר. עוד 88 נקודות.</div></article></sc-if>
       <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc fc-past">
         <div class="fc-k">היה · 21.11</div>
@@ -508,6 +514,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
           </div>
           <div class="fb-cards" aria-hidden="true">
       <article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #1</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #2</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #3</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #4</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #5</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article>
+      <sc-for list="{{ realCards }}" as="c" hint-placeholder-count="0"><article class="fc fc-real {{ c.cls }}"><div class="fc-k">{{ c.k }}</div><div class="fc-n dirt">{{ c.n }}</div><div class="fc-s">{{ c.s }}</div></article></sc-for>
       <sc-if value="{{ showPres }}" hint-placeholder-val="{{ false }}"><article class="fc fc-past"><div class="fc-k">טאג טים · בקרוב · 🔒</div><div class="fc-n dirt">מולטיפלייר וקו־אופ</div><div class="fc-s">קרב חי שנרשמים אליו בזוגות או בקבוצות. נפתח בדרגת קונטנדר. עוד 88 נקודות.</div></article></sc-if>
       <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc fc-past">
         <div class="fc-k">היה · 21.11</div>
@@ -557,6 +564,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
           </div>
           <div class="fb-cards" aria-hidden="true">
       <article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #1</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #2</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #3</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #4</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article><article class="fc fc-past fc-tbd" data-empty="fights"><div class="fc-k">ייקבע</div><div class="fc-n dirt">קרב #5</div><div class="fc-s">יופיע כאן כשהשופט יפתח אותו</div></article>
+      <sc-for list="{{ realCards }}" as="c" hint-placeholder-count="0"><article class="fc fc-real {{ c.cls }}"><div class="fc-k">{{ c.k }}</div><div class="fc-n dirt">{{ c.n }}</div><div class="fc-s">{{ c.s }}</div></article></sc-for>
       <sc-if value="{{ showPres }}" hint-placeholder-val="{{ false }}"><article class="fc fc-past"><div class="fc-k">טאג טים · בקרוב · 🔒</div><div class="fc-n dirt">מולטיפלייר וקו־אופ</div><div class="fc-s">קרב חי שנרשמים אליו בזוגות או בקבוצות. נפתח בדרגת קונטנדר. עוד 88 נקודות.</div></article></sc-if>
       <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}"><article class="fc fc-past">
         <div class="fc-k">היה · 21.11</div>
@@ -625,6 +633,26 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
         <span style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-xs); color: rgba(239,230,216,.65)">כשהיא תיפתח, מבקשים כאן מקום בזירה.</span>
       </div>
     </section>
+    <sc-if value="{{ realNext }}" hint-placeholder-val="{{ false }}">
+    <section data-real="fights" aria-label="{{ rn.name }}" class="v-rise" style="position: relative; background: #1a2019; border: 2px solid rgba(239,230,216,.18); padding: clamp(22px, 3.5vw, 40px); display: flex; flex-direction: column; gap: var(--sp-6)">
+      <div style="position: relative">
+        <div style="display: inline-block; padding: 6px 12px; background: #ff4f8b; color: #0d100c; font-family: 'Frank Ruhl Libre', serif; font-weight: 700; font-size: var(--fs-2xs); transform: rotate(-2deg)">{{ rn.tag }}</div>
+        <h2 style="margin: 14px 0 0; font-family: 'Rubik Dirt'; font-weight: 400; font-size: var(--fs-6xl); line-height: .9">{{ rn.name }}</h2>
+        <div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-xs); color: rgba(239,230,216,.7); margin-top: 10px">{{ rn.when }}</div>
+      </div>
+      <div style="position: relative">
+        <h3 style="margin: 0 0 12px; font-family: 'Rubik Dirt'; font-weight: 400; font-size: var(--fs-3xl)">על מה נלחמים</h3>
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <sc-for list="{{ rn.games }}" as="g" hint-placeholder-count="2"><div style="display: flex; gap: 14px; align-items: center; padding: 14px; border: 2px solid rgba(239,230,216,.25)"><span style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); color: #d7ff3a">{{ g.i }}</span><div style="font-weight: 700">{{ g.t }}</div></div></sc-for>
+          <sc-if value="{{ rn.noGames }}"><div style="padding: 14px; border: 2px dashed rgba(239,230,216,.25); color: rgba(239,230,216,.65)">המשחקים ייחשפו לנבחרים.</div></sc-if>
+        </div>
+      </div>
+      <div style="position: relative">
+        <sc-if value="{{ notRequested }}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-wrap: wrap; gap: 18px; align-items: center"><button type="button" class="v-cta" onClick="{{ request }}" style="padding: 20px 34px; background: #d7ff3a; color: #0d100c; border: 0; font-family: 'Rubik Dirt'; font-size: var(--fs-2xl); cursor: pointer">לבקש מקום בזירה</button><span style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-xs); color: rgba(239,230,216,.65)">השיבוץ יוצא עד 72 שעות לפני הקרב.</span></div></sc-if>
+        <sc-if value="{{ requested }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-wrap: wrap; gap: 18px; align-items: center; padding: 20px 24px; border: 2px dashed #d7ff3a"><div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); color: #d7ff3a; transform: rotate(-3deg)">בתור.</div><div style="flex: 1; min-width: 240px; color: rgba(239,230,216,.8)">הבקשה נשמרה רק בדפדפן הזה. בקשות מקום עוד לא מגיעות לכלי הבקרה.</div><button type="button" onClick="{{ cancel }}" style="padding: 10px 16px; background: none; color: #efe6d8; border: 2px solid rgba(239,230,216,.3); font: 500 15px 'Frank Ruhl Libre', serif; cursor: pointer">ביטול</button></div></sc-if>
+      </div>
+    </section>
+    </sc-if>
     <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}">
     <section data-demo="fights" id="next" aria-label="ג'אב וורס #3" class="v-rise" style="position: relative; background: #1a2019; border: 2px solid rgba(239,230,216,.18); padding: clamp(22px, 3.5vw, 40px); display: flex; flex-direction: column; gap: var(--sp-6); clip-path: polygon(0 0, 100% 0, 100% 100%, 36px 100%, 0 calc(100% - 36px))">
       <div aria-hidden="true" style="position: absolute; top: 18px; left: 24px; font-family: 'Rubik Dirt'; font-size: var(--fs-hero); line-height: .8; color: transparent; -webkit-text-stroke: 1px rgba(255,79,139,.35)">#3</div>
@@ -812,6 +840,18 @@ if (!window._fbLoop) { window._fbLoop = true;
       } }
     requestAnimationFrame(tick); };
   requestAnimationFrame(tick); }
+// נתונים שפורסמו מכלי הבקרה (כשיש), בסדר כרונולוגי
+const realOn = !!(window.PTCT && PTCT.real('fights') && window.PTC);
+const evs = realOn ? PTC.events() : [];
+const tdy = (() => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); })();
+const dm = (iso) => { const p = (iso || '').split('-'); return p.length === 3 ? (+p[2]) + '.' + (+p[1]) : 'ייקבע'; };
+const DOW = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
+const nextI = evs.findIndex((e) => e.date >= tdy);
+const realCards = evs.map((e, i) => { const past = e.date < tdy, today = e.date === tdy, nx = i === nextI;
+  return { n: e.name, k: past ? 'היה · ' + dm(e.date) : today ? 'היום' + (e.time ? ' · ' + e.time : '') : dm(e.date) + (nx ? ' · הקרב הבא' : ''), s: (e.games || []).join(', ') || (past ? 'התוצאות בטבלה' : 'המשחקים ייחשפו לנבחרים'), cls: past ? 'fc-past' : today ? 'v-card fc-today' : 'v-card' }; });
+const ne = evs[nextI >= 0 ? nextI : evs.length - 1];
+const rn = ne ? { name: ne.name, tag: nextI >= 0 ? 'הקרב הבא' : 'הקרב האחרון', when: (ne.date ? 'יום ' + DOW[new Date(ne.date + 'T12:00').getDay()] + ' ' + dm(ne.date) : 'התאריך ייקבע') + (ne.time ? ' · ' + ne.time : '') + ' · אונליין',
+  games: (ne.games || []).map((g, i) => ({ i: i + 1, t: g })), noGames: !(ne.games || []).length } : { name: '', tag: '', when: '', games: [], noGames: true };
 const r = !!(this.state && this.state.requested);
 const f = (this.state && this.state.fmt) || 'all';
 const on = (k) => f === 'all' || f === k;
@@ -821,7 +861,7 @@ const out = { typesExp: this._types ? 'true' : 'false', typesCls: this._types ? 
   out['fb' + i] = a ? '#efe6d8' : 'none'; out['fc' + i] = a ? '#0d100c' : '#efe6d8';
   out['fd' + i] = a ? '0' : '2px solid rgba(239,230,216,.25)'; out['fw' + i] = a ? '700' : '500'; out['ft' + i] = a ? 'rotate(-2deg)' : 'none'; });
 const r2 = !!(this.state && this.state.requested2);
-return Object.assign(out, { requested2: r2, notRequested2: !r2, waiting2: r2 ? 12 : 11, request2: () => this.setState({ requested2: true }), cancel2: () => this.setState({ requested2: false }),
+return Object.assign(out, { realCards: realCards, realNext: realOn && !!ne, rn: rn, requested2: r2, notRequested2: !r2, waiting2: r2 ? 12 : 11, request2: () => this.setState({ requested2: true }), cancel2: () => this.setState({ requested2: false }),
 requested: r, notRequested: !r, waiting: r ? 18 : 17,
 request: () => this.setState({ requested: true }),
 cancel: () => this.setState({ requested: false }) });

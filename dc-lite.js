@@ -155,6 +155,7 @@
     } catch (e) {}
     var Cls = new Function('DCLogic', scr.textContent + '\n;return Component;')(DCLogic);
     comp = new Cls();
+    window.DCPage = comp; // לכלי הבדיקות ולנתונים שמגיעים אחרי הטעינה (ptc-test.js)
     comp.props = props;
     comp.state = comp.state || {};
     render();

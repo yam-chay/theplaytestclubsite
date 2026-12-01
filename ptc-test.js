@@ -17,22 +17,38 @@
   };
   var page = (location.pathname.split('/').pop() || 'V3Hub.html');
   var P = PAGES[page] || PAGES['V3Hub.html'];
-  function get() { try { return JSON.parse(localStorage.getItem(KEY) || '[]') || []; } catch (e) { return []; } }
-  function put(a) { try { if (a.length) localStorage.setItem(KEY, JSON.stringify(a)); else localStorage.removeItem(KEY); } catch (e) {} }
+  function rd(k) { try { return JSON.parse(localStorage.getItem(k) || '[]') || []; } catch (e) { return []; } }
+  function wr(k, a) { try { if (a.length) localStorage.setItem(k, JSON.stringify(a)); else localStorage.removeItem(k); } catch (e) {} }
+  function get() { return rd(KEY); }
+  function put(a) { wr(KEY, a); }
+  // דמה בכוח: גם כשיש נתונים שפורסמו מכלי הבקרה, להציג את נתוני הדמה
+  function getD() { return rd('ptc_demo'); }
+  // תחומים שכבר מחוברים לנתונים שפורסמו (שאר התחומים עדיין דמה)
+  var LIVE = ['fights', 'chat'];
+  function hasReal() { return !!(window.PTC && !PTC.isDemo()); }
+  function mode(d) {
+    if (get().indexOf(d) >= 0) return 'empty';
+    if (LIVE.indexOf(d) >= 0 && hasReal() && getD().indexOf(d) < 0) { if (d === 'fights' && !PTC.events().length) return 'empty'; return 'real'; }
+    return 'demo';
+  }
   var ZERO = { name: 'נועה ב.', rank: 0, pts: 0, t: [1, 1, 1, 1], ap: 0, jb: 0, pw: '0', up: 0 };
-  function apply() { var a = get(); ALL.forEach(function (d) { document.documentElement.classList.toggle('ptc-x-' + d, a.indexOf(d) >= 0); }); }
+  function apply() { var h = document.documentElement; ALL.forEach(function (d) { var m = mode(d); h.classList.toggle('ptc-x-' + d, m === 'empty'); h.classList.toggle('ptc-r-' + d, m === 'real'); }); }
+  // on: true = ניקוי, 'demo' = דמה בכוח, false = רגיל (הנתונים שפורסמו, ואם אין, דמה)
   function setDoms(doms, on) {
-    var a = get().filter(function (d) { return doms.indexOf(d) < 0; });
-    if (on) a = a.concat(doms);
-    put(a);
-    if (doms.indexOf('me') >= 0) { try { if (on) localStorage.setItem('ptc_me', JSON.stringify(Object.assign({}, ZERO, { name: myName() }))); else localStorage.removeItem('ptc_me'); } catch (e) {} }
+    put(get().filter(function (d) { return doms.indexOf(d) < 0; }).concat(on === true ? doms : []));
+    wr('ptc_demo', getD().filter(function (d) { return doms.indexOf(d) < 0; }).concat(on === 'demo' ? doms : []));
+    if (doms.indexOf('me') >= 0) { try { if (on === true) localStorage.setItem('ptc_me', JSON.stringify(Object.assign({}, ZERO, { name: myName() }))); else localStorage.removeItem('ptc_me'); } catch (e) {} }
   }
   function myName() { try { var m = JSON.parse(localStorage.getItem('ptc_me') || 'null'); return (m && m.name) || ZERO.name; } catch (e) { return ZERO.name; } }
-  window.PTCT = { empty: function (d) { return get().indexOf(d) >= 0; }, doms: function () { return get(); } };
+  window.PTCT = { empty: function (d) { return mode(d) === 'empty'; }, real: function (d) { return mode(d) === 'real'; }, mode: mode, doms: function () { return get(); } };
   apply();
+  // נתונים מכלי הבקרה מגיעים אחרי הטעינה: לעדכן מחלקות ולצייר מחדש
+  function refresh() { apply(); if (window.DCPage) window.DCPage.setState({ ptcT: Date.now() }); }
+  window.addEventListener('ptc-store', refresh);
+  document.addEventListener('DOMContentLoaded', apply);
 
   var css = '' +
-    ALL.map(function (d) { return 'html.ptc-x-' + d + ' [data-demo~="' + d + '"]{display:none!important}html:not(.ptc-x-' + d + ') [data-empty~="' + d + '"]{display:none!important}'; }).join('') +
+    ALL.map(function (d) { return 'html.ptc-r-' + d + ' [data-demo~="' + d + '"]{display:none!important}html:not(.ptc-r-' + d + ') [data-real~="' + d + '"]{display:none!important}html.ptc-x-' + d + ' [data-demo~="' + d + '"]{display:none!important}html:not(.ptc-x-' + d + ') [data-empty~="' + d + '"]{display:none!important}'; }).join('') +
     '.ptc-empty{box-sizing:border-box;padding:22px 24px;border:2px dashed rgba(239,230,212,.35);font-family:"Frank Ruhl Libre",serif;font-size:var(--fs-md,18px);font-weight:500;line-height:1.45}' +
     '.ptc-empty b{display:block;margin-bottom:6px;font:400 var(--fs-2xl,26px)/1.1 "Rubik Dirt",sans-serif}' +
     '.ptc-tb{position:fixed;left:14px;bottom:14px;z-index:95;font-family:"Frank Ruhl Libre",serif;direction:rtl}' +
@@ -54,10 +70,8 @@
   var DOM_LBL = { fights: 'קרבות', board: 'טבלה', chat: "צ'אט", me: 'פרופיל' };
   function state() {
     if (!P.doms.length) return 'בדף הזה אין נתונים לניקוי';
-    var a = get(), e = P.doms.filter(function (d) { return a.indexOf(d) >= 0; });
-    if (!e.length) return 'מצב: נתוני דמה';
-    if (e.length === P.doms.length) return 'מצב: נקי';
-    return 'נקי: ' + e.map(function (d) { return DOM_LBL[d]; }).join(', ');
+    var L = { empty: 'נקי', real: 'מכלי הבקרה', demo: 'דמה' };
+    return P.doms.map(function (d) { return DOM_LBL[d] + ': ' + L[mode(d)]; }).join(' · ');
   }
   function vals() { return window.DCVals || {}; }
   function build() {
@@ -72,20 +86,22 @@
       var r1 = document.createElement('div'); r1.className = 'row';
       var rf = P.rnd && vals()[P.rnd];
       r1.appendChild(btn(P.rndLbl || 'אקראי', function () {
-        if (P.doms.length) { setDoms(P.doms.filter(function (d) { return d !== 'me' || P.rnd === 'randomizeMe'; }), false); apply(); }
+        if (P.doms.length) { setDoms(P.doms.filter(function (d) { return d !== 'me' || P.rnd === 'randomizeMe'; }), 'demo'); apply(); }
         var f = vals()[P.rnd]; if (f) f(); draw();
       }, '', !rf, rf ? '' : 'אין אקראי בדף הזה'));
       if (P.form) r1.appendChild(btn('ניקוי הטופס', function () { document.querySelectorAll('main form').forEach(function (f) { f.reset(); }); document.querySelectorAll('main input:not([type=checkbox]):not([type=radio]), main textarea').forEach(function (i) { i.value = ''; }); }));
       else r1.appendChild(btn('ניקוי הדף', function () { setDoms(P.doms, true); location.reload(); }, 'red', !P.doms.length));
-      r1.appendChild(btn('דמה', function () { setDoms(P.doms, false); location.reload(); }, '', !P.doms.length));
+      r1.appendChild(btn('דמה', function () { setDoms(P.doms, 'demo'); location.reload(); }, '', !P.doms.length));
+      if (hasReal() && P.doms.some(function (d) { return LIVE.indexOf(d) >= 0; })) r1.appendChild(btn('מה שפורסם', function () { setDoms(P.doms, false); location.reload(); }, '', false, 'הנתונים שפרסמת מכלי הבקרה'));
       p.appendChild(r1);
       p.appendChild(document.createElement('hr'));
-      var h2 = document.createElement('div'); h2.className = 'st'; h2.textContent = 'כל האתר' + (get().length ? ' · נקי: ' + get().map(function (d) { return DOM_LBL[d]; }).join(', ') : ''); p.appendChild(h2);
+      var h2 = document.createElement('div'); h2.className = 'st'; h2.textContent = 'כל האתר' + (hasReal() ? ' · יש נתונים מכלי הבקרה (קרבות וצ׳אט)' : ' · עוד לא פורסם כלום מכלי הבקרה'); p.appendChild(h2);
       var r2 = document.createElement('div'); r2.className = 'row';
       r2.appendChild(btn('לנקות הכל', function () { setDoms(ALL, true); location.reload(); }, 'red'));
-      r2.appendChild(btn('דמה בכל האתר', function () { setDoms(ALL, false); location.reload(); }));
+      r2.appendChild(btn('דמה בכל האתר', function () { setDoms(ALL, 'demo'); location.reload(); }));
+      if (hasReal()) r2.appendChild(btn('מה שפורסם', function () { setDoms(ALL, false); location.reload(); }));
       p.appendChild(r2);
-      var sm = document.createElement('small'); sm.textContent = 'רק בדפדפן הזה. לא מוחק כלום בכלי הבקרה, בקובץ האתר או ב־Supabase.'; p.appendChild(sm);
+      var sm = document.createElement('small'); sm.textContent = 'רק בדפדפן הזה. לא מוחק כלום בכלי הבקרה או ב־Supabase. "מה שפורסם" = מה ששלחת ב"פרסום לאתר".'; p.appendChild(sm);
     }
     t.onclick = function () { var o = p.hidden; p.hidden = !o; t.setAttribute('aria-expanded', o ? 'true' : 'false'); if (o) draw(); };
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !p.hidden) { p.hidden = true; t.setAttribute('aria-expanded', 'false'); } });

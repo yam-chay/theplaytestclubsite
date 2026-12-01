@@ -221,6 +221,22 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
     </section>
 
     <!-- 2 · הקרב הבא -->
+    <sc-if value="{{ hubNext }}" hint-placeholder-val="{{ false }}"><section data-real="fights" class="t-rise ptc-hub-s2" style="animation-delay: .15s; display: flex; flex-wrap: wrap; gap: var(--sp-8); align-items: flex-start">
+      <div style="flex: 0 0 auto; text-align: center">
+        <div class="dirt gold" style="font-size: var(--fs-hero); line-height: .8">{{ hn.day }}</div>
+        <div class="dirt" style="font-size: var(--fs-2xl); margin-top: 12px">{{ hn.mon }}</div>
+      </div>
+      <div style="flex: 1 1 420px; position: relative">
+        <div class="lbl">הקרב הבא</div>
+        <h2 class="dirt" style="margin: 6px 0 0; font-size: var(--fs-5xl); line-height: .95">{{ hn.name }}</h2>
+        <p style="margin: 14px 0 0; font-size: var(--fs-lg); font-weight: 500">{{ hn.sub }}</p>
+        <div style="display: flex; flex-wrap: wrap; gap: var(--sp-6); align-items: center; margin-top: 28px">
+          <a class="t-btn dirt" href="V3Fights.html" style="padding: 16px 32px; background: #d9a93f; color: #1f1b16; font-size: var(--fs-2xl)">לבקש מקום</a>
+          <a class="t-more" href="V3Fights.html">מה בקרב</a>
+        </div>
+      </div>
+    </section></sc-if>
+    <sc-if value="{{ hubNoNext }}" hint-placeholder-val="{{ false }}"><section data-real="fights" class="t-rise" style="animation-delay: .15s"><div class="ptc-empty" style="border-color: rgba(217,169,63,.5)"><b>אין קרב קרוב בלוח</b>הקרבות שפורסמו כבר עברו. <a class="t-more" href="V3Fights.html">ללוח הקרבות</a></div></section></sc-if>
     <section data-empty="fights" class="t-rise ptc-hub-s2" style="animation-delay: .15s; display: flex; flex-wrap: wrap; gap: var(--sp-8); align-items: flex-start">
       <div style="flex: 0 0 auto; text-align: center; opacity: .45">
         <div class="dirt gold" style="font-size: var(--fs-hero); line-height: .8">?</div>
@@ -262,6 +278,22 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
     <!-- 3 · לוח הקרבות: כל פורמט = כרטיס עם הפועל שלו -->
     <section class="t-rise ptc-hub-s3" style="animation-delay: .25s">
       <div class="hd"><h2>לוח הקרבות</h2><a class="t-more" href="V3Fights.html">כל הלוח</a></div>
+      <div data-real="fights" class="ptc-tickets" style="display: grid; gap: 0">
+        <sc-for list="{{ hubCards }}" as="c" hint-placeholder-count="2"><a class="t-ticket" href="V3Fights.html" style="display: flex; flex-direction: column; gap: 14px; padding: 22px 22px 26px; border-left: 2px dashed rgba(239,230,212,.3); border-bottom: 2px dashed rgba(239,230,212,.3); min-height: 280px">
+          <span class="dirt gold" style="font-size: var(--fs-4xl); line-height: 1">{{ c.d }}</span>
+          <span class="dirt" style="font-size: var(--fs-3xl); line-height: 1">{{ c.n }}</span>
+          <span style="font-size: var(--fs-md); font-weight: 500; flex: 1">{{ c.s }}</span>
+          <span style="font-size: var(--fs-base); opacity: .7">{{ c.meta }}</span>
+          <span class="dirt" style="font-size: var(--fs-lg); border-top: 2px solid #d9a93f; padding-top: 10px; color: #d9a93f">{{ c.cta }}</span>
+        </a></sc-for>
+        <div class="t-ticket" style="display: flex; flex-direction: column; gap: 14px; padding: 22px 22px 26px; min-height: 280px; opacity: .5; border-bottom: 2px dashed rgba(239,230,212,.3)">
+          <span class="dirt" style="font-size: var(--fs-4xl); line-height: 1">בקרוב</span>
+          <span class="dirt" style="font-size: var(--fs-3xl); line-height: 1">טאג טים</span>
+          <span style="font-size: var(--fs-md); font-weight: 500; flex: 1">מולטיפלייר וקו־אופ. נרשמים בזוגות או בקבוצות.</span>
+          <span style="font-size: var(--fs-base)">חי · נפתח בקונטנדר</span>
+          <span class="dirt" style="font-size: var(--fs-lg); border-top: 2px solid rgba(239,230,212,.4); padding-top: 10px">🔒 נעול</span>
+        </div>
+      </div>
       <div data-empty="fights" class="ptc-tickets" style="display: grid; gap: 0">
         <div class="t-ticket" style="display: flex; flex-direction: column; gap: 14px; padding: 22px 22px 26px; border-left: 2px dashed rgba(239,230,212,.3); border-bottom: 2px dashed rgba(239,230,212,.3); min-height: 280px; opacity: .55">
           <span class="dirt" style="font-size: var(--fs-4xl); line-height: 1">ייקבע</span>
@@ -408,7 +440,20 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 <!-- ===== PAGE LOGIC (state, sample data, handlers) ===== -->
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":3150}}'>
 class Component extends DCLogic {
-pageVals() { return {}; }
+pageVals() {
+// הקרב הבא והכרטיסים מהנתונים שפורסמו מכלי הבקרה (כשיש)
+if (!(window.PTCT && PTCT.real('fights') && window.PTC)) return { hubNext: false, hn: {}, hubCards: [] };
+const evs = PTC.events();
+const tdy = (() => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); })();
+const MON = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
+const dm = (iso) => { const p = (iso || '').split('-'); return p.length === 3 ? (+p[2]) + '.' + (+p[1]) : 'ייקבע'; };
+const up = evs.filter((e) => e.date >= tdy);
+const ne = up[0];
+const hn = ne ? { day: ne.date ? +ne.date.slice(8, 10) : '?', mon: ne.date ? MON[+ne.date.slice(5, 7) - 1] : 'ייקבע', name: ne.name,
+  sub: (ne.games || []).length ? 'על מה נלחמים: ' + ne.games.join(', ') : 'המשחקים ייחשפו לנבחרים.' } : {};
+const hubCards = up.slice(0, 3).map((e, i) => ({ d: e.date === tdy ? 'היום' : dm(e.date), n: e.name, s: (e.games || []).join(', ') || 'המשחקים ייחשפו לנבחרים.', meta: (e.time ? e.time + ' · ' : '') + 'אונליין', cta: i === 0 ? 'לבקש מקום ←' : 'פרטים ←' }));
+return { hubNext: !!ne, hubNoNext: !ne, hn: hn, hubCards: hubCards };
+}
 renderVals() {
 if (this._r === undefined) this._r = Math.floor(Math.random() * 7);
 const RULES = ["לא עוזרים לשחקן.", "לא עוזרים לשחקן.", "מה שקורה בפלייטסט, נשאר בפלייטסט.", "שוברים את המשחק, לא את המפתח.", "מספרים מה קרה, לא איך לתקן.", "זה לא משחק. זה פלייטסט.", "אם זה הערב הראשון שלך במועדון, אתה משחק."];
