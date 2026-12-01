@@ -133,6 +133,19 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 .regs-ol{margin:0;padding-inline-start:1.6em;font-size:var(--fs-md);font-weight:700;line-height:1.9}
 .regs-ol li::marker{font-family:'Rubik Dirt';color:#c8371f}
 .tbd{display:inline-block;padding:0 8px;border:1.5px dashed rgba(36,21,20,.45);color:rgba(36,21,20,.7);font-size:.9em;font-weight:500;line-height:1.5}
+.fold{display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s cubic-bezier(.3,1.1,.4,1)}
+.fold > .fold-in{overflow:hidden;min-height:0;opacity:0;transform:translateY(-14px) rotateX(-25deg);transform-origin:50% 0;transition:opacity .35s ease,transform .55s cubic-bezier(.3,1.3,.5,1)}
+.fold.open{grid-template-rows:1fr}
+.fold.open > .fold-in{opacity:1;transform:none;transition-delay:.08s}
+.fold-btn{display:inline-flex;align-items:center;gap:10px;padding:8px 16px;min-height:var(--tap,44px);border:2px solid currentColor;background:transparent;color:inherit;font:700 var(--fs-base) 'Frank Ruhl Libre',serif;cursor:pointer;transition:background .15s,color .15s,transform .12s}
+.fold-btn i{font-style:normal;display:inline-block;transition:transform .4s cubic-bezier(.3,1.4,.5,1)}
+.fold-btn[aria-expanded="true"] i{transform:rotate(180deg)}
+.fold-btn:active{transform:translateY(2px)}
+@media (prefers-reduced-motion:reduce){.fold,.fold > .fold-in{transition:none}}
+.regs-hd{align-items:center!important}
+.regs-steps{margin:10px 0 0;padding-inline-start:1.4em;font-size:var(--fs-base);line-height:1.55;display:grid;gap:6px}
+.regs-steps li::marker{font-family:'Rubik Dirt';color:#c8371f}
+.regs .fold-btn:hover{background:#c8371f;color:#efe6d4!important}
 </style>
 <link rel="stylesheet" href="ptc-layout.css">
 <link rel="stylesheet" href="ptc-pages.css">
@@ -204,7 +217,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
     <section class="t-rise" style="display: flex; flex-wrap: wrap; gap: var(--sp-6); justify-content: space-between; align-items: flex-end">
       <div>
         <h1 class="h1">הטבלה</h1>
-        <p style="margin: 18px 0 0; font-size: var(--fs-lg); font-weight: 500">עונה 1. נשארו 3 קרבות. טופ 3 זוכים בפרס. <a href="#rules" style="color: #e8553e; border-bottom: 2px solid currentColor; text-decoration: none">התקנון</a></p>
+        <p style="margin: 18px 0 0; font-size: var(--fs-lg); font-weight: 500">עונה 1. נשארו 3 קרבות. טופ 3 זוכים בפרס. <a href="#rules" onClick="{{ regsGo }}" style="color: #e8553e; border-bottom: 2px solid currentColor; text-decoration: none">התקנון</a></p>
       </div>
       <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
         <button type="button" class="t-ghost" onClick="{{ shuffle }}" style="padding: 10px 16px; background: none; border: 2px dashed rgba(239,230,212,.45); color: #efe6d4; font: 700 16px 'Frank Ruhl Libre', serif">בדיקות: טבלה אקראית</button>
@@ -386,9 +399,13 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
     <section id="rules" class="regs" aria-label="התקנון">
       <span class="tape" aria-hidden="true"></span>
       <div class="regs-hd">
-        <div class="dirt" style="font-size: var(--fs-4xl); line-height: 1">התקנון</div>
-        <div style="font-weight: 700; color: #c8371f">עונה 1 · <span class="tbd">תאריך עדכון ייקבע</span></div>
+        <div>
+          <div class="dirt" style="font-size: var(--fs-4xl); line-height: 1">התקנון</div>
+          <div style="margin-top: 6px; font-weight: 700; color: #c8371f">עונה 1 · <span class="tbd">תאריך עדכון ייקבע</span></div>
+        </div>
+        <button type="button" class="fold-btn" style="color: #c8371f" onClick="{{ regsToggle }}" aria-expanded="{{ regsExp }}" aria-controls="regs-body">{{ regsLbl }} <i aria-hidden="true">▾</i></button>
       </div>
+      <div class="fold {{ regsCls }}" id="regs-body"><div class="fold-in">
       <div class="regs-cols">
         <div>
           <h3 class="regs-h">פרס העונה</h3>
@@ -399,8 +416,15 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
             <dt>שוויון בנקודות</dt><dd><span class="tbd">ייקבע</span></dd>
             <dt>מתי</dt><dd>עונה 1 · נשארו 3 קרבות. <span class="tbd">תאריך סיום ייקבע</span></dd>
           </dl>
-          <h3 class="regs-h">ניקוד</h3>
-          <p class="regs-p">כמו בפתק "איך נספרות נקודות" ליד הטבלה. הניקוד מתעדכן עד 48 שעות אחרי כל קרב.</p>
+          <h3 class="regs-h">איך מקבלים נקודות</h3>
+          <p class="regs-p"><b>הדרך היחידה לצבור נקודות היא טופס הפידבק אחרי הקרב.</b> הודעות בצ'אט, שיחות בזירה או דיווח בכל דרך אחרת לא נספרים.</p>
+          <ol class="regs-steps">
+            <li><b>שולחים טופס.</b> הטופס נפתח כשהקרב נגמר ונסגר אחרי <span class="tbd">ייקבע</span>. מי שלא שלח בזמן מקבל רק את נקודות ההופעה.</li>
+            <li><b>המפתח בודק.</b> המפתח עובר על הטפסים ומסמן מה באג, מה הפיל את המשחק ומה שינה לו את התוכנית. מזה נקבעים הג'אבים, הנוקאאוטים, כוח הפגיעה והאפרקאט. <span class="tbd">מה קורה אם המפתח לא בודק בזמן: ייקבע</span></li>
+            <li><b>הנקודות נכנסות לטבלה</b> עד 48 שעות אחרי הקרב.</li>
+          </ol>
+          <p class="regs-p" style="margin-top: 10px"><b>אנונימי למפתח.</b> המפתח רואה את הפידבק בלי שם ומדרג את הפידבק, לא את מי שכתב אותו. רק השופט רואה מי כתב מה, כדי לחשב נקודות.</p>
+          <p class="regs-p" style="margin-top: 10px">הערך של כל מכה מופיע בפתק "איך נספרות נקודות" ליד הטבלה.</p>
           <h3 class="regs-h">פסילה</h3>
           <p class="regs-p">שופט יכול לפסול חבר שעובר על חוקי המועדון. <span class="tbd">מה קורה לנקודות ולזכאות: ייקבע</span></p>
         </div>
@@ -417,6 +441,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
           </ol>
         </div>
       </div>
+      </div></div>
     </section>
   </main>
 </div>
@@ -426,6 +451,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":2000}}'>
 class Component extends DCLogic {
 pageVals() {
+if (this._regs === undefined) this._regs = location.hash === '#rules';
 const st = this.state || {};
 const RK = [{"n": "רוקי", "m": ["#f3f5f8", "#9aa3ae", "#30353c"]}, {"n": "בראולר", "m": ["#fff0bf", "#d9a93f", "#5a3b0a"]}, {"n": "קונטנדר", "m": ["#ffd2c6", "#e8553e", "#55140a"]}, {"n": "צ'מפ", "m": ["#ffffff", "#b9a2ff", "#2c1f63"]}];
 const DEF = [{"name": "איתי", "rk": 3, "pts": 861, "ap": 12, "jb": 58, "pw": 4.6, "up": 5, "me": false}, {"name": "רז", "rk": 3, "pts": 812, "ap": 11, "jb": 52, "pw": 4.4, "up": 4, "me": false}, {"name": "שקד", "rk": 2, "pts": 640, "ap": 9, "jb": 44, "pw": 4.1, "up": 3, "me": false}, {"name": "דניאל", "rk": 1, "pts": 344, "ap": 6, "jb": 31, "pw": 3.9, "up": 1, "me": false}, {"name": "מאיה", "rk": 1, "pts": 331, "ap": 5, "jb": 28, "pw": 3.6, "up": 1, "me": false}, {"name": "עומר", "rk": 1, "pts": 318, "ap": 5, "jb": 25, "pw": 4.4, "up": 1, "me": false}, {"name": "את", "rk": 1, "pts": 312, "ap": 4, "jb": 23, "pw": 4.2, "up": 1, "me": true}, {"name": "ליה", "rk": 0, "pts": 140, "ap": 4, "jb": 19, "pw": 2.8, "up": 0, "me": false}, {"name": "תום", "rk": 0, "pts": 121, "ap": 3, "jb": 21, "pw": 3.1, "up": 0, "me": false}, {"name": "גל", "rk": 0, "pts": 95, "ap": 3, "jb": 14, "pw": 2.5, "up": 0, "me": false}, {"name": "אור", "rk": 0, "pts": 60, "ap": 2, "jb": 12, "pw": 2.2, "up": 0, "me": false}];
@@ -476,6 +502,9 @@ if (this._lbKey !== key) { this._lbKey = key; setTimeout(() => { const box = doc
   if (box) box.scrollTop = me ? Math.max(0, me.offsetTop - box.offsetTop - me.offsetHeight * 2) : 0; }, 30); }
 const v = { seasonBg: all ? off : on, seasonInk: all ? ink : dark, allBg: all ? on : off, allInk: all ? dark : ink,
 periodNote: all ? 'מאז הקרב הראשון' : 'עונה 1 · עד ינואר',
+regsExp: this._regs ? 'true' : 'false', regsCls: this._regs ? 'open' : '', regsLbl: this._regs ? 'לסגור' : 'לפתוח את התקנון',
+regsToggle: () => { this._regs = !this._regs; this.setState({ regsT: Date.now() }); },
+regsGo: () => { this._regs = true; this.setState({ regsT: Date.now() }); },
 boardTag: all ? 'כל הזמנים · לוח האלופים' : 'עונה 1 · לוח הקרבות', boardPrev: () => { bumpB(); this.setState({ all: !all, sel: null, page: null }); }, boardNext: () => { bumpB(); this.setState({ all: !all, sel: null, page: null }); },
 boardKey: bk % 2 ? 'A0' : 'B0', rowsKey: rk % 2 ? 'A0' : 'B0',
 setSeason: () => { bumpB(); this.setState({ all: false, sel: null, page: null }); }, setAll: () => { bumpB(); this.setState({ all: true, sel: null, page: null }); },
