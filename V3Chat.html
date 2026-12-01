@@ -216,8 +216,7 @@ b.who:hover,b.who:focus-visible{box-shadow:none;text-decoration:underline;text-u
       </aside>
       <section class="ptc-chat-thread" style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column">
         <div class="hd" style="margin-bottom: 10px"><h2>{{ chanIcon }}# {{ chanName }}</h2><span style="font-size: var(--fs-base); font-weight: 700">{{ chanNote }}</span></div>
-        <sc-if value="{{ lockNote }}"><div class="locknote">🔒 הערוץ נעול. החברים רואים את התוכן מטושטש תחת חוק 3.</div></sc-if>
-        <div style="position: relative">
+                <div style="position: relative">
         <div id="thread" class="{{ threadCls }}" aria-hidden="{{ veilAria }}" style="max-height: min(62vh, 640px); overflow-y: auto; overscroll-behavior: contain">
           <sc-if value="{{ empty }}"><div class="mut" style="padding: 28px 8px; font-size: var(--fs-md)">עוד אין כאן הודעות. תהיה הראשון.</div></sc-if>
           <sc-for list="{{ msgs }}" as="m" hint-placeholder-count="3">
@@ -515,7 +514,7 @@ v.hasArchive = arch.length > 0; v.archiveCount = arch.length; v.archiveArrow = S
 v.toggleArchive = () => commit({ showArch: !S.showArch });
 v.archRooms = S.showArch || cur.archived ? arch.map(roomRow) : [];
 v.chanName = cur.name; v.chanIcon = cur.archived ? '🗄 ' : cur.locked ? '🔒 ' : '';
-v.chanNote = cur.archived ? 'ארכיון: לקריאה בלבד' : cur.type === 'ann' ? 'רק השופט כותב כאן' : cur.locked ? 'הערוץ נעול' : cur.type === 'fight' ? 'ערוץ הקרב · פתוח לכל החברים' : 'חוק 3: לא מצלמים בילדים';
+v.chanNote = cur.archived ? 'ארכיון: לקריאה בלבד' : cur.type === 'ann' ? 'רק השופט כותב כאן' : cur.locked ? (imMod ? 'נעול · מטושטש לחברים בלי גישה' : 'הערוץ נעול') : cur.type === 'fight' ? 'ערוץ הקרב · פתוח לכל החברים' : 'חוק 3: לא מצלמים בילדים';
 
 const look = (n) => n === meN ? { bg: judge ? '#efe6d4' : (this._ring || '#8fd3c4'), fg: '#171c21' } : role(n) === 'judge' ? { bg: '#efe6d4', fg: '#171c21' } : role(n) === 'assist' ? { bg: 'rgba(143,211,196,.35)', fg: '#efe6d4' } : { bg: 'rgba(239,230,212,.12)', fg: '#efe6d4' };
 const popFor = (n) => (e) => { const p = at(e, 260, 230); commit({ pop: Object.assign({ n: n }, p), menu: null }); };
