@@ -430,7 +430,7 @@ const A = {
   assist: (n) => { const u = U(n); u.role = u.role === 'assist' ? 'member' : 'assist'; logIt(meN + (u.role === 'assist' ? ' מינה את ' + n + ' לעוזר שופט' : ' הוריד את ' + n + ' מעוזר שופט'));
     commit(Object.assign({ menu: null }, say(u.role === 'assist' ? n + ' עוזר שופט: יכול למחוק, להזהיר ולהשתיק. לא לחסום' : n + ' חזר להיות חבר רגיל'))); },
   grant: (n, ch) => { ch.allowed = ch.allowed || []; ch.kicked = ch.kicked.filter((x) => x !== n); if (ch.allowed.indexOf(n) < 0) ch.allowed.push(n);
-    logIt(meN + ' נתן ל־' + n + ' גישה ל־#' + ch.name + ' הנעול'); commit({ menu: null, pop: null }); deliver(ch, sys(n + ' צורף לערוץ הנעול')); },
+    logIt(meN + ' נתן ל־' + n + ' גישה ל־#' + ch.name + ' הנעול'); commit({ menu: null, pop: null }); deliver(ch, sys(n + ' הצטרף/ה לערוץ הנעול')); },
   revoke: (n, ch) => { ch.allowed = (ch.allowed || []).filter((x) => x !== n); logIt(meN + ' הסיר את הגישה של ' + n + ' ל־#' + ch.name);
     commit(Object.assign({ menu: null }, say(n + ' כבר לא רואה את #' + ch.name))); },
   bring: (n, ch, from) => { ch.kicked = ch.kicked.filter((x) => x !== n); if (ch.locked) { ch.allowed = ch.allowed || []; if (ch.allowed.indexOf(n) < 0) ch.allowed.push(n); }
