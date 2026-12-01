@@ -106,6 +106,10 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 .dtab:hover,.dtab:focus-visible{color:#efe6d4;outline:none}
 .drow{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:12px 4px;border-bottom:1px dashed rgba(239,230,212,.22)}
 .drow b{font-size:var(--fs-md)}
+.urow{cursor:pointer}
+.schip{padding:1px 7px;border:1px solid rgba(239,230,212,.3);font-size:var(--fs-xs);font-weight:700}
+.schip.ok{border-color:#8fd3c4;color:#8fd3c4}.schip.warn{border-color:#d9a93f;color:#d9a93f}.schip.bad{border-color:#e8553e;color:#e8553e}.schip.dim{opacity:.6}
+.dbtn[aria-pressed="true"]{border-color:#8fd3c4;color:#8fd3c4}
 .drow:hover{background:rgba(239,230,212,.035)}
 .drow:focus-visible{outline:2px solid #8fd3c4;outline-offset:-2px}
 .dbtn{padding:6px 12px;background:none;border:2px solid rgba(239,230,212,.35);color:#efe6d4;font:700 14px 'Frank Ruhl Libre',serif;cursor:pointer;transition:background .12s,color .12s,border-color .12s}
@@ -318,14 +322,11 @@ b.who:hover,b.who:focus-visible{outline:none;filter:none;text-decoration:underli
             </div>
             <div class="mut" style="font-size: var(--fs-xs); margin-bottom: 4px">{{ uCount }}</div>
             <sc-if value="{{ uNone }}"><div class="mut" style="padding: 16px 4px">אף חבר לא מתאים לחיפוש.</div></sc-if>
-            <sc-for list="{{ dashUsers }}" as="u" hint-placeholder-count="5"><div class="drow" tabindex="0" onContextMenu="{{ u.menu }}" title="לחצן ימני לעוד אפשרויות">
-              <div style="min-width: 0"><b>{{ u.n }}</b> <span class="acc" style="font-size: var(--fs-xs); font-weight: 700">{{ u.role }}</span><div class="mut" style="font-size: var(--fs-xs)">{{ u.desc }}</div></div>
+            <sc-for list="{{ dashUsers }}" as="u" hint-placeholder-count="5"><div class="drow urow" tabindex="0" role="button" onClick="{{ u.menu }}" onContextMenu="{{ u.menu }}" aria-label="{{ u.aria }}" title="לחיצה לכל הפעולות">
+              <div style="min-width: 0"><b>{{ u.n }}</b> <span class="acc" style="font-size: var(--fs-xs); font-weight: 700">{{ u.role }}</span>
+                <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px"><sc-for list="{{ u.chips }}" as="c" hint-placeholder-count="2"><span class="schip {{ c.cls }}">{{ c.t }}</span></sc-for></div></div>
               <div style="display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end">
-                <sc-if value="{{ u.act }}">
-                  <button type="button" class="dbtn" onClick="{{ u.warn }}">אזהרה</button>
-                  <button type="button" class="dbtn" onClick="{{ u.mute }}">{{ u.muteLabel }}</button>
-                  <button type="button" class="dbtn" onClick="{{ u.assist }}">{{ u.assistLabel }}</button>
-                </sc-if>
+                <sc-if value="{{ u.act }}"><button type="button" class="dbtn" aria-pressed="{{ u.isAssist }}" onClick="{{ u.assist }}">{{ u.assistLabel }}</button></sc-if>
                 <sc-if value="{{ u.canBan }}"><button type="button" class="dbtn danger" onClick="{{ u.ban }}">{{ u.banLabel }}</button></sc-if>
               </div>
             </div></sc-for>
@@ -447,9 +448,9 @@ const A = {
   del: (m, ch) => { m.del = 'mod'; logIt(meN + ' מחק הודעה של ' + m.n + ' ב־#' + ch.name, m.text); commit(Object.assign({ menu: null }, say('ההודעה נמחקה ונשמרה בפנקס'))); },
   warn: (n) => { const u = U(n); u.warns++; let t = 'נשלחה אזהרה ל־' + n + ' (' + u.warns + '/2)';
     logIt(meN + ' הזהיר את ' + n + ' (' + u.warns + '/2)');
-    if (u.warns >= 2 && !u.muted) { u.muted = true; t += '. שתי אזהרות: הושתק ל־24 שעות'; logIt(n + ' הושתק אוטומטית אחרי שתי אזהרות'); }
+    if (u.warns >= 2 && !u.muted) { u.muted = true; u.mutedUntil = Date.now() + 864e5; t += '. שתי אזהרות: הושתק ל־24 שעות'; logIt(n + ' הושתק אוטומטית אחרי שתי אזהרות'); }
     commit(Object.assign({ menu: null, pop: null }, say(t))); },
-  mute: (n) => { const u = U(n); u.muted = !u.muted; logIt(meN + (u.muted ? ' השתיק את ' : ' ביטל השתקה של ') + n + (u.muted ? ' ל־24 שעות' : ''));
+  mute: (n) => { const u = U(n); u.muted = !u.muted; u.mutedUntil = u.muted ? Date.now() + 864e5 : 0; logIt(meN + (u.muted ? ' השתיק את ' : ' ביטל השתקה של ') + n + (u.muted ? ' ל־24 שעות' : ''));
     commit(Object.assign({ menu: null, pop: null }, say(u.muted ? n + ' מושתק ל־24 שעות. הוא עדיין קורא ומגיע לערבים' : 'ההשתקה של ' + n + ' בוטלה'))); },
   kick: (n, ch) => { if (ch.kicked.indexOf(n) < 0) ch.kicked.push(n); logIt(meN + ' הוציא את ' + n + ' מ־#' + ch.name); commit({ menu: null, pop: null }); deliver(ch, sys(n + ' הוצא מ־#' + ch.name, 'bad')); },
   unkick: (n, ch) => { ch.kicked = ch.kicked.filter((x) => x !== n); logIt(meN + ' החזיר את ' + n + ' ל־#' + ch.name); commit(Object.assign({ menu: null }, say(n + ' יכול לכתוב שוב ב־#' + ch.name))); },
@@ -467,6 +468,10 @@ const A = {
     logIt(meN + (from ? ' העביר את ' + n + ' מ־#' + from.name + ' ל־#' + ch.name : ' הזמין את ' + n + ' ל־#' + ch.name)); commit({ menu: null, pop: null });
     if (from && from !== ch) deliver(from, sys(n + ' הועבר ל־#' + ch.name));
     deliver(ch, sys(from && from !== ch ? n + ' הגיע מ־#' + from.name : meN + ' הזמין את ' + n + ' לערוץ')); },
+  join: (n, ch) => { ch.kicked = ch.kicked.filter((x) => x !== n); if (ch.locked) { ch.allowed = ch.allowed || []; if (ch.allowed.indexOf(n) < 0) ch.allowed.push(n); }
+    logIt(meN + ' צירף את ' + n + ' ל־#' + ch.name); commit({ menu: null, pop: null }); deliver(ch, sys(n + ' צורף ל־#' + ch.name)); },
+  leave: (n, ch) => { if (ch.kicked.indexOf(n) < 0) ch.kicked.push(n); ch.allowed = (ch.allowed || []).filter((x) => x !== n);
+    logIt(meN + ' הסיר את ' + n + ' מ־#' + ch.name); commit({ menu: null, pop: null }); deliver(ch, sys(n + ' הוסר מ־#' + ch.name, 'bad')); },
   lock: (ch) => { ch.locked = !ch.locked; logIt(meN + (ch.locked ? ' נעל את ' : ' פתח את ') + '#' + ch.name); commit({ menu: null }); deliver(ch, sys(ch.locked ? 'הערוץ ננעל תחת חוק 3' : 'הערוץ נפתח')); },
   archive: (ch) => { ch.archived = !ch.archived; ch.unread = 0; logIt(meN + (ch.archived ? ' העביר לארכיון את ' : ' החזיר מהארכיון את ') + '#' + ch.name); commit(Object.assign({ menu: null }, say(ch.archived ? '#' + ch.name + ' בארכיון: לקריאה בלבד' : '#' + ch.name + ' חזר לערוצים'))); },
   delCh: (ch) => ask('למחוק את #' + ch.name + '?', 'כל ההודעות בערוץ יימחקו לצמיתות. אם רוצים לשמור אותן, עדיף להעביר לארכיון.', 'למחוק', () => {
@@ -484,31 +489,25 @@ const msgMenu = (m, ch) => (e) => {
   if (imMod && other) {
     items.push(SEP, item('מחיקת ההודעה', () => A.del(m, ch), { danger: true, hint: 'נשמר בפנקס', ic: '✕' }), item('אזהרה ל־' + m.n, () => A.warn(m.n), { hint: U(m.n).warns + '/2', ic: '!' }),
       item(U(m.n).muted ? 'ביטול השתקה' : 'השתקה ל־24 שעות', () => A.mute(m.n), { ic: '◔' }));
-    if (imJudge && !isMod(m.n)) { if (ch.type !== 'ann') items.push(ch.kicked.indexOf(m.n) < 0 ? item('הוצאה מ־#' + ch.name, () => A.kick(m.n, ch), { ic: '⇥' }) : item('החזרה ל־#' + ch.name, () => A.unkick(m.n, ch), { ic: '⇤' }));
+    if (imJudge && !isMod(m.n)) { if (ch.type !== 'ann' && inCh(m.n, ch)) items.push(item('הסרה מ־#' + ch.name, () => A.leave(m.n, ch), { ic: '−' }));
       items.push(item(U(m.n).banned ? 'ביטול הפסילה' : 'פסילה מהמועדון', () => U(m.n).banned ? A.unban(m.n) : A.ban(m.n), { danger: true, hint: 'חסימה', ic: '⊘' })); }
   }
   showMenu(e, m.n + ': "' + m.text.slice(0, 28) + (m.text.length > 28 ? '…' : '') + '"', items); };
+const inCh = (n, ch) => ch.kicked.indexOf(n) < 0 && (!ch.locked || isMod(n) || (ch.allowed || []).indexOf(n) >= 0);
 const userMenu = (n) => (e) => {
-  const self = n === meN, ch = cur;
-  const items = [!self && canWrite(ch, meN) && item('תיוג', () => A.mention(n), { ic: '@' }),
-    imMod && !self && ch.type === 'open' && !ch.archived && item('הזמנה ל־#' + ch.name, () => A.invite(n), { ic: '+' })];
-  if (imMod && !self && !isMod(n) || imJudge && !self && role(n) === 'assist') {
-    items.push(SEP, item('אזהרה', () => A.warn(n), { hint: U(n).warns + '/2', ic: '!' }), item(U(n).muted ? 'ביטול השתקה' : 'השתקה ל־24 שעות', () => A.mute(n), { ic: '◔' }));
-    if (imJudge) { if (ch.type !== 'ann') items.push(ch.kicked.indexOf(n) < 0 ? item('הוצאה מ־#' + ch.name, () => A.kick(n, ch), { ic: '⇥' }) : item('החזרה ל־#' + ch.name, () => A.unkick(n, ch), { ic: '⇤' }));
-      items.push(item('הזמנה או העברה לערוץ…', () => moveMenu(n, ch), { ic: '⇄' }), item('גישה לערוצים נעולים…', () => accessMenu(n), { ic: '🔒' }));
-      items.push(item(role(n) === 'assist' ? 'הורדה מעוזר שופט' : 'מינוי לעוזר שופט', () => A.assist(n), { ic: '★' }), item(U(n).banned ? 'ביטול הפסילה' : 'פסילה מהמועדון', () => U(n).banned ? A.unban(n) : A.ban(n), { danger: true, hint: 'חסימה', ic: '⊘' })); }
+  const self = n === meN, ch = cur, canAct = imMod && !self && (!isMod(n) || imJudge && role(n) === 'assist');
+  const items = [!self && canWrite(ch, meN) && item('תיוג', () => A.mention(n), { ic: '@' })];
+  if (canAct) {
+    const can = live.filter((x) => x.type !== 'ann');
+    items.push(SEP, can.some((x) => !inCh(n, x)) && item('צירוף לערוץ…', () => chMenu(n, true), { ic: '+' }),
+      can.some((x) => inCh(n, x)) && item('הסרה מערוץ…', () => chMenu(n, false), { ic: '−' }),
+      SEP, item('אזהרה', () => A.warn(n), { hint: U(n).warns + '/2', ic: '!' }), item(U(n).muted ? 'ביטול השתקה' : 'השתקה ל־24 שעות', () => A.mute(n), { ic: '◔' }));
+    if (imJudge) items.push(item(role(n) === 'assist' ? 'הורדה מעוזר שופט' : 'מינוי לעוזר שופט', () => A.assist(n), { ic: '★' }), item(U(n).banned ? 'ביטול הפסילה' : 'פסילה מהמועדון', () => U(n).banned ? A.unban(n) : A.ban(n), { danger: true, hint: 'חסימה', ic: '⊘' }));
   }
-  showMenu(e, n + ' · ' + label(n), items); };
+  showMenu(e, n + ' · ' + label(n), items.filter((x, i, arr) => !(x && x.sep && (!arr[i + 1] || arr[i + 1].sep)))); };
+const chMenu = (n, add) => { const list = live.filter((x) => x.type !== 'ann' && (add ? !inCh(n, x) : inCh(n, x)));
+  showMenu(subAt(), (add ? 'לצרף את ' : 'להסיר את ') + n, list.map((x) => item('#' + x.name, () => add ? A.join(n, x) : A.leave(n, x), { ic: x.locked ? '🔒' : x.type === 'fight' ? '🥊' : '#', danger: !add })), 'note'); };
 const subAt = () => ({ clientX: S.menu ? parseInt(S.menu.x) + 230 : innerWidth / 2, clientY: S.menu ? parseInt(S.menu.y) : innerHeight / 3 });
-const moveMenu = (n, from) => { const tg = live.filter((x) => x.type !== 'ann' && x !== from);
-  if (!tg.length) { commit(Object.assign({ menu: null }, say('אין ערוץ אחר להעביר אליו'))); return; }
-  const its = [];
-  tg.forEach((x) => its.push(item('הזמנה ל־#' + x.name, () => A.bring(n, x), { ic: x.locked ? '🔒' : '+', hint: x.locked ? 'כולל גישה' : '' })));
-  its.push(SEP); tg.forEach((x) => its.push(item('העברה ל־#' + x.name, () => A.bring(n, x, from), { ic: '⇄', hint: 'מ־#' + from.name })));
-  showMenu(subAt(), n + ': לאיזה ערוץ?', its); };
-const accessMenu = (n, e) => { const lk = live.filter((x) => x.locked);
-  if (!lk.length) { commit(Object.assign({ menu: null }, say('אין כרגע ערוצים נעולים'))); return; }
-  showMenu(e || subAt(), n + ': גישה לערוצים נעולים', lk.map((x) => (x.allowed || []).indexOf(n) >= 0 ? item('#' + x.name, () => A.revoke(n, x), { ic: '✓', hint: 'יש גישה · הסרה' }) : item('#' + x.name, () => A.grant(n, x), { ic: '+', hint: 'אין גישה · הוספה' }))); };
 const chanAccessMenu = (ch, e) => { const ppl = Object.keys(st.users).filter((n) => role(n) === 'member' && !U(n).banned);
   showMenu(e, '#' + ch.name + ': מי בפנים', ppl.map((n) => (ch.allowed || []).indexOf(n) >= 0 ? item(n, () => A.revoke(n, ch), { ic: '✓', hint: 'הסרה' }) : item(n, () => A.grant(n, ch), { ic: '+', hint: 'הוספה' }))); };
 const chanMenu = (ch) => (e) => {
@@ -611,10 +610,16 @@ v.uSort = (e) => this.setState({ us: e.target.value });
 v.uCount = q ? shown.length + ' מתוך ' + allU.length + ' חברים' : allU.length + ' חברים';
 v.uNone = shown.length === 0;
 v.dashUsers = shown.map((n) => { const um = userMenu(n); const u = U(n), self = n === meN;
-  return { menu: um, n: n + (self ? ' (אתה)' : ''), role: label(n), desc: [u.banned ? 'נפסל' : everyone.indexOf(n) >= 0 ? 'בפנים עכשיו' : 'לא מחובר', u.warns ? u.warns + ' אזהרות' : '', u.muted && !u.banned ? 'מושתק' : ''].filter(Boolean).join(' · '),
-    act: !self && role(n) !== 'judge' && !u.banned && imMod, canBan: !self && role(n) !== 'judge' && imJudge,
-    warn: () => A.warn(n), mute: () => A.mute(n), muteLabel: u.muted ? 'ביטול השתקה' : 'השתקה', assist: () => A.assist(n), assistLabel: u.role === 'assist' ? 'הורדה מעוזר' : 'עוזר שופט',
-    ban: () => u.banned ? A.unban(n) : A.ban(n), banLabel: u.banned ? 'ביטול פסילה' : 'פסילה' }; });
+  const hrs = u.muted && u.mutedUntil ? Math.max(1, Math.ceil((u.mutedUntil - Date.now()) / 36e5)) : 0;
+  const outs = live.filter((x) => x.type !== 'ann' && x.kicked.indexOf(n) >= 0).length;
+  const chips = [{ t: u.banned ? 'נפסל' : everyone.indexOf(n) >= 0 ? 'בפנים עכשיו' : 'לא מחובר', cls: u.banned ? 'bad' : everyone.indexOf(n) >= 0 ? 'ok' : '' }];
+  if (role(n) !== 'judge') { chips.push({ t: 'אזהרות ' + u.warns + '/2', cls: u.warns ? 'warn' : 'dim' });
+    if (u.muted && !u.banned) chips.push({ t: 'מושתק · עוד ' + hrs + ' שע׳', cls: 'warn' });
+    if (outs) chips.push({ t: 'הוסר מ־' + outs + (outs === 1 ? ' ערוץ' : ' ערוצים'), cls: 'dim' }); }
+  return { menu: um, n: n + (self ? ' (אתה)' : ''), role: label(n), chips: chips, aria: n + ', ' + chips.map((c) => c.t).join(', ') + '. לחיצה לפעולות',
+    act: !self && role(n) !== 'judge' && !u.banned && imJudge, canBan: !self && role(n) !== 'judge' && imJudge, isAssist: u.role === 'assist' ? 'true' : 'false',
+    assist: (e) => { e.stopPropagation(); A.assist(n); }, assistLabel: u.role === 'assist' ? '★ עוזר שופט' : 'עוזר שופט',
+    ban: (e) => { e.stopPropagation(); u.banned ? A.unban(n) : A.ban(n); }, banLabel: u.banned ? 'ביטול פסילה' : 'פסילה' }; });
 v.dashRep = reps.map((r) => ({ menu: msgMenu(r.m, r.ch), who: r.m.reporters.map((x) => ({ n: x.n, why: whyL(x.why), t: x.t })), n: r.m.n, ch: r.ch.name, count: r.m.reporters.length === 1 ? 'דיווח אחד' : r.m.reporters.length + ' דיווחים', hidden: r.m.reporters.length >= 3 ? ' · מוסתר' : '', text: r.m.text,
   go: () => { open(r.ch.id); }, dismiss: () => { r.m.dismissed = true; logIt(meN + ' סגר דיווח על ' + r.m.n + ': לא הפרה', r.m.text); commit(); }, del: () => { A.del(r.m, r.ch); } }));
 v.noReports = reps.length === 0;
