@@ -860,7 +860,7 @@ const ne = evs[nextI >= 0 ? nextI : evs.length - 1];
 const startAt = ne && ne.date ? new Date(ne.date + 'T' + (ne.time || '20:00')) : null;
 const closeAt = startAt ? new Date(startAt - 72 * 3600e3) : null, leftMs = closeAt ? closeAt - Date.now() : -1;
 const leftTxt = leftMs <= 0 ? 'נסגרה' : leftMs >= 2 * 864e5 ? Math.floor(leftMs / 864e5) + ' ימים' : Math.floor(leftMs / 36e5) + ':' + String(Math.floor(leftMs / 6e4) % 60).padStart(2, '0');
-const rn = ne ? { day: dm(ne.date), time: ne.time || '—', wait: (this.state && this.state.requested) ? 1 : 0, closeLbl: leftMs <= 0 ? 'ההרשמה' : 'ההרשמה נסגרת בעוד', closeIn: leftTxt, closed: leftMs <= 0, name: ne.name, tag: nextI >= 0 ? 'הקרב הבא' : 'הקרב האחרון', when: (ne.date ? 'יום ' + DOW[new Date(ne.date + 'T12:00').getDay()] + ' ' + dm(ne.date) : 'התאריך ייקבע') + (ne.time ? ' · ' + ne.time : '') + ' · אונליין',
+const rn = ne ? { day: dm(ne.date), time: ne.time || '—', wait: '—', closeLbl: leftMs <= 0 ? 'ההרשמה' : 'ההרשמה נסגרת בעוד', closeIn: leftTxt, closed: leftMs <= 0, name: ne.name, tag: nextI >= 0 ? 'הקרב הבא' : 'הקרב האחרון', when: (ne.date ? 'יום ' + DOW[new Date(ne.date + 'T12:00').getDay()] + ' ' + dm(ne.date) : 'התאריך ייקבע') + (ne.time ? ' · ' + ne.time : '') + ' · אונליין',
   games: (ne.games || []).map((g, i) => ({ i: i + 1, t: g })), noGames: !(ne.games || []).length } : { name: '', tag: '', when: '', games: [], noGames: true };
 const r = !!(this.state && this.state.requested);
 const f = (this.state && this.state.fmt) || 'all';
