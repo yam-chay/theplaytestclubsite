@@ -86,7 +86,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 .types-foot{display:grid;gap:6px;margin-top:20px;padding-top:14px;border-top:2px dashed rgba(20,25,19,.3);font-size:var(--fs-base);line-height:1.5}
 .types-foot a{color:#c2185b;font-weight:700}
 .openc{animation:v-rise .7s cubic-bezier(.2,.8,.2,1) both;display:grid;grid-template-columns:minmax(0,1.3fr) auto minmax(0,1fr);gap:20px 36px;align-items:center;padding:clamp(18px,2.6vw,28px) clamp(20px,3vw,34px);background:#1a2019;border:3px solid #d7ff3a;box-shadow:7px 7px 0 #d7ff3a;position:relative}
-.openc::before{content:"היום";position:absolute;top:-15px;right:22px;padding:2px 12px;background:#d7ff3a;color:#0d100c;font:400 var(--fs-lg) 'Rubik Dirt';transform:rotate(-3deg)}
+.openc::before{content:"היום";position:absolute;top:-15px;right:22px;padding:2px 12px;background:#d7ff3a;color:#0d100c;font:400 var(--fs-lg) 'Rubik Dirt';transform:rotate(-3deg)}.openc.later{border:2px solid rgba(239,230,216,.22);box-shadow:none}.openc.later::before{content:attr(data-when);background:rgba(239,230,216,.85)}.openc.later .openc-tag{color:#8fb8a0}.openc.later .openc-stats .dirt{direction:rtl}
 .openc-tag{font:700 var(--fs-2xs) 'Frank Ruhl Libre',serif;color:#d7ff3a}
 .openc h2{margin:6px 0 0;font-weight:400;font-size:var(--fs-5xl);line-height:.95}
 .openc-meta{margin-top:8px;font:var(--fs-xs) 'Frank Ruhl Libre',serif;color:rgba(239,230,216,.7)}
@@ -633,7 +633,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
         <span style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-xs); color: rgba(239,230,216,.65)">כשהיא תיפתח, מבקשים כאן מקום בזירה.</span>
       </div>
     </section>
-    <sc-if value="{{ realNext }}" hint-placeholder-val="{{ false }}">
+    <sc-for list="{{ posters }}" as="rn" hint-placeholder-count="1">
     <section data-real="fights" aria-label="{{ rn.name }}" class="v-rise" style="position: relative; background: #1a2019; border: 2px solid rgba(239,230,216,.18); padding: clamp(22px, 3.5vw, 40px); display: flex; flex-direction: column; gap: var(--sp-6)">
       <div style="position: relative">
         <div style="display: inline-block; padding: 6px 12px; background: #ff4f8b; color: #0d100c; font-family: 'Frank Ruhl Libre', serif; font-weight: 700; font-size: var(--fs-2xs); transform: rotate(-2deg)">{{ rn.tag }}</div>
@@ -655,14 +655,31 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
       </div>
       <div style="position: relative">
         <sc-if value="{{ rn.closed }}"><div style="display: flex; flex-wrap: wrap; gap: 18px; align-items: center"><span style="padding: 18px 30px; border: 2px dashed rgba(239,230,216,.35); color: rgba(239,230,216,.6); font-family: 'Rubik Dirt'; font-size: var(--fs-2xl)">ההרשמה נסגרה</span><span style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-xs); color: rgba(239,230,216,.65)">ההרשמה נסגרת 72 שעות לפני הקרב. השיבוץ כבר יצא.</span></div></sc-if>
-        <sc-if value="{{ rnReqOpen }}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-wrap: wrap; gap: 18px; align-items: center"><button type="button" class="v-cta" onClick="{{ spotReq }}" style="padding: 20px 34px; background: #d7ff3a; color: #0d100c; border: 0; font-family: 'Rubik Dirt'; font-size: var(--fs-2xl); cursor: pointer">{{ spotBtn }}</button><span style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-xs); color: rgba(239,230,216,.65)">השיבוץ יוצא עד 72 שעות לפני הקרב.</span></div></sc-if>
-        <sc-if value="{{ rnReqDone }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-wrap: wrap; gap: 18px; align-items: center; padding: 20px 24px; border: 2px dashed #d7ff3a"><div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); color: #d7ff3a; transform: rotate(-3deg)">בתור.</div><div style="flex: 1; min-width: 240px; color: rgba(239,230,216,.8)">הבקשה הגיעה לשופט. השיבוץ יוצא עד 72 שעות לפני הקרב. אם לא תיבחרו, תקבלו עדיפות בקרב הבא.</div><button type="button" onClick="{{ spotCancel }}" style="padding: 10px 16px; background: none; color: #efe6d8; border: 2px solid rgba(239,230,216,.3); font: 500 15px 'Frank Ruhl Libre', serif; cursor: pointer">ביטול</button></div></sc-if>
+        <sc-if value="{{ rn.reqOpen }}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-wrap: wrap; gap: 18px; align-items: center"><button type="button" class="v-cta" onClick="{{ rn.req }}" style="padding: 20px 34px; background: #d7ff3a; color: #0d100c; border: 0; font-family: 'Rubik Dirt'; font-size: var(--fs-2xl); cursor: pointer">{{ rn.btn }}</button><span style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-xs); color: rgba(239,230,216,.65)">השיבוץ יוצא עד 72 שעות לפני הקרב.</span></div></sc-if>
+        <sc-if value="{{ rn.reqDone }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-wrap: wrap; gap: 18px; align-items: center; padding: 20px 24px; border: 2px dashed #d7ff3a"><div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); color: #d7ff3a; transform: rotate(-3deg)">בתור.</div><div style="flex: 1; min-width: 240px; color: rgba(239,230,216,.8)">הבקשה הגיעה לשופט. השיבוץ יוצא עד 72 שעות לפני הקרב. אם לא תיבחרו, תקבלו עדיפות בקרב הבא.</div><button type="button" onClick="{{ rn.cancel }}" style="padding: 10px 16px; background: none; color: #efe6d8; border: 2px solid rgba(239,230,216,.3); font: 500 15px 'Frank Ruhl Libre', serif; cursor: pointer">ביטול</button></div></sc-if>
       </div>
-    <sc-if value="{{ rnReqOk }}"><div style="padding: 20px 24px; border: 3px solid #d7ff3a; display: flex; gap: 18px; align-items: center; flex-wrap: wrap"><div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); color: #d7ff3a; transform: rotate(-3deg)">שובצת.</div><div style="flex: 1; min-width: 240px; color: rgba(239,230,216,.85)">ההזמנה עם הטופס והקישור לזירה תגיע מהשופט.</div></div></sc-if>
-        <sc-if value="{{ rnReqNo }}"><div style="padding: 20px 24px; border: 2px dashed rgba(239,230,216,.35); color: rgba(239,230,216,.8)">לא הפעם. העדיפות שלך עוברת לקרב הבא.</div></sc-if>
-        <sc-if value="{{ hasSpotErr }}"><p style="margin: 12px 0 0; color: #ff4f8b; font-family: 'Frank Ruhl Libre', serif">{{ spotErr }}</p></sc-if>
+    <sc-if value="{{ rn.reqOk }}"><div style="padding: 20px 24px; border: 3px solid #d7ff3a; display: flex; gap: 18px; align-items: center; flex-wrap: wrap"><div style="font-family: 'Rubik Dirt'; font-size: var(--fs-4xl); color: #d7ff3a; transform: rotate(-3deg)">שובצת.</div><div style="flex: 1; min-width: 240px; color: rgba(239,230,216,.85)">ההזמנה עם הטופס והקישור לזירה תגיע מהשופט.</div></div></sc-if>
+        <sc-if value="{{ rn.reqNo }}"><div style="padding: 20px 24px; border: 2px dashed rgba(239,230,216,.35); color: rgba(239,230,216,.8)">לא הפעם. העדיפות שלך עוברת לקרב הבא.</div></sc-if>
+        <sc-if value="{{ rn.hasErr }}"><p style="margin: 12px 0 0; color: #ff4f8b; font-family: 'Frank Ruhl Libre', serif">{{ rn.err }}</p></sc-if>
       </section>
-    </sc-if>
+    </sc-for>
+    <sc-for list="{{ banners }}" as="bn" hint-placeholder-count="0">
+    <section data-real="fights" class="openc later" data-when="{{ bn.inDays }}" aria-label="{{ bn.name }}">
+      <div class="openc-main">
+        <div class="openc-tag">{{ bn.tag }}</div>
+        <h2 class="dirt">{{ bn.name }}</h2>
+        <div class="openc-meta">{{ bn.meta }}</div>
+      </div>
+      <div class="openc-stats"><div><span class="dirt">{{ bn.wait }}</span>ממתינים</div><div><span class="dirt">{{ bn.closeIn }}</span>עד סגירת ההרשמה</div></div>
+      <div class="openc-go">
+        <sc-if value="{{ bn.reqOpen }}"><button type="button" class="openc-btn dirt" onClick="{{ bn.req }}" style="border: 0; cursor: pointer">{{ bn.btn }}</button><span>אפשר לבקש כבר עכשיו. השיבוץ יוצא עד 72 שעות לפני.</span></sc-if>
+        <sc-if value="{{ bn.reqDone }}"><span class="dirt" style="font-size: var(--fs-2xl); color: #d7ff3a">בתור.</span><button type="button" onClick="{{ bn.cancel }}" style="padding: 6px 12px; background: none; color: #efe6d8; border: 2px solid rgba(239,230,216,.3); font: 500 14px 'Frank Ruhl Libre', serif; cursor: pointer">ביטול הבקשה</button></sc-if>
+        <sc-if value="{{ bn.reqOk }}"><span class="dirt" style="font-size: var(--fs-2xl); color: #d7ff3a">שובצת.</span></sc-if>
+        <sc-if value="{{ bn.reqNo }}"><span>לא הפעם. העדיפות עוברת לקרב הבא.</span></sc-if>
+        <sc-if value="{{ bn.hasErr }}"><span style="color: #ff4f8b">{{ bn.err }}</span></sc-if>
+      </div>
+    </section>
+    </sc-for>
     <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}">
     <section data-demo="fights" id="next" aria-label="ג'אב וורס #3" class="v-rise" style="position: relative; background: #1a2019; border: 2px solid rgba(239,230,216,.18); padding: clamp(22px, 3.5vw, 40px); display: flex; flex-direction: column; gap: var(--sp-6); clip-path: polygon(0 0, 100% 0, 100% 100%, 36px 100%, 0 calc(100% - 36px))">
       <div aria-hidden="true" style="position: absolute; top: 18px; left: 24px; font-family: 'Rubik Dirt'; font-size: var(--fs-hero); line-height: .8; color: transparent; -webkit-text-stroke: 1px rgba(255,79,139,.35)">#3</div>
@@ -860,11 +877,6 @@ const nextI = evs.findIndex((e) => e.date >= tdy);
 const realCards = evs.map((e, i) => { const past = e.date < tdy, today = e.date === tdy, nx = i === nextI;
   return { n: e.name, k: past ? 'היה · ' + dm(e.date) : today ? 'היום' + (e.time ? ' · ' + e.time : '') : dm(e.date) + (nx ? ' · הקרב הבא' : ''), s: (e.games || []).join(', ') || (past ? 'התוצאות בטבלה' : 'המשחקים ייחשפו לנבחרים'), cls: past ? 'fc-past' : today ? 'v-card fc-today' : 'v-card' }; });
 const ne = evs[nextI >= 0 ? nextI : evs.length - 1];
-const startAt = ne && ne.date ? new Date(ne.date + 'T' + (ne.time || '20:00')) : null;
-const closeAt = startAt ? new Date(startAt - 72 * 3600e3) : null, leftMs = closeAt ? closeAt - Date.now() : -1;
-const leftTxt = leftMs <= 0 ? 'נסגרה' : leftMs >= 2 * 864e5 ? Math.floor(leftMs / 864e5) + ' ימים' : Math.floor(leftMs / 36e5) + ':' + String(Math.floor(leftMs / 6e4) % 60).padStart(2, '0');
-const rn = ne ? { day: dm(ne.date), time: ne.time || '—', wait: (window.PTC && PTC.spots().counts[ne.id]) || 0, closeLbl: leftMs <= 0 ? 'ההרשמה' : 'ההרשמה נסגרת בעוד', closeIn: leftTxt, closed: leftMs <= 0, name: ne.name, tag: nextI >= 0 ? 'הקרב הבא' : 'הקרב האחרון', when: (ne.date ? 'יום ' + DOW[new Date(ne.date + 'T12:00').getDay()] + ' ' + dm(ne.date) : 'התאריך ייקבע') + (ne.time ? ' · ' + ne.time : '') + ' · אונליין',
-  games: (ne.games || []).map((g, i) => ({ i: i + 1, t: g })), noGames: !(ne.games || []).length } : { name: '', tag: '', when: '', games: [], noGames: true };
 const r = !!(this.state && this.state.requested);
 const f = (this.state && this.state.fmt) || 'all';
 const on = (k) => f === 'all' || f === k;
@@ -874,12 +886,28 @@ const out = { typesExp: this._types ? 'true' : 'false', typesCls: this._types ? 
   out['fb' + i] = a ? '#efe6d8' : 'none'; out['fc' + i] = a ? '#0d100c' : '#efe6d8';
   out['fd' + i] = a ? '0' : '2px solid rgba(239,230,216,.25)'; out['fw' + i] = a ? '700' : '500'; out['ft' + i] = a ? 'rotate(-2deg)' : 'none'; });
 const r2 = !!(this.state && this.state.requested2);
-const myS0 = ne && window.PTC ? PTC.spots().mine[ne.id] : null; if (myS0 === 'approved' || myS0 === 'declined') rn.closed = false;
-const myS = myS0, busy = !!(this.state && this.state.spotBusy), sErr = (this.state && this.state.spotErr) || '';
+const DAYMS = 864e5, SS = (this.state && this.state.spot) || {};
 const ERR = { not_member: 'כדי לבקש מקום צריך לפתוח פעם אחת את הקישור האישי מהמועדון.', closed: 'ההרשמה לקרב הזה כבר נסגרה.', no_event: 'הקרב הזה כבר לא בלוח. רעננו את הדף.', network: 'הבקשה לא נשלחה. בדקו את החיבור ונסו שוב.' };
-const spotGo = (on) => { if (!ne || busy) return; this.setState({ spotBusy: true, spotErr: '' }); PTC.requestSpot(ne.id, on).then((d) => this.setState({ spotBusy: false, spotErr: d && d.ok ? '' : ERR[(d && d.err) || 'network'] || ERR.network })); };
-return Object.assign(out, { realCards: realCards, realNext: realOn && !!ne, rn: rn, rnReqOpen: !!ne && leftMs > 0 && !myS, rnReqDone: !!ne && leftMs > 0 && myS === 'pending', rnReqOk: !!ne && myS === 'approved', rnReqNo: !!ne && myS === 'declined',
-  spotReq: () => spotGo(true), spotCancel: () => spotGo(false), spotErr: sErr, hasSpotErr: !!sErr, spotBtn: busy ? 'שולח…' : 'לבקש מקום בזירה', requested2: r2, notRequested2: !r2, waiting2: r2 ? 12 : 11, request2: () => this.setState({ requested2: true }), cancel2: () => this.setState({ requested2: false }),
+const spotGo = (id, on) => { const cur = (this.state && this.state.spot) || {}; if (cur[id] && cur[id].busy) return;
+  this.setState({ spot: Object.assign({}, cur, { [id]: { busy: true, err: '' } }) });
+  PTC.requestSpot(id, on).then((d) => { const c2 = (this.state && this.state.spot) || {}; this.setState({ spot: Object.assign({}, c2, { [id]: { busy: false, err: d && d.ok ? '' : ERR[(d && d.err) || 'network'] || ERR.network } }) }); }); };
+const view = (e) => { const start = new Date(e.date + 'T' + (e.time || '20:00')), left = start - 72 * 36e5 - Date.now();
+  const leftTxt = left <= 0 ? 'נסגרה' : left >= 2 * DAYMS ? Math.floor(left / DAYMS) + ' ימים' : Math.floor(left / 36e5) + ':' + String(Math.floor(left / 6e4) % 60).padStart(2, '0');
+  const my = window.PTC ? PTC.spots().mine[e.id] : null, st = SS[e.id] || {}, open = left > 0;
+  const inD = Math.round((new Date(e.date + 'T12:00') - new Date(tdy + 'T12:00')) / DAYMS);
+  return { id: e.id, name: e.name, day: dm(e.date), time: e.time || '—', wait: (window.PTC && PTC.spots().counts[e.id]) || 0,
+    when: (e.date ? 'יום ' + DOW[new Date(e.date + 'T12:00').getDay()] + ' ' + dm(e.date) : 'התאריך ייקבע') + (e.time ? ' · ' + e.time : '') + ' · אונליין',
+    meta: 'יום ' + DOW[new Date(e.date + 'T12:00').getDay()] + ' ' + dm(e.date) + (e.time ? ' · ' + e.time : '') + ' · ' + ((e.games || []).join(', ') || 'המשחקים ייחשפו לנבחרים'),
+    inDays: inD === 0 ? 'היום' : inD === 1 ? 'מחר' : 'בעוד ' + inD + ' ימים', tag: inD > 7 ? 'בהמשך' : 'השבוע',
+    games: (e.games || []).map((g, i) => ({ i: i + 1, t: g })), noGames: !(e.games || []).length,
+    closeLbl: open ? 'ההרשמה נסגרת בעוד' : 'ההרשמה', closeIn: leftTxt, closed: !open && my !== 'approved' && my !== 'declined',
+    reqOpen: open && !my, reqDone: open && my === 'pending', reqOk: my === 'approved', reqNo: my === 'declined',
+    req: () => spotGo(e.id, true), cancel: () => spotGo(e.id, false), err: st.err || '', hasErr: !!st.err, btn: st.busy ? 'שולח…' : 'לבקש מקום בזירה' }; };
+const upcoming = evs.filter((e) => e.date >= tdy);
+const soon = upcoming.filter((e) => (new Date(e.date + 'T12:00') - new Date(tdy + 'T12:00')) / DAYMS <= 7);
+const posters = (soon.length ? soon : upcoming.length ? [] : evs.slice(-1)).map((e, i) => Object.assign(view(e), { tag: e.date < tdy ? 'הקרב האחרון' : i === 0 ? 'הקרב הבא' : 'השבוע' }));
+const banners = upcoming.filter((e) => soon.indexOf(e) < 0).map(view);
+return Object.assign(out, { posters: realOn ? posters : [], banners: realOn ? banners : [], realCards: realCards, requested2: r2, notRequested2: !r2, waiting2: r2 ? 12 : 11, request2: () => this.setState({ requested2: true }), cancel2: () => this.setState({ requested2: false }),
 requested: r, notRequested: !r, waiting: r ? 18 : 17,
 request: () => this.setState({ requested: true }),
 cancel: () => this.setState({ requested: false }) });
