@@ -373,6 +373,18 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
           <li style="display: flex; justify-content: space-between; padding-top: 18px"><a class="t-more" href="V3Table.html">לטבלה המלאה</a><span style="font-size: var(--fs-base); opacity: .7">עומר במרחק ג'אב אחד ממך</span></li>
         </ol>
 
+        <div data-real="board" class="paper" style="flex: 1 1 420px; padding: 26px 28px; position: relative">
+          <span class="paper-tape" aria-hidden="true"></span>
+          <div class="dirt" style="font-size: var(--fs-2xl); line-height: 1.1; color: #e8553e">{{ ov.title }}</div>
+          <sc-if value="{{ ov.hasGap }}"><div style="margin-top: 6px; font-size: var(--fs-xl); font-weight: 700">{{ ov.pre }} <span class="dirt" style="font-size: var(--fs-4xl); vertical-align: -.12em">{{ ov.gap }}</span> נקודות</div></sc-if>
+          <sc-if value="{{ ov.noGap }}"><div style="margin-top: 6px; font-size: var(--fs-md); font-weight: 500">{{ ov.line }}</div></sc-if>
+          <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 22px; font-size: var(--fs-md); font-weight: 500">
+            <div style="display: flex; gap: 14px; align-items: baseline"><span class="dirt mk" style="width: 64px; font-size: var(--fs-xl)">+5</span><span>{{ ov.appear }}</span></div>
+            <div style="display: flex; gap: 14px; align-items: baseline"><span class="dirt mk" style="width: 64px; font-size: var(--fs-xl)">+2</span><span>כל ג׳אב: באג שמצאת</span></div>
+            <div style="display: flex; gap: 14px; align-items: baseline"><span class="dirt mk" style="width: 64px; font-size: var(--fs-xl)">+10</span><span>אפרקאט: פידבק שמשנה את המשחק</span></div>
+          </div>
+          <div style="margin-top: 22px; padding-top: 16px; border-top: 2px dashed rgba(239,230,212,.25); font-size: var(--fs-base); font-weight: 500">🏆 טופ 3 בסוף העונה זוכים בפרס. <button type="button" class="prize-open" onClick="{{ prizeOpen }}">מה הפרס?</button></div>
+        </div>
         <div data-demo="board" class="paper" style="flex: 1 1 420px; padding: 26px 28px; position: relative">
           <span class="paper-tape" aria-hidden="true"></span>
           <div class="dirt" style="font-size: var(--fs-2xl); line-height: 1.1; color: #e8553e">איך עוקפים את מאיה</div>
@@ -449,7 +461,15 @@ pageVals() {
 const BR = !!(window.PTCT && PTCT.real('board') && window.PTC);
 const meNm = BR && PTC.me() ? PTC.me().name : null;
 const brd = BR ? (PTC.board() || []).slice().sort((a, b) => (b.s || 0) - (a.s || 0)) : [];
-const hb = { hubBoard: brd.slice(0, 6).map((x, i) => ({ i: i + 1, n: x.n, s: x.s || 0, cls: x.n === meNm ? 'me-row' : '' })), hubBoardNote: brd.length > 6 ? 'ועוד ' + (brd.length - 6) : brd.length + ' בטבלה' };
+const tdy0 = (() => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); })();
+const nxt = BR ? (PTC.events() || []).find((e) => e.date > tdy0) : null;
+const mi = meNm ? brd.findIndex((x) => x.n === meNm) : -1, above = mi > 0 ? brd[mi - 1] : null, below = mi === 0 ? brd[1] : null;
+const ov = { appear: nxt ? 'להופיע ב־' + (+nxt.date.slice(8, 10)) + '.' + (+nxt.date.slice(5, 7)) : 'להופיע בקרב הבא',
+  title: above ? 'איך עוקפים את ' + above.n : mi === 0 ? 'במקום הראשון' : 'איך עולים בטבלה',
+  pre: above ? 'חסרות לך' : 'מוביל ב־', gap: above ? (above.s || 0) - (brd[mi].s || 0) + 1 : below ? (brd[0].s || 0) - (below.s || 0) : 0,
+  line: mi === 0 ? 'אין אחריך אף אחד עדיין. שומרים על זה.' : meNm ? 'עוד אין לך נקודות. ההופעה הראשונה מכניסה אותך לטבלה.' : 'כל טופס פידבק אחרי קרב מכניס נקודות. ככה עולים:' };
+ov.hasGap = !!(above || below); ov.noGap = !ov.hasGap;
+const hb = { ov: ov, hubBoard: brd.slice(0, 6).map((x, i) => ({ i: i + 1, n: x.n, s: x.s || 0, cls: x.n === meNm ? 'me-row' : '' })), hubBoardNote: brd.length > 6 ? 'ועוד ' + (brd.length - 6) : brd.length + ' בטבלה' };
 if (!(window.PTCT && PTCT.real('fights') && window.PTC)) return Object.assign({ hubNext: false, hn: {}, hubCards: [] }, hb);
 const evs = PTC.events();
 const tdy = (() => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); })();
