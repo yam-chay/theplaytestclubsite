@@ -26,22 +26,27 @@
   };
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+  function ssGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+  function ssSet(k, v) { try { if (v == null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} }
   function fire() { try { window.dispatchEvent(new CustomEvent('ptc-store')); } catch (e) {} }
   var club = null; try { club = JSON.parse(lsGet(LS.club) || 'null'); } catch (e) {}
   if (!club || club.v !== 1) club = DEMO;
-  var myId = club.demo ? 'm1' : lsGet(LS.mid);
+  var myId = club.demo ? 'm1' : (ssGet('ptc_as') ? null : lsGet(LS.mid));
   var sent = {}; try { sent = JSON.parse(lsGet(LS.sent) || '{}') || {}; } catch (e) {}
 
   async function sha(t) { var b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return Array.from(new Uint8Array(b)).map(function (x) { return x.toString(16).padStart(2, '0'); }).join(''); }
   async function resolveMe() {
     if (club.demo) { myId = 'm1'; return; }
-    var tok = lsGet(LS.tok); if (!tok) { myId = null; lsSet(LS.mid, null); return; }
+    var tok = ssGet('ptc_as') || lsGet(LS.tok); if (!tok) { myId = null; lsSet(LS.mid, null); return; }
     try { var h = await sha(tok); var m = club.members.find(function (x) { return x.h === h; }); myId = m ? m.p : null; lsSet(LS.mid, myId); } catch (e) {}
   }
   // קישור אישי: ?m=קוד. נשמר ונמחק מהכתובת כדי שלא יישאר בהיסטוריה או בצילומי מסך
   try {
-    var u = new URL(location.href), t = u.searchParams.get('m');
-    if (t && /^[A-Za-z0-9_-]{12,64}$/.test(t)) { lsSet(LS.tok, t); u.searchParams.delete('m'); history.replaceState(null, '', u.pathname + (u.search || '') + u.hash); }
+    var u = new URL(location.href), t = u.searchParams.get('m'), as = u.searchParams.get('as');
+    if (t && /^[A-Za-z0-9_-]{12,64}$/.test(t)) { lsSet(LS.tok, t); u.searchParams.delete('m'); }
+    // ?as= : תצוגה של השופט כמו חבר, רק בלשונית הזו, בלי לגעת בזהות השמורה
+    if (as && /^[A-Za-z0-9_-]{12,64}$/.test(as)) { ssSet('ptc_as', as); u.searchParams.delete('as'); }
+    if (t || as) history.replaceState(null, '', u.pathname + (u.search || '') + u.hash);
   } catch (e) {}
   function load() {
     return fetch('club.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
@@ -66,7 +71,8 @@
     formsFor: function () {
       if (!myId) return [];
       var now = nowIso();
-      return club.forms.filter(function (f) { return audience(f).indexOf(myId) >= 0; }).map(function (f) {
+      var today = now.slice(0, 10);
+      return club.forms.filter(function (f) { var e = ev(f.e); return audience(f).indexOf(myId) >= 0 && (club.demo || !e || e.date <= today); }).map(function (f) {
         var e = ev(f.e) || {}; var s = sent[f.id]; var closed = !!(f.closes && f.closes < now);
         return { id: f.id, url: f.url, label: f.label, event: e.name, game: (e.games || []).join(', '), type: e.open ? 'open' : 'fight',
           date: e.open && !closed ? 'עכשיו' : short(e.date), closes: f.closes ? DAY[new Date(f.closes).getDay()] + ' ' + short(f.closes) + ' · ' + f.closes.slice(11, 16) : '',
@@ -83,6 +89,19 @@
     forget: function () { lsSet(LS.tok, null); lsSet(LS.mid, null); myId = club.demo ? 'm1' : null; fire(); },
     reload: load
   };
+  function banner() {
+    if (!ssGet('ptc_as') || !document.body) return;
+    var me = PTC.me(), b = document.getElementById('ptc-as');
+    if (!b) { b = document.createElement('div'); b.id = 'ptc-as'; b.setAttribute('role', 'status');
+      b.style.cssText = 'position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:90;display:flex;gap:12px;align-items:center;padding:8px 14px;background:#d9a93f;color:#14110f;font:700 15px "Frank Ruhl Libre",serif;box-shadow:4px 4px 0 rgba(0,0,0,.5)';
+      document.body.appendChild(b); }
+    b.innerHTML = '';
+    var t = document.createElement('span'); t.textContent = me ? 'צופים באתר כמו ' + me.name : 'החבר עוד לא באתר. צריך "פרסום לאתר" בכלי הבקרה';
+    var x = document.createElement('button'); x.type = 'button'; x.textContent = 'יציאה'; x.style.cssText = 'border:2px solid #14110f;background:none;font:inherit;padding:2px 10px;cursor:pointer';
+    x.onclick = function () { ssSet('ptc_as', null); b.remove(); resolveMe().then(fire); };
+    b.appendChild(t); b.appendChild(x);
+  }
+  window.addEventListener('ptc-store', banner);
   window.PTC = PTC;
   window.addEventListener('storage', function (e) { if (e.key === LS.sent) { try { sent = JSON.parse(e.newValue || '{}'); } catch (x) {} fire(); } });
   resolveMe().then(fire); load();
