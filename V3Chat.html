@@ -55,6 +55,12 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 .fld{width:100%;box-sizing:border-box;padding:14px 16px;background:rgba(0,0,0,.25);border:2px solid rgba(239,230,212,.3);color:#efe6d4;font:500 var(--fs-md) 'Frank Ruhl Libre',serif}
 .fld:focus{outline:none;border-color:#8fd3c4}
 #thread{overflow-x:hidden}
+#thread.veiled{filter:blur(7px) saturate(.6);opacity:.55;pointer-events:none;user-select:none;overflow:hidden}
+.veil{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:24px;background:repeating-linear-gradient(-45deg,rgba(26,21,21,.55) 0 14px,rgba(20,15,15,.55) 14px 28px)}
+.veil-t{font-size:var(--fs-4xl);color:#e8553e;line-height:1}
+.veil-s{font-size:var(--fs-md);font-weight:700}
+.veil-n{font-size:var(--fs-xs);opacity:.7}
+.locknote{margin:0 0 8px;padding:8px 12px;border:1px dashed #e8553e;color:#e8553e;font-size:var(--fs-xs);font-weight:700}
 .tbtn{padding:8px 14px;background:none;border:2px dashed rgba(239,230,212,.45);color:#efe6d4;font:700 15px 'Frank Ruhl Libre',serif}
 .more{position:absolute;top:12px;left:6px;padding:2px 8px;border:0;background:none;color:rgba(239,230,212,.55);font:700 13px 'Frank Ruhl Libre',serif;letter-spacing:2px;cursor:pointer;opacity:0;transition:opacity .15s,color .15s}
 .more:hover,.more:focus-visible{color:#8fd3c4;outline:none}
@@ -204,7 +210,9 @@ b.who:hover,b.who:focus-visible{box-shadow:none;text-decoration:underline;text-u
       </aside>
       <section class="ptc-chat-thread" style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column">
         <div class="hd" style="margin-bottom: 10px"><h2>{{ chanIcon }}# {{ chanName }}</h2><span style="font-size: var(--fs-base); font-weight: 700">{{ chanNote }}</span></div>
-        <div id="thread" style="max-height: min(62vh, 640px); overflow-y: auto; overscroll-behavior: contain">
+        <sc-if value="{{ lockNote }}"><div class="locknote">🔒 הערוץ נעול. החברים רואים את התוכן מטושטש תחת חוק 3.</div></sc-if>
+        <div style="position: relative">
+        <div id="thread" class="{{ threadCls }}" aria-hidden="{{ veilAria }}" style="max-height: min(62vh, 640px); overflow-y: auto; overscroll-behavior: contain">
           <sc-if value="{{ empty }}"><div class="mut" style="padding: 28px 8px; font-size: var(--fs-md)">עוד אין כאן הודעות. תהיה הראשון.</div></sc-if>
           <sc-for list="{{ msgs }}" as="m" hint-placeholder-count="3">
             <sc-if value="{{ m.divider }}"><div style="padding: 8px; display: flex; gap: 12px; align-items: center"><span style="flex: 1; height: 2px; background: #e8553e"></span><span style="font-size: var(--fs-xs); font-weight: 700; color: #e8553e">הודעות חדשות</span><span style="flex: 1; height: 2px; background: #e8553e"></span></div></sc-if>
@@ -216,6 +224,8 @@ b.who:hover,b.who:focus-visible{box-shadow:none;text-decoration:underline;text-u
               <button type="button" class="more" onClick="{{ m.menu }}" aria-label="פעולות על ההודעה" title="פעולות (גם לחצן ימני)">•••</button>
             </div></sc-if>
           </sc-for>
+        </div>
+        <sc-if value="{{ veil }}"><div class="veil" role="note"><span class="dirt veil-t">🔒 חוק #3</span><span class="veil-s">נשאר בפלייטסט</span><span class="veil-n">השופט נעל את הערוץ הזה</span></div></sc-if>
         </div>
         <form onSubmit="{{ sendSubmit }}" style="display: flex; gap: 12px; margin-top: 18px">
           <label for="msg" style="position: absolute; width: 1px; height: 1px; overflow: hidden">הודעה</label>
@@ -412,7 +422,7 @@ const A = {
   unban: (n) => { const u = U(n); u.banned = false; u.muted = false; logIt(meN + ' ביטל את הפסילה של ' + n); commit(say('הפסילה של ' + n + ' בוטלה')); },
   assist: (n) => { const u = U(n); u.role = u.role === 'assist' ? 'member' : 'assist'; logIt(meN + (u.role === 'assist' ? ' מינה את ' + n + ' לעוזר שופט' : ' הוריד את ' + n + ' מעוזר שופט'));
     commit(Object.assign({ menu: null }, say(u.role === 'assist' ? n + ' עוזר שופט: יכול למחוק, להזהיר ולהשתיק. לא לחסום' : n + ' חזר להיות חבר רגיל'))); },
-  lock: (ch) => { ch.locked = !ch.locked; logIt(meN + (ch.locked ? ' נעל את ' : ' פתח את ') + '#' + ch.name); commit({ menu: null }); deliver(ch, sys(ch.locked ? 'הערוץ ננעל. אפשר לקרוא, לא לכתוב' : 'הערוץ נפתח')); },
+  lock: (ch) => { ch.locked = !ch.locked; logIt(meN + (ch.locked ? ' נעל את ' : ' פתח את ') + '#' + ch.name); commit({ menu: null }); deliver(ch, sys(ch.locked ? 'הערוץ ננעל תחת חוק 3' : 'הערוץ נפתח')); },
   archive: (ch) => { ch.archived = !ch.archived; ch.unread = 0; logIt(meN + (ch.archived ? ' העביר לארכיון את ' : ' החזיר מהארכיון את ') + '#' + ch.name); commit(Object.assign({ menu: null }, say(ch.archived ? '#' + ch.name + ' בארכיון: לקריאה בלבד' : '#' + ch.name + ' חזר לערוצים'))); },
   delCh: (ch) => ask('למחוק את #' + ch.name + '?', 'כל ההודעות בערוץ יימחקו לצמיתות. אם רוצים לשמור אותן, עדיף להעביר לארכיון.', 'למחוק', () => {
     st.chs = st.chs.filter((x) => x !== ch); logIt(meN + ' מחק את הערוץ #' + ch.name + ' (' + ch.msgs.length + ' הודעות)'); commit({ confirm: null, c: ch.id === c ? null : c }); })
@@ -483,6 +493,8 @@ v.msgs = cur.msgs.map((m, i) => {
     rowBg: imMod && hiddenRep ? 'rgba(232,85,62,.08)' : 'transparent', textOp: imMod && hiddenRep ? '.6' : '1',
     aria: m.k === 'm' ? m.n + ', ' + m.t + ': ' + m.text + '. לחצן ימני או מקש תפריט לפעולות' : '' }; });
 v.empty = cur.msgs.length === 0;
+const veil = cur.locked && !cur.archived && !imMod;
+v.veil = veil; v.threadCls = veil ? 'veiled' : ''; v.veilAria = veil ? 'true' : 'false'; v.lockNote = cur.locked && !cur.archived && imMod;
 
 const everyone = [meN].concat(st.online.filter((n) => n !== meN && !U(n).banned));
 v.onlineCount = everyone.length;
