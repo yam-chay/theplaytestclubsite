@@ -39,7 +39,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 .fb-band{position:relative;overflow:hidden;direction:ltr;background:#d7ff3a;color:#0d100c;white-space:nowrap;transform:rotate(-1deg);margin-inline:-30px;border-block:2px solid #0d100c;touch-action:pan-y;cursor:grab}
 .fb-text{display:flex;width:max-content;direction:ltr;will-change:transform}
 .fb-half{display:flex;justify-content:space-around;gap:var(--sp-7);padding:8px 0;font-family:'Rubik Dirt';font-size:var(--fs-xl);direction:rtl;box-sizing:border-box}
-.fb-scroll{overflow-x:auto;overflow-y:hidden;direction:ltr;scrollbar-width:none;padding-block:10px 14px;cursor:grab}
+.fb-scroll{-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);overflow-x:auto;overflow-y:hidden;direction:ltr;scrollbar-width:none;padding-block:10px 14px;cursor:grab}
 .fb-scroll::-webkit-scrollbar{display:none}
 .fbelt.drag .fb-scroll,.fbelt.drag .fb-band{cursor:grabbing}
 .fb-track{display:flex;width:max-content}
