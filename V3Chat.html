@@ -125,25 +125,23 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
   <main class="ptc-main ptc-feed ptc-pg-chat" style="position: relative; margin: 0 auto; display: flex; flex-direction: column">
     <section class="t-rise" style="display: flex; flex-wrap: wrap; gap: 24px; justify-content: space-between; align-items: flex-end">
       <h1 class="h1">הצ'אט</h1>
-      <div style="display: flex; align-items: center; gap: 10px; font-size: var(--fs-md); font-weight: 700"><span class="t-pulse" style="width: 10px; height: 10px; border-radius: 50%; background: #8fd3c4"></span>6 בפנים עכשיו</div>
+      <div style="display: flex; align-items: center; gap: 10px; font-size: var(--fs-md); font-weight: 700"><span class="t-pulse" style="width: 10px; height: 10px; border-radius: 50%; background: #8fd3c4"></span>{{ onlineCount }} בפנים עכשיו</div>
     </section>
+    <div style="display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 6px">
+      <button type="button" class="t-ghost" onClick="{{ shuffle }}" style="padding: 8px 14px; background: none; border: 2px dashed rgba(239,230,212,.45); color: #efe6d4; font: 700 15px 'Frank Ruhl Libre', serif">בדיקות: צ'אט אקראי</button>
+      <button type="button" class="t-ghost" onClick="{{ incoming }}" style="padding: 8px 14px; background: none; border: 2px dashed rgba(239,230,212,.45); color: #efe6d4; font: 700 15px 'Frank Ruhl Libre', serif">בדיקות: הודעה נכנסת</button>
+      <button type="button" class="t-ghost" onClick="{{ joinOne }}" style="padding: 8px 14px; background: none; border: 2px dashed rgba(239,230,212,.45); color: #efe6d4; font: 700 15px 'Frank Ruhl Libre', serif">בדיקות: מישהו נכנס</button>
+    </div>
     <div class="t-rise ptc-chat" style="animation-delay: .15s; display: flex; flex-wrap: wrap; gap: var(--sp-7); align-items: stretch">
       <aside class="ptc-chat-side" style="flex: 1 1 220px; display: flex; flex-direction: column; gap: 4px">
         <div class="lbl" style="margin-bottom: 8px">ערוצים</div>
         <div class="ptc-rooms">
-          <button type="button" class="t-ghost" onClick="{{ go0 }}" style="display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 10px 12px; background: {{ bg0 }}; border: 0; color: #efe6d4; font: 500 19px 'Frank Ruhl Libre', serif; text-align: right"><span># הלובי</span></button>
-          <button type="button" class="t-ghost" onClick="{{ go1 }}" style="display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 10px 12px; background: {{ bg1 }}; border: 0; color: #efe6d4; font: 500 19px 'Frank Ruhl Libre', serif; text-align: right"><span># ג'אב-וורס-3</span><span class="dirt" style="color: #8fd3c4; font-size: var(--fs-base)">6</span></button>
-          <button type="button" class="t-ghost" onClick="{{ go2 }}" style="display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 10px 12px; background: {{ bg2 }}; border: 0; color: #efe6d4; font: 500 19px 'Frank Ruhl Libre', serif; text-align: right"><span># חדר-הלבשה</span></button>
-          <button type="button" class="t-ghost" onClick="{{ go3 }}" style="display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 10px 12px; background: {{ bg3 }}; border: 0; color: #efe6d4; font: 500 19px 'Frank Ruhl Libre', serif; text-align: right"><span># הכרזות</span><span class="dirt" style="color: #8fd3c4; font-size: var(--fs-base)">1</span></button>
-          <button type="button" class="t-ghost" onClick="{{ go4 }}" style="display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 10px 12px; background: {{ bg4 }}; border: 0; color: #efe6d4; font: 500 19px 'Frank Ruhl Libre', serif; text-align: right"><span># מפתחים</span></button>
+          <sc-for list="{{ rooms }}" as="r" hint-placeholder-count="5"><button type="button" class="t-ghost" onClick="{{ r.go }}" aria-current="{{ r.cur }}" style="display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 10px 12px; background: {{ r.bg }}; border: 0; color: #efe6d4; font: {{ r.font }} 19px 'Frank Ruhl Libre', serif; text-align: right"><span>{{ r.lock }}# {{ r.name }}</span><sc-if value="{{ r.unread }}"><span class="dirt" style="min-width: 26px; height: 26px; padding: 0 6px; box-sizing: border-box; border-radius: 13px; background: #8fd3c4; color: #171c21; display: grid; place-items: center; font-size: var(--fs-base)">{{ r.unread }}</span></sc-if></button></sc-for>
         </div>
         <div class="ptc-chat-extra"><div class="lbl" style="margin: 28px 0 10px">בפנים</div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap">
-          <span class="dirt" style="width: 40px; height: 40px; border-radius: 50%; background: #8fd3c4; color: #171c21; display: grid; place-items: center; font-size: var(--fs-md)">י</span>
-          <span class="dirt" style="width: 40px; height: 40px; border-radius: 50%; background: rgba(239,230,212,.12); display: grid; place-items: center; font-size: var(--fs-md)">ר</span>
-          <span class="dirt" style="width: 40px; height: 40px; border-radius: 50%; background: rgba(239,230,212,.12); display: grid; place-items: center; font-size: var(--fs-md)">ש</span>
-          <span class="dirt" style="width: 40px; height: 40px; border-radius: 50%; background: rgba(239,230,212,.12); display: grid; place-items: center; font-size: var(--fs-md)">א</span>
-          <span class="dirt" style="width: 40px; height: 40px; border-radius: 50%; border: 2px dashed rgba(239,230,212,.4); display: grid; place-items: center; font-size: var(--fs-base)">+2</span>
+          <sc-for list="{{ faces }}" as="f" hint-placeholder-count="4"><span class="dirt t-tip" tabindex="0" data-n="{{ f.n }}" style="width: 40px; height: 40px; border-radius: 50%; background: {{ f.bg }}; color: {{ f.fg }}; display: grid; place-items: center; font-size: var(--fs-md)">{{ f.l }}</span></sc-for>
+          <sc-if value="{{ moreN }}"><span class="dirt t-tip" tabindex="0" data-n="{{ moreNames }}" style="width: 40px; height: 40px; border-radius: 50%; border: 2px dashed rgba(239,230,212,.4); box-sizing: border-box; display: grid; place-items: center; font-size: var(--fs-base); direction: ltr">+{{ moreN }}</span></sc-if>
         </div>
         <aside class="t-rule" aria-label="חוק 3" style="--r: 3deg; position: relative; max-width: 300px; box-sizing: border-box; padding: 18px 20px 16px; border: 2px solid #8fd3c4; background: rgba(0,0,0,.3); box-shadow: 6px 8px 0 rgba(0,0,0,.35); margin-top: 40px">
       <span aria-hidden="true" style="position: absolute; top: -11px; right: 34%; width: 64px; height: 20px; background: #8fd3c4; opacity: .6; transform: rotate(-6deg)"></span>
@@ -153,28 +151,26 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
         </div>
       </aside>
       <section class="ptc-chat-thread" style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column">
-        <div class="hd" style="margin-bottom: 10px"><h2># {{ chanName }}</h2><span style="font-size: var(--fs-base); font-weight: 700">חוק 3: לא מצלמים בילדים</span></div>
-          <div class="t-row" style="display: flex; gap: 16px; padding: 14px 8px">
-            <span class="dirt" style="flex: none; width: 48px; height: 48px; border-radius: 50%; background: rgba(239,230,212,.12); color: #efe6d4; display: grid; place-items: center; font-size: var(--fs-xl)">ר</span>
-            <div><div style="display: flex; gap: 10px; align-items: baseline"><b style="font-size: var(--fs-md)">רז</b><span class="acc" style="font-size: var(--fs-xs); font-weight: 700">בראולר</span><span class="mut" style="font-size: var(--fs-xs)">20:14</span></div><div style="font-size: var(--fs-md); margin-top: 4px; line-height: 1.45">מישהו כבר ביקש מקום בג'אב וורס #3? 17 ממתינים זה מטורף.</div></div>
-          </div>
-          <div class="t-row" style="display: flex; gap: 16px; padding: 14px 8px">
-            <span class="dirt" style="flex: none; width: 48px; height: 48px; border-radius: 50%; background: rgba(239,230,212,.12); color: #efe6d4; display: grid; place-items: center; font-size: var(--fs-xl)">ש</span>
-            <div><div style="display: flex; gap: 10px; align-items: baseline"><b style="font-size: var(--fs-md)">שקד</b><span class="acc" style="font-size: var(--fs-xs); font-weight: 700">קונטנדר</span><span class="mut" style="font-size: var(--fs-xs)">20:15</span></div><div style="font-size: var(--fs-md); margin-top: 4px; line-height: 1.45">ביקשתי. 91% התאמה, אז אני אופטימית.</div></div>
-          </div>
-          <div class="t-row" style="display: flex; gap: 16px; padding: 14px 8px">
-            <span class="dirt" style="flex: none; width: 48px; height: 48px; border-radius: 50%; background: #8fd3c4; color: #171c21; display: grid; place-items: center; font-size: var(--fs-xl)">י</span>
-            <div><div style="display: flex; gap: 10px; align-items: baseline"><b style="font-size: var(--fs-md)">יאם</b><span class="acc" style="font-size: var(--fs-xs); font-weight: 700">שופט</span><span class="mut" style="font-size: var(--fs-xs)">20:17</span></div><div style="font-size: var(--fs-md); margin-top: 4px; line-height: 1.45">תזכורת: ההרשמה נסגרת ביום ב' ב-20:30. מי שלא ייבחר מקבל עדיפות בקרב הבא.</div></div>
-          </div>
-          <div style="padding: 14px 8px; display: flex; gap: 12px; align-items: center"><span style="flex: 1; height: 1px; background: rgba(239,230,212,.25)"></span><span class="dirt acc" style="font-size: var(--fs-md)">איתי עלה לקונטנדר</span><span style="flex: 1; height: 1px; background: rgba(239,230,212,.25)"></span></div>
-          <sc-for list="{{ sent }}" as="m" hint-placeholder-count="0"><div class="t-row" style="display: flex; gap: 16px; padding: 14px 8px"><span class="dirt" style="flex: none; width: 48px; height: 48px; border-radius: 50%; background: #8fd3c4; color: #171c21; display: grid; place-items: center; font-size: var(--fs-xl)">{{ meLetter }}</span><div><div style="display: flex; gap: 10px; align-items: baseline"><b style="font-size: var(--fs-md)">{{ meName }}</b><span class="acc" style="font-size: var(--fs-xs); font-weight: 700">{{ rankName }}</span><span class="mut" style="font-size: var(--fs-xs)">{{ m.t }}</span></div><div style="font-size: var(--fs-md); margin-top: 4px; line-height: 1.45">{{ m.text }}</div></div></div></sc-for>
+        <div class="hd" style="margin-bottom: 10px"><h2># {{ chanName }}</h2><span style="font-size: var(--fs-base); font-weight: 700">{{ chanNote }}</span></div>
+        <div id="thread" style="max-height: min(62vh, 640px); overflow-y: auto; overscroll-behavior: contain">
+          <sc-if value="{{ empty }}"><div class="mut" style="padding: 28px 8px; font-size: var(--fs-md)">עוד אין כאן הודעות. תהיה הראשון.</div></sc-if>
+          <sc-for list="{{ msgs }}" as="m" hint-placeholder-count="3">
+            <sc-if value="{{ m.divider }}"><div style="padding: 8px; display: flex; gap: 12px; align-items: center"><span style="flex: 1; height: 2px; background: #e8553e"></span><span style="font-size: var(--fs-xs); font-weight: 700; color: #e8553e">הודעות חדשות</span><span style="flex: 1; height: 2px; background: #e8553e"></span></div></sc-if>
+            <sc-if value="{{ m.sys }}"><div style="padding: 14px 8px; display: flex; gap: 12px; align-items: center"><span style="flex: 1; height: 1px; background: rgba(239,230,212,.25)"></span><span class="dirt acc" style="font-size: var(--fs-md); text-align: center">{{ m.text }}</span><span style="flex: 1; height: 1px; background: rgba(239,230,212,.25)"></span></div></sc-if>
+            <sc-if value="{{ m.msg }}"><div class="t-row" style="display: flex; gap: 16px; padding: 14px 8px">
+              <span class="dirt" style="flex: none; width: 48px; height: 48px; border-radius: 50%; background: {{ m.bg }}; color: {{ m.fg }}; display: grid; place-items: center; font-size: var(--fs-xl)">{{ m.l }}</span>
+              <div style="min-width: 0"><div style="display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap"><b style="font-size: var(--fs-md)">{{ m.n }}</b><span class="acc" style="font-size: var(--fs-xs); font-weight: 700">{{ m.rank }}</span><span class="mut" style="font-size: var(--fs-xs)">{{ m.t }}</span></div><div style="font-size: var(--fs-md); margin-top: 4px; line-height: 1.45; overflow-wrap: anywhere">{{ m.text }}</div></div>
+            </div></sc-if>
+          </sc-for>
+        </div>
         <form onSubmit="{{ sendSubmit }}" style="display: flex; gap: 12px; margin-top: 18px">
           <label for="msg" style="position: absolute; width: 1px; height: 1px; overflow: hidden">הודעה</label>
-          <input id="msg" class="fld" placeholder="לכתוב למועדון">
-          <button type="button" class="t-btn dirt" onClick="{{ send }}" style="padding: 0 28px; background: #8fd3c4; color: #171c21; border: 0; font-size: var(--fs-xl)">שליחה</button>
+          <input id="msg" class="fld" placeholder="{{ ph }}" disabled="{{ ro }}" maxlength="500" autocomplete="off">
+          <button type="submit" class="t-btn dirt" disabled="{{ ro }}" style="padding: 0 28px; background: #8fd3c4; color: #171c21; border: 0; font-size: var(--fs-xl); opacity: {{ sendOp }}">שליחה</button>
         </form>
       </section>
     </div>
+    <sc-if value="{{ toast }}"><div style="position: fixed; z-index: 7; bottom: 22px; left: 0; right: 0; display: flex; justify-content: center; pointer-events: none"><button type="button" class="t-pop" onClick="{{ toastGo }}" style="pointer-events: auto; max-width: calc(100vw - 48px); padding: 12px 20px; background: #8fd3c4; color: #171c21; border: 0; box-shadow: 5px 5px 0 rgba(0,0,0,.45); font: 700 var(--fs-md) 'Frank Ruhl Libre', serif; cursor: pointer">{{ toast }} ←</button></div></sc-if>
   </main>
 </div>
 </template>
@@ -183,14 +179,79 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1250}}'>
 class Component extends DCLogic {
 pageVals() {
-const c = (this.state && this.state.c) || 0;
-const names = ["הלובי", "ג'אב-וורס-3", "חדר-הלבשה", "הכרזות", "מפתחים"];
-const v = { chanName: names[c], sent: (this.state && this.state.sent) || [] };
-v.send = () => { const i = document.getElementById('msg'); const t = i && i.value.trim(); if (!t) return;
-  const d = new Date(); const sent = ((this.state && this.state.sent) || []).concat([{ text: t, t: d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0') }]);
-  i.value = ''; this.setState({ sent: sent }); };
+const me = this._me || { name: 'נועה ב.' }, myRank = this._rank || 'בראולר';
+const RK = ['רוקי', 'בראולר', 'קונטנדר', "צ'מפ"];
+const POOL = ['רז מ.', 'שקד ה.', 'איתי ל.', 'מאיה ש.', 'עומר ק.', 'ליה ד.', 'תום ג.', 'נדב א.', 'יעל צ.', 'גיל ר.', 'דנה פ.', 'אורי ס.', 'הילה ב.', 'בן ט.'];
+const CH = [
+  { name: 'הלובי', note: 'חוק 3: לא מצלמים בילדים' },
+  { name: "ג'אב-וורס-3", note: 'רק מי שבקרב רואה את הערוץ' },
+  { name: 'חדר-הלבשה', note: 'לפני הקרב ואחריו' },
+  { name: 'הכרזות', note: 'רק השופט כותב כאן', ro: true },
+  { name: 'מפתחים', note: 'למי שהגיש משחק' }];
+const TXT = [
+  ['מישהו כבר ביקש מקום בקרב הבא?', 'מתי הערב הבא?', 'ברוכים הבאים לחדשים', 'מישהו מכיר עוד משחקים ישראליים בשלב אלפא?', 'הטבלה התעדכנה, תבדקו'],
+  ['נתקעתי בדלת בשלב 2, זה באג או חלק מהמשחק?', 'הרמתי יד, המפתח בדרך', 'המשחק קרס לי פעמיים באותו מקום', 'הטקסט בתפריט נחתך אצלי', 'ג׳אב ראשון שלי הערב'],
+  ['מוכנים?', 'עוד 10 דקות עולים', 'מישהו עם אוזניות שעובדות?', 'זה הערב הראשון שלי, משהו שכדאי לדעת?', 'אחרי הקרב נשארים לדבר?'],
+  ['ההרשמה לג׳אב וורס #3 נסגרת ביום ב׳ ב־20:30.', 'הטבלה עודכנה. הכתר עבר.', 'קרב חדש נפתח בלוח הקרבות.'],
+  ['מה עבד לכם בטופס אחרי הקרב?', 'מישהו הוסיף מסמך מקשים? זה חוסך המון', 'אני מביא בילד חדש בשבוע הבא', 'תודה לבודקים, קיבלתי 14 ג׳אבים']];
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = (a) => a[rnd(0, a.length - 1)];
+const now = () => { const d = new Date(); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); };
+const tm = (k) => { const d = new Date(Date.now() - k * 60000); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); };
+const usr = (n, r) => ({ n: n, rank: r });
+const JUDGE = usr('יאם', 'שופט');
+const msg = (u, text, t) => ({ k: 'm', n: u.n, rank: u.rank, text: text, t: t || now() });
+const sys = (text) => ({ k: 's', text: text });
+const seed = () => ({
+  online: [JUDGE, usr('רז מ.', 'בראולר'), usr('שקד ה.', 'קונטנדר'), usr('איתי ל.', 'קונטנדר'), usr('עומר ק.', 'רוקי'), usr('ליה ד.', 'בראולר')],
+  chs: [
+    { msgs: [msg(usr('רז מ.', 'בראולר'), "מישהו כבר ביקש מקום בג'אב וורס #3? 17 ממתינים זה מטורף.", tm(9)), msg(usr('שקד ה.', 'קונטנדר'), 'ביקשתי. 91% התאמה, אז אני אופטימית.', tm(8)), msg(JUDGE, "תזכורת: ההרשמה נסגרת ביום ב' ב-20:30. מי שלא ייבחר מקבל עדיפות בקרב הבא.", tm(6)), sys('איתי עלה לקונטנדר')], seen: 4, unread: 0 },
+    { msgs: [msg(usr('איתי ל.', 'קונטנדר'), 'נתקעתי בדלת בשלב 2, זה באג או חלק מהמשחק?', tm(30)), msg(usr('ליה ד.', 'בראולר'), 'אצלי גם. הרמתי יד.', tm(29))], seen: 0, unread: 2 },
+    { msgs: [], seen: 0, unread: 0 },
+    { msgs: [msg(JUDGE, 'ההרשמה לג׳אב וורס #3 פתוחה עד יום ב׳ ב־20:30.', tm(120))], seen: 0, unread: 1 },
+    { msgs: [msg(usr('עומר ק.', 'רוקי'), 'מישהו הוסיף מסמך מקשים? זה חוסך המון', tm(45))], seen: 1, unread: 0 }] });
+const S = () => { if (!this._chat) this._chat = seed(); return this._chat; };
+const st = S(), c = (this.state && this.state.c) || 0;
+const commit = (extra) => this.setState(Object.assign({ tick: Date.now() }, extra || {}));
+const toBottom = () => setTimeout(() => { const el = document.getElementById('thread'); if (el) el.scrollTop = el.scrollHeight; }, 60);
+const open = (i) => { const ch = st.chs[i]; this._div = ch.unread ? ch.msgs.length - ch.unread : -1; ch.unread = 0; ch.seen = ch.msgs.length; commit({ c: i, toast: null }); toBottom(); };
+const deliver = (i, m) => { const ch = st.chs[i]; ch.msgs.push(m);
+  if (i === c) { ch.seen = ch.msgs.length; commit(); toBottom(); return; }
+  if (m.k === 'm') { ch.unread++; const tot = st.chs.reduce((a, x) => a + x.unread, 0);
+    clearTimeout(this._tt); this._tt = setTimeout(() => this.setState({ toast: null }), 4500);
+    commit({ toast: (ch.unread === 1 ? 'הודעה חדשה' : ch.unread + ' הודעות חדשות') + ' ב־#' + CH[i].name + (tot > ch.unread ? ' · ' + tot + ' בסך הכול' : ''), toastCh: i }); }
+  else commit(); };
+const v = {};
+v.rooms = CH.map((x, i) => ({ name: x.name, lock: x.ro ? '🔒 ' : '', unread: i === c ? 0 : st.chs[i].unread, bg: i === c ? 'rgba(143,211,196,.16)' : 'transparent', font: (i !== c && st.chs[i].unread) ? '700' : '500', cur: i === c ? 'true' : 'false', go: () => open(i) }));
+v.chanName = CH[c].name; v.chanNote = CH[c].note;
+const isMe = (n) => n === me.name;
+const look = (n, r) => isMe(n) ? { bg: this._ring || '#8fd3c4', fg: '#171c21' } : r === 'שופט' ? { bg: '#efe6d4', fg: '#171c21' } : { bg: 'rgba(239,230,212,.12)', fg: '#efe6d4' };
+const div = this._div;
+v.msgs = st.chs[c].msgs.map((m, i) => { const o = look(m.n, m.rank);
+  return { divider: i === div && div >= 0, sys: m.k === 's', msg: m.k === 'm', n: m.n, l: (m.n || '?').charAt(0), rank: m.rank, t: m.t, text: m.text, bg: o.bg, fg: o.fg }; });
+v.empty = st.chs[c].msgs.length === 0;
+const everyone = [usr(me.name, myRank)].concat(st.online.filter((u) => !isMe(u.n)));
+v.onlineCount = everyone.length;
+v.faces = everyone.slice(0, 4).map((u) => { const o = look(u.n, u.rank); return { l: u.n.charAt(0), n: u.n + ' · ' + u.rank, bg: o.bg, fg: o.fg }; });
+v.moreN = Math.max(0, everyone.length - 4);
+v.moreNames = everyone.slice(4).map((u) => u.n).join(', ');
+v.ro = CH[c].ro ? true : false; v.ph = CH[c].ro ? 'רק השופט כותב בהכרזות' : 'לכתוב ל־#' + CH[c].name; v.sendOp = CH[c].ro ? '.4' : '1';
+v.toast = (this.state && this.state.toast) || ''; v.toastGo = () => open((this.state && this.state.toastCh) || 0);
+v.send = () => { if (CH[c].ro) return; const i = document.getElementById('msg'); const t = i && i.value.trim(); if (!t) return; i.value = ''; deliver(c, msg(usr(me.name, myRank), t.slice(0, 500))); };
 v.sendSubmit = (e) => { if (e && e.preventDefault) e.preventDefault(); v.send(); };
-names.forEach((n, i) => { v['bg' + i] = i === c ? 'rgba(143,211,196,.16)' : 'transparent'; v['go' + i] = () => this.setState({ c: i }); });
+const others = () => { const pool = POOL.filter((n) => !isMe(n)); return pool; };
+v.incoming = () => { const i = rnd(0, 4); const u = i === 3 ? JUDGE : (st.online.filter((x) => x.rank !== 'שופט').length ? pick(st.online.filter((x) => x.rank !== 'שופט' && !isMe(x.n))) : usr(pick(others()), pick(RK))); deliver(i, msg(u, pick(TXT[i]))); };
+v.joinOne = () => { const free = others().filter((n) => !st.online.some((u) => u.n === n)); if (!free.length) return;
+  const u = usr(pick(free), pick(RK)); st.online.push(u); deliver(0, sys(u.n + ' נכנס למועדון')); if (c !== 0) commit(); };
+v.shuffle = () => { const n = rnd(1, 11), names = others().sort(() => Math.random() - .5).slice(0, n);
+  st.online = [JUDGE].concat(names.map((x) => usr(x, pick(RK))));
+  st.chs = CH.map((x, i) => { const cnt = i === 2 && Math.random() < .3 ? 0 : rnd(2, 7), arr = [];
+    for (let k = 0; k < cnt; k++) { const ago = (cnt - k) * rnd(2, 9);
+      if (i !== 3 && Math.random() < .15) { const who = pick(st.online.slice(1)) || usr(pick(POOL), 'רוקי'); arr.push(sys(Math.random() < .5 ? who.n + ' נכנס למועדון' : who.n + ' עלה ל' + pick(RK.slice(1)))); continue; }
+      const u = i === 3 ? JUDGE : (pick(st.online) || JUDGE); arr.push(msg(u, pick(TXT[i]), tm(ago))); }
+    const unread = i === c ? 0 : Math.min(arr.filter((m) => m.k === 'm').length, rnd(0, 4));
+    return { msgs: arr, seen: arr.length - unread, unread: unread }; });
+  this._div = -1; commit({ toast: null }); toBottom(); };
 return v;
 }
 renderVals() {
@@ -201,10 +262,12 @@ const NAMES = ["נועה ב.", "רז מ.", "שקד ה.", "איתי ל.", "מאי
 const DEF = { name: 'נועה ב.', rank: 1, pts: 312, t: [2, 3, 3, 1], ap: 4, jb: 23, pw: '4.2', up: 1 };
 let me = DEF;
 try { const s = localStorage.getItem('ptc_me'); if (s) me = JSON.parse(s); } catch (e) {}
+this._me = me;
 let noSplash = false;
 try { noSplash = localStorage.getItem('ptc_nosplash') === '1'; } catch (e) {}
 const R = RANKS[me.rank] || RANKS[1];
 const nx = RANKS[me.rank + 1];
+this._rank = R.n; this._ring = R.m[1];
 const pct = R.next ? Math.max(4, Math.min(100, Math.round((me.pts - R.min) / (R.next - R.min) * 100))) : 100;
 const save = (k, val) => { try { if (val === null) localStorage.removeItem(k); else localStorage.setItem(k, val); } catch (e) {} this.setState({ tick: Date.now() }); };
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
