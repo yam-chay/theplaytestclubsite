@@ -79,8 +79,9 @@
   }
 
   var DAY = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
-  // קוד החבר נכנס לטופס מראש (במקום מייל), כדי שהבקרה תדע של מי הטופס
-  function withCode(u) { return u && myId ? String(u).replace(/(entry\.\d+=)(CODE|%D7%A7%D7%95%D7%93|קוד)(?=&|#|$)/i, '$1' + encodeURIComponent(myId)) : u; }
+  // שם הבודק נכנס לטופס מראש (במקום מייל), כדי שהבקרה תדע של מי הטופס. בלי שם ציבורי: גם #ארבע אחרונות של המזהה
+  function testerName() { var m = club.members.find(function (x) { return x.p === myId; }); if (!m) return ''; return m.n === 'חבר המועדון' ? m.n + ' #' + String(myId).slice(-4) : m.n; }
+  function withCode(u) { var n = u && myId ? testerName() : ''; return n ? String(u).replace(/(entry\.\d+=)(NAME|%D7%A9%D7%9D|שם)(?=&|#|$)/i, '$1' + encodeURIComponent(n)) : u; }
   function short(iso) { if (!iso) return ''; var p = iso.slice(0, 10).split('-'); return (+p[2]) + '.' + (+p[1]); }
   function nowIso() { var d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16); }
   function ev(id) { return club.events.find(function (x) { return x.id === id; }); }
