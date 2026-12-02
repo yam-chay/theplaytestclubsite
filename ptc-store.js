@@ -66,7 +66,7 @@
   function loadSpots() {
     var tok = myTok();
     return Promise.all([rpc('spot_status', { p_tok: tok }), tok ? rpc('my_fit', { p_tok: tok }) : Promise.resolve(null)]).then(function (r) {
-      if (r[0] && r[0].counts) spots = r[0]; if (r[1] && typeof r[1] === 'object') fits = r[1]; fire(); });
+      if (r[0] && r[0].counts) { var had = (spots.sent || []).join(); spots = r[0]; if ((spots.sent || []).join() !== had) fire(); } if (r[1] && typeof r[1] === 'object') fits = r[1]; fire(); });
   }
   function fromFile() { return fetch('club.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
   function load() {
@@ -99,7 +99,7 @@
       var now = nowIso();
       var today = now.slice(0, 10);
       return club.forms.filter(function (f) { var e = ev(f.e); if (audience(f).indexOf(myId) < 0) return false; if (club.demo || !e) return true; return f.when === 'before' ? e.date >= today : e.date <= today; }).map(function (f) {
-        var e = ev(f.e) || {}; var s = sent[f.id]; var closed = !!(f.closes && f.closes < now);
+        var e = ev(f.e) || {}; var s = (spots.sent || []).indexOf(f.id) >= 0; // רק מה שהגיע בפועל לגיליון התשובות var closed = !!(f.closes && f.closes < now);
         return { id: f.id, when: f.when || 'after', url: f.url, label: f.label, event: e.name, game: (e.games || []).join(', '), type: e.open ? 'open' : 'fight',
           date: e.open && !closed ? 'עכשיו' : short(e.date), closes: f.closes ? DAY[new Date(f.closes).getDay()] + ' ' + short(f.closes) + ' · ' + f.closes.slice(11, 16) : '',
           sent: !!s, closed: closed, sortKey: (s ? '1' : '0') + (f.closes || '9999') };
@@ -112,6 +112,7 @@
     },
     // "שלחתי" נשמר רק בדפדפן של החבר. מי שלח באמת, כלי הבקרה יודע מגיליון התשובות.
     markSent: function (formId, _m, on) { if (on) sent[formId] = nowIso(); else delete sent[formId]; lsSet(LS.sent, JSON.stringify(sent)); fire(); },
+    logout: function () { lsSet(LS.tok, null); lsSet(LS.mid, null); ssSet('ptc_as', null); try { localStorage.removeItem('ptc_tools'); } catch (x) {} myId = null; gate(true, 'out'); },
     forget: function () { lsSet(LS.tok, null); lsSet(LS.mid, null); myId = club.demo ? 'm1' : null; fire(); },
     spots: function () { return spots; },
     // ההתאמה שלי לערב: {fit, g, p, x, inc} או null (אורח, או שהשופט עוד לא פרסם)
@@ -157,7 +158,7 @@
         + '#ptc-gate .row{display:flex;gap:10px;flex-wrap:wrap}#ptc-gate input{flex:1 1 240px;min-width:0;padding:13px 14px;background:#15120f;color:#efe6d4;border:2px solid rgba(239,230,212,.45);font:500 16px "Frank Ruhl Libre",serif;direction:ltr;text-align:left}'
         + '#ptc-gate button{padding:13px 22px;background:#d9a93f;color:#14110f;border:0;font:400 20px "Rubik Dirt",sans-serif;cursor:pointer}'
         + '#ptc-gate .err{min-height:1.4em;margin-top:8px;font:500 15px "Frank Ruhl Libre",serif;color:#ff8f7a}#ptc-gate .hint{margin-top:4px;font:500 14px/1.5 "Frank Ruhl Libre",serif;color:rgba(239,230,212,.6)}'
-        + '#ptc-gate .out{margin-top:26px;font:500 16px "Frank Ruhl Libre",serif;color:rgba(239,230,212,.75)}#ptc-gate .out a{color:#d9a93f;font-weight:700}</style>'
+        + '#ptc-gate .out{margin-top:26px;font:500 16px "Frank Ruhl Libre",serif;color:rgba(239,230,212,.75)}#ptc-gate .out a{display:inline-block;margin-inline-start:10px;padding:8px 18px;border:2px solid rgba(239,230,212,.5);color:#efe6d4;font:400 18px "Rubik Dirt",sans-serif;text-decoration:none;transition:border-color .15s,color .15s}#ptc-gate .out a:hover{border-color:#d9a93f;color:#d9a93f}</style>'
         + '<div class="in"><div class="k">חוק 3</div><h1>מה שקורה בפלייטסט, נשאר בפלייטסט.</h1>'
         + '<p class="sub">המועדון פרטי. המשחקים כאן עוד לא יצאו, ורק חברים שנרשמו נכנסים.</p>'
         + '<form novalidate><label for="ptc-gate-in">כבר במועדון?</label><div class="row"><input id="ptc-gate-in" autocomplete="off" spellcheck="false" placeholder="הדביקו את הקישור האישי שקיבלתם"><button type="submit">כניסה</button></div>'
@@ -174,7 +175,8 @@
         });
       });
     }
-    var e = g.querySelector('.err'); if (why === 'bad') e.textContent = 'הקישור שנפתח כאן כבר לא פעיל. בקשו מהשופט קישור חדש.';
+    var e = g.querySelector('.err'); e.textContent = why === 'bad' ? 'הקישור שנפתח כאן כבר לא פעיל. בקשו מהשופט קישור חדש.' : why === 'out' ? 'יצאת מהמועדון במכשיר הזה. כדי לחזור, הדביקו שוב את הקישור האישי.' : '';
+    if (why === 'out') { e.style.color = '#d9a93f'; g.querySelector('input').value = ''; } else e.style.color = '';
   }
   // לפני שיש תשובה מהשרת: אם אין שום קוד בדפדפן, מסתירים מיד (בלי הבזק של נתוני הדמה)
   var urlTok = /[?&]m=/.test(location.search);
