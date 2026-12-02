@@ -67,6 +67,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 .fc-today.v-card:hover{border-color:#d7ff3a}
 .fold{display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s cubic-bezier(.3,1.1,.4,1)}
 .ftype{position:absolute;top:22px;left:26px;z-index:2;padding:8px 18px;background:#ff4f8b;color:#0d100c;font-family:'Rubik Dirt';font-weight:400;font-size:var(--fs-3xl);line-height:1;transform:rotate(-3deg);box-shadow:4px 4px 0 rgba(0,0,0,.45)}.ftype-sm{top:-16px;left:22px;font-size:var(--fs-xl);padding:5px 14px}@media (max-width:39.99rem){.ftype{position:static;align-self:flex-start;margin-bottom:-6px;font-size:var(--fs-2xl)}.ftype-sm{position:absolute;top:-16px;left:14px;font-size:var(--fs-lg)}}
+.fb-cards .fc-dim{opacity:.28;transition:opacity .25s}
 .fold-t{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;background:none;color:rgba(239,230,216,.7);border:1px dashed rgba(239,230,216,.35);font:500 var(--fs-2xs) 'Frank Ruhl Libre',serif;cursor:pointer;vertical-align:middle;transition:color .15s,border-color .15s}.fold-t:hover{color:#efe6d8;border-color:rgba(239,230,216,.7)}.fold-t i{font-style:normal;font-size:.8em}
 .fstrip{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding:14px 22px;background:rgba(26,32,25,.7);border:1px solid rgba(239,230,216,.16);animation:fstripIn .35s cubic-bezier(.2,.8,.2,1) both}
 .fstrip .fs-type{padding:3px 10px;background:#ff4f8b;color:#0d100c;font:400 var(--fs-md) 'Rubik Dirt';line-height:1.1;transform:rotate(-2deg)}
@@ -642,6 +643,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
         <span style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-xs); color: rgba(239,230,216,.65)">כשהיא תיפתח, מבקשים כאן מקום בזירה.</span>
       </div>
     </section>
+    <sc-if value="{{ fEmpty }}"><section data-real="fights" class="fstrip" style="padding: 22px 26px; gap: 8px 18px"><span class="fs-name">{{ fEmptyT }}</span><span class="fs-meta" style="font-size: var(--fs-sm)">{{ fEmptyS }}</span></section></sc-if>
     <sc-for list="{{ posters }}" as="rn" hint-placeholder-count="1"><sc-if value="{{ rn.full }}" hint-placeholder-val="{{ true }}">
     <section data-real="fights" id="ev-{{ rn.id }}" aria-label="{{ rn.name }}" class="v-rise" style="position: relative; background: #1a2019; border: 2px solid rgba(239,230,216,.18); padding: clamp(22px, 3.5vw, 40px); display: flex; flex-direction: column; gap: var(--sp-6)">
       <div class="ftype dirt" aria-hidden="true">{{ rn.type }}</div>
@@ -904,13 +906,15 @@ if (!window._fbLoop) { window._fbLoop = true;
 const realOn = !!(window.PTCT && PTCT.real('fights') && window.PTC);
 const TN = { jab: "ג'אב וורס", pis: 'פיספול מוד', open: 'שבוע פתוח', tag: 'טאג טים' }, TF = { jab: 'jab', pis: 'pis', open: 'open', tag: 'pres' };
 const fsel = (this.state && this.state.fmt) || 'all';
-const evs = (realOn ? PTC.events() : []).filter((e) => fsel === 'all' || TF[e.type || 'jab'] === fsel);
+const allEvs = realOn ? PTC.events() : [], match = (e) => fsel === 'all' || TF[e.type || 'jab'] === fsel;
+const evs = allEvs.filter(match);
 const tdy = (() => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); })();
 const dm = (iso) => { const p = (iso || '').split('-'); return p.length === 3 ? (+p[2]) + '.' + (+p[1]) : 'ייקבע'; };
 const DOW = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
-const nextI = evs.findIndex((e) => e.date >= tdy);
-const realCards = evs.map((e, i) => { const past = e.date < tdy, today = e.date === tdy, nx = i === nextI;
-  return { n: e.name, k: TN[e.type || 'jab'] + ' · ' + (past ? 'היה ' + dm(e.date) : today ? 'היום' + (e.time ? ' · ' + e.time : '') : dm(e.date) + (nx ? ' · הקרב הבא' : '')), s: (e.games || []).join(', ') || (past ? 'התוצאות בטבלה' : 'המשחקים ייחשפו לנבחרים'), cls: past ? 'fc-past' : today ? 'v-card fc-today' : 'v-card' }; });
+// הלוח הנגלל מציג תמיד את כל הקרבות; מה שלא בסינון מעומעם
+const nextI = allEvs.findIndex((e) => e.date >= tdy);
+const realCards = allEvs.map((e, i) => { const past = e.date < tdy, today = e.date === tdy, nx = i === nextI;
+  return { n: e.name, k: TN[e.type || 'jab'] + ' · ' + (past ? 'היה ' + dm(e.date) : today ? 'היום' + (e.time ? ' · ' + e.time : '') : dm(e.date) + (nx ? ' · הקרב הבא' : '')), s: (e.games || []).join(', ') || (past ? 'התוצאות בטבלה' : 'המשחקים ייחשפו לנבחרים'), cls: (past ? 'fc-past' : today ? 'v-card fc-today' : 'v-card') + (match(e) ? '' : ' fc-dim') }; });
 const ne = evs[nextI >= 0 ? nextI : evs.length - 1];
 const r = !!(this.state && this.state.requested);
 const f = (this.state && this.state.fmt) || 'all';
@@ -948,7 +952,10 @@ const upcoming = evs.filter((e) => e.date >= tdy);
 const soon = upcoming.filter((e) => (new Date(e.date + 'T12:00') - new Date(tdy + 'T12:00')) / DAYMS <= 7);
 const posters = (soon.length ? soon : upcoming.length ? [] : evs.slice(-1)).map((e, i) => Object.assign(view(e), { tag: e.date < tdy ? 'הקרב האחרון' : i === 0 ? 'הקרב הבא' : 'השבוע' }));
 const banners = upcoming.filter((e) => soon.indexOf(e) < 0).map(view);
-return Object.assign(out, { posters: realOn ? posters : [], banners: realOn ? banners : [], realCards: realCards, requested2: r2, notRequested2: !r2, waiting2: r2 ? 12 : 11, request2: () => this.setState({ requested2: true }), cancel2: () => this.setState({ requested2: false }),
+const fEmpty = realOn && fsel !== 'all' && !posters.length && !banners.length;
+const fEmptyT = fsel === 'pres' ? 'טאג טים עוד נעול' : 'אין כרגע קרבות ' + (TN[Object.keys(TF).find((k) => TF[k] === fsel)] || '') + ' בלוח';
+const fEmptyS = fsel === 'pres' ? 'מולטיפלייר וקו־אופ, נרשמים בזוגות או בקבוצות. נפתח בדרגת קונטנדר.' : 'כשהשופט יפתח קרב כזה הוא יופיע כאן. בינתיים אפשר לבקש מקום בשאר הקרבות.';
+return Object.assign(out, { fEmpty: fEmpty, fEmptyT: fEmptyT, fEmptyS: fEmptyS, posters: realOn ? posters : [], banners: realOn ? banners : [], realCards: realCards, requested2: r2, notRequested2: !r2, waiting2: r2 ? 12 : 11, request2: () => this.setState({ requested2: true }), cancel2: () => this.setState({ requested2: false }),
 requested: r, notRequested: !r, waiting: r ? 18 : 17,
 request: () => this.setState({ requested: true }),
 cancel: () => this.setState({ requested: false }) });
