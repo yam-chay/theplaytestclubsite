@@ -75,6 +75,12 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 .fp-games{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}.fp-gl{font:400 var(--fs-xl) 'Rubik Dirt';margin-inline-end:6px}
 .fp-g{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:2px solid rgba(239,230,216,.25);font:700 var(--fs-sm) 'Frank Ruhl Libre',serif}.fp-g b{font:400 var(--fs-xl) 'Rubik Dirt';color:#d7ff3a;line-height:1}.fp-g-tbd{border-style:dashed;font-weight:500;color:rgba(239,230,216,.65)}
 .fp-mid{display:flex;flex-wrap:wrap;gap:var(--sp-5) var(--sp-7);align-items:flex-start}.fp-mid>.fp-games{flex:1 1 320px}
+.fp-why .ck-row{display:grid;grid-template-columns:88px 1fr;gap:10px;align-items:start;padding:8px 0;border-bottom:1px dashed rgba(238,240,234,.14)}
+.ck-l{font:500 var(--fs-2xs) 'Frank Ruhl Libre',serif;color:rgba(238,240,234,.55);padding-top:5px}.ck-v{display:flex;flex-wrap:wrap;gap:6px 16px}
+.ck-w{position:relative;display:inline-flex;align-items:center;gap:4px;padding:3px 6px;font:700 var(--fs-sm) 'Frank Ruhl Libre',serif;color:rgba(238,240,234,.55);text-shadow:0 0 1px rgba(238,240,234,.35)}
+.ck-w.ck-on{color:#eef0ea}.ck-w.ck-on.ck-g::before{content:'';position:absolute;inset:-4px -7px;border:2px solid #9be15d;border-radius:50% 46% 52% 48%/55% 50% 45% 52%;transform:rotate(-3deg);filter:url(#chalkf);opacity:.9}
+.ck-v-mark{display:none;width:16px;height:14px;overflow:visible;filter:url(#chalkf)}.ck-v-mark path{fill:none;stroke:#9be15d;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}.ck-w.ck-on .ck-v-mark{display:inline-block}
+.ck-w.ck-dim{font-weight:500;font-style:italic}.ck-w.ck-star{color:#d9a93f}
 .fp-why{flex:1 1 300px}.fp-why h3{margin:0 0 10px;font:400 var(--fs-xl) 'Rubik Dirt'}.fp-why ul{list-style:none;padding:0;margin:0;display:grid;gap:10px;font:500 var(--fs-xs) 'Frank Ruhl Libre',serif}
 .fp-why li{display:grid;grid-template-columns:110px 1fr 44px;gap:12px;align-items:center}.fp-bar{height:10px;background:rgba(239,230,216,.12)}.fp-bar .v-fill{display:block;height:100%}
 .fp-why p{margin:10px 0 0;font:500 var(--fs-xs) 'Frank Ruhl Libre',serif;color:rgba(239,230,216,.7)}
@@ -688,8 +694,10 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
         </div>
         <div class="fp-why">
           <sc-if value="{{ rn.hasFit }}"><h3>למה {{ rn.fitTxt }}</h3>
-          <ul><sc-for list="{{ rn.fitRows }}" as="f" hint-placeholder-count="3"><li><span>{{ f.l }}</span><span class="fp-bar"><span class="v-fill" style="width: {{ f.w }}%; background: {{ f.c }}"></span></span><span>{{ f.w }}%</span></li></sc-for></ul>
-          <p>מה מעלה את הסיכוי להיבחר: התאמה, הופעות, וכוח פגיעה בפידבק.</p></sc-if>
+          <div class="ck-row"><span class="ck-l">ז׳אנרים</span><span class="ck-v"><sc-for list="{{ rn.ckG }}" as="c" hint-placeholder-count="3"><span class="ck-w {{ c.cls }}">{{ c.t }}</span></sc-for><sc-if value="{{ rn.ckGnone }}"><span class="ck-w ck-dim">המפתח עוד לא סימן</span></sc-if></span></div>
+          <div class="ck-row"><span class="ck-l">פלטפורמות</span><span class="ck-v"><sc-for list="{{ rn.ckP }}" as="c" hint-placeholder-count="2"><span class="ck-w {{ c.cls }}">{{ c.t }}<svg class="ck-v-mark" viewBox="0 0 24 20" aria-hidden="true"><path d="M3 11 L9 17 L21 3"/></svg></span></sc-for><sc-if value="{{ rn.ckPnone }}"><span class="ck-w ck-dim">המפתח עוד לא סימן</span></sc-if></span></div>
+          <div class="ck-row"><span class="ck-l">עדיפות</span><span class="ck-v"><span class="ck-w {{ rn.ckPrioCls }}">{{ rn.ckPrio }}</span></span></div>
+          <p>ירוק = מתאים להעדפות שלך. מה עוד מעלה את הסיכוי: הופעות, וכוח פגיעה בפידבק.</p></sc-if>
           <sc-if value="{{ rn.fitNote }}"><h3>ההתאמה שלך</h3><p>{{ rn.fitNoteTxt }}</p></sc-if>
         </div>
       </div>
@@ -967,8 +975,12 @@ const view = (e) => { const start = new Date(e.date + 'T' + (e.time || '20:00'))
     meta: 'יום ' + DOW[new Date(e.date + 'T12:00').getDay()] + ' ' + dm(e.date) + (e.time ? ' · ' + e.time : '') + ' · ' + ((e.games || []).join(', ') || 'המשחקים ייחשפו לנבחרים'),
     ...(() => { const f = window.PTC ? PTC.fit(e.id) : null, hasTok = !!(window.PTC && PTC.hasToken()) || (() => { try { return !!sessionStorage.getItem('ptc_as'); } catch (x) { return false; } })();
       const col = (v) => v >= 70 ? '#d7ff3a' : '#ff4f8b';
-      if (f && !f.inc) return { hasFit: true, fitNote: false, fitTxt: f.fit + '%', fitRows: [{ l: "ז'אנרים", w: f.g, c: col(f.g) }, { l: 'פלטפורמה', w: f.p, c: col(f.p) }, { l: 'ניסיון בקרבות', w: f.x, c: col(f.x) }] };
-      return { hasFit: false, fitNote: true, fitTxt: '—', fitRows: [], fitNoteTxt: f && f.inc ? 'חסרים לנו הז׳אנרים והפלטפורמות שלך. ספרו לשופט, והוא יעדכן.' : hasTok ? 'ההתאמה בדרך. רעננו את הדף בעוד רגע.' : 'פתחו פעם אחת את הקישור האישי מהמועדון כדי לראות את ההתאמה שלכם.' }; })(),
+      if (f && !f.inc) { const d = f.d || {}, G = d.g || [], Pl = d.p || [], ap = d.ap || 0;
+        return { hasFit: true, fitNote: false, fitTxt: f.fit + '%',
+          ckG: G.map(([n, h]) => ({ t: n, cls: h ? 'ck-on ck-g' : '' })), ckGnone: !G.length,
+          ckP: Pl.map(([n, h]) => ({ t: n, cls: h ? 'ck-on' : '' })), ckPnone: !Pl.length,
+          ckPrio: f.prio ? '★ כרטיס עדיפות: לא נבחרת בקרב קודם' : ap ? ap + (ap === 1 ? ' הופעה קודמת' : ' הופעות קודמות') : 'הופעה ראשונה. חוק 7: אתה משחק.', ckPrioCls: f.prio ? 'ck-on ck-star' : 'ck-on' }; }
+      return { hasFit: false, fitNote: true, fitTxt: '—', ckG: [], ckP: [], ckGnone: false, ckPnone: false, ckPrio: '', ckPrioCls: '', fitNoteTxt: f && f.inc ? 'חסרים לנו הז׳אנרים והפלטפורמות שלך. ספרו לשופט, והוא יעדכן.' : hasTok ? 'ההתאמה בדרך. רעננו את הדף בעוד רגע.' : 'פתחו פעם אחת את הקישור האישי מהמועדון כדי לראות את ההתאמה שלכם.' }; })(),
     dayShort: dm(e.date), inDays: inD === 0 ? 'היום' : inD === 1 ? 'מחר' : 'בעוד ' + inD + ' ימים', type: TN[e.type || 'jab'], tag: inD > 7 ? 'בהמשך' : 'השבוע',
     games: (e.games || []).map((g, i) => ({ i: i + 1, t: g })), noGames: !(e.games || []).length,
     closeLbl: open ? 'ההרשמה נסגרת בעוד' : 'ההרשמה', closeIn: leftTxt, closed: !open && my !== 'approved' && my !== 'declined',
