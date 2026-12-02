@@ -968,7 +968,7 @@ const view = (e) => { const start = new Date(e.date + 'T' + (e.time || '20:00'))
     ...(() => { const f = window.PTC ? PTC.fit(e.id) : null, hasTok = !!(window.PTC && PTC.hasToken()) || (() => { try { return !!sessionStorage.getItem('ptc_as'); } catch (x) { return false; } })();
       const col = (v) => v >= 70 ? '#d7ff3a' : '#ff4f8b';
       if (f && !f.inc) return { hasFit: true, fitNote: false, fitTxt: f.fit + '%', fitRows: [{ l: "ז'אנרים", w: f.g, c: col(f.g) }, { l: 'פלטפורמה', w: f.p, c: col(f.p) }, { l: 'ניסיון בקרבות', w: f.x, c: col(f.x) }] };
-      return { hasFit: false, fitNote: true, fitTxt: '—', fitRows: [], fitNoteTxt: f && f.inc ? 'חסרים לנו הז׳אנרים והפלטפורמות שלך. ספרו לשופט, והוא יעדכן.' : hasTok ? 'ההתאמה תופיע אחרי שהשופט יפרסם את הקרב.' : 'פתחו פעם אחת את הקישור האישי מהמועדון כדי לראות את ההתאמה שלכם.' }; })(),
+      return { hasFit: false, fitNote: true, fitTxt: '—', fitRows: [], fitNoteTxt: f && f.inc ? 'חסרים לנו הז׳אנרים והפלטפורמות שלך. ספרו לשופט, והוא יעדכן.' : hasTok ? 'ההתאמה בדרך. רעננו את הדף בעוד רגע.' : 'פתחו פעם אחת את הקישור האישי מהמועדון כדי לראות את ההתאמה שלכם.' }; })(),
     dayShort: dm(e.date), inDays: inD === 0 ? 'היום' : inD === 1 ? 'מחר' : 'בעוד ' + inD + ' ימים', type: TN[e.type || 'jab'], tag: inD > 7 ? 'בהמשך' : 'השבוע',
     games: (e.games || []).map((g, i) => ({ i: i + 1, t: g })), noGames: !(e.games || []).length,
     closeLbl: open ? 'ההרשמה נסגרת בעוד' : 'ההרשמה', closeIn: leftTxt, closed: !open && my !== 'approved' && my !== 'declined',

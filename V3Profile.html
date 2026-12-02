@@ -258,8 +258,8 @@ a.req:hover{transform:translateX(-4px)}
   </nav>
 
   <main class="ptc-main ptc-feed ptc-pg-profile" style="position: relative; margin: 0 auto; display: flex; flex-direction: column">
-    <section class="t-rise" style="display: flex; flex-wrap: wrap; gap: var(--sp-7); align-items: center">
-      <span style="position: relative; display: inline-grid; place-items: center; width: clamp(120px, 14vw, 170px); aspect-ratio: 1; flex: none">
+    <section class="t-rise" style="display: flex; flex-wrap: wrap; gap: var(--sp-5) var(--sp-6); align-items: center">
+      <span style="position: relative; display: inline-grid; place-items: center; width: clamp(84px, 8vw, 112px); aspect-ratio: 1; flex: none">
         <svg viewBox="0 0 200 200" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible">
           <defs><linearGradient id="pf-mt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{{ m1 }}"></stop><stop offset=".48" stop-color="{{ m2 }}"></stop><stop offset="1" stop-color="{{ m3 }}"></stop></linearGradient><linearGradient id="pf-mb" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="{{ m1 }}"></stop><stop offset=".48" stop-color="{{ m2 }}"></stop><stop offset="1" stop-color="{{ m3 }}"></stop></linearGradient><filter id="pf-sh" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="7" stdDeviation="6" flood-color="#000" flood-opacity=".65"></feDropShadow></filter></defs>
           <circle class="t-spin" cx="100" cy="100" r="99" fill="none" stroke="{{ m2 }}" stroke-width="2" stroke-dasharray="3 9" opacity=".7" style="transform-box: fill-box; transform-origin: center"></circle>
@@ -273,12 +273,12 @@ a.req:hover{transform:translateX(-4px)}
             <polygon points="100,4 111,20 100,26 89,20" fill="url(#pf-mt)" stroke="{{ m3 }}" stroke-width="1.5"></polygon>
           </g>
         </svg>
-        <span style="position: relative; width: 74%; aspect-ratio: 1; border-radius: 50%; background: {{ discBg }}; box-shadow: inset 0 -8px 16px rgba(0,0,0,.45), inset 0 6px 10px rgba(255,255,255,.35); display: grid; place-items: center; font-family: 'Rubik Dirt', serif; font-size: calc(clamp(120px, 14vw, 170px) * .4); color: #1a140c; text-shadow: 0 2px 0 rgba(255,255,255,.35)">{{ meLetter }}</span>
+        <span style="position: relative; width: 74%; aspect-ratio: 1; border-radius: 50%; background: {{ discBg }}; box-shadow: inset 0 -8px 16px rgba(0,0,0,.45), inset 0 6px 10px rgba(255,255,255,.35); display: grid; place-items: center; font-family: 'Rubik Dirt', serif; font-size: calc(clamp(84px, 8vw, 112px) * .4); color: #1a140c; text-shadow: 0 2px 0 rgba(255,255,255,.35)">{{ meLetter }}</span>
       </span>
       <div style="flex: 1 1 360px">
-        <div class="lbl" style="color: {{ m2 }}">{{ rankName }} · מקום 7</div>
-        <h1 class="h1" style="margin-top: 8px">{{ meName }}</h1>
-        <p style="margin: 16px 0 0; font-size: var(--fs-md); font-weight: 500">בקרבות מנובמבר. PC. רוגלייט, פאזל, מטרוידווניה.</p>
+        <div class="lbl" style="color: {{ m2 }}">{{ rankName }}{{ placeTxt }}</div>
+        <h1 class="h1" style="margin-top: 6px; font-size: var(--fs-5xl)">{{ meName }}</h1>
+        <sc-if value="{{ demoBio }}"><p style="margin: 10px 0 0; font-size: var(--fs-sm); font-weight: 500">בקרבות מנובמבר. PC. רוגלייט, פאזל, מטרוידווניה.</p></sc-if>
       </div>
       <a href="V3Fights.html" class="t-stamp dirt" style="padding: 10px 18px; border: 3px solid #d9a93f; color: #d9a93f; font-size: var(--fs-xl)">כרטיס עדיפות</a>
     </section>
@@ -290,9 +290,9 @@ a.req:hover{transform:translateX(-4px)}
         <span class="dirt" style="font-size: var(--fs-2xl)">{{ nextName }}</span>
       </div>
       <p style="margin: 12px 0 0; font-size: var(--fs-md); font-weight: 500">{{ pts }} מתוך {{ nextPts }}.</p>
-      <div style="display: flex; flex-wrap: wrap; justify-content: space-around; gap: 24px; margin-top: 40px">
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: var(--sp-5); padding: 14px 0; border-block: 2px solid #efe6d4">
       <div class="" style="animation-delay: 0.9s; display: flex; flex-direction: column; align-items: center; gap: 8px">
-        <svg viewBox="-6 -6 112 112" width="88" height="88" role="img" aria-label="הופעות" style="overflow: visible">
+        <svg viewBox="-6 -6 112 112" width="58" height="58" role="img" aria-label="הופעות" style="overflow: visible">
           <defs><linearGradient id="pfbap-mt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{{ m1 }}"></stop><stop offset=".48" stop-color="{{ m2 }}"></stop><stop offset="1" stop-color="{{ m3 }}"></stop></linearGradient><linearGradient id="pfbap-mb" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="{{ m1 }}"></stop><stop offset=".48" stop-color="{{ m2 }}"></stop><stop offset="1" stop-color="{{ m3 }}"></stop></linearGradient><filter id="pfbap-sh" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="7" stdDeviation="6" flood-color="#000" flood-opacity=".65"></feDropShadow></filter></defs><defs><radialGradient id="pfbap-in" cx=".4" cy=".3" r=".9"><stop offset="0" stop-color="#3a332b"></stop><stop offset="1" stop-color="#0b0908"></stop></radialGradient></defs>
           <polygon points="50.0,-2.0 95.0,24.0 95.0,76.0 50.0,102.0 5.0,76.0 5.0,24.0" fill="{{ m2 }}" opacity="{{ bap4 }}" style="filter: blur(6px)"></polygon>
           <g filter="url(#pfbap-sh)">
@@ -304,10 +304,11 @@ a.req:hover{transform:translateX(-4px)}
           </g>
           <g fill="none" stroke="#efe6d4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0 0 4px rgba(255,255,255,.35))"><rect x="34" y="38" width="32" height="24" rx="2"></rect><circle cx="34" cy="50" r="4"></circle><circle cx="66" cy="50" r="4"></circle><line x1="50" y1="40" x2="50" y2="60" stroke-dasharray="3 3"></line></g>
         </svg>
-        <span style="font-size: var(--fs-base); font-weight: 700">הופעות</span>
+        <span class="dirt" style="font-size: var(--fs-3xl); line-height: 1">{{ ap }}</span>
+        <span style="font-size: var(--fs-xs); font-weight: 700">הופעות</span>
       </div>
       <div class="" style="animation-delay: 1.05s; display: flex; flex-direction: column; align-items: center; gap: 8px">
-        <svg viewBox="-6 -6 112 112" width="88" height="88" role="img" aria-label="ג'אבים" style="overflow: visible">
+        <svg viewBox="-6 -6 112 112" width="58" height="58" role="img" aria-label="ג'אבים" style="overflow: visible">
           <defs><linearGradient id="pfbjb-mt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{{ m1 }}"></stop><stop offset=".48" stop-color="{{ m2 }}"></stop><stop offset="1" stop-color="{{ m3 }}"></stop></linearGradient><linearGradient id="pfbjb-mb" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="{{ m1 }}"></stop><stop offset=".48" stop-color="{{ m2 }}"></stop><stop offset="1" stop-color="{{ m3 }}"></stop></linearGradient><filter id="pfbjb-sh" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="7" stdDeviation="6" flood-color="#000" flood-opacity=".65"></feDropShadow></filter></defs><defs><radialGradient id="pfbjb-in" cx=".4" cy=".3" r=".9"><stop offset="0" stop-color="#3a332b"></stop><stop offset="1" stop-color="#0b0908"></stop></radialGradient></defs>
           <polygon points="50.0,-2.0 95.0,24.0 95.0,76.0 50.0,102.0 5.0,76.0 5.0,24.0" fill="{{ m2 }}" opacity="{{ bjb4 }}" style="filter: blur(6px)"></polygon>
           <g filter="url(#pfbjb-sh)">
@@ -319,10 +320,11 @@ a.req:hover{transform:translateX(-4px)}
           </g>
           <g fill="none" stroke="#efe6d4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0 0 4px rgba(255,255,255,.35))"><circle cx="50" cy="50" r="12"></circle><line x1="50" y1="32" x2="50" y2="42"></line><line x1="50" y1="58" x2="50" y2="68"></line><line x1="32" y1="50" x2="42" y2="50"></line><line x1="58" y1="50" x2="68" y2="50"></line></g>
         </svg>
-        <span style="font-size: var(--fs-base); font-weight: 700">ג'אבים</span>
+        <span class="dirt" style="font-size: var(--fs-3xl); line-height: 1">{{ jb }}</span>
+        <span style="font-size: var(--fs-xs); font-weight: 700">ג'אבים</span>
       </div>
       <div class="" style="animation-delay: 1.2s; display: flex; flex-direction: column; align-items: center; gap: 8px">
-        <svg viewBox="-6 -6 112 112" width="88" height="88" role="img" aria-label="כוח פגיעה" style="overflow: visible">
+        <svg viewBox="-6 -6 112 112" width="58" height="58" role="img" aria-label="כוח פגיעה" style="overflow: visible">
           <defs><linearGradient id="pfbpw-mt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{{ m1 }}"></stop><stop offset=".48" stop-color="{{ m2 }}"></stop><stop offset="1" stop-color="{{ m3 }}"></stop></linearGradient><linearGradient id="pfbpw-mb" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="{{ m1 }}"></stop><stop offset=".48" stop-color="{{ m2 }}"></stop><stop offset="1" stop-color="{{ m3 }}"></stop></linearGradient><filter id="pfbpw-sh" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="7" stdDeviation="6" flood-color="#000" flood-opacity=".65"></feDropShadow></filter></defs><defs><radialGradient id="pfbpw-in" cx=".4" cy=".3" r=".9"><stop offset="0" stop-color="#3a332b"></stop><stop offset="1" stop-color="#0b0908"></stop></radialGradient></defs>
           <polygon points="50.0,-2.0 95.0,24.0 95.0,76.0 50.0,102.0 5.0,76.0 5.0,24.0" fill="{{ m2 }}" opacity="{{ bpw4 }}" style="filter: blur(6px)"></polygon>
           <g filter="url(#pfbpw-sh)">
@@ -334,10 +336,11 @@ a.req:hover{transform:translateX(-4px)}
           </g>
           <g fill="none" stroke="#efe6d4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0 0 4px rgba(255,255,255,.35))"><polygon points="54,32 38,54 50,54 46,68 62,46 50,46"></polygon></g>
         </svg>
-        <span style="font-size: var(--fs-base); font-weight: 700">כוח פגיעה</span>
+        <span class="dirt acc" style="font-size: var(--fs-3xl); line-height: 1">{{ pw }}</span>
+        <span style="font-size: var(--fs-xs); font-weight: 700">כוח פגיעה</span>
       </div>
       <div class="" style="animation-delay: 1.35s; display: flex; flex-direction: column; align-items: center; gap: 8px">
-        <svg viewBox="-6 -6 112 112" width="88" height="88" role="img" aria-label="אפרקאטים" style="overflow: visible">
+        <svg viewBox="-6 -6 112 112" width="58" height="58" role="img" aria-label="אפרקאטים" style="overflow: visible">
           <defs><linearGradient id="pfbup-mt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{{ m1 }}"></stop><stop offset=".48" stop-color="{{ m2 }}"></stop><stop offset="1" stop-color="{{ m3 }}"></stop></linearGradient><linearGradient id="pfbup-mb" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="{{ m1 }}"></stop><stop offset=".48" stop-color="{{ m2 }}"></stop><stop offset="1" stop-color="{{ m3 }}"></stop></linearGradient><filter id="pfbup-sh" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="7" stdDeviation="6" flood-color="#000" flood-opacity=".65"></feDropShadow></filter></defs><defs><radialGradient id="pfbup-in" cx=".4" cy=".3" r=".9"><stop offset="0" stop-color="#3a332b"></stop><stop offset="1" stop-color="#0b0908"></stop></radialGradient></defs>
           <polygon points="50.0,-2.0 95.0,24.0 95.0,76.0 50.0,102.0 5.0,76.0 5.0,24.0" fill="{{ m2 }}" opacity="{{ bup4 }}" style="filter: blur(6px)"></polygon>
           <g filter="url(#pfbup-sh)">
@@ -349,14 +352,9 @@ a.req:hover{transform:translateX(-4px)}
           </g>
           <g fill="none" stroke="#efe6d4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0 0 4px rgba(255,255,255,.35))"><polyline points="38,58 50,46 62,58"></polyline><polyline points="38,46 50,34 62,46"></polyline></g>
         </svg>
-        <span style="font-size: var(--fs-base); font-weight: 700">אפרקאטים</span>
+        <span class="dirt" style="font-size: var(--fs-3xl); line-height: 1">{{ up }}</span>
+        <span style="font-size: var(--fs-xs); font-weight: 700">אפרקאטים</span>
       </div>
-      </div>
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(8.5rem, 100%), 1fr)); margin-top: var(--sp-7); border-block: 2px solid #efe6d4">
-        <div style="padding: 22px 0"><div class="dirt" style="font-size: var(--fs-5xl); line-height: 1">{{ ap }}</div><div style="font-size: var(--fs-base); font-weight: 700; margin-top: 6px">הופעות</div></div>
-        <div style="padding: 22px 0"><div class="dirt" style="font-size: var(--fs-5xl); line-height: 1">{{ jb }}</div><div style="font-size: var(--fs-base); font-weight: 700; margin-top: 6px">ג'אבים</div></div>
-        <div style="padding: 22px 0"><div class="dirt acc" style="font-size: var(--fs-5xl); line-height: 1">{{ pw }}</div><div style="font-size: var(--fs-base); font-weight: 700; margin-top: 6px">כוח פגיעה</div></div>
-        <div style="padding: 22px 0"><div class="dirt" style="font-size: var(--fs-5xl); line-height: 1">{{ up }}</div><div style="font-size: var(--fs-base); font-weight: 700; margin-top: 6px">אפרקאטים</div></div>
       </div>
     </section>
 
@@ -421,14 +419,17 @@ a.req:hover{transform:translateX(-4px)}
 class Component extends DCLogic {
 pageVals() {
 if (!this._ptcOn) { this._ptcOn = true; window.addEventListener('ptc-store', () => this.setState({ st: Date.now() })); }
-const P = window.PTC; if (!P) return { myForms: [], noForms: true, noFormsText: '' };
+const P = window.PTC; if (!P) return { demoBio: true, placeTxt: ' · מקום 7', myForms: [], noForms: true, noFormsText: '' };
 const list = P.formsFor().map((f) => ({
   date: f.date, kind: f.type === 'open' ? 'שבוע פתוח' : (f.when === 'before' ? 'לפני הקרב' : 'קרב'), event: f.event, sub: (f.game ? f.game + ' · ' : '') + f.label, url: f.url, closes: f.closes,
   showClock: !f.sent && !f.closed && !!f.closes, open: !f.sent && !f.closed, sent: f.sent, closed: f.closed && !f.sent,
   cls: f.sent || f.closed ? 'tix-done' : 'tix-hot',
   mark: () => P.markSent(f.id, null, true), unmark: () => P.markSent(f.id, null, false) }));
 let hot = false; list.forEach((x) => { if (x.cls === 'tix-hot') { if (hot) x.cls = 'tix-open'; hot = true; } });
-return { myForms: list, noForms: !list.length, noFormsText: (!P.me() && !P.isDemo()) ? 'כדי לראות את הטפסים שלך, פתחו פעם אחת את הקישור האישי שקיבלתם מהמועדון.' : 'אין כרגע טפסים בשבילך. הם מופיעים כאן אחרי שהשתתפת בקרב או בשבוע פתוח.' };
+const realMe = !!(P.me() && !P.isDemo()), brd = (P.board && P.board()) || [];
+const srt = brd.slice().sort((a, b) => (b.s || 0) - (a.s || 0)), pl = realMe ? srt.findIndex((x) => x.n === P.me().name) : -1;
+const placeTxt = !realMe ? ' · מקום 7' : pl >= 0 ? ' · מקום ' + (pl + 1) : ' · עוד לא בטבלה';
+return { demoBio: !realMe, placeTxt: placeTxt, myForms: list, noForms: !list.length, noFormsText: (!P.me() && !P.isDemo()) ? 'כדי לראות את הטפסים שלך, פתחו פעם אחת את הקישור האישי שקיבלתם מהמועדון.' : 'אין כרגע טפסים בשבילך. הם מופיעים כאן אחרי שהשתתפת בקרב או בשבוע פתוח.' };
 }
 renderVals() {
 if (this._r === undefined) this._r = Math.floor(Math.random() * 7);
