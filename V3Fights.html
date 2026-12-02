@@ -69,11 +69,15 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 .ftype{position:absolute;top:22px;left:26px;z-index:2;padding:8px 18px;background:#ff4f8b;color:#0d100c;font-family:'Rubik Dirt';font-weight:400;font-size:var(--fs-3xl);line-height:1;transform:rotate(-3deg);box-shadow:4px 4px 0 rgba(0,0,0,.45)}.ftype-sm{top:-16px;left:22px;font-size:var(--fs-xl);padding:5px 14px}@media (max-width:39.99rem){.ftype{position:static;align-self:flex-start;margin-bottom:-6px;font-size:var(--fs-2xl)}.ftype-sm{position:absolute;top:-16px;left:14px;font-size:var(--fs-lg)}}
 .fb-cards .fc-dim{opacity:.28;transition:opacity .25s}
 .fposter{position:relative;background:#1a2019;border:2px solid rgba(239,230,216,.18);padding:clamp(18px,2.4vw,28px) clamp(20px,2.8vw,34px);display:flex;flex-direction:column;gap:var(--sp-5)}
-.fp-tag{display:inline-block;white-space:nowrap;line-height:1.3;padding:5px 11px;background:#ff4f8b;color:#0d100c;font:700 var(--fs-2xs) 'Frank Ruhl Libre',serif;transform:rotate(-2deg)}
+.fp-tag{display:inline-block;width:max-content;max-width:none;white-space:nowrap;line-height:1.3;padding:5px 11px;background:#ff4f8b;color:#0d100c;font:700 var(--fs-2xs) 'Frank Ruhl Libre',serif;transform:rotate(-2deg)}
 .fp-name{margin:10px 0 0;font:400 var(--fs-5xl) 'Rubik Dirt';line-height:.95}.fp-when{font:500 var(--fs-xs) 'Frank Ruhl Libre',serif;color:rgba(239,230,216,.7);margin-top:6px}
 .fp-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(7.5rem,100%),1fr));gap:12px 0;padding:12px 0;border-block:1px dashed rgba(239,230,216,.25)}
 .fp-games{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}.fp-gl{font:400 var(--fs-xl) 'Rubik Dirt';margin-inline-end:6px}
 .fp-g{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:2px solid rgba(239,230,216,.25);font:700 var(--fs-sm) 'Frank Ruhl Libre',serif}.fp-g b{font:400 var(--fs-xl) 'Rubik Dirt';color:#d7ff3a;line-height:1}.fp-g-tbd{border-style:dashed;font-weight:500;color:rgba(239,230,216,.65)}
+.fp-mid{display:flex;flex-wrap:wrap;gap:var(--sp-5) var(--sp-7);align-items:flex-start}.fp-mid>.fp-games{flex:1 1 320px}
+.fp-why{flex:1 1 300px}.fp-why h3{margin:0 0 10px;font:400 var(--fs-xl) 'Rubik Dirt'}.fp-why ul{list-style:none;padding:0;margin:0;display:grid;gap:10px;font:500 var(--fs-xs) 'Frank Ruhl Libre',serif}
+.fp-why li{display:grid;grid-template-columns:110px 1fr 44px;gap:12px;align-items:center}.fp-bar{height:10px;background:rgba(239,230,216,.12)}.fp-bar .v-fill{display:block;height:100%}
+.fp-why p{margin:10px 0 0;font:500 var(--fs-xs) 'Frank Ruhl Libre',serif;color:rgba(239,230,216,.7)}
 .fp-go{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}.fp-note{font:500 var(--fs-xs) 'Frank Ruhl Libre',serif;color:rgba(239,230,216,.7);flex:1 1 220px}
 .fp-cta{padding:14px 26px;background:#d7ff3a;color:#0d100c;border:0;font:400 var(--fs-xl) 'Rubik Dirt';cursor:pointer}
 .fp-closed{padding:12px 22px;border:2px dashed rgba(239,230,216,.35);color:rgba(239,230,216,.6);font:400 var(--fs-xl) 'Rubik Dirt'}
@@ -671,14 +675,23 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
         <div class="fp-when">{{ rn.when }}</div>
       </div>
       <div class="fp-stats">
+        <div><div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: rgba(239,230,216,.6)">ההתאמה שלך</div><div style="font-family: 'Rubik Dirt'; font-size: var(--fs-3xl); line-height: 1; margin-top: 4px; color: #d7ff3a">{{ rn.fitTxt }}</div></div>
         <div><div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: rgba(239,230,216,.6)">מתי</div><div style="font-family: 'Rubik Dirt'; font-size: var(--fs-3xl); line-height: 1; margin-top: 4px; color: #d7ff3a">{{ rn.day }}</div></div>
         <div><div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: rgba(239,230,216,.6)">שעה</div><div style="font-family: 'Rubik Dirt'; font-size: var(--fs-3xl); line-height: 1; margin-top: 4px">{{ rn.time }}</div></div>
         <div><div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: rgba(239,230,216,.6)">נרשמו</div><div style="font-family: 'Rubik Dirt'; font-size: var(--fs-3xl); line-height: 1; margin-top: 4px">{{ rn.wait }}</div></div>
         <div><div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: rgba(239,230,216,.6)">{{ rn.closeLbl }}</div><div style="font-family: 'Rubik Dirt'; font-size: var(--fs-3xl); line-height: 1; margin-top: 4px; color: #ff4f8b">{{ rn.closeIn }}</div></div>
       </div>
-      <div class="fp-games"><span class="fp-gl">על מה נלחמים</span>
-        <sc-for list="{{ rn.games }}" as="g" hint-placeholder-count="2"><span class="fp-g"><b>{{ g.i }}</b>{{ g.t }}</span></sc-for>
-        <sc-if value="{{ rn.noGames }}"><span class="fp-g fp-g-tbd">המשחקים ייחשפו לנבחרים</span></sc-if>
+      <div class="fp-mid">
+        <div class="fp-games"><span class="fp-gl">על מה נלחמים</span>
+          <sc-for list="{{ rn.games }}" as="g" hint-placeholder-count="2"><span class="fp-g"><b>{{ g.i }}</b>{{ g.t }}</span></sc-for>
+          <sc-if value="{{ rn.noGames }}"><span class="fp-g fp-g-tbd">המשחקים ייחשפו לנבחרים</span></sc-if>
+        </div>
+        <div class="fp-why">
+          <sc-if value="{{ rn.hasFit }}"><h3>למה {{ rn.fitTxt }}</h3>
+          <ul><sc-for list="{{ rn.fitRows }}" as="f" hint-placeholder-count="3"><li><span>{{ f.l }}</span><span class="fp-bar"><span class="v-fill" style="width: {{ f.w }}%; background: {{ f.c }}"></span></span><span>{{ f.w }}%</span></li></sc-for></ul>
+          <p>מה מעלה את הסיכוי להיבחר: התאמה, הופעות, וכוח פגיעה בפידבק.</p></sc-if>
+          <sc-if value="{{ rn.fitNote }}"><h3>ההתאמה שלך</h3><p>{{ rn.fitNoteTxt }}</p></sc-if>
+        </div>
       </div>
       <div class="fp-go">
         <sc-if value="{{ rn.closed }}"><span class="fp-closed">ההרשמה נסגרה</span><span class="fp-note">ההרשמה נסגרת 72 שעות לפני הקרב. השיבוץ כבר יצא.</span></sc-if>
@@ -952,6 +965,10 @@ const view = (e) => { const start = new Date(e.date + 'T' + (e.time || '20:00'))
   return { id: e.id, name: e.name, day: dm(e.date), time: e.time || '—', wait: (window.PTC && PTC.spots().counts[e.id]) || 0,
     when: (e.date ? 'יום ' + DOW[new Date(e.date + 'T12:00').getDay()] + ' ' + dm(e.date) : 'התאריך ייקבע') + (e.time ? ' · ' + e.time : '') + ' · אונליין',
     meta: 'יום ' + DOW[new Date(e.date + 'T12:00').getDay()] + ' ' + dm(e.date) + (e.time ? ' · ' + e.time : '') + ' · ' + ((e.games || []).join(', ') || 'המשחקים ייחשפו לנבחרים'),
+    ...(() => { const f = window.PTC ? PTC.fit(e.id) : null, hasTok = !!(window.PTC && PTC.hasToken()) || (() => { try { return !!sessionStorage.getItem('ptc_as'); } catch (x) { return false; } })();
+      const col = (v) => v >= 70 ? '#d7ff3a' : '#ff4f8b';
+      if (f && !f.inc) return { hasFit: true, fitNote: false, fitTxt: f.fit + '%', fitRows: [{ l: "ז'אנרים", w: f.g, c: col(f.g) }, { l: 'פלטפורמה', w: f.p, c: col(f.p) }, { l: 'ניסיון בקרבות', w: f.x, c: col(f.x) }] };
+      return { hasFit: false, fitNote: true, fitTxt: '—', fitRows: [], fitNoteTxt: f && f.inc ? 'חסרים לנו הז׳אנרים והפלטפורמות שלך. ספרו לשופט, והוא יעדכן.' : hasTok ? 'ההתאמה תופיע אחרי שהשופט יפרסם את הקרב.' : 'פתחו פעם אחת את הקישור האישי מהמועדון כדי לראות את ההתאמה שלכם.' }; })(),
     dayShort: dm(e.date), inDays: inD === 0 ? 'היום' : inD === 1 ? 'מחר' : 'בעוד ' + inD + ' ימים', type: TN[e.type || 'jab'], tag: inD > 7 ? 'בהמשך' : 'השבוע',
     games: (e.games || []).map((g, i) => ({ i: i + 1, t: g })), noGames: !(e.games || []).length,
     closeLbl: open ? 'ההרשמה נסגרת בעוד' : 'ההרשמה', closeIn: leftTxt, closed: !open && my !== 'approved' && my !== 'declined',

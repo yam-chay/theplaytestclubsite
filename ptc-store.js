@@ -62,7 +62,12 @@
   }
   var spots = { counts: {}, mine: {} };
   function myTok() { return ssGet('ptc_as') || lsGet(LS.tok); }
-  function loadSpots() { return rpc('spot_status', { p_tok: myTok() }).then(function (d) { if (d && d.counts) { spots = d; fire(); } }); }
+  var fits = {};
+  function loadSpots() {
+    var tok = myTok();
+    return Promise.all([rpc('spot_status', { p_tok: tok }), tok ? rpc('my_fit', { p_tok: tok }) : Promise.resolve(null)]).then(function (r) {
+      if (r[0] && r[0].counts) spots = r[0]; if (r[1] && typeof r[1] === 'object') fits = r[1]; fire(); });
+  }
   function fromFile() { return fetch('club.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
   function load() {
     return fromSupabase().then(function (d) { return d || fromFile(); }).then(function (d) {
@@ -109,6 +114,8 @@
     markSent: function (formId, _m, on) { if (on) sent[formId] = nowIso(); else delete sent[formId]; lsSet(LS.sent, JSON.stringify(sent)); fire(); },
     forget: function () { lsSet(LS.tok, null); lsSet(LS.mid, null); myId = club.demo ? 'm1' : null; fire(); },
     spots: function () { return spots; },
+    // ההתאמה שלי לערב: {fit, g, p, x, inc} או null (אורח, או שהשופט עוד לא פרסם)
+    fit: function (id) { return fits[id] || null; },
     // on=true: לבקש מקום, false: לבטל. מחזיר {ok} או {ok:false, err: not_member | closed | no_event | network}
     requestSpot: function (eventId, on) {
       var tok = myTok(); if (!tok) return Promise.resolve({ ok: false, err: 'not_member' });

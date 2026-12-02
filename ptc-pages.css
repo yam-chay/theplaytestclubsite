@@ -183,8 +183,8 @@
   .ptc-pg-fights > section:first-child > div:last-child > button { flex: none; white-space: nowrap; font-size: var(--fs-base); }
   .ptc-pg-fights > section.v-rise { padding: 18px 16px !important; gap: var(--sp-5) !important; }
   .ptc-pg-fights > section.v-rise h2 { font-size: var(--fs-4xl) !important; }
-  .ptc-pg-fights > section.v-rise > div:nth-child(3) > div { padding: 12px 0 !important; }
-  .ptc-pg-fights > section.v-rise > div:nth-child(3) > div > div:first-child { font-size: var(--fs-xs) !important; }
+  .ptc-pg-fights > section.v-rise:not(.fposter):not(.openc) > div:nth-child(3) > div { padding: 12px 0 !important; }
+  .ptc-pg-fights > section.v-rise:not(.fposter):not(.openc) > div:nth-child(3) > div > div:first-child { font-size: var(--fs-xs) !important; }
   .ptc-pg-fights > section.v-rise h3 { font-size: var(--fs-2xl) !important; }
   .ptc-pg-fights > section.v-rise ul { font-size: var(--fs-base) !important; }
   .ptc-pg-fights .ptc-fights-more { display: flex !important; gap: 10px !important; }
