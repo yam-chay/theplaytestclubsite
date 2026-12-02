@@ -41,6 +41,13 @@
     if (doms.indexOf('me') >= 0) { try { if (on === true) localStorage.setItem('ptc_me', JSON.stringify(Object.assign({}, ZERO, { name: myName() }))); else localStorage.removeItem('ptc_me'); } catch (e) {} }
   }
   function myName() { try { var m = JSON.parse(localStorage.getItem('ptc_me') || 'null'); return (m && m.name) || ZERO.name; } catch (e) { return ZERO.name; } }
+  // כלי הבדיקות (הכפתור הזה וכל כפתורי "בדיקות:" בדפים) רק לשופט: ?tools=1 מדליק בדפדפן הזה, ?tools=0 מכבה.
+  // מופיעים גם בתצוגת "הפרופיל שלו באתר" (?as=) מכלי הבקרה. חבר רגיל לא רואה אותם, וגם לא מצבי ניקוי/דמה שנשארו.
+  var TOOLS = false;
+  try { var tq = new URL(location.href).searchParams.get('tools'); if (tq === '1') localStorage.setItem('ptc_tools', '1'); if (tq === '0') localStorage.removeItem('ptc_tools');
+    TOOLS = localStorage.getItem('ptc_tools') === '1' || !!sessionStorage.getItem('ptc_as') || /[?&]as=/.test(location.search); } catch (e) {}
+  if (!TOOLS) { try { localStorage.removeItem(KEY); localStorage.removeItem('ptc_demo'); } catch (e) {} }
+  document.documentElement.classList.toggle('ptc-tools', TOOLS);
   window.PTCT = { empty: function (d) { return mode(d) === 'empty'; }, real: function (d) { return mode(d) === 'real'; }, mode: mode, doms: function () { return get(); } };
   apply();
   // נתונים מכלי הבקרה מגיעים אחרי הטעינה: לעדכן מחלקות ולצייר מחדש
@@ -48,7 +55,7 @@
   window.addEventListener('ptc-store', refresh);
   document.addEventListener('DOMContentLoaded', apply);
 
-  var css = '' +
+  var css = 'html:not(.ptc-tools) [data-tool]{display:none!important}' +
     ALL.map(function (d) { return 'html.ptc-r-' + d + ' [data-demo~="' + d + '"]{display:none!important}html:not(.ptc-r-' + d + ') [data-real~="' + d + '"]{display:none!important}html.ptc-x-' + d + ' [data-demo~="' + d + '"]{display:none!important}html:not(.ptc-x-' + d + ') [data-empty~="' + d + '"]{display:none!important}'; }).join('') +
     '.ptc-empty{box-sizing:border-box;padding:22px 24px;border:2px dashed rgba(239,230,212,.35);font-family:"Frank Ruhl Libre",serif;font-size:var(--fs-md,18px);font-weight:500;line-height:1.45}' +
     '.ptc-empty b{display:block;margin-bottom:6px;font:400 var(--fs-2xl,26px)/1.1 "Rubik Dirt",sans-serif}' +
@@ -109,5 +116,5 @@
     document.addEventListener('pointerdown', function (e) { if (!p.hidden && !w.contains(e.target)) { p.hidden = true; t.setAttribute('aria-expanded', 'false'); } });
     w.appendChild(p); w.appendChild(t); document.body.appendChild(w);
   }
-  if (document.body) build(); else document.addEventListener('DOMContentLoaded', build);
+  if (TOOLS) { if (document.body) build(); else document.addEventListener('DOMContentLoaded', build); }
 })();

@@ -212,7 +212,7 @@ b.who:hover,b.who:focus-visible{outline:none;filter:none;text-decoration:underli
       <h1 class="h1">הצ'אט</h1>
       <div style="display: flex; align-items: center; gap: 10px; font-size: var(--fs-md); font-weight: 700"><span class="t-pulse" style="width: 10px; height: 10px; border-radius: 50%; background: #8fd3c4"></span>{{ onlineCount }} בפנים עכשיו</div>
     </section>
-    <div style="display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 6px">
+    <div data-tool style="display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 6px">
       <button type="button" class="t-ghost tbtn" onClick="{{ toggleJudge }}" aria-pressed="{{ judgeOn }}" style="border-color: {{ judgeBorder }}">בדיקות: מצב שופט · {{ judgeState }}</button>
       <button type="button" class="t-ghost tbtn" onClick="{{ shuffle }}">בדיקות: צ'אט אקראי</button>
       <button type="button" class="t-ghost tbtn" onClick="{{ incoming }}">בדיקות: הודעה נכנסת</button>

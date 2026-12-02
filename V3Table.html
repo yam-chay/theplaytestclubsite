@@ -234,7 +234,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
         <p style="margin: 18px 0 0; font-size: var(--fs-lg); font-weight: 500">עונה 1. נשארו 3 קרבות. טופ 3 זוכים בפרס. <a href="#rules" onClick="{{ regsGo }}" style="color: #e8553e; border-bottom: 2px solid currentColor; text-decoration: none">התקנון</a></p>
       </div>
       <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
-        <button type="button" class="t-ghost" onClick="{{ shuffle }}" style="padding: 10px 16px; background: none; border: 2px dashed rgba(239,230,212,.45); color: #efe6d4; font: 700 16px 'Frank Ruhl Libre', serif">בדיקות: טבלה אקראית</button>
+        <button type="button" data-tool class="t-ghost" onClick="{{ shuffle }}" style="padding: 10px 16px; background: none; border: 2px dashed rgba(239,230,212,.45); color: #efe6d4; font: 700 16px 'Frank Ruhl Libre', serif">בדיקות: טבלה אקראית</button>
         <div role="group" aria-label="תקופה" style="display: flex; gap: 8px">
           <button type="button" class="t-ghost dirt peelable" data-peel="1" onClick="{{ setSeason }}" style="padding: 10px 18px; font-size: var(--fs-md); border: 2px solid #e8553e; background: {{ seasonBg }}; color: {{ seasonInk }}">העונה</button>
           <button type="button" class="t-ghost dirt peelable" data-peel="1" onClick="{{ setAll }}" style="padding: 10px 18px; font-size: var(--fs-md); border: 2px solid #e8553e; background: {{ allBg }}; color: {{ allInk }}">כל הזמנים</button>
