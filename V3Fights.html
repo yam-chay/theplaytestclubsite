@@ -75,18 +75,18 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 .fp-games{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}.fp-gl{font:400 var(--fs-xl) 'Rubik Dirt';margin-inline-end:6px}
 .fp-g{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:2px solid rgba(239,230,216,.25);font:700 var(--fs-sm) 'Frank Ruhl Libre',serif}.fp-g b{font:400 var(--fs-xl) 'Rubik Dirt';color:#d7ff3a;line-height:1}.fp-g-tbd{border-style:dashed;font-weight:500;color:rgba(239,230,216,.65)}
 .fp-mid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:'g w' 'c w';gap:14px var(--sp-7);align-items:stretch}.fp-mid>.fp-games{grid-area:g;min-width:0;min-height:44px;align-items:center;align-content:center}.fp-mid>.fp-caps{grid-area:c;align-self:start}.fp-mid>.fp-why{grid-area:w;display:flex;flex-direction:column}.fp-mid>.fp-why>sc-if{display:contents}.fp-why h3{height:44px;display:flex;align-items:center;margin:0 0 14px!important;font-size:var(--fs-xl)!important}.fp-mid>.fp-why .ck-row{flex:1;align-items:center}.fp-mid>.fp-why .ck-l{padding-top:0}@media (max-width:52rem){.fp-mid{grid-template-columns:1fr;grid-template-areas:'g' 'c' 'w'}}
-.fp-why .ck-row{display:grid;grid-template-columns:88px 1fr;gap:10px;align-items:start;padding:8px 0;border-bottom:1px dashed rgba(238,240,234,.14)}
-.ck-l{font:500 var(--fs-2xs) 'Frank Ruhl Libre',serif;color:rgba(238,240,234,.55);padding-top:5px}.ck-v{display:flex;flex-wrap:wrap;gap:6px 16px}
-.ck-w{position:relative;display:inline-flex;align-items:center;gap:4px;padding:3px 6px;font:700 var(--fs-sm) 'Frank Ruhl Libre',serif;color:rgba(238,240,234,.55);text-shadow:0 0 1px rgba(238,240,234,.35)}
-.ck-w.ck-on{color:#eef0ea}.ck-w.ck-on.ck-g::before{content:'';position:absolute;inset:-4px -7px;border:2px solid #9be15d;border-radius:50% 46% 52% 48%/55% 50% 45% 52%;transform:rotate(-3deg);filter:url(#chalkf);opacity:.9}
-.ck-v-mark{display:none;width:16px;height:14px;overflow:visible;filter:url(#chalkf)}.ck-v-mark path{fill:none;stroke:#9be15d;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}.ck-w.ck-on .ck-v-mark{display:inline-block}
+.fp-why .ck-row{display:grid;grid-template-columns:clamp(96px,9vw,130px) 1fr;gap:14px;align-items:start;padding:8px 0;border-bottom:1px dashed rgba(238,240,234,.14)}
+.ck-l{font:700 var(--fs-sm) 'Frank Ruhl Libre',serif;color:rgba(238,240,234,.6);padding-top:5px}.ck-v{display:flex;flex-wrap:wrap;gap:10px 26px}
+.ck-w{position:relative;display:inline-flex;align-items:center;gap:4px;padding:4px 10px;font:700 var(--fs-xl) 'Frank Ruhl Libre',serif;color:rgba(238,240,234,.55);text-shadow:0 0 1px rgba(238,240,234,.35)}
+.ck-w.ck-on{color:#eef0ea}.ck-w.ck-on.ck-g::before{content:'';position:absolute;inset:-4px -8px;border:2.5px solid #9be15d;border-radius:50% 46% 52% 48%/55% 50% 45% 52%;transform:rotate(-3deg);filter:url(#chalkf);opacity:.9}
+.ck-v-mark{display:none;width:22px;height:19px;overflow:visible;filter:url(#chalkf)}.ck-v-mark path{fill:none;stroke:#9be15d;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}.ck-w.ck-on .ck-v-mark{display:inline-block}
 .ck-w.ck-dim{font-weight:500;font-style:italic}.ck-w.ck-star{color:#d9a93f}
 .fp-caps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:12px;margin-top:0}
 .fp-cap{margin:0;aspect-ratio:460/215;border:2px solid rgba(239,230,216,.22);background:#141813;overflow:hidden;position:relative}.fp-cap img{display:block;width:100%;height:100%;object-fit:cover}
 .fp-cap-ph{position:absolute;inset:0;display:grid;place-content:center;gap:4px;text-align:center;border:2px dashed rgba(239,230,216,.2);margin:6px}.fp-cap-ph b{font:400 var(--fs-xl) 'Rubik Dirt';color:rgba(239,230,216,.8)}.fp-cap-ph small{font:500 var(--fs-2xs) 'Frank Ruhl Libre',serif;color:rgba(239,230,216,.45)}
 .fp-why{min-width:0;padding-inline-start:var(--sp-6);border-inline-start:1px dashed rgba(238,240,234,.18)}@media (max-width:52rem){.fp-why{padding-inline-start:0;border-inline-start:0}}.fp-why h3{margin:0 0 10px;font:400 var(--fs-xl) 'Rubik Dirt'}.fp-why ul{list-style:none;padding:0;margin:0;display:grid;gap:10px;font:500 var(--fs-xs) 'Frank Ruhl Libre',serif}
 .fp-why li{display:grid;grid-template-columns:110px 1fr 44px;gap:12px;align-items:center}.fp-bar{height:10px;background:rgba(239,230,216,.12)}.fp-bar .v-fill{display:block;height:100%}
-.fp-why p{margin:10px 0 0;font:500 var(--fs-xs) 'Frank Ruhl Libre',serif;color:rgba(239,230,216,.7)}
+.fp-why p{margin:14px 0 0;font:500 var(--fs-sm) 'Frank Ruhl Libre',serif;color:rgba(239,230,216,.7)}
 .fp-go{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}.fp-note{font:500 var(--fs-xs) 'Frank Ruhl Libre',serif;color:rgba(239,230,216,.7);flex:1 1 220px}
 .fp-cta{padding:14px 26px;background:#d7ff3a;color:#0d100c;border:0;font:400 var(--fs-xl) 'Rubik Dirt';cursor:pointer}
 .fp-closed{padding:12px 22px;border:2px dashed rgba(239,230,216,.35);color:rgba(239,230,216,.6);font:400 var(--fs-xl) 'Rubik Dirt'}
@@ -983,7 +983,7 @@ const view = (e) => { const start = new Date(e.date + 'T' + (e.time || '20:00'))
         return { hasFit: true, fitNote: false, fitTxt: f.fit + '%',
           ckG: G.map(([n, h]) => ({ t: n, cls: h ? 'ck-on ck-g' : '' })), ckGnone: !G.length,
           ckP: Pl.map(([n, h]) => ({ t: n, cls: h ? 'ck-on' : '' })), ckPnone: !Pl.length,
-          ckPrio: f.prio ? '★ כרטיס עדיפות: לא נבחרת בקרב קודם' : ap ? ap + (ap === 1 ? ' הופעה קודמת' : ' הופעות קודמות') : 'הופעה ראשונה. חוק 7: אתה משחק.', ckPrioCls: f.prio ? 'ck-on ck-star' : 'ck-on' }; }
+          ckPrio: f.prio ? '★ כרטיס עדיפות מקרב קודם' : ap ? ap + (ap === 1 ? ' הופעה קודמת' : ' הופעות קודמות') : 'הופעה ראשונה. חוק 7: אתה משחק.', ckPrioCls: f.prio ? 'ck-on ck-star' : 'ck-on' }; }
       return { hasFit: false, fitNote: true, fitTxt: '—', ckG: [], ckP: [], ckGnone: false, ckPnone: false, ckPrio: '', ckPrioCls: '', fitNoteTxt: f && f.inc ? 'חסרים לנו הז׳אנרים והפלטפורמות שלך. ספרו לשופט, והוא יעדכן.' : hasTok ? 'ההתאמה בדרך. רעננו את הדף בעוד רגע.' : 'פתחו פעם אחת את הקישור האישי מהמועדון כדי לראות את ההתאמה שלכם.' }; })(),
     dayShort: dm(e.date), inDays: inD === 0 ? 'היום' : inD === 1 ? 'מחר' : 'בעוד ' + inD + ' ימים', type: TN[e.type || 'jab'], tag: inD > 7 ? 'בהמשך' : 'השבוע',
     caps: (e.games || []).map((g, i) => { const u = (e.caps || [])[i] || ''; const ok = /^https:\/\//.test(u); return { t: g, src: ok ? u : '', img: ok, none: !ok }; }),
