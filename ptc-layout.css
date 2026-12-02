@@ -100,3 +100,6 @@ textarea.fld { min-height: 6rem; }
 .ptc-hit { position: relative; }
 .ptc-hit::after { content: ""; position: absolute; inset: -6px -4px; }
 .ptc-hit-inline { display: inline-block; padding-block: 0.75rem; margin-block: -0.75rem; }
+
+/* מסכי המעבר (חוק אקראי בכניסה לדף): חצי שקופים, הדף נראה מאחור */
+.t-splice, .v-splice { background: rgba(12, 11, 9, .55) !important; -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
