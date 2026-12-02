@@ -48,6 +48,11 @@
     TOOLS = localStorage.getItem('ptc_tools') === '1' || !!sessionStorage.getItem('ptc_as') || /[?&]as=/.test(location.search); } catch (e) {}
   if (!TOOLS) { try { localStorage.removeItem(KEY); localStorage.removeItem('ptc_demo'); } catch (e) {} }
   document.documentElement.classList.toggle('ptc-tools', TOOLS);
+  // כותרת הלשונית: "מועדון הפלייטסט - הטבלה", ובסוגריים כשזה לא מה שחבר רגיל רואה
+  try { var tg = [], qs = new URLSearchParams(location.search);
+    if (sessionStorage.getItem('ptc_as') || qs.get('as')) tg.push('תצוגת שופט'); else if (TOOLS) tg.push('כלי בדיקות');
+    if (qs.get('debug') === '1') tg.push('דיבאג'); if (qs.get('demo') === '1') tg.push('הדגמה');
+    if (tg.length) document.title = document.title.replace(/ \(.*\)$/, '') + ' (' + tg.join(', ') + ')'; } catch (e) {}
   window.PTCT = { empty: function (d) { return mode(d) === 'empty'; }, real: function (d) { return mode(d) === 'real'; }, mode: mode, doms: function () { return get(); } };
   apply();
   // נתונים מכלי הבקרה מגיעים אחרי הטעינה: לעדכן מחלקות ולצייר מחדש
