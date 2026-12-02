@@ -489,7 +489,7 @@ const dm = (iso) => { const p = (iso || '').split('-'); return p.length === 3 ? 
 const up = evs.filter((e) => e.date >= tdy);
 const ne = up[0];
 const hn = ne ? { reqHref: 'V3Fights.html#ev-' + ne.id, typeHref: 'V3Fights.html#types-' + (ne.type || 'jab'), day: ne.date ? +ne.date.slice(8, 10) : '?', mon: ne.date ? MON[+ne.date.slice(5, 7) - 1] : 'ייקבע', name: ne.name,
-  sub: (ne.games || []).length ? 'על מה נלחמים: ' + ne.games.join(', ') : 'המשחקים ייחשפו לנבחרים.' } : {};
+  sub: (ne.games || []).length ? 'במה נלחמים: ' + ne.games.join(', ') : 'המשחקים ייחשפו לנבחרים.' } : {};
 const hubCards = up.slice(0, 3).map((e, i) => ({ href: 'V3Fights.html#ev-' + e.id, d: e.date === tdy ? 'היום' : dm(e.date), n: e.name, s: (e.games || []).join(', ') || 'המשחקים ייחשפו לנבחרים.', meta: ({ jab: "ג'אב וורס", pis: 'פיספול מוד', open: 'שבוע פתוח', tag: 'טאג טים' }[e.type || 'jab']) + (e.time ? ' · ' + e.time : '') + ' · אונליין', cta: i === 0 ? 'לבקש מקום ←' : 'פרטים ←' }));
 return Object.assign({ hubNext: !!ne, hubNoNext: !ne, hn: hn, hubCards: hubCards }, hb);
 }
