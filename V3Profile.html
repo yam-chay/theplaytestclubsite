@@ -109,6 +109,7 @@ a.req:hover{transform:translateX(-4px)}
 .tix-mark:hover{color:#efe6d4}
 .tix-done .tix-mark{opacity:1}
 .tix-empty{margin:8px 0 0;color:rgba(239,230,212,.65)}
+.tix-dlv{border-color:#9bd27a;color:#9bd27a;transform:rotate(-5deg)}.tix-pts{direction:ltr;unicode-bidi:isolate;font-size:var(--fs-3xl);line-height:1;color:#d9a93f;transform:rotate(-4deg)}
 .tix-note{display:block;margin-top:6px;font:500 var(--fs-2xs) 'Frank Ruhl Libre',serif;color:rgba(239,230,212,.5)}
 </style>
 <link rel="stylesheet" href="ptc-layout.css">
@@ -367,7 +368,8 @@ a.req:hover{transform:translateX(-4px)}
           <span class="tix-stub"><span class="dirt tix-d">{{ f.date }}</span><span class="tix-k">{{ f.kind }}</span></span>
           <span class="tix-body"><b>{{ f.event }}</b><span>{{ f.sub }}</span><sc-if value="{{ f.showClock }}"><span class="tix-clock">⏱ נסגר {{ f.closes }}</span></sc-if></span>
           <sc-if value="{{ f.open }}"><span class="tix-acts"><a class="tix-go dirt" href="{{ f.url }}" target="_blank" rel="noopener">למלא ←</a><span class="tix-note">{{ f.note }}</span></span></sc-if>
-          <sc-if value="{{ f.sent }}"><span class="tix-acts"><span class="tix-stamp dirt">נשלח</span></span></sc-if>
+          <sc-if value="{{ f.sentOnly }}"><span class="tix-acts"><span class="tix-stamp dirt">נשלח</span><span class="tix-note">השופט עובר על זה</span></span></sc-if>
+          <sc-if value="{{ f.dlv }}"><span class="tix-acts"><span class="tix-pts dirt">+{{ f.pts }}</span><span class="tix-stamp tix-dlv dirt">הגיע למפתח</span></span></sc-if>
           <sc-if value="{{ f.closed }}"><span class="tix-acts"><span class="tix-stamp dirt" style="opacity: .6">נסגר</span></span></sc-if>
         </div>
         </sc-for>
@@ -423,7 +425,7 @@ if (!this._ptcOn) { this._ptcOn = true; window.addEventListener('ptc-store', () 
 const P = window.PTC; if (!P) return { demoBio: true, placeTxt: ' · מקום 7', myForms: [], noForms: true, noFormsText: '' };
 const list = P.formsFor().map((f) => ({
   date: f.date, kind: f.type === 'open' ? 'שבוע פתוח' : (f.when === 'before' ? 'לפני הקרב' : 'קרב'), event: f.event, sub: (f.game ? f.game + ' · ' : '') + f.label, url: f.url, closes: f.closes, note: f.when === 'before' ? 'נסגר לבד ביום הקרב' : 'מתעדכן לבד אחרי השליחה',
-  showClock: !f.sent && !f.closed && !!f.closes, open: !f.sent && !f.closed, sent: f.sent, closed: f.closed && !f.sent,
+  showClock: !f.sent && !f.closed && !!f.closes, open: !f.sent && !f.closed, sent: f.sent, sentOnly: f.sent && !f.dlv, dlv: !!f.dlv, pts: f.pts || 0, closed: f.closed && !f.sent,
   cls: f.sent || f.closed ? 'tix-done' : 'tix-hot',
   }));
 let hot = false; list.forEach((x) => { if (x.cls === 'tix-hot') { if (hot) x.cls = 'tix-open'; hot = true; } });

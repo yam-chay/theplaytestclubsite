@@ -66,7 +66,7 @@
   function loadSpots() {
     var tok = myTok();
     return Promise.all([rpc('spot_status', { p_tok: tok }), tok ? rpc('my_fit', { p_tok: tok }) : Promise.resolve(null)]).then(function (r) {
-      if (r[0] && r[0].counts) { var had = (spots.sent || []).join(); spots = r[0]; if ((spots.sent || []).join() !== had) fire(); } if (r[1] && typeof r[1] === 'object') fits = r[1]; fire(); });
+      if (r[0] && r[0].counts) { var had = (spots.sent || []).join() + '/' + JSON.stringify(spots.dlv || []); spots = r[0]; if ((spots.sent || []).join() + '/' + JSON.stringify(spots.dlv || []) !== had) fire(); dlvToast(); } if (r[1] && typeof r[1] === 'object') fits = r[1]; fire(); });
   }
   function fromFile() { return fetch('club.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
   function load() {
@@ -82,6 +82,19 @@
   // שם הבודק נכנס לטופס מראש (במקום מייל), כדי שהבקרה תדע של מי הטופס. בלי שם ציבורי: גם #ארבע אחרונות של המזהה
   function testerName() { var m = club.members.find(function (x) { return x.p === myId; }); if (!m) return ''; return m.n === 'חבר המועדון' ? m.n + ' #' + String(myId).slice(-4) : m.n; }
   function withCode(u) { var n = u && myId ? testerName() : ''; return n ? String(u).replace(/(entry\.\d+=)(NAME|%D7%A9%D7%9D|שם)(?=&|#|$)/i, '$1' + encodeURIComponent(n)) : u; }
+  // הודעה חד־פעמית כשדוח הגיע למפתח
+  function dlvToast() {
+    if (judgeView()) return; if (!document.body || document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', dlvToast, { once: true }); return; } if (document.getElementById('ptc-dlv-toast')) return; var seen = {}; try { seen = JSON.parse(lsGet('ptc_dlv_seen') || '{}'); } catch (e) {}
+    var fresh = (spots.dlv || []).filter(function (d) { return !seen[d.f]; }); if (!fresh.length) return;
+    var byEv = {}, pts = 0, names = [];
+    fresh.forEach(function (d) { seen[d.f] = 1; var f = club.forms.find(function (x) { return x.id === d.f; }); var k = f ? f.e : d.f; if (byEv[k] == null) { byEv[k] = d.pts || 0; pts += d.pts || 0; var e = f && ev(f.e); var g = f && /·\s*(.+)$/.exec(f.label || ''); names.push(g ? g[1] : e ? e.name : 'הקרב'); } });
+    lsSet('ptc_dlv_seen', JSON.stringify(seen));
+    var t = document.createElement('div'); t.id = 'ptc-dlv-toast'; t.setAttribute('role', 'status');
+    t.style.cssText = 'position:fixed;z-index:150;bottom:24px;inset-inline-start:24px;max-width:min(420px,calc(100vw - 48px));padding:16px 20px;background:#1a1712;border:2px solid #9bd27a;box-shadow:6px 7px 0 rgba(0,0,0,.5);color:#efe6d4;direction:rtl;font:500 16px/1.45 "Frank Ruhl Libre",serif;transform:rotate(-1deg);cursor:pointer';
+    t.innerHTML = '<div style="font:400 22px \'Rubik Dirt\',sans-serif;color:#9bd27a">הדוח שלך הגיע למפתח</div><div style="margin-top:4px"></div>' + (pts ? '<div style="margin-top:6px;font:400 26px \'Rubik Dirt\',sans-serif;color:#d9a93f"><bdi dir="ltr">+' + pts + '</bdi> נקודות</div>' : '');
+    t.children[1].textContent = names.join(', ') + '. מה שכתבת עבר אליו, בלי השם שלך.';
+    t.onclick = function () { t.remove(); }; document.body.appendChild(t); setTimeout(function () { if (t.parentNode) t.remove(); }, 9000);
+  }
   function short(iso) { if (!iso) return ''; var p = iso.slice(0, 10).split('-'); return (+p[2]) + '.' + (+p[1]); }
   function nowIso() { var d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16); }
   function ev(id) { return club.events.find(function (x) { return x.id === id; }); }
@@ -103,10 +116,11 @@
       var today = now.slice(0, 10);
       return club.forms.filter(function (f) { var e = ev(f.e); if (audience(f).indexOf(myId) < 0) return false; if (club.demo || !e) return true; return f.when === 'before' ? e.date >= today : e.date <= today; }).map(function (f) {
         var e = ev(f.e) || {}; var s = (spots.sent || []).indexOf(f.id) >= 0; // רק מה שהגיע בפועל לגיליון התשובות
+        var dl = (spots.dlv || []).find(function (x) { return x.f === f.id; });
         var closed = !!(f.closes && f.closes < now);
         return { id: f.id, when: f.when || 'after', url: withCode(f.url), label: f.label, event: e.name, game: (e.games || []).join(', '), type: e.open ? 'open' : 'fight',
           date: e.open && !closed ? 'עכשיו' : short(e.date), closes: f.closes ? DAY[new Date(f.closes).getDay()] + ' ' + short(f.closes) + ' · ' + f.closes.slice(11, 16) : '',
-          sent: !!s, closed: closed, sortKey: (s ? '1' : '0') + (f.closes || '9999') };
+          sent: !!s || !!dl, dlv: !!dl, pts: dl ? dl.pts : 0, closed: closed, sortKey: (s ? '1' : '0') + (f.closes || '9999') };
       }).sort(function (a, b) { return a.sortKey < b.sortKey ? -1 : 1; });
     },
     tasksFor: function () {
