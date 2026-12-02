@@ -67,6 +67,12 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 .fc-today.v-card:hover{border-color:#d7ff3a}
 .fold{display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s cubic-bezier(.3,1.1,.4,1)}
 .ftype{position:absolute;top:22px;left:26px;z-index:2;padding:8px 18px;background:#ff4f8b;color:#0d100c;font-family:'Rubik Dirt';font-weight:400;font-size:var(--fs-3xl);line-height:1;transform:rotate(-3deg);box-shadow:4px 4px 0 rgba(0,0,0,.45)}.ftype-sm{top:-16px;left:22px;font-size:var(--fs-xl);padding:5px 14px}@media (max-width:39.99rem){.ftype{position:static;align-self:flex-start;margin-bottom:-6px;font-size:var(--fs-2xl)}.ftype-sm{position:absolute;top:-16px;left:14px;font-size:var(--fs-lg)}}
+.fold-t{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;background:none;color:rgba(239,230,216,.7);border:1px dashed rgba(239,230,216,.35);font:500 var(--fs-2xs) 'Frank Ruhl Libre',serif;cursor:pointer;vertical-align:middle;transition:color .15s,border-color .15s}.fold-t:hover{color:#efe6d8;border-color:rgba(239,230,216,.7)}.fold-t i{font-style:normal;font-size:.8em}
+.fstrip{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding:14px 22px;background:rgba(26,32,25,.7);border:1px solid rgba(239,230,216,.16);animation:fstripIn .35s cubic-bezier(.2,.8,.2,1) both}
+.fstrip .fs-type{padding:3px 10px;background:#ff4f8b;color:#0d100c;font:400 var(--fs-md) 'Rubik Dirt';line-height:1.1;transform:rotate(-2deg)}
+.fstrip .fs-name{font:400 var(--fs-2xl) 'Rubik Dirt';line-height:1}.fstrip .fs-meta{font:500 var(--fs-xs) 'Frank Ruhl Libre',serif;color:rgba(239,230,216,.65)}
+.fstrip .fs-st{font:400 var(--fs-lg) 'Rubik Dirt';color:#d7ff3a}.fstrip .fs-st.no{font:500 var(--fs-xs) 'Frank Ruhl Libre',serif;color:rgba(239,230,216,.7)}.fstrip .fold-t{margin-inline-start:auto}
+@keyframes fstripIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 .ev-arrive{animation:evArrive 2.4s cubic-bezier(.2,.8,.2,1) both}@keyframes evArrive{0%{opacity:.55;transform:translateY(14px)}35%{opacity:1;transform:none;border-color:rgba(215,255,58,.55)}100%{border-color:rgba(239,230,216,.18)}}@media (prefers-reduced-motion:reduce){.ev-arrive{animation:none}}
 .ty.ty-hi{outline:3px solid #d7ff3a;outline-offset:4px}
 .fold > .fold-in{overflow:hidden;min-height:0;opacity:0;transform:translateY(-14px) rotateX(-25deg);transform-origin:50% 0;transition:opacity .35s ease,transform .55s cubic-bezier(.3,1.3,.5,1)}
@@ -89,7 +95,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 .types-foot{display:grid;gap:6px;margin-top:20px;padding-top:14px;border-top:2px dashed rgba(20,25,19,.3);font-size:var(--fs-base);line-height:1.5}
 .types-foot a{color:#c2185b;font-weight:700}
 .openc{animation:v-rise .7s cubic-bezier(.2,.8,.2,1) both;display:grid;grid-template-columns:minmax(0,1.3fr) auto minmax(0,1fr);gap:20px 36px;align-items:center;padding:clamp(18px,2.6vw,28px) clamp(20px,3vw,34px);background:#1a2019;border:3px solid #d7ff3a;box-shadow:7px 7px 0 #d7ff3a;position:relative}
-.openc::before{content:"היום";position:absolute;top:-15px;right:22px;padding:2px 12px;background:#d7ff3a;color:#0d100c;font:400 var(--fs-lg) 'Rubik Dirt';transform:rotate(-3deg)}.openc.later{border:2px solid rgba(239,230,216,.22);box-shadow:none}.openc.later::before{content:attr(data-when);background:rgba(239,230,216,.85)}.openc.later .openc-tag{color:#8fb8a0}.openc.later .openc-stats .dirt{direction:rtl}.openc.later .dirt,.openc.later h2{font-family:'Rubik Dirt';font-weight:400}.openc.later .openc-btn{font:400 var(--fs-xl) 'Rubik Dirt';border:0;cursor:pointer}.openc.later .openc-go span,.openc.later .openc-go button:not(.openc-btn){font-family:'Frank Ruhl Libre',serif}
+.openc::before{content:"היום";position:absolute;top:-15px;right:22px;padding:2px 12px;background:#d7ff3a;color:#0d100c;font:400 var(--fs-lg) 'Rubik Dirt';transform:rotate(-3deg)}.openc.later{border:2px solid rgba(239,230,216,.22);box-shadow:none}.openc.later::before{content:attr(data-when);background:rgba(239,230,216,.85)}.openc.later .openc-tag{color:#8fb8a0}.openc.later .openc-stats .dirt{direction:rtl}.openc.later .dirt,.openc.later h2{font-family:'Rubik Dirt';font-weight:400}.openc.later .openc-btn{font:400 var(--fs-xl) 'Rubik Dirt';border:0;cursor:pointer}.openc.later .openc-go span:not(.dirt),.openc.later .openc-go button:not(.openc-btn){font-family:'Frank Ruhl Libre',serif}
 .openc-tag{font:700 var(--fs-2xs) 'Frank Ruhl Libre',serif;color:#d7ff3a}
 .openc h2{margin:6px 0 0;font-weight:400;font-size:var(--fs-5xl);line-height:.95}
 .openc-meta{margin-top:8px;font:var(--fs-xs) 'Frank Ruhl Libre',serif;color:rgba(239,230,216,.7)}
@@ -636,11 +642,11 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
         <span style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-xs); color: rgba(239,230,216,.65)">כשהיא תיפתח, מבקשים כאן מקום בזירה.</span>
       </div>
     </section>
-    <sc-for list="{{ posters }}" as="rn" hint-placeholder-count="1">
+    <sc-for list="{{ posters }}" as="rn" hint-placeholder-count="1"><sc-if value="{{ rn.full }}" hint-placeholder-val="{{ true }}">
     <section data-real="fights" id="ev-{{ rn.id }}" aria-label="{{ rn.name }}" class="v-rise" style="position: relative; background: #1a2019; border: 2px solid rgba(239,230,216,.18); padding: clamp(22px, 3.5vw, 40px); display: flex; flex-direction: column; gap: var(--sp-6)">
       <div class="ftype dirt" aria-hidden="true">{{ rn.type }}</div>
       <div style="position: relative">
-        <div style="display: inline-block; padding: 6px 12px; background: #ff4f8b; color: #0d100c; font-family: 'Frank Ruhl Libre', serif; font-weight: 700; font-size: var(--fs-2xs); transform: rotate(-2deg)">{{ rn.tag }}</div>
+        <div style="display: inline-block; padding: 6px 12px; background: #ff4f8b; color: #0d100c; font-family: 'Frank Ruhl Libre', serif; font-weight: 700; font-size: var(--fs-2xs); transform: rotate(-2deg)">{{ rn.tag }}</div><button type="button" class="fold-t" onClick="{{ rn.fold }}" style="margin-inline-start: 12px" title="לקפל לפס">לקפל <i>▴</i></button>
         <h2 style="margin: 14px 0 0; font-family: 'Rubik Dirt'; font-weight: 400; font-size: var(--fs-6xl); line-height: .9">{{ rn.name }}</h2>
         <div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-xs); color: rgba(239,230,216,.7); margin-top: 10px">{{ rn.when }}</div>
       </div>
@@ -666,12 +672,32 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
         <sc-if value="{{ rn.reqNo }}"><div style="padding: 20px 24px; border: 2px dashed rgba(239,230,216,.35); color: rgba(239,230,216,.8)">לא הפעם. העדיפות שלך עוברת לקרב הבא.</div></sc-if>
         <sc-if value="{{ rn.hasErr }}"><p style="margin: 12px 0 0; color: #ff4f8b; font-family: 'Frank Ruhl Libre', serif">{{ rn.err }}</p></sc-if>
       </section>
+    </sc-if>
+    <sc-if value="{{ rn.mini }}">
+    <section data-real="fights" id="ev-{{ rn.id }}" class="openc later" data-when="{{ rn.inDays }}" aria-label="{{ rn.name }}">
+      <div class="ftype ftype-sm dirt" aria-hidden="true">{{ rn.type }}</div>
+      <div class="openc-main">
+        <div class="openc-tag">{{ rn.tag }} <button type="button" class="fold-t" onClick="{{ rn.unfold }}" style="margin-inline-start: 8px" title="לפתוח את הפוסטר">לפתוח <i>▾</i></button></div>
+        <h2 class="dirt">{{ rn.name }}</h2>
+        <div class="openc-meta">{{ rn.meta }}</div>
+      </div>
+      <div class="openc-stats"><div><span class="dirt">{{ rn.wait }}</span>נרשמו</div><div><span class="dirt">{{ rn.closeIn }}</span>עד סגירת ההרשמה</div></div>
+      <div class="openc-go">
+        <sc-if value="{{ rn.reqOpen }}"><button type="button" class="openc-btn dirt" onClick="{{ rn.req }}" style="border: 0; cursor: pointer">{{ rn.btn }}</button><span>אפשר לבקש כבר עכשיו. השיבוץ יוצא עד 72 שעות לפני.</span></sc-if>
+        <sc-if value="{{ rn.reqDone }}"><span class="dirt" style="font-size: var(--fs-2xl); color: #d7ff3a">בתור.</span><button type="button" onClick="{{ rn.cancel }}" style="padding: 6px 12px; background: none; color: #efe6d8; border: 2px solid rgba(239,230,216,.3); font: 500 14px 'Frank Ruhl Libre', serif; cursor: pointer">ביטול הבקשה</button></sc-if>
+        <sc-if value="{{ rn.reqOk }}"><span class="dirt" style="font-size: var(--fs-2xl); color: #d7ff3a">שובצת.</span></sc-if>
+        <sc-if value="{{ rn.reqNo }}"><span>לא הפעם. העדיפות עוברת לקרב הבא.</span></sc-if>
+        <sc-if value="{{ rn.hasErr }}"><span style="color: #ff4f8b">{{ rn.err }}</span></sc-if>
+      </div>
+    </section>
+    </sc-if>
     </sc-for>
     <sc-for list="{{ banners }}" as="bn" hint-placeholder-count="0">
+    <sc-if value="{{ bn.full }}">
     <section data-real="fights" id="ev-{{ bn.id }}" class="openc later" data-when="{{ bn.inDays }}" aria-label="{{ bn.name }}">
       <div class="ftype ftype-sm dirt" aria-hidden="true">{{ bn.type }}</div>
       <div class="openc-main">
-        <div class="openc-tag">{{ bn.tag }}</div>
+        <div class="openc-tag">{{ bn.tag }} <button type="button" class="fold-t" onClick="{{ bn.fold }}" style="margin-inline-start: 8px" title="לקפל לשורה">לקפל <i>▴</i></button></div>
         <h2 class="dirt">{{ bn.name }}</h2>
         <div class="openc-meta">{{ bn.meta }}</div>
       </div>
@@ -684,6 +710,8 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
         <sc-if value="{{ bn.hasErr }}"><span style="color: #ff4f8b">{{ bn.err }}</span></sc-if>
       </div>
     </section>
+    </sc-if>
+    <sc-if value="{{ bn.mini }}"><div class="fstrip" id="ev-{{ bn.id }}" data-real="fights"><span class="fs-type" aria-hidden="true">{{ bn.type }}</span><span class="fs-name">{{ bn.name }}</span><span class="fs-meta">{{ bn.inDays }} · {{ bn.meta }}</span><sc-if value="{{ bn.reqOk }}"><span class="fs-st">שובצת.</span></sc-if><sc-if value="{{ bn.reqDone }}"><span class="fs-st">בתור.</span></sc-if><sc-if value="{{ bn.reqNo }}"><span class="fs-st no">לא הפעם</span></sc-if><button type="button" class="fold-t" onClick="{{ bn.unfold }}" title="לפתוח">לפתוח <i>▾</i></button></div></sc-if>
     </sc-for>
     <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}">
     <section data-demo="fights" id="next" aria-label="ג'אב וורס #3" class="v-rise" style="position: relative; background: #1a2019; border: 2px solid rgba(239,230,216,.18); padding: clamp(22px, 3.5vw, 40px); display: flex; flex-direction: column; gap: var(--sp-6); clip-path: polygon(0 0, 100% 0, 100% 100%, 36px 100%, 0 calc(100% - 36px))">
@@ -895,6 +923,9 @@ const out = { tyJab: this._tyHi === 'jab' ? 'ty-hi' : '', tyPis: this._tyHi === 
   out['fd' + i] = a ? '0' : '2px solid rgba(239,230,216,.25)'; out['fw' + i] = a ? '700' : '500'; out['ft' + i] = a ? 'rotate(-2deg)' : 'none'; });
 const r2 = !!(this.state && this.state.requested2);
 const DAYMS = 864e5, SS = (this.state && this.state.spot) || {};
+// קיפול: מה שהחבר בחר נשמר בדפדפן. ברירת מחדל: פוסטר של "לא הפעם" מקופל, השאר פתוחים
+let FOLD = {}; try { FOLD = JSON.parse(localStorage.getItem('ptc_fold') || '{}') || {}; } catch (e) {}
+const setFold = (id, v) => { FOLD[id] = v; try { localStorage.setItem('ptc_fold', JSON.stringify(FOLD)); } catch (e) {} this.setState({ foldT: Date.now() }); };
 const ERR = { not_member: 'כדי לבקש מקום צריך לפתוח פעם אחת את הקישור האישי מהמועדון.', closed: 'ההרשמה לקרב הזה כבר נסגרה.', no_event: 'הקרב הזה כבר לא בלוח. רעננו את הדף.', network: 'הבקשה לא נשלחה. בדקו את החיבור ונסו שוב.' };
 const spotGo = (id, on) => { const cur = (this.state && this.state.spot) || {}; if (cur[id] && cur[id].busy) return;
   this.setState({ spot: Object.assign({}, cur, { [id]: { busy: true, err: '' } }) });
@@ -910,6 +941,8 @@ const view = (e) => { const start = new Date(e.date + 'T' + (e.time || '20:00'))
     games: (e.games || []).map((g, i) => ({ i: i + 1, t: g })), noGames: !(e.games || []).length,
     closeLbl: open ? 'ההרשמה נסגרת בעוד' : 'ההרשמה', closeIn: leftTxt, closed: !open && my !== 'approved' && my !== 'declined',
     reqOpen: open && !my, reqDone: open && my === 'pending', reqOk: my === 'approved', reqNo: my === 'declined',
+    mini: FOLD[e.id] ? FOLD[e.id] === 'mini' : my === 'declined', full: FOLD[e.id] ? FOLD[e.id] !== 'mini' : my !== 'declined',
+    fold: () => setFold(e.id, 'mini'), unfold: () => setFold(e.id, 'full'),
     req: () => spotGo(e.id, true), cancel: () => spotGo(e.id, false), err: st.err || '', hasErr: !!st.err, btn: st.busy ? 'שולח…' : 'לבקש מקום בזירה' }; };
 const upcoming = evs.filter((e) => e.date >= tdy);
 const soon = upcoming.filter((e) => (new Date(e.date + 'T12:00') - new Date(tdy + 'T12:00')) / DAYMS <= 7);
