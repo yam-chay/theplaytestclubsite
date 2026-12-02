@@ -111,6 +111,7 @@ a.req:hover{transform:translateX(-4px)}
 .tix-empty{margin:8px 0 0;color:rgba(239,230,212,.65)}
 .tix-dlv{border-color:#9bd27a;color:#9bd27a;transform:rotate(-5deg)}.tix-pts{direction:ltr;unicode-bidi:isolate;font-size:var(--fs-3xl);line-height:1;color:#d9a93f;transform:rotate(-4deg)}
 .tix-note{display:block;margin-top:6px;font:500 var(--fs-2xs) 'Frank Ruhl Libre',serif;color:rgba(239,230,212,.5)}
+html.ptc-gain .t-line{animation:none!important}
 </style>
 <link rel="stylesheet" href="ptc-layout.css">
 <link rel="stylesheet" href="ptc-pages.css">
@@ -288,10 +289,10 @@ a.req:hover{transform:translateX(-4px)}
     <section class="t-rise" style="animation-delay: .15s">
       <div style="display: flex; align-items: center; gap: 18px">
         <span class="dirt" style="font-size: var(--fs-2xl); color: {{ m2 }}">{{ rankName }}</span>
-        <span style="flex: 1; height: 4px; background: rgba(239,230,212,.15)"><span class="t-line" style="display: block; width: {{ pctW }}; height: 100%; background: {{ m2 }}"></span></span>
+        <span style="flex: 1; height: 4px; background: rgba(239,230,212,.15)"><span class="t-line" data-gain-from="{{ pctFrom }}" data-gain-prop="width" style="display: block; width: {{ pctW }}; height: 100%; background: {{ m2 }}"></span></span>
         <span class="dirt" style="font-size: var(--fs-2xl)">{{ nextName }}</span>
       </div>
-      <p style="margin: 12px 0 0; font-size: var(--fs-md); font-weight: 500">{{ pts }} מתוך {{ nextPts }}.</p>
+      <p style="margin: 12px 0 0; font-size: var(--fs-md); font-weight: 500"><span data-gain-num>{{ pts }}</span> מתוך {{ nextPts }}.</p>
       <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: var(--sp-5); padding: 14px 0; border-block: 2px solid #efe6d4">
       <div class="" style="animation-delay: 0.9s; display: flex; flex-direction: column; align-items: center; gap: 8px">
         <svg viewBox="-6 -6 112 112" width="58" height="58" role="img" aria-label="הופעות" style="overflow: visible">
@@ -448,6 +449,7 @@ if (window.PTC && PTC.me() && !(window.PTCT && PTCT.empty('me')) && !me.rand) { 
 let noSplash = false;
 try { noSplash = localStorage.getItem('ptc_nosplash') === '1'; } catch (e) {}
 const R = RANKS[me.rank] || RANKS[1];
+const gainP = window.PTC && PTC.gainFrom && !me.rand ? PTC.gainFrom() : null;
 const nx = RANKS[me.rank + 1];
 const pct = R.next ? Math.max(4, Math.min(100, Math.round((me.pts - R.min) / (R.next - R.min) * 100))) : 100;
 const save = (k, val) => { try { if (val === null) localStorage.removeItem(k); else localStorage.setItem(k, val); } catch (e) {} this.setState({ tick: Date.now() }); };
@@ -455,7 +457,7 @@ const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const v = {
 ruleNo: this._r + 1, ruleText: RULES[this._r],
 meName: me.name, meFirst: me.name.split(' ')[0], meLetter: me.name.charAt(0),
-rankName: R.n, pts: me.pts, nextName: nx ? nx.n : 'הפסגה', nextPts: R.next || me.pts, pctW: pct + '%',
+rankName: R.n, pts: me.pts, nextName: nx ? nx.n : 'הפסגה', nextPts: R.next || me.pts, pctW: pct + '%', pctFrom: gainP != null && R.next ? Math.max(0, Math.min(100, Math.round((gainP - R.min) / (R.next - R.min) * 100))) + '%' : '',
 navRing: 'conic-gradient(' + R.m[1] + ' 0 ' + pct + '%, rgba(239,230,212,.15) ' + pct + '% 100%)',
 m1: R.m[0], m2: R.m[1], m3: R.m[2], rankBg: R.bg,
 discBg: 'radial-gradient(circle at 35% 28%, ' + R.m[0] + ', ' + R.m[1] + ' 52%, ' + R.m[2] + ')',

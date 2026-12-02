@@ -82,19 +82,71 @@
   // שם הבודק נכנס לטופס מראש (במקום מייל), כדי שהבקרה תדע של מי הטופס. בלי שם ציבורי: גם #ארבע אחרונות של המזהה
   function testerName() { var m = club.members.find(function (x) { return x.p === myId; }); if (!m) return ''; return m.n === 'חבר המועדון' ? m.n + ' #' + String(myId).slice(-4) : m.n; }
   function withCode(u) { var n = u && myId ? testerName() : ''; return n ? String(u).replace(/(entry\.\d+=)(NAME|%D7%A9%D7%9D|שם)(?=&|#|$)/i, '$1' + encodeURIComponent(n)) : u; }
-  // הודעה חד־פעמית כשדוח הגיע למפתח
-  function dlvToast() {
-    if (judgeView()) return; if (!document.body || document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', dlvToast, { once: true }); return; } if (document.getElementById('ptc-dlv-toast')) return; var seen = {}; try { seen = JSON.parse(lsGet('ptc_dlv_seen') || '{}'); } catch (e) {}
-    var fresh = (spots.dlv || []).filter(function (d) { return !seen[d.f]; }); if (!fresh.length) return;
-    var byEv = {}, pts = 0, names = [];
-    fresh.forEach(function (d) { seen[d.f] = 1; var f = club.forms.find(function (x) { return x.id === d.f; }); var k = f ? f.e : d.f; if (byEv[k] == null) { byEv[k] = d.pts || 0; pts += d.pts || 0; var e = f && ev(f.e); var g = f && /·\s*(.+)$/.exec(f.label || ''); names.push(g ? g[1] : e ? e.name : 'הקרב'); } });
-    lsSet('ptc_dlv_seen', JSON.stringify(seen));
-    var t = document.createElement('div'); t.id = 'ptc-dlv-toast'; t.setAttribute('role', 'status');
-    t.style.cssText = 'position:fixed;z-index:150;bottom:24px;inset-inline-start:24px;max-width:min(420px,calc(100vw - 48px));padding:16px 20px;background:#1a1712;border:2px solid #9bd27a;box-shadow:6px 7px 0 rgba(0,0,0,.5);color:#efe6d4;direction:rtl;font:500 16px/1.45 "Frank Ruhl Libre",serif;transform:rotate(-1deg);cursor:pointer';
-    t.innerHTML = '<div style="font:400 22px \'Rubik Dirt\',sans-serif;color:#9bd27a">הדוח שלך הגיע למפתח</div><div style="margin-top:4px"></div>' + (pts ? '<div style="margin-top:6px;font:400 26px \'Rubik Dirt\',sans-serif;color:#d9a93f"><bdi dir="ltr">+' + pts + '</bdi> נקודות</div>' : '');
-    t.children[1].textContent = names.join(', ') + '. מה שכתבת עבר אליו, בלי השם שלך.';
-    t.onclick = function () { t.remove(); }; document.body.appendChild(t); setTimeout(function () { if (t.parentNode) t.remove(); }, 9000);
+  // הודעות קופצות (נערמות בפינה, נעלמות לבד)
+  function toastBox() {
+    var c = document.getElementById('ptc-toasts'); if (c) return c;
+    c = document.createElement('div'); c.id = 'ptc-toasts'; c.setAttribute('role', 'status'); c.setAttribute('aria-live', 'polite');
+    c.style.cssText = 'position:fixed;z-index:150;bottom:24px;inset-inline-start:24px;display:flex;flex-direction:column-reverse;gap:14px;max-width:min(420px,calc(100vw - 48px));direction:rtl';
+    var st = document.createElement('style');
+    st.textContent = '#ptc-toasts .tt{padding:16px 20px;background:#1a1712;border:2px solid var(--c,#9bd27a);box-shadow:6px 7px 0 rgba(0,0,0,.5);color:#efe6d4;font:500 16px/1.45 "Frank Ruhl Libre",serif;transform:rotate(-1deg);cursor:pointer;animation:ptcT .5s cubic-bezier(.2,.9,.3,1.2) both}'
+      + '#ptc-toasts .tt h4{margin:0;font:400 22px "Rubik Dirt",sans-serif;color:var(--c,#9bd27a)}#ptc-toasts .tt .n{margin-top:6px;font:400 26px "Rubik Dirt",sans-serif;color:#d9a93f}'
+      + '#ptc-toasts .tt a{display:inline-block;margin-top:12px;padding:8px 16px;background:#d9a93f;color:#14110f;font:400 18px "Rubik Dirt",sans-serif;text-decoration:none;box-shadow:3px 3px 0 #14110f}#ptc-toasts .tt a:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 #14110f}'
+      + '@keyframes ptcT{from{opacity:0;transform:translateY(24px) rotate(-1deg)}to{opacity:1;transform:rotate(-1deg)}}@media (prefers-reduced-motion:reduce){#ptc-toasts .tt{animation:none}}';
+    document.head.appendChild(st); document.body.appendChild(c); return c;
   }
+  function toast(c, title, body, pts, link, ms) {
+    var t = document.createElement('div'); t.className = 'tt'; t.style.setProperty('--c', c);
+    var h = document.createElement('h4'); h.textContent = title; t.appendChild(h);
+    if (body) { var p = document.createElement('div'); p.style.marginTop = '4px'; p.textContent = body; t.appendChild(p); }
+    if (pts) { var n = document.createElement('div'); n.className = 'n'; n.innerHTML = '<bdi dir="ltr">+' + (+pts) + '</bdi> נקודות'; t.appendChild(n); }
+    if (link) { var a = document.createElement('a'); a.href = link[1]; a.textContent = link[0]; a.onclick = function (e) { e.stopPropagation(); }; t.appendChild(a); }
+    t.onclick = function () { t.remove(); }; toastBox().appendChild(t); setTimeout(function () { if (t.parentNode) t.remove(); }, ms || 9000);
+  }
+  function domReady(fn) { if (!document.body || document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn, { once: true }); else fn(); }
+  function formName(fid) { var f = club.forms.find(function (x) { return x.id === fid; }); var g = f && /·\s*(.+)$/.exec(f.label || ''); var e = f && ev(f.e); return g ? g[1] : e ? e.name : 'הקרב'; }
+  // דוח הגיע למפתח, או שהמפתח דירג אותו (הנקודות עלו). כל שינוי מוצג פעם אחת
+  function dlvToast() {
+    if (judgeView()) return; domReady(function () {
+      var seen = {}; try { seen = JSON.parse(lsGet('ptc_dlv_seen') || '{}'); } catch (e) {}
+      var arrived = [], rated = [], done = {};
+      (spots.dlv || []).forEach(function (d) {
+        var was = seen[d.f], pts = d.pts || 0; seen[d.f] = pts; var nm = formName(d.f); if (done[nm]) return;
+        if (was === 1) return; if (was == null) { done[nm] = 1; arrived.push([nm, pts]); }
+        else if (pts > was) { done[nm] = 1; rated.push([nm, pts - was]); }
+      });
+      lsSet('ptc_dlv_seen', JSON.stringify(seen));
+      if (arrived.length) toast('#9bd27a', 'הדוח שלך הגיע למפתח', arrived.map(function (x) { return x[0]; }).join(', ') + '. מה שכתבת עבר אליו, בלי השם שלך.', arrived.reduce(function (a, x) { return a + x[1]; }, 0));
+      if (rated.length) toast('#d9a93f', 'המפתח דירג את מה שכתבת', rated.map(function (x) { return x[0]; }).join(', ') + '. מה שמצאת שווה לו יותר.', rated.reduce(function (a, x) { return a + x[1]; }, 0));
+    });
+  }
+  // הנקודות בטבלה עלו מאז הביקור הקודם: הבר והמספר עולים בהדרגה, ואם עלית מקום בטבלה, אומרים
+  function myScore() {
+    var me = club.members.find(function (x) { return x.p === myId; }); if (!me || !club.board || !club.board.players) return null;
+    var list = club.board.players.slice().sort(function (a, b) { return (b.s || 0) - (a.s || 0); });
+    var i = list.findIndex(function (x) { return x.n === me.n; }); if (i < 0) return null; return { p: list[i].s || 0, pl: i + 1 };
+  }
+  function gainSeen() { try { return JSON.parse(lsGet('ptc_pts_seen') || 'null'); } catch (e) { return null; } }
+  var gainDone = false;
+  function ease(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+  function runGain() {
+    if (gainDone || judgeView() || club.demo || !myId) return; var cur = myScore(); if (!cur) return; gainDone = true;
+    var was = gainSeen(); gainFrom(); lsSet('ptc_pts_seen', JSON.stringify(cur));
+    if (!was || cur.p <= was.p) return;
+    domReady(function () { setTimeout(function () {
+      var root = document.documentElement; root.classList.add('ptc-gain'); var D = 1800;
+      document.querySelectorAll('[data-gain-from]').forEach(function (el) {
+        var prop = el.getAttribute('data-gain-prop') || 'width', to = el.style.getPropertyValue(prop), from = el.getAttribute('data-gain-from'); if (!to || from === to) return;
+        el.style.transition = 'none'; el.style.setProperty(prop, from); void el.offsetWidth;
+        el.style.transition = (prop.indexOf('--') === 0 ? 'width' : prop) + ' ' + D + 'ms cubic-bezier(.65,0,.35,1)'; el.style.setProperty(prop, to);
+      });
+      var nums = document.querySelectorAll('[data-gain-num]'), t0 = performance.now();
+      (function tick(now) { var k = Math.min(1, (now - t0) / D), v = Math.round(was.p + (cur.p - was.p) * ease(k)); nums.forEach(function (n) { n.textContent = v; }); if (k < 1) requestAnimationFrame(tick); })(t0);
+      var up = was.pl && cur.pl < was.pl, tbl = /V3Table/.test(location.pathname) ? null : ['לטבלה ←', 'V3Table.html'];
+      if (up) toast('#ff4f8b', 'עלית למקום ' + cur.pl + ' בטבלה', 'עקפת ' + (was.pl - cur.pl === 1 ? 'שחקן אחד' : (was.pl - cur.pl) + ' שחקנים') + ' מאז הביקור הקודם.', cur.p - was.p, tbl, 11000);
+      else toast('#d9a93f', 'עלית בנקודות', null, cur.p - was.p);
+    }, 700); });
+  }
+  var gainMemo; function gainFrom() { if (gainMemo !== undefined) return gainMemo; var c = myScore(); if (!c) return null; var w = gainSeen(); gainMemo = w && c.p > w.p && !judgeView() && !club.demo ? w.p : null; return gainMemo; }
   function short(iso) { if (!iso) return ''; var p = iso.slice(0, 10).split('-'); return (+p[2]) + '.' + (+p[1]); }
   function nowIso() { var d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16); }
   function ev(id) { return club.events.find(function (x) { return x.id === id; }); }
@@ -102,6 +154,7 @@
     return club.parts.filter(function (p) { return p.e === f.e && (p.st === 'selected' || p.st === 'played') && (f.for === 'all' || (f.for === 'devs') === (p.as === 'dev')); }).map(function (p) { return p.m; });
   }
   var PTC = {
+    gainFrom: function () { return gainFrom(); },
     isDemo: function () { return !!club.demo; },
     events: function () { return club.demo ? null : club.events.slice().sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; }); },
     board: function () { return club.demo || !club.board ? null : (club.board.players || []); },
@@ -204,7 +257,7 @@
     if (myId) return gate(false);
     gate(true, lsGet(LS.tok) ? 'bad' : '');
   }
-  resolveMe().then(fire); load().then(decide).then(loadSpots);
+  resolveMe().then(fire); load().then(decide).then(loadSpots).then(runGain);
   // מספר הנרשמים מתעדכן לבד: כל 30 שניות כשהדף פתוח, ומיד כשחוזרים אליו
   setInterval(function () { if (!document.hidden) loadSpots(); }, 30000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) loadSpots(); });

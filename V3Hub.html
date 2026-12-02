@@ -126,6 +126,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 .paper .t-more{color:#efe6d4!important}
 .tbd{border-color:rgba(239,230,212,.4)!important;color:rgba(239,230,212,.65)!important}
 .paper-tape{background:rgba(232,85,62,.55)!important}
+html.ptc-gain .lad-fill,html.ptc-gain .lad-me{animation:none!important;opacity:1}
 </style>
 <link rel="stylesheet" href="ptc-layout.css">
 <link rel="stylesheet" href="ptc-pages.css">
@@ -201,12 +202,12 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
       <h1 class="dirt" style="margin: 0; font-size: var(--fs-greet); line-height: .85">ערב טוב,<br>{{ meFirst }}.</h1>
       <div class="lad">
         <div style="display: flex; justify-content: space-between; align-items: baseline"><span class="lbl">הסולם</span><a class="lad-go" href="V3Profile.html">לפרופיל שלי ←</a></div>
-        <div class="lad-now"><span class="dirt lad-rk" style="color: {{ m2 }}">{{ rankName }}</span><span class="dirt lad-pts">{{ pts }}<small> נק'</small></span></div>
+        <div class="lad-now"><span class="dirt lad-rk" style="color: {{ m2 }}">{{ rankName }}</span><span class="dirt lad-pts"><span data-gain-num>{{ pts }}</span><small> נק'</small></span></div>
         <div class="lad-track">
           <span class="lad-rail" aria-hidden="true"></span>
-          <span class="lad-fill" aria-hidden="true" style="--w: {{ ladFill }}; background: linear-gradient(270deg, {{ m2 }}, {{ m1 }})"></span>
+          <span class="lad-fill" aria-hidden="true" data-gain-from="{{ ladFrom }}" data-gain-prop="--w" style="--w: {{ ladFill }}; background: linear-gradient(270deg, {{ m2 }}, {{ m1 }})"></span>
           <sc-for list="{{ ladStops }}" as="k" hint-placeholder-count="4"><button type="button" class="lad-stop {{ k.cls }}" onClick="{{ k.pick }}" aria-pressed="{{ k.on }}" aria-label="{{ k.n }}, מ־{{ k.min }} נקודות" style="right: {{ k.x }}; --c: {{ k.c }}; animation-delay: {{ k.d }}"><i class="dirt">{{ k.i }}</i><b class="dirt">{{ k.n }}</b><em class="dirt">{{ k.min }}</em></button></sc-for>
-          <span class="lad-me" aria-hidden="true" style="right: {{ ladFill }}; --c: {{ m2 }}"><span class="dirt">{{ meLetter }}</span></span>
+          <span class="lad-me" aria-hidden="true" data-gain-from="{{ ladFrom }}" data-gain-prop="right" style="right: {{ ladFill }}; --c: {{ m2 }}"><span class="dirt">{{ meLetter }}</span></span>
         </div>
         <div class="lad-next">{{ ladNext }}</div>
         <sc-if value="{{ rkCard }}"><div class="lad-card" role="region" aria-label="{{ rkCard.n }}" style="--c: {{ rkCard.c }}">
@@ -513,6 +514,10 @@ if (window.PTC && PTC.me() && !(window.PTCT && PTCT.empty('me')) && !me.rand) { 
 let noSplash = false;
 try { noSplash = localStorage.getItem('ptc_nosplash') === '1'; } catch (e) {}
 const R = RANKS[me.rank] || RANKS[1];
+// כשהנקודות עלו מאז הביקור הקודם: מאיפה הבר מתחיל לעלות
+const rkOf = (p) => p >= 800 ? 3 : p >= 400 ? 2 : p >= 150 ? 1 : 0;
+const fillOf = (p) => { const r = rkOf(p), K = RANKS[r] || RANKS[0]; return Math.min(100, (r + (K.next ? Math.max(0, Math.min(1, (p - K.min) / (K.next - K.min))) : 0)) * 100 / 3) + '%'; };
+const gainP = window.PTC && PTC.gainFrom && !me.rand ? PTC.gainFrom() : null;
 const nx = RANKS[me.rank + 1];
 const pct = R.next ? Math.max(4, Math.min(100, Math.round((me.pts - R.min) / (R.next - R.min) * 100))) : 100;
 const save = (k, val) => { try { if (val === null) localStorage.removeItem(k); else localStorage.setItem(k, val); } catch (e) {} this.setState({ tick: Date.now() }); };
@@ -529,7 +534,7 @@ rkCard: (this.state && this.state.rk !== undefined && this.state.rk !== null) ? 
   const COUNT = [41, 17, 6, 2];
   return { n: k.n, c: k.m[1], perks: PERKS[i], count: COUNT[i],
     where: i < me.rank ? 'עברת את זה' : i === me.rank ? 'אתה כאן' : 'נפתח ב־' + k.min + ' נק׳ · עוד ' + Math.max(0, k.min - me.pts) }; })() : null,
-ladFill: Math.min(100, (me.rank + (R.next ? Math.max(0, Math.min(1, (me.pts - R.min) / (R.next - R.min))) : 0)) * 100 / 3) + '%',
+ladFill: fillOf(me.pts), ladFrom: gainP != null ? fillOf(gainP) : '',
 ladNext: nx ? 'עוד ' + Math.max(0, R.next - me.pts) + ' עד ' + nx.n + (me.rank + 1 === 2 ? ' · פותח את טאג טים' : '') : 'הגעת לפסגה. עכשיו שומרים עליה.',
 rankName: R.n, pts: me.pts, nextName: nx ? nx.n : 'הפסגה', nextPts: R.next || me.pts, pctW: pct + '%',
 navRing: 'conic-gradient(' + R.m[1] + ' 0 ' + pct + '%, rgba(239,230,212,.15) ' + pct + '% 100%)',
