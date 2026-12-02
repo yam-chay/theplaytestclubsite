@@ -138,7 +138,53 @@
   window.addEventListener('ptc-store', banner);
   window.PTC = PTC;
   window.addEventListener('storage', function (e) { if (e.key === LS.sent) { try { sent = JSON.parse(e.newValue || '{}'); } catch (x) {} fire(); } });
-  resolveMe().then(fire); load().then(loadSpots);
+
+  // שער המועדון: מי שאין לו קישור אישי תקף לא נכנס (המועדון פרטי). השופט עובר עם ?tools=1 או תצוגת ?as=.
+  function judgeView() { try { return localStorage.getItem('ptc_tools') === '1' || !!ssGet('ptc_as') || /[?&](as|tools)=1?/.test(location.search); } catch (e) { return false; } }
+  function gate(show, why) {
+    var g = document.getElementById('ptc-gate');
+    if (!show) { if (g) { g.remove(); document.documentElement.style.overflow = ''; } return; }
+    if (!document.body) { document.addEventListener('DOMContentLoaded', function () { gate(show, why); }); return; }
+    document.documentElement.style.overflow = 'hidden';
+    if (!g) {
+      g = document.createElement('div'); g.id = 'ptc-gate'; g.setAttribute('role', 'dialog'); g.setAttribute('aria-modal', 'true'); g.setAttribute('aria-label', 'המועדון פרטי');
+      g.innerHTML = '<style>#ptc-gate{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:24px;background:rgba(12,11,9,.95);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#efe6d4;direction:rtl;overflow:auto}'
+        + '#ptc-gate .in{width:min(1040px,100%);text-align:center}#ptc-gate .k{font:700 clamp(14px,1.4vw,18px) "Frank Ruhl Libre",serif;color:#e8553e;letter-spacing:.04em}'
+        + '#ptc-gate h1{margin:10px 0 0;font:400 clamp(44px,7.4vw,104px)/.95 "Rubik Dirt",sans-serif;color:#efe6d4;transform:rotate(-1.5deg)}'
+        + '#ptc-gate .sub{margin:22px auto 0;max-width:34em;font:500 clamp(16px,1.6vw,20px)/1.5 "Frank Ruhl Libre",serif;color:rgba(239,230,212,.78)}'
+        + '#ptc-gate form{margin:34px auto 0;max-width:560px;padding:22px 22px 18px;border:2px dashed rgba(239,230,212,.35);text-align:right}'
+        + '#ptc-gate label{display:block;font:400 clamp(20px,2vw,26px) "Rubik Dirt",sans-serif;margin-bottom:10px}'
+        + '#ptc-gate .row{display:flex;gap:10px;flex-wrap:wrap}#ptc-gate input{flex:1 1 240px;min-width:0;padding:13px 14px;background:#15120f;color:#efe6d4;border:2px solid rgba(239,230,212,.45);font:500 16px "Frank Ruhl Libre",serif;direction:ltr;text-align:left}'
+        + '#ptc-gate button{padding:13px 22px;background:#d9a93f;color:#14110f;border:0;font:400 20px "Rubik Dirt",sans-serif;cursor:pointer}'
+        + '#ptc-gate .err{min-height:1.4em;margin-top:8px;font:500 15px "Frank Ruhl Libre",serif;color:#ff8f7a}#ptc-gate .hint{margin-top:4px;font:500 14px/1.5 "Frank Ruhl Libre",serif;color:rgba(239,230,212,.6)}'
+        + '#ptc-gate .out{margin-top:26px;font:500 16px "Frank Ruhl Libre",serif;color:rgba(239,230,212,.75)}#ptc-gate .out a{color:#d9a93f;font-weight:700}</style>'
+        + '<div class="in"><div class="k">חוק 3</div><h1>מה שקורה בפלייטסט, נשאר בפלייטסט.</h1>'
+        + '<p class="sub">המועדון פרטי. המשחקים כאן עוד לא יצאו, ורק חברים שנרשמו נכנסים.</p>'
+        + '<form novalidate><label for="ptc-gate-in">כבר במועדון?</label><div class="row"><input id="ptc-gate-in" autocomplete="off" spellcheck="false" placeholder="הדביקו את הקישור האישי שקיבלתם"><button type="submit">כניסה</button></div>'
+        + '<div class="err" aria-live="polite"></div><div class="hint">הקישור האישי הגיע מהשופט אחרי ההרשמה. פותחים אותו פעם אחת בכל מכשיר. בקרוב: כניסה עם Google.</div></form>'
+        + '<p class="out">עוד לא במועדון? <a href="https://theplaytestclub.vercel.app/">להרשמה</a></p></div>';
+      document.body.appendChild(g);
+      g.querySelector('form').addEventListener('submit', function (ev) {
+        ev.preventDefault(); var v = g.querySelector('input').value.trim(), err = g.querySelector('.err');
+        var m = /[?&](?:m|as)=([A-Za-z0-9_-]{12,64})/.exec(v), tok = m ? m[1] : (/^[A-Za-z0-9_-]{12,64}$/.test(v) ? v : '');
+        if (!tok) { err.textContent = 'זה לא נראה כמו קישור אישי. העתיקו את כל הקישור מההודעה.'; return; }
+        sha(tok).then(function (h) {
+          if (!club.members.some(function (x) { return x.h === h; })) { err.textContent = 'הקישור הזה לא מוכר. אם נרשמתם עכשיו, השופט עוד לא אישר. דברו איתו.'; return; }
+          lsSet(LS.tok, tok); location.reload();
+        });
+      });
+    }
+    var e = g.querySelector('.err'); if (why === 'bad') e.textContent = 'הקישור שנפתח כאן כבר לא פעיל. בקשו מהשופט קישור חדש.';
+  }
+  // לפני שיש תשובה מהשרת: אם אין שום קוד בדפדפן, מסתירים מיד (בלי הבזק של נתוני הדמה)
+  var urlTok = /[?&]m=/.test(location.search);
+  if (!judgeView() && !urlTok && !lsGet(LS.tok)) gate(true);
+  function decide() {
+    if (judgeView() || club.demo) return gate(false);
+    if (myId) return gate(false);
+    gate(true, lsGet(LS.tok) ? 'bad' : '');
+  }
+  resolveMe().then(fire); load().then(decide).then(loadSpots);
   // מספר הנרשמים מתעדכן לבד: כל 30 שניות כשהדף פתוח, ומיד כשחוזרים אליו
   setInterval(function () { if (!document.hidden) loadSpots(); }, 30000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) loadSpots(); });
