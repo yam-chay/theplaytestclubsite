@@ -79,6 +79,8 @@
   }
 
   var DAY = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
+  // קוד החבר נכנס לטופס מראש (במקום מייל), כדי שהבקרה תדע של מי הטופס
+  function withCode(u) { return u && myId ? String(u).replace(/(entry\.\d+=)(CODE|%D7%A7%D7%95%D7%93|קוד)(?=&|#|$)/i, '$1' + encodeURIComponent(myId)) : u; }
   function short(iso) { if (!iso) return ''; var p = iso.slice(0, 10).split('-'); return (+p[2]) + '.' + (+p[1]); }
   function nowIso() { var d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16); }
   function ev(id) { return club.events.find(function (x) { return x.id === id; }); }
@@ -99,8 +101,9 @@
       var now = nowIso();
       var today = now.slice(0, 10);
       return club.forms.filter(function (f) { var e = ev(f.e); if (audience(f).indexOf(myId) < 0) return false; if (club.demo || !e) return true; return f.when === 'before' ? e.date >= today : e.date <= today; }).map(function (f) {
-        var e = ev(f.e) || {}; var s = (spots.sent || []).indexOf(f.id) >= 0; // רק מה שהגיע בפועל לגיליון התשובות var closed = !!(f.closes && f.closes < now);
-        return { id: f.id, when: f.when || 'after', url: f.url, label: f.label, event: e.name, game: (e.games || []).join(', '), type: e.open ? 'open' : 'fight',
+        var e = ev(f.e) || {}; var s = (spots.sent || []).indexOf(f.id) >= 0; // רק מה שהגיע בפועל לגיליון התשובות
+        var closed = !!(f.closes && f.closes < now);
+        return { id: f.id, when: f.when || 'after', url: withCode(f.url), label: f.label, event: e.name, game: (e.games || []).join(', '), type: e.open ? 'open' : 'fight',
           date: e.open && !closed ? 'עכשיו' : short(e.date), closes: f.closes ? DAY[new Date(f.closes).getDay()] + ' ' + short(f.closes) + ' · ' + f.closes.slice(11, 16) : '',
           sent: !!s, closed: closed, sortKey: (s ? '1' : '0') + (f.closes || '9999') };
       }).sort(function (a, b) { return a.sortKey < b.sortKey ? -1 : 1; });

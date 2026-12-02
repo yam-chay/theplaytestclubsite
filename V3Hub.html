@@ -234,6 +234,12 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
           <a class="t-btn dirt" href="{{ hn.reqHref }}" style="padding: 16px 32px; background: #d9a93f; color: #1f1b16; font-size: var(--fs-2xl)">לבקש מקום</a>
           <a class="t-more" href="{{ hn.typeHref }}">מה בקרב</a>
         </div>
+        <aside class="t-rule t-pin" aria-label="חוק 1" style="--r: -4deg; position: absolute; left: 0; bottom: -24px; max-width: 280px; box-sizing: border-box; padding: 18px 20px 16px; border: 2px solid #d9a93f; background: rgba(0,0,0,.3); box-shadow: 6px 8px 0 rgba(0,0,0,.35)">
+          <span aria-hidden="true" style="position: absolute; top: -11px; right: 34%; width: 64px; height: 20px; background: #d9a93f; opacity: .6; transform: rotate(-6deg)"></span>
+          <div style="font-size: var(--fs-xs); font-weight: 700; color: #d9a93f">חוק 1</div>
+          <div class="dirt" style="font-size: var(--fs-xl); line-height: 1.1; margin-top: 4px">לא עוזרים לשחקן.</div>
+          <div style="font-size: var(--fs-base); font-weight: 500; margin-top: 6px; line-height: 1.4">המשחק צריך להסביר את עצמו. אם לא, זה בדיוק מה שבאנו לגלות.</div>
+        </aside>
       </div>
     </section></sc-if>
     <sc-if value="{{ hubNoNext }}" hint-placeholder-val="{{ false }}"><section data-real="fights" class="t-rise" style="animation-delay: .15s"><div class="ptc-empty" style="border-color: rgba(217,169,63,.5)"><b>אין קרב קרוב בלוח</b>הקרבות שפורסמו כבר עברו. <a class="t-more" href="V3Fights.html">ללוח הקרבות</a></div></section></sc-if>
