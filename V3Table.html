@@ -558,7 +558,7 @@ const DEF = { name: 'נועה ב.', rank: 1, pts: 312, t: [2, 3, 3, 1], ap: 4, j
 let me = DEF;
 try { const s = localStorage.getItem('ptc_me'); if (s) me = JSON.parse(s); } catch (e) {}
 // חבר אמיתי (קישור אישי או "הפרופיל שלו באתר"): השם והנקודות מהנתונים שפורסמו
-if (window.PTC && PTC.me() && !(window.PTCT && PTCT.empty('me'))) { const bd = (PTC.board() || []).find((x) => x.n === PTC.me().name) || {}, sc = bd.s || 0;
+if (window.PTC && PTC.me() && !(window.PTCT && PTCT.empty('me')) && !me.rand) { const bd = (PTC.board() || []).find((x) => x.n === PTC.me().name) || {}, sc = bd.s || 0;
   me = { name: PTC.me().name, rank: sc >= 800 ? 3 : sc >= 400 ? 2 : sc >= 150 ? 1 : 0, pts: sc, t: [1, 1, 1, 1], ap: bd.e || 0, jb: bd.b || 0, pw: '0', up: bd.g || 0 }; }
 let noSplash = false;
 try { noSplash = localStorage.getItem('ptc_nosplash') === '1'; } catch (e) {}
@@ -585,7 +585,7 @@ randomizeMe: () => {
   const r = rnd(0, 3), lo = RANKS[r].min, hi = RANKS[r].next ? RANKS[r].next - 1 : 1200;
   const ap = rnd(1, 4 + r * 5);
   save('ptc_me', JSON.stringify({ name: NAMES[rnd(0, NAMES.length - 1)], rank: r, pts: rnd(lo, hi),
-    t: [rnd(1, 4), rnd(1, 4), rnd(1, 4), rnd(1, 4)], ap: ap, jb: rnd(ap, ap * 6), pw: (1 + Math.random() * 4).toFixed(1), up: rnd(0, ap) }));
+    t: [rnd(1, 4), rnd(1, 4), rnd(1, 4), rnd(1, 4)], ap: ap, jb: rnd(ap, ap * 6), pw: (1 + Math.random() * 4).toFixed(1), up: rnd(0, ap), rand: 1 }));
 }
 };
 

@@ -81,7 +81,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 .ck-w.ck-on{color:#eef0ea}.ck-w.ck-on.ck-g::before{content:'';position:absolute;inset:-4px -7px;border:2px solid #9be15d;border-radius:50% 46% 52% 48%/55% 50% 45% 52%;transform:rotate(-3deg);filter:url(#chalkf);opacity:.9}
 .ck-v-mark{display:none;width:16px;height:14px;overflow:visible;filter:url(#chalkf)}.ck-v-mark path{fill:none;stroke:#9be15d;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}.ck-w.ck-on .ck-v-mark{display:inline-block}
 .ck-w.ck-dim{font-weight:500;font-style:italic}.ck-w.ck-star{color:#d9a93f}
-.fp-caps{flex-basis:100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:12px;margin-top:8px}
+.fp-caps{flex-basis:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),460px));justify-content:start;gap:12px;margin-top:8px}
 .fp-cap{margin:0;aspect-ratio:460/215;border:2px solid rgba(239,230,216,.22);background:#141813;overflow:hidden;position:relative}.fp-cap img{display:block;width:100%;height:100%;object-fit:cover}
 .fp-cap-ph{position:absolute;inset:0;display:grid;place-content:center;gap:4px;text-align:center;border:2px dashed rgba(239,230,216,.2);margin:6px}.fp-cap-ph b{font:400 var(--fs-xl) 'Rubik Dirt';color:rgba(239,230,216,.8)}.fp-cap-ph small{font:500 var(--fs-2xs) 'Frank Ruhl Libre',serif;color:rgba(239,230,216,.45)}
 .fp-why{flex:1 1 300px}.fp-why h3{margin:0 0 10px;font:400 var(--fs-xl) 'Rubik Dirt'}.fp-why ul{list-style:none;padding:0;margin:0;display:grid;gap:10px;font:500 var(--fs-xs) 'Frank Ruhl Libre',serif}
@@ -1016,7 +1016,7 @@ const DEF = { name: 'נועה ב.', rank: 1, pts: 312, t: [2, 3, 3, 1], ap: 4, j
 let me = DEF;
 try { const s = localStorage.getItem('ptc_me'); if (s) me = JSON.parse(s); } catch (e) {}
 // חבר אמיתי (קישור אישי או "הפרופיל שלו באתר"): השם והנקודות מהנתונים שפורסמו
-if (window.PTC && PTC.me() && !(window.PTCT && PTCT.empty('me'))) { const bd = (PTC.board() || []).find((x) => x.n === PTC.me().name) || {}, sc = bd.s || 0;
+if (window.PTC && PTC.me() && !(window.PTCT && PTCT.empty('me')) && !me.rand) { const bd = (PTC.board() || []).find((x) => x.n === PTC.me().name) || {}, sc = bd.s || 0;
   me = { name: PTC.me().name, rank: sc >= 800 ? 3 : sc >= 400 ? 2 : sc >= 150 ? 1 : 0, pts: sc, t: [1, 1, 1, 1], ap: bd.e || 0, jb: bd.b || 0, pw: '0', up: bd.g || 0 }; }
 let noSplash = false;
 try { noSplash = localStorage.getItem('ptc_nosplash') === '1'; } catch (e) {}
@@ -1043,7 +1043,7 @@ randomizeMe: () => {
   const r = rnd(0, 3), lo = RANKS[r].min, hi = RANKS[r].next ? RANKS[r].next - 1 : 1200;
   const ap = rnd(1, 4 + r * 5);
   save('ptc_me', JSON.stringify({ name: NAMES[rnd(0, NAMES.length - 1)], rank: r, pts: rnd(lo, hi),
-    t: [rnd(1, 4), rnd(1, 4), rnd(1, 4), rnd(1, 4)], ap: ap, jb: rnd(ap, ap * 6), pw: (1 + Math.random() * 4).toFixed(1), up: rnd(0, ap) }));
+    t: [rnd(1, 4), rnd(1, 4), rnd(1, 4), rnd(1, 4)], ap: ap, jb: rnd(ap, ap * 6), pw: (1 + Math.random() * 4).toFixed(1), up: rnd(0, ap), rand: 1 }));
 }
 };
 
