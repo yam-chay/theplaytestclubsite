@@ -129,7 +129,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
     <section class="t-rise">
       <div class="lbl">הפינה של המפתחים</div>
       <h1 class="h1" style="margin-top: 10px">יש לך משחק?</h1>
-      <p style="margin: 20px 0 0; max-width: 34ch; font-size: var(--fs-2xl); font-weight: 500; line-height: 1.35">שולחים בילד. המועדון שובר אותו בערב אחד. מקבלים דוח למחרת.</p>
+      <p style="margin: 20px 0 0; max-width: 34ch; font-size: var(--fs-2xl); font-weight: 500; line-height: 1.35">שולחים בילד. המועדון שובר אותו בערב אחד. מקבלים דוח עד 48 שעות אחרי הקרב.</p>
       <ol style="list-style: none; padding: 0; margin: 40px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); border-top: 2px solid #efe6d4">
         <li style="padding: 18px 0 0"><span class="dirt acc" style="font-size: var(--fs-4xl)">1</span><div style="font-size: var(--fs-md); font-weight: 700">שולחים בילד וסרטון</div></li>
         <li style="padding: 18px 0 0"><span class="dirt acc" style="font-size: var(--fs-4xl)">2</span><div style="font-size: var(--fs-md); font-weight: 700">יאם בודק שהבילד עובד</div></li>
@@ -163,11 +163,15 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
       </div>
       <div><label for="k" class="lbl" style="display: block; margin-bottom: 8px">מפת מקשים · חובה</label><textarea id="k" class="fld" rows="3" placeholder="WASD תנועה · רווח קפיצה"></textarea><div style="margin-top: 8px; font-size: var(--fs-base)">רק מקשים. הסבר איך משחקים אסור, לפי חוק 1.</div></div>
       <div><label for="q" class="lbl" style="display: block; margin-bottom: 8px">שאלה אחת שהקרב צריך לענות עליה</label><input id="q" class="fld"></div>
-      <label style="display: flex; gap: 14px; align-items: center; font-size: var(--fs-md); font-weight: 500; cursor: pointer"><input type="checkbox" style="width: 22px; height: 22px; accent-color: #ff8a3d"><span>מותר להציג את שם המשחק בדף הקרב</span></label>
+      <label style="display: flex; gap: 14px; align-items: center; font-size: var(--fs-md); font-weight: 500; cursor: pointer"><input id="sh" type="checkbox" style="width: 22px; height: 22px; accent-color: #ff8a3d"><span>מותר להציג את שם המשחק בדף הקרב</span></label>
       <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: center">
         <button type="button" class="t-btn dirt" onClick="{{ send }}" style="padding: 16px 34px; background: #ff8a3d; color: #1d1b22; border: 0; font-size: var(--fs-2xl)">{{ sendLabel }}</button>
-        <span style="font-size: var(--fs-base); font-weight: 500">3 משחקים כבר בתור לינואר.</span>
+        <span role="status" aria-live="polite" style="font-size: var(--fs-base); font-weight: 600; color: {{ msgColor }}">{{ msg }}</span>
       </div>
+      <sc-if value="{{ hasMine }}"><div style="border-top: 1px dashed rgba(239,230,212,.3); padding-top: 18px">
+        <div class="lbl" style="margin-bottom: 10px">ההגשות שלך</div>
+        <sc-for list="{{ mine }}" as="x" hint-placeholder-count="1"><div style="display: flex; justify-content: space-between; gap: 14px; padding: 8px 0; border-bottom: 1px solid rgba(239,230,212,.12); font-size: var(--fs-md)"><span><b>{{ x.title }}</b> · {{ x.fight }} · {{ x.at }}</span><span class="dirt" style="color: {{ x.c }}">{{ x.st }}</span></div></sc-for>
+      </div></sc-if>
     </form>
     <aside class="t-rule" aria-label="חוק 6" style="--r: -4deg; position: relative; max-width: 300px; box-sizing: border-box; padding: 18px 20px 16px; border: 2px solid #ff8a3d; background: rgba(0,0,0,.3); box-shadow: 6px 8px 0 rgba(0,0,0,.35); flex: 0 1 270px; margin-top: 24px">
       <span aria-hidden="true" style="position: absolute; top: -11px; right: 34%; width: 64px; height: 20px; background: #ff8a3d; opacity: .6; transform: rotate(-6deg)"></span>
@@ -184,7 +188,21 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 class Component extends DCLogic {
 pageVals() {
 const s = this.state || {};
-const v = { sendLabel: s.sent ? 'נשלח. יאם על זה.' : 'לשלוח לבדיקה', send: () => this.setState({ sent: true }) };
+// הגשה אמיתית: נשמרת בשרת ומופיעה בכלי הבקרה. בלי קישור אישי אי אפשר להגיש
+if (!this._mineLoaded && window.PTC && PTC.mySubmissions) { this._mineLoaded = true; PTC.mySubmissions().then((m) => this.setState({ mine: m })); window.addEventListener('ptc-store', () => { if (!(this.state || {}).mine || !(this.state || {}).mine.length) PTC.mySubmissions().then((m) => this.setState({ mine: m })); }); }
+const ERR = { not_member: 'כדי להגיש צריך לפתוח פעם אחת את הקישור האישי מהמועדון.', no_title: 'חסר שם למשחק.', bad_build: 'הקישור לבילד צריך להתחיל ב־https://', bad_video: 'הקישור לסרטון צריך להתחיל ב־https://', no_keys: 'חסרה מפת מקשים.', too_many: 'הגשת כבר 5 משחקים היום. נסה שוב מחר.', network: 'ההגשה לא נשלחה. בדוק את החיבור ונסה שוב.' };
+const FN = { jab: "ג'אב וורס", pis: 'פיספול מוד', tag: 'טאג טים' }, ST = { new: ['ממתין לשופט', '#d9a93f'], added: ['נכנס למשחקים', '#9bd27a'], declined: ['לא הפעם', 'rgba(239,230,212,.6)'] };
+const val = (id) => { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
+const v = { sendLabel: s.busy ? 'שולח…' : 'לשלוח לבדיקה', msg: s.msg || '', msgColor: s.ok ? '#9bd27a' : '#ff8f7a',
+  mine: (s.mine || []).map((x) => ({ title: x.title, fight: FN[x.fight] || '', at: new Date(x.at).getDate() + '.' + (new Date(x.at).getMonth() + 1), st: (ST[x.status] || ST.new)[0], c: (ST[x.status] || ST.new)[1] })), hasMine: !!(s.mine || []).length,
+  send: () => { if (s.busy) return; if (!window.PTC || !PTC.submitGame) return this.setState({ msg: ERR.network, ok: false });
+    const p = { title: val('g'), fight: ['jab', 'pis', 'tag'][s.f == null ? 0 : s.f], build: val('b'), video: val('v'), keys: val('k'), question: val('q'), show: !!(document.getElementById('sh') || {}).checked };
+    if (!p.title) return this.setState({ msg: ERR.no_title, ok: false }); if (!/^https:\/\//i.test(p.build)) return this.setState({ msg: ERR.bad_build, ok: false }); if (!p.keys) return this.setState({ msg: ERR.no_keys, ok: false });
+    this.setState({ busy: true, msg: '' });
+    PTC.submitGame(p).then((d) => { if (!d.ok) return this.setState({ busy: false, msg: ERR[d.err] || ERR.network, ok: false });
+      ['g', 'b', 'v', 'k', 'q'].forEach((id) => { const el = document.getElementById(id); if (el) el.value = ''; });
+      PTC.mySubmissions().then((m) => this.setState({ mine: m }));
+      this.setState({ busy: false, ok: true, msg: 'ההגשה הגיעה לשופט. הסטטוס שלה מופיע כאן למטה.' }); }); } };
 [0, 1, 2].forEach(i => { v['b' + i] = s.f === i ? '#ff8a3d' : 'rgba(239,230,212,.3)'; v['pick' + i] = () => this.setState({ f: i }); });
 return v;
 }

@@ -264,6 +264,9 @@
       return rpc('request_spot', { p_event: eventId, p_tok: tok, p_on: on !== false, p_prio: !!prio }).then(function (d) { if (!d) return { ok: false, err: 'network' }; return loadSpots().then(function () { return d; }); });
     },
     reload: load,
+    // הגשת משחק: נשמרת בשרת ומגיעה לכלי הבקרה. רק חבר מזוהה
+    submitGame: function (p) { var tok = myTok(); if (!tok) return Promise.resolve({ ok: false, err: 'not_member' }); return rpc('submit_game', { p_tok: tok, p: p }).then(function (d) { return d || { ok: false, err: 'network' }; }); },
+    mySubmissions: function () { var tok = myTok(); return tok ? rpc('my_submissions', { p_tok: tok }).then(function (d) { return Array.isArray(d) ? d : []; }) : Promise.resolve([]); },
     // הצ'אט על השרת: החבר מזוהה לפי הקוד מהקישור האישי. השרת בודק כל פעולה
     chat: {
       on: function () { return !club.demo && !!myId && !!myTok(); },
