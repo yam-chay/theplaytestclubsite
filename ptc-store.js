@@ -137,13 +137,15 @@
   function startOf(e) { return new Date((e.date || '2999-01-01') + 'T' + (e.time || '20:00')).getTime(); }
   function localToday() { return nowIso().slice(0, 10); }
   var LBL = { 'open-week': 'שבוע פתוח', dev: 'המשחק שלך בקרב', live: 'עכשיו בזירה', played: 'הופעת', selected: 'שובצת', pending: 'ביקשת מקום', declined: 'לא הפעם', past: 'הסתיים', closed: 'ההרשמה נסגרה', open: 'פתוח להרשמה' };
+  // תוצאות מוצגות רק אחרי שהקרב התחיל. בתצוגת שופט (?as / ?tools) גם לפני, כדי לבדוק
+  function hasRes(e) { return !!(e && e.res) && (Date.now() >= startOf(e) || judgeView()); }
   function myEvent(eid) {
     var e = ev(eid); if (!e) return null;
     var now = Date.now(), st = startOf(e), closeAt = st - CLOSE_H * 36e5, today = localToday();
     var ps = myId ? club.parts.filter(function (p) { return p.e === eid && p.m === myId; }) : [];
     var dev = ps.some(function (p) { return p.as === 'dev'; }), t = ps.find(function (p) { return p.as !== 'dev'; });
     // ערב שהשופט הזין לו תוצאות נחשב ערב שהיה, גם אם התאריך עוד לא עבר
-    var req = (spots.mine || {})[eid] || null, past = e.date < today || !!e.res, started = now >= st || !!e.res;
+    var R = hasRes(e), req = (spots.mine || {})[eid] || null, past = e.date < today || R, started = now >= st || R;
     var k;
     if (e.open) k = 'open-week';
     else if (dev) k = 'dev';
@@ -221,6 +223,7 @@
     // יש כרטיס, והוא לא תפוס בבקשה פתוחה אחרת
     cardFree: function () { return !!spots.card && !(spots.prio || []).some(function (id) { return (spots.mine || {})[id] === 'pending'; }); },
     myEvent: myEvent,
+    hasRes: function (e) { return hasRes(e); },
     // כרטיס עדיפות: "לא הפעם" בקרב, ואחריו לא שובצתי לאף קרב מאוחר יותר. אותו רעיון כמו בכלי הבקרה (שם לפי זמן ההחלטה)
     hasPriority: function () {
       if (!myId || club.demo) return false;
@@ -247,7 +250,7 @@
           var H = (club.hist || {})[myId], v = H ? H[x.e.id] : undefined, o = v == null ? {} : typeof v === 'number' ? { s: v } : v;
           var pts = H ? (o.s != null ? o.s : 0) : null; // בלי hist = פורסם בגרסה ישנה של כלי הבקרה
           var top = x.e.top || [], pl = top.findIndex(function (t) { return t.p === myId; });
-          return { id: x.e.id, date: x.e.date, name: x.e.name, type: x.e.type || 'jab', games: x.e.games || [], as: x.s.as, pts: pts, rated: rated || !!x.e.res, b: o.b || 0, g: o.g || 0, k: o.k || 0, w: o.w || 0, place: pl >= 0 ? pl + 1 : 0 };
+          return { id: x.e.id, date: x.e.date, name: x.e.name, type: x.e.type || 'jab', games: x.e.games || [], as: x.s.as, pts: pts, rated: rated || hasRes(x.e), b: o.b || 0, g: o.g || 0, k: o.k || 0, w: o.w || 0, place: pl >= 0 ? pl + 1 : 0 };
         });
     },
     // ההתאמה שלי לערב: {fit, g, p, x, inc} או null (אורח, או שהשופט עוד לא פרסם)

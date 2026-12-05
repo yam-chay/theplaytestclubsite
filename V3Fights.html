@@ -956,7 +956,7 @@ const tdy = (() => { const d = new Date(); return new Date(d - d.getTimezoneOffs
 const dm = (iso) => { const p = (iso || '').split('-'); return p.length === 3 ? (+p[2]) + '.' + (+p[1]) : 'ייקבע'; };
 const DOW = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
 // הלוח הנגלל מציג תמיד את כל הקרבות; מה שלא בסינון מעומעם
-const nextI = allEvs.findIndex((e) => e.date >= tdy && !e.res);
+const nextI = allEvs.findIndex((e) => e.date >= tdy && !PTC.hasRes(e));
 const realCards = allEvs.map((e, i) => { const past = e.date < tdy, today = e.date === tdy, nx = i === nextI;
   return { n: e.name, k: TN[e.type || 'jab'] + ' · ' + (past ? 'היה ' + dm(e.date) : today ? 'היום' + (e.time ? ' · ' + e.time : '') : dm(e.date) + (nx ? ' · הקרב הבא' : '')), s: (e.games || []).join(', ') || (past ? 'התוצאות בטבלה' : 'המשחקים ייחשפו לנבחרים'), cls: (past ? 'fc-past' : today ? 'v-card fc-today' : 'v-card') + (match(e) ? '' : ' fc-dim') }; });
 const ne = evs[nextI >= 0 ? nextI : evs.length - 1];
@@ -1004,7 +1004,7 @@ const view = (e) => { const start = new Date(e.date + 'T' + (e.time || '20:00'))
     mini: FOLD[e.id] ? FOLD[e.id] === 'mini' : my === 'declined', full: FOLD[e.id] ? FOLD[e.id] !== 'mini' : my !== 'declined',
     fold: () => setFold(e.id, 'mini'), unfold: () => setFold(e.id, 'full'),
     req: () => spotGo(e.id, true), cancel: () => spotGo(e.id, false),
-    ...(() => { if (!e.res) return { res: false, s1L: 'ההתאמה שלך', waitL: 'נרשמו' };
+    ...(() => { if (!PTC.hasRes(e)) return { res: false, s1L: 'ההתאמה שלך', waitL: 'נרשמו' };
       // פוסטר תוצאות: הטופ 5 של הערב, והשורה שלי מודגשת. אם אני לא בטופ, השורה שלי מתחת
       const me = window.PTC && PTC.me() ? PTC.me().id : null, top = e.top || [], H = me && window.PTC ? ((PTC.myHist && PTC.myHist()) || {})[e.id] : null;
       const mine = H == null ? null : typeof H === 'number' ? { s: H } : H, inTop = top.findIndex((x) => x.p === me);
@@ -1016,17 +1016,17 @@ const view = (e) => { const start = new Date(e.date + 'T' + (e.time || '20:00'))
         closeLbl: 'הקרב', closeIn: 'הסתיים', waitL: 'השתתפו', wait: e.ppl != null ? e.ppl : (e.top || []).length, closed: false, reqOpen: false, reqDone: false, reqOk: false, reqNo: false, reqDev: false, card: false, canAddCard: false,
         resSt: inTop >= 0 ? 'מקום ' + (inTop + 1) + '.' : was ? 'הופעת.' : mk === 'dev' ? 'המשחק שלך.' : 'הקרב הסתיים.', resC: inTop === 0 ? '#d9a93f' : was ? '#d7ff3a' : mk === 'dev' ? '#b9a2ff' : 'rgba(239,230,216,.6)',
         resGo: was ? 'הנקודות כבר בטבלה. פירוט מלא ברקורד שבפרופיל.' : mk === 'dev' ? 'הדוחות של הבודקים מחכים לך בטופס הדירוג.' : 'הנקודות של הערב כבר בטבלה.',
-        resNote: rows.length ? 'ג\'אב 2 · כוח פגיעה 1–5 · אפרקאט 10 · נוקאאוט 10 · הופעה 5' : 'התוצאות יופיעו כאן אחרי שהשופט יזין אותן.' }; })(),
+        resNote: (Date.now() < new Date(e.date + 'T' + (e.time || '20:00')).getTime() ? 'תצוגת שופט: חברים יראו את התוצאות רק אחרי שהקרב יתחיל. ' : '') + (rows.length ? 'ג\'אב 2 · כוח פגיעה 1–5 · אפרקאט 10 · נוקאאוט 10 · הופעה 5' : 'התוצאות יופיעו כאן אחרי שהשופט יזין אותן.') }; })(),
     ...(() => { const cf = !!(window.PTC && PTC.cardFree && PTC.cardFree()), pr = !!(ms && ms.prio);
       return { card: cf && !st.busy, prio: pr, canAddCard: cf && !pr && !st.busy, reqCard: () => spotGo(e.id, true, true), addCard: () => spotGo(e.id, true, true),
         btnCard: st.busy ? 'שולח…' : '★ עם כרטיס עדיפות',
         openNote: cf ? 'יש לך כרטיס עדיפות: איתו הבקשה מגיעה לשופט ראשונה. השיבוץ יוצא עד 72 שעות לפני.' : 'השיבוץ יוצא עד 72 שעות לפני הקרב.',
         doneSt: pr ? 'בתור · ★' : 'בתור.',
         doneNote: pr ? 'הבקשה הגיעה לשופט עם כרטיס העדיפות שלך. אם תבטל, הכרטיס חוזר אליך.' : 'הבקשה הגיעה לשופט. אם לא תיבחרו, תקבלו כרטיס עדיפות לקרב הבא.' }; })(), err: st.err || '', hasErr: !!st.err, btn: st.busy ? 'שולח…' : 'לבקש מקום בזירה' }; };
-const upcoming = evs.filter((e) => e.date >= tdy && !e.res);
+const upcoming = evs.filter((e) => e.date >= tdy && !PTC.hasRes(e));
 // ערבים עם תוצאות: הפוסטר נשאר שלושה שבועות אחרי הערב, כפוסטר תוצאות
 const resWin = new Date(Date.now() - 21 * DAYMS).toISOString().slice(0, 10);
-const results = evs.filter((e) => e.res && (e.type || 'jab') !== 'open' && e.date >= resWin);
+const results = evs.filter((e) => PTC.hasRes(e) && (e.type || 'jab') !== 'open' && e.date >= resWin);
 // כל קרב מקבל פוסטר (אפשר לקפל). שבוע פתוח הוא באנר קצר: אין בו בקשת מקום
 const soon = upcoming.filter((e) => (e.type || 'jab') !== 'open');
 const lastTag = (e, i) => e.date < tdy ? 'הקרב האחרון' : i === 0 ? 'הקרב הבא' : (new Date(e.date + 'T12:00') - new Date(tdy + 'T12:00')) / DAYMS <= 7 ? 'השבוע' : 'בהמשך';
