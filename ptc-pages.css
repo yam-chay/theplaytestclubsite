@@ -131,13 +131,10 @@
   .ptc-hub-s4 > div:last-child > div > div:nth-child(4) { margin-top: 12px !important; gap: 8px !important; font-size: var(--fs-base) !important; }
   .ptc-hub-s4 > div:last-child > div > div:nth-child(4) .dirt { width: 2.75rem !important; font-size: var(--fs-lg) !important; }
 
-  /* ---- Hub 5 · chat + submit: two swipeable cards ---- */
-  .ptc-hub-s5 {
-    flex-wrap: nowrap !important; gap: 10px !important; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
-    margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter);
-  }
-  .ptc-hub-s5::-webkit-scrollbar { display: none; }
-  .ptc-hub-s5 > a { flex: 0 0 84% !important; box-sizing: border-box; scroll-snap-align: start; padding: 16px; }
+  /* ---- Hub 5 · chat + submit: stacked (no side scroll) ---- */
+  .ptc-hub-s5 { flex-direction: column !important; flex-wrap: nowrap !important; gap: var(--sp-4) !important; }
+  .ptc-hub-s5 > * { flex: 0 0 auto !important; width: auto !important; max-width: none !important; box-sizing: border-box; }
+  .ptc-hub-s5 > a { padding: 16px; }
   .ptc-hub-s5 .hd { margin-bottom: 10px !important; }
   .ptc-hub-s5 .hd h2 { font-size: var(--fs-2xl) !important; }
   .ptc-hub-s5 > a > div:nth-child(2) { gap: 8px !important; font-size: var(--fs-base) !important; }
@@ -145,6 +142,8 @@
   .ptc-hub-s5 > a > div:last-child { margin-top: 14px !important; flex-wrap: wrap; gap: 8px 14px !important; }
   .ptc-hub-s5 .t-btn { padding: 10px 16px !important; font-size: var(--fs-lg) !important; }
 
+  .ptc-hub-s6 .hd .rules-sub { display: none !important; }
+  .ptc-hub-s6 .hd .rules-go { display: inline-block !important; }
   /* ---- Hub 6 · rules: swipeable rule cards ---- */
   .ptc-hub-s6 ol {
     display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
