@@ -581,7 +581,8 @@ const msgMenu = (m, ch) => (e) => {
     item('העתקת הטקסט', () => A.copy(m.text), { ic: '⎘' }),
     mine && item('מחיקת ההודעה', () => A.delSelf(m), { danger: true, ic: '✕' }),
     other && !imMod && (hasRep(m, meN) ? item('כבר דיווחת', () => commit({ menu: null }), { ic: '⚑' }) : item('דיווח לשופט…', () => A.reportAsk(m, ch), { ic: '⚑' }))];
-  if (imMod && other) {
+  // עוזר שופט לא נוגע בהודעות של שופט או של עוזר שופט, ואף אחד לא נוגע בהודעות של שופט (נאכף גם בשרת)
+  if (imMod && other && role(m.n) !== 'judge' && !(role(m.n) === 'assist' && !imJudge)) {
     items.push(SEP, item('מחיקת ההודעה', () => A.del(m, ch), { danger: true, hint: 'נשמר בפנקס', ic: '✕' }), item('אזהרה ל־' + m.n, () => A.warn(m.n), { hint: wf(U(m.n).warns), ic: '!' }),
       item(U(m.n).muted ? 'ביטול השתקה' : 'השתקה ל־24 שעות', () => A.mute(m.n), { ic: '◔' }));
     if (imJudge && !isMod(m.n)) { if (ch.type !== 'ann' && inCh(m.n, ch)) items.push(item('הסרה מ־#' + ch.name, () => A.leave(m.n, ch), { ic: '−' }));
