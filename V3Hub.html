@@ -472,7 +472,7 @@ const BR = !!(window.PTCT && PTCT.real('board') && window.PTC);
 const meNm = BR && PTC.me() ? PTC.me().name : null;
 const brd = BR ? (PTC.board() || []).slice().sort((a, b) => (b.s || 0) - (a.s || 0)) : [];
 const tdy0 = (() => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); })();
-const nxt = BR ? (PTC.events() || []).find((e) => e.date > tdy0) : null;
+const nxt = BR ? (PTC.events() || []).find((e) => e.date > tdy0 && !e.res) : null;
 const myRw = meNm && PTC.myRow ? PTC.myRow() : null, mi = myRw ? brd.indexOf(myRw) : -1, above = mi > 0 ? brd[mi - 1] : null, below = mi === 0 ? brd[1] : null;
 const ov = { appear: nxt ? 'להופיע ב־' + (+nxt.date.slice(8, 10)) + '.' + (+nxt.date.slice(5, 7)) : 'להופיע בקרב הבא',
   title: above ? 'איך עוקפים את ' + above.n : mi === 0 ? 'במקום הראשון' : 'איך עולים בטבלה',
@@ -493,7 +493,7 @@ const evs = PTC.events();
 const tdy = (() => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); })();
 const MON = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
 const dm = (iso) => { const p = (iso || '').split('-'); return p.length === 3 ? (+p[2]) + '.' + (+p[1]) : 'ייקבע'; };
-const up = evs.filter((e) => e.date >= tdy);
+const up = evs.filter((e) => e.date >= tdy && !e.res); // ערב עם תוצאות כבר היה
 const ne = up.find((e) => (e.type || 'jab') !== 'open'); // שבוע פתוח לא נכנס ל"הקרב הבא": אין בו בקשת מקום
 // הכפתור משקף את המצב שלי מול הקרב (אותה פונקציה כמו בדף הקרבות ובפרופיל)
 const CTA = { open: ['לבקש מקום', '#d9a93f'], pending: ['ביקשת מקום ✓', '#efe6d4'], selected: ['שובצת ✓', '#9bd27a'], live: ['לזירה ←', '#e8553e'], declined: ['לא הפעם · ★ עדיפות', '#efe6d4'], closed: ['ההרשמה נסגרה', 'rgba(239,230,212,.55)'], dev: ['המשחק שלך בקרב', '#b9a2ff'], past: ['הסתיים', 'rgba(239,230,212,.55)'] };

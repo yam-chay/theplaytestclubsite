@@ -142,7 +142,8 @@
     var now = Date.now(), st = startOf(e), closeAt = st - CLOSE_H * 36e5, today = localToday();
     var ps = myId ? club.parts.filter(function (p) { return p.e === eid && p.m === myId; }) : [];
     var dev = ps.some(function (p) { return p.as === 'dev'; }), t = ps.find(function (p) { return p.as !== 'dev'; });
-    var req = (spots.mine || {})[eid] || null, past = e.date < today, started = now >= st;
+    // ערב שהשופט הזין לו תוצאות נחשב ערב שהיה, גם אם התאריך עוד לא עבר
+    var req = (spots.mine || {})[eid] || null, past = e.date < today || !!e.res, started = now >= st || !!e.res;
     var k;
     if (e.open) k = 'open-week';
     else if (dev) k = 'dev';
@@ -216,6 +217,7 @@
     forget: function () { lsSet(LS.tok, null); lsSet(LS.mid, null); myId = club.demo ? 'm1' : null; fire(); },
     spots: function () { return spots; },
     myRow: function () { return myRow(); },
+    myHist: function () { return myId && !club.demo ? (club.hist || {})[myId] || null : null; },
     // יש כרטיס, והוא לא תפוס בבקשה פתוחה אחרת
     cardFree: function () { return !!spots.card && !(spots.prio || []).some(function (id) { return (spots.mine || {})[id] === 'pending'; }); },
     myEvent: myEvent,
@@ -242,8 +244,10 @@
         .sort(function (a, b) { return b.s.start - a.s.start; })
         .map(function (x) {
           var rated = dl.some(function (d) { return String(d.f).indexOf(x.e.id + '-') === 0; });
-          var H = (club.hist || {})[myId], pts = H ? (H[x.e.id] != null ? H[x.e.id] : 0) : null; // בלי hist = פורסם בגרסה ישנה של כלי הבקרה
-          return { id: x.e.id, date: x.e.date, name: x.e.name, type: x.e.type || 'jab', games: x.e.games || [], as: x.s.as, pts: pts, rated: rated };
+          var H = (club.hist || {})[myId], v = H ? H[x.e.id] : undefined, o = v == null ? {} : typeof v === 'number' ? { s: v } : v;
+          var pts = H ? (o.s != null ? o.s : 0) : null; // בלי hist = פורסם בגרסה ישנה של כלי הבקרה
+          var top = x.e.top || [], pl = top.findIndex(function (t) { return t.p === myId; });
+          return { id: x.e.id, date: x.e.date, name: x.e.name, type: x.e.type || 'jab', games: x.e.games || [], as: x.s.as, pts: pts, rated: rated || !!x.e.res, b: o.b || 0, g: o.g || 0, k: o.k || 0, w: o.w || 0, place: pl >= 0 ? pl + 1 : 0 };
         });
     },
     // ההתאמה שלי לערב: {fit, g, p, x, inc} או null (אורח, או שהשופט עוד לא פרסם)

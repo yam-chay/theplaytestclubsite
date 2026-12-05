@@ -459,7 +459,7 @@ const myRec = (P.myRecord ? P.myRecord() : []).map((r) => { const p = (r.date ||
   // הנקודות כאן הן בדיוק מה שהטבלה סופרת לערב הזה. "בבדיקה" רק כשאין עדיין מספר מכלי הבקרה
   const hasPts = !dev && r.pts != null, wait = !dev && r.pts == null;
   return { cls: r.pts >= 50 ? 'rec-big' : '', k: (+p[2]) + '.' + (+p[1]) + ' · ' + (TN[r.type] || 'קרב') + (dev ? ' · כמפתח' : ''), name: r.name,
-    sub: dev ? 'הצגת: ' + (r.games.join(', ') || 'משחק') : (r.games.join(', ') || 'הופעה') + (r.rated ? '' : ' · המפתח עוד לא דירג'),
+    sub: dev ? 'הצגת: ' + (r.games.join(', ') || 'משחק') : [r.place ? 'מקום ' + r.place + ' בערב' : '', r.b ? r.b + (r.b === 1 ? " ג'אב" : " ג'אבים") : '', r.g ? (r.g > 1 ? r.g + ' ' : '') + 'אפרקאט' : '', r.k ? (r.k > 1 ? r.k + ' ' : '') + 'נוקאאוט' : '', r.w ? 'כוח פגיעה ' + r.w : '', r.rated ? '' : 'המפתח עוד לא דירג'].filter(Boolean).join(' · ') || (r.games.join(', ') || 'הופעה'),
     hasPts: hasPts, pts: r.pts, wait: wait, waitTxt: 'בבדיקה' }; });
 return { hasPrio: realMe ? !!(P.hasPriority && P.hasPriority()) : true, hasForms: !!list.length, myReqs: myReqs, noReqs: !myReqs.length, myRec: myRec, noRec: !myRec.length, demoBio: !realMe, placeTxt: placeTxt, myForms: list, noForms: !list.length, noFormsText: (!P.me() && !P.isDemo()) ? 'כדי לראות את הטפסים שלך, פתחו פעם אחת את הקישור האישי שקיבלתם מהמועדון.' : 'אין כרגע טפסים בשבילך. הם מופיעים כאן אחרי שהשתתפת בקרב או בשבוע פתוח.' };
 }

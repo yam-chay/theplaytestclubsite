@@ -86,6 +86,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 .fp-cap-ph{position:absolute;inset:0;display:grid;place-content:center;gap:4px;text-align:center;border:2px dashed rgba(239,230,216,.2);margin:6px}.fp-cap-ph b{font:400 var(--fs-xl) 'Rubik Dirt';color:rgba(239,230,216,.8)}.fp-cap-ph small{font:500 var(--fs-2xs) 'Frank Ruhl Libre',serif;color:rgba(239,230,216,.45)}
 .fp-why{min-width:0;padding-inline-start:var(--sp-6);border-inline-start:1px dashed rgba(238,240,234,.18)}@media (max-width:52rem){.fp-why{padding-inline-start:0;border-inline-start:0}}.fp-why h3{margin:0 0 10px;font:400 var(--fs-xl) 'Rubik Dirt'}.fp-why ul{list-style:none;padding:0;margin:0;display:grid;gap:10px;font:500 var(--fs-xs) 'Frank Ruhl Libre',serif}
 .fp-why li{display:grid;grid-template-columns:110px 1fr 44px;gap:12px;align-items:center}.fp-bar{height:10px;background:rgba(239,230,216,.12)}.fp-bar .v-fill{display:block;height:100%}
+.fr-list{list-style:none;margin:0;padding:0;display:grid}.fr-row{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 10px;border-bottom:1px dashed rgba(238,240,234,.14)}.fr-pl{font:400 var(--fs-2xl) 'Rubik Dirt';line-height:1;color:rgba(239,230,216,.5)}.fr-row.fr-1 .fr-pl{color:#d9a93f}.fr-n{display:flex;flex-direction:column;min-width:0;font:700 var(--fs-md) 'Frank Ruhl Libre',serif;overflow-wrap:anywhere}.fr-n small{font-weight:500;font-size:var(--fs-2xs);color:rgba(239,230,216,.62)}.fr-s{font:400 var(--fs-2xl) 'Rubik Dirt';line-height:1;color:#d7ff3a;direction:ltr;unicode-bidi:isolate}.fr-me{background:rgba(232,85,62,.22);outline:2px solid #e8553e;outline-offset:-2px}.fr-gap{padding:4px 10px;text-align:center;color:rgba(239,230,216,.4);list-style:none}
 .fp-why p{margin:14px 0 0;font:500 var(--fs-sm) 'Frank Ruhl Libre',serif;color:rgba(239,230,216,.7)}
 .fp-go{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}.fp-note{font:500 var(--fs-xs) 'Frank Ruhl Libre',serif;color:rgba(239,230,216,.7);flex:1 1 220px}
 .fp-cta{padding:14px 26px;background:#d7ff3a;color:#0d100c;border:0;font:400 var(--fs-xl) 'Rubik Dirt';cursor:pointer}
@@ -686,10 +687,10 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
         <div class="fp-when">{{ rn.when }}</div>
       </div>
       <div class="fp-stats">
-        <div><div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: rgba(239,230,216,.6)">ההתאמה שלך</div><div style="font-family: 'Rubik Dirt'; font-size: var(--fs-3xl); line-height: 1; margin-top: 4px; color: #d7ff3a">{{ rn.fitTxt }}</div></div>
+        <div><div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: rgba(239,230,216,.6)">{{ rn.s1L }}</div><div style="font-family: 'Rubik Dirt'; font-size: var(--fs-3xl); line-height: 1; margin-top: 4px; color: #d7ff3a"><bdi dir="ltr">{{ rn.s1V }}</bdi></div></div>
         <div><div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: rgba(239,230,216,.6)">מתי</div><div style="font-family: 'Rubik Dirt'; font-size: var(--fs-3xl); line-height: 1; margin-top: 4px; color: #d7ff3a">{{ rn.day }}</div></div>
         <div><div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: rgba(239,230,216,.6)">שעה</div><div style="font-family: 'Rubik Dirt'; font-size: var(--fs-3xl); line-height: 1; margin-top: 4px">{{ rn.time }}</div></div>
-        <div><div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: rgba(239,230,216,.6)">נרשמו</div><div style="font-family: 'Rubik Dirt'; font-size: var(--fs-3xl); line-height: 1; margin-top: 4px">{{ rn.wait }}</div></div>
+        <div><div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: rgba(239,230,216,.6)">{{ rn.waitL }}</div><div style="font-family: 'Rubik Dirt'; font-size: var(--fs-3xl); line-height: 1; margin-top: 4px">{{ rn.wait }}</div></div>
         <div><div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: rgba(239,230,216,.6)">{{ rn.closeLbl }}</div><div style="font-family: 'Rubik Dirt'; font-size: var(--fs-3xl); line-height: 1; margin-top: 4px; color: #ff4f8b">{{ rn.closeIn }}</div></div>
       </div>
       <div class="fp-mid">
@@ -699,6 +700,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
         </div>
         <div class="fp-caps"><sc-for list="{{ rn.caps }}" as="c" hint-placeholder-count="1"><figure class="fp-cap"><sc-if value="{{ c.img }}"><img src="{{ c.src }}" alt="{{ c.t }}" loading="lazy" referrerpolicy="no-referrer"></sc-if><sc-if value="{{ c.none }}"><span class="fp-cap-ph"><b>{{ c.t }}</b><small>קפסול ארט בקרוב</small></span></sc-if></figure></sc-for></div>
         <div class="fp-why">
+          <sc-if value="{{ rn.res }}"><h3>תוצאות הערב</h3><ol class="fr-list"><sc-for list="{{ rn.resRows }}" as="x" hint-placeholder-count="3"><li class="fr-row {{ x.cls }}"><span class="fr-pl">{{ x.pl }}</span><span class="fr-n">{{ x.n }}<small>{{ x.sub }}</small></span><span class="fr-s">+{{ x.s }}</span></li></sc-for></ol><p>{{ rn.resNote }}</p></sc-if>
           <sc-if value="{{ rn.hasFit }}"><h3>למה {{ rn.fitTxt }}</h3>
           <div class="ck-row"><span class="ck-l">ז׳אנרים</span><span class="ck-v"><sc-for list="{{ rn.ckG }}" as="c" hint-placeholder-count="3"><span class="ck-w {{ c.cls }}">{{ c.t }}</span></sc-for><sc-if value="{{ rn.ckGnone }}"><span class="ck-w ck-dim">המפתח עוד לא סימן</span></sc-if></span></div>
           <div class="ck-row"><span class="ck-l">פלטפורמות</span><span class="ck-v"><sc-for list="{{ rn.ckP }}" as="c" hint-placeholder-count="2"><span class="ck-w {{ c.cls }}">{{ c.t }}<svg class="ck-v-mark" viewBox="0 0 24 20" aria-hidden="true"><path d="M3 11 L9 17 L21 3"/></svg></span></sc-for><sc-if value="{{ rn.ckPnone }}"><span class="ck-w ck-dim">המפתח עוד לא סימן</span></sc-if></span></div>
@@ -708,6 +710,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
         </div>
       </div>
       <div class="fp-go">
+        <sc-if value="{{ rn.res }}"><span class="fp-st" style="color: {{ rn.resC }}">{{ rn.resSt }}</span><span class="fp-note">{{ rn.resGo }}</span><a class="fp-x" href="V3Table.html" style="text-decoration: none">לטבלה ←</a></sc-if>
         <sc-if value="{{ rn.closed }}"><span class="fp-closed">ההרשמה נסגרה</span><span class="fp-note">ההרשמה נסגרת 72 שעות לפני הקרב. השיבוץ כבר יצא.</span></sc-if>
         <sc-if value="{{ rn.reqOpen }}" hint-placeholder-val="{{ true }}"><button type="button" class="v-cta fp-cta" onClick="{{ rn.req }}">{{ rn.btn }}</button><sc-if value="{{ rn.card }}"><button type="button" class="fp-cta fp-gold" onClick="{{ rn.reqCard }}" title="קיבלת &quot;לא הפעם&quot; בקרב קודם. עם הכרטיס הבקשה שלך מגיעה לשופט ראשונה. משתמשים בו פעם אחת, והוא חוזר אליך אם תבטל את הבקשה.">{{ rn.btnCard }}</button></sc-if><span class="fp-note">{{ rn.openNote }}</span></sc-if>
         <sc-if value="{{ rn.reqDone }}" hint-placeholder-val="{{ false }}"><span class="fp-st">{{ rn.doneSt }}</span><span class="fp-note">{{ rn.doneNote }}</span><sc-if value="{{ rn.canAddCard }}"><button type="button" class="fp-x fp-x-gold" onClick="{{ rn.addCard }}" title="קיבלת &quot;לא הפעם&quot; בקרב קודם. עם הכרטיס הבקשה שלך מגיעה לשופט ראשונה. משתמשים בו פעם אחת, והוא חוזר אליך אם תבטל את הבקשה.">★ להשתמש בכרטיס עדיפות</button></sc-if><button type="button" class="fp-x" onClick="{{ rn.cancel }}">ביטול</button></sc-if>
@@ -729,6 +732,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
       </div>
       <div class="openc-stats"><div><span class="dirt">{{ rn.wait }}</span>נרשמו</div><div><span class="dirt">{{ rn.closeIn }}</span>עד סגירת ההרשמה</div></div>
       <div class="openc-go">
+        <sc-if value="{{ rn.res }}"><span class="dirt" style="font-size: var(--fs-2xl); color: {{ rn.resC }}">{{ rn.resSt }}</span><span>{{ rn.resGo }}</span></sc-if>
         <sc-if value="{{ rn.reqOpen }}"><span class="openc-row"><button type="button" class="openc-btn dirt" onClick="{{ rn.req }}">{{ rn.btn }}</button><sc-if value="{{ rn.card }}"><button type="button" class="openc-btn dirt fp-gold" onClick="{{ rn.reqCard }}" title="קיבלת &quot;לא הפעם&quot; בקרב קודם. עם הכרטיס הבקשה שלך מגיעה לשופט ראשונה. משתמשים בו פעם אחת, והוא חוזר אליך אם תבטל את הבקשה.">{{ rn.btnCard }}</button></sc-if></span><span>{{ rn.openNote }}</span></sc-if>
         <sc-if value="{{ rn.reqDone }}"><span class="dirt" style="font-size: var(--fs-2xl); color: #d7ff3a">{{ rn.doneSt }}</span><sc-if value="{{ rn.prio }}"><span>הבקשה הגיעה לשופט עם כרטיס העדיפות שלך.</span></sc-if><span class="openc-row"><sc-if value="{{ rn.canAddCard }}"><button type="button" class="fp-x fp-x-gold" onClick="{{ rn.addCard }}" title="קיבלת &quot;לא הפעם&quot; בקרב קודם. עם הכרטיס הבקשה שלך מגיעה לשופט ראשונה. משתמשים בו פעם אחת, והוא חוזר אליך אם תבטל את הבקשה.">★ להשתמש בכרטיס עדיפות</button></sc-if><button type="button" class="fp-x" onClick="{{ rn.cancel }}">ביטול הבקשה</button></span></sc-if>
         <sc-if value="{{ rn.reqOk }}"><span class="dirt" style="font-size: var(--fs-2xl); color: #d7ff3a">שובצת.</span></sc-if>
@@ -952,7 +956,7 @@ const tdy = (() => { const d = new Date(); return new Date(d - d.getTimezoneOffs
 const dm = (iso) => { const p = (iso || '').split('-'); return p.length === 3 ? (+p[2]) + '.' + (+p[1]) : 'ייקבע'; };
 const DOW = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
 // הלוח הנגלל מציג תמיד את כל הקרבות; מה שלא בסינון מעומעם
-const nextI = allEvs.findIndex((e) => e.date >= tdy);
+const nextI = allEvs.findIndex((e) => e.date >= tdy && !e.res);
 const realCards = allEvs.map((e, i) => { const past = e.date < tdy, today = e.date === tdy, nx = i === nextI;
   return { n: e.name, k: TN[e.type || 'jab'] + ' · ' + (past ? 'היה ' + dm(e.date) : today ? 'היום' + (e.time ? ' · ' + e.time : '') : dm(e.date) + (nx ? ' · הקרב הבא' : '')), s: (e.games || []).join(', ') || (past ? 'התוצאות בטבלה' : 'המשחקים ייחשפו לנבחרים'), cls: (past ? 'fc-past' : today ? 'v-card fc-today' : 'v-card') + (match(e) ? '' : ' fc-dim') }; });
 const ne = evs[nextI >= 0 ? nextI : evs.length - 1];
@@ -986,11 +990,11 @@ const view = (e) => { const start = new Date(e.date + 'T' + (e.time || '20:00'))
     ...(() => { const f = window.PTC ? PTC.fit(e.id) : null, hasTok = !!(window.PTC && PTC.hasToken()) || (() => { try { return !!sessionStorage.getItem('ptc_as'); } catch (x) { return false; } })();
       const col = (v) => v >= 70 ? '#d7ff3a' : '#ff4f8b';
       if (f && !f.inc) { const d = f.d || {}, G = d.g || [], Pl = d.p || [], ap = d.ap || 0; f.prio = f.prio && !!(PTC.hasPriority && PTC.hasPriority()); // הכרטיס נצרך אחרי שיבוץ
-        return { hasFit: true, fitNote: false, fitTxt: f.fit + '%',
+        return { hasFit: true, fitNote: false, fitTxt: f.fit + '%', s1V: f.fit + '%',
           ckG: G.map(([n, h]) => ({ t: n, cls: h ? 'ck-on ck-g' : '' })), ckGnone: !G.length,
           ckP: Pl.map(([n, h]) => ({ t: n, cls: h ? 'ck-on' : '' })), ckPnone: !Pl.length,
           ckPrio: f.prio ? '★ כרטיס עדיפות מקרב קודם' : ap ? ap + (ap === 1 ? ' הופעה קודמת' : ' הופעות קודמות') : 'הופעה ראשונה. חוק 7: אתה משחק.', ckPrioCls: f.prio ? 'ck-on ck-star' : 'ck-on' }; }
-      return { hasFit: false, fitNote: true, fitTxt: '—', ckG: [], ckP: [], ckGnone: false, ckPnone: false, ckPrio: '', ckPrioCls: '', fitNoteTxt: f && f.inc ? 'חסרים לנו הז׳אנרים והפלטפורמות שלך. ספרו לשופט, והוא יעדכן.' : hasTok ? 'ההתאמה בדרך. רעננו את הדף בעוד רגע.' : 'פתחו פעם אחת את הקישור האישי מהמועדון כדי לראות את ההתאמה שלכם.' }; })(),
+      return { hasFit: false, fitNote: true, fitTxt: '—', s1V: '—', ckG: [], ckP: [], ckGnone: false, ckPnone: false, ckPrio: '', ckPrioCls: '', fitNoteTxt: f && f.inc ? 'חסרים לנו הז׳אנרים והפלטפורמות שלך. ספרו לשופט, והוא יעדכן.' : hasTok ? 'ההתאמה בדרך. רעננו את הדף בעוד רגע.' : 'פתחו פעם אחת את הקישור האישי מהמועדון כדי לראות את ההתאמה שלכם.' }; })(),
     dayShort: dm(e.date), inDays: inD === 0 ? 'היום' : inD === 1 ? 'מחר' : 'בעוד ' + inD + ' ימים', type: TN[e.type || 'jab'], tag: inD > 7 ? 'בהמשך' : 'השבוע',
     caps: (e.games || []).map((g, i) => { const u = (e.caps || [])[i] || ''; const ok = /^https:\/\//.test(u); return { t: g, src: ok ? u : '', img: ok, none: !ok }; }),
     games: (e.games || []).map((g, i) => ({ i: i + 1, t: g })), noGames: !(e.games || []).length,
@@ -1000,17 +1004,33 @@ const view = (e) => { const start = new Date(e.date + 'T' + (e.time || '20:00'))
     mini: FOLD[e.id] ? FOLD[e.id] === 'mini' : my === 'declined', full: FOLD[e.id] ? FOLD[e.id] !== 'mini' : my !== 'declined',
     fold: () => setFold(e.id, 'mini'), unfold: () => setFold(e.id, 'full'),
     req: () => spotGo(e.id, true), cancel: () => spotGo(e.id, false),
+    ...(() => { if (!e.res) return { res: false, s1L: 'ההתאמה שלך', waitL: 'נרשמו' };
+      // פוסטר תוצאות: הטופ 5 של הערב, והשורה שלי מודגשת. אם אני לא בטופ, השורה שלי מתחת
+      const me = window.PTC && PTC.me() ? PTC.me().id : null, top = e.top || [], H = me && window.PTC ? ((PTC.myHist && PTC.myHist()) || {})[e.id] : null;
+      const mine = H == null ? null : typeof H === 'number' ? { s: H } : H, inTop = top.findIndex((x) => x.p === me);
+      const sub = (x) => [x.b ? x.b + (x.b === 1 ? " ג'אב" : " ג'אבים") : '', x.g ? (x.g > 1 ? x.g + ' ' : '') + 'אפרקאט' : '', x.k ? (x.k > 1 ? x.k + ' ' : '') + 'נוקאאוט' : '', x.w ? 'כוח פגיעה ' + x.w : ''].filter(Boolean).join(' · ') || 'הופעה';
+      const rows = top.map((x, i) => ({ pl: i + 1, n: x.n, s: x.s || 0, sub: sub(x), cls: (i === 0 ? 'fr-1' : '') + (x.p === me ? ' fr-me' : '') }));
+      if (mine && inTop < 0) rows.push({ pl: '·', n: 'אתה', s: mine.s || 0, sub: sub(mine), cls: 'fr-me' });
+      const was = !!mine || mk === 'played';
+      return { res: true, resRows: rows, hasFit: false, fitNote: false, s1L: was ? 'הנקודות שלך' : 'מצב', s1V: was ? '+' + ((mine && mine.s) || 0) : 'הסתיים',
+        closeLbl: 'הקרב', closeIn: 'הסתיים', waitL: 'השתתפו', wait: e.ppl != null ? e.ppl : (e.top || []).length, closed: false, reqOpen: false, reqDone: false, reqOk: false, reqNo: false, reqDev: false, card: false, canAddCard: false,
+        resSt: inTop >= 0 ? 'מקום ' + (inTop + 1) + '.' : was ? 'הופעת.' : mk === 'dev' ? 'המשחק שלך.' : 'הקרב הסתיים.', resC: inTop === 0 ? '#d9a93f' : was ? '#d7ff3a' : mk === 'dev' ? '#b9a2ff' : 'rgba(239,230,216,.6)',
+        resGo: was ? 'הנקודות כבר בטבלה. פירוט מלא ברקורד שבפרופיל.' : mk === 'dev' ? 'הדוחות של הבודקים מחכים לך בטופס הדירוג.' : 'הנקודות של הערב כבר בטבלה.',
+        resNote: rows.length ? 'ג\'אב 2 · כוח פגיעה 1–5 · אפרקאט 10 · נוקאאוט 10 · הופעה 5' : 'התוצאות יופיעו כאן אחרי שהשופט יזין אותן.' }; })(),
     ...(() => { const cf = !!(window.PTC && PTC.cardFree && PTC.cardFree()), pr = !!(ms && ms.prio);
       return { card: cf && !st.busy, prio: pr, canAddCard: cf && !pr && !st.busy, reqCard: () => spotGo(e.id, true, true), addCard: () => spotGo(e.id, true, true),
         btnCard: st.busy ? 'שולח…' : '★ עם כרטיס עדיפות',
         openNote: cf ? 'יש לך כרטיס עדיפות: איתו הבקשה מגיעה לשופט ראשונה. השיבוץ יוצא עד 72 שעות לפני.' : 'השיבוץ יוצא עד 72 שעות לפני הקרב.',
         doneSt: pr ? 'בתור · ★' : 'בתור.',
         doneNote: pr ? 'הבקשה הגיעה לשופט עם כרטיס העדיפות שלך. אם תבטל, הכרטיס חוזר אליך.' : 'הבקשה הגיעה לשופט. אם לא תיבחרו, תקבלו כרטיס עדיפות לקרב הבא.' }; })(), err: st.err || '', hasErr: !!st.err, btn: st.busy ? 'שולח…' : 'לבקש מקום בזירה' }; };
-const upcoming = evs.filter((e) => e.date >= tdy);
+const upcoming = evs.filter((e) => e.date >= tdy && !e.res);
+// ערבים עם תוצאות: הפוסטר נשאר שלושה שבועות אחרי הערב, כפוסטר תוצאות
+const resWin = new Date(Date.now() - 21 * DAYMS).toISOString().slice(0, 10);
+const results = evs.filter((e) => e.res && (e.type || 'jab') !== 'open' && e.date >= resWin);
 // כל קרב מקבל פוסטר (אפשר לקפל). שבוע פתוח הוא באנר קצר: אין בו בקשת מקום
 const soon = upcoming.filter((e) => (e.type || 'jab') !== 'open');
 const lastTag = (e, i) => e.date < tdy ? 'הקרב האחרון' : i === 0 ? 'הקרב הבא' : (new Date(e.date + 'T12:00') - new Date(tdy + 'T12:00')) / DAYMS <= 7 ? 'השבוע' : 'בהמשך';
-const posters = (soon.length ? soon : upcoming.length ? [] : evs.slice(-1)).map((e, i) => Object.assign(view(e), { tag: lastTag(e, i) }));
+const posters = results.map((e) => Object.assign(view(e), { tag: 'תוצאות' })).concat((soon.length ? soon : upcoming.length || results.length ? [] : evs.slice(-1)).map((e, i) => Object.assign(view(e), { tag: lastTag(e, i) })));
 const banners = upcoming.filter((e) => soon.indexOf(e) < 0).map(view);
 const fEmpty = realOn && fsel !== 'all' && !posters.length && !banners.length;
 const fEmptyT = fsel === 'pres' ? 'טאג טים עוד נעול' : 'אין כרגע קרבות ' + (TN[Object.keys(TF).find((k) => TF[k] === fsel)] || '') + ' בלוח';
