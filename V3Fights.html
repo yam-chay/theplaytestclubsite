@@ -697,7 +697,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
       <div class="fp-mid">
         <div class="fp-games"><span class="fp-gl">במה נלחמים</span>
           <sc-for list="{{ rn.games }}" as="g" hint-placeholder-count="2"><span class="fp-g"><b>{{ g.i }}</b>{{ g.t }}</span></sc-for>
-          <sc-if value="{{ rn.noGames }}"><span class="fp-g fp-g-tbd">המשחקים ייחשפו לנבחרים</span></sc-if>
+          <sc-if value="{{ rn.noGames }}"><span class="fp-g fp-g-tbd">המשחקים ייחשפו בקרוב</span></sc-if>
         </div>
         <div class="fp-caps"><sc-for list="{{ rn.caps }}" as="c" hint-placeholder-count="1"><figure class="fp-cap"><sc-if value="{{ c.img }}"><img src="{{ c.src }}" alt="{{ c.t }}" loading="lazy" referrerpolicy="no-referrer"></sc-if><sc-if value="{{ c.none }}"><span class="fp-cap-ph"><b>{{ c.t }}</b><small>קפסול ארט בקרוב</small></span></sc-if></figure></sc-for></div>
         <div class="fp-why">
@@ -959,7 +959,7 @@ const DOW = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', '
 // הלוח הנגלל מציג תמיד את כל הקרבות; מה שלא בסינון מעומעם
 const nextI = allEvs.findIndex((e) => e.date >= tdy && !PTC.hasRes(e));
 const realCards = allEvs.map((e, i) => { const past = e.date < tdy, today = e.date === tdy, nx = i === nextI;
-  return { n: e.name, k: TN[e.type || 'jab'] + ' · ' + (past ? 'היה ' + dm(e.date) : today ? 'היום' + (e.time ? ' · ' + e.time : '') : dm(e.date) + (nx ? ' · הקרב הבא' : '')), s: (e.games || []).join(', ') || (past ? 'התוצאות בטבלה' : 'המשחקים ייחשפו לנבחרים'), cls: (past ? 'fc-past' : today ? 'v-card fc-today' : 'v-card') + (match(e) ? '' : ' fc-dim') }; });
+  return { n: e.name, k: TN[e.type || 'jab'] + ' · ' + (past ? 'היה ' + dm(e.date) : today ? 'היום' + (e.time ? ' · ' + e.time : '') : dm(e.date) + (nx ? ' · הקרב הבא' : '')), s: (e.games || []).join(', ') || (past ? 'התוצאות בטבלה' : 'המשחקים ייחשפו בקרוב'), cls: (past ? 'fc-past' : today ? 'v-card fc-today' : 'v-card') + (match(e) ? '' : ' fc-dim') }; });
 const ne = evs[nextI >= 0 ? nextI : evs.length - 1];
 const r = !!(this.state && this.state.requested);
 const f = (this.state && this.state.fmt) || 'all';
@@ -987,7 +987,7 @@ const view = (e) => { const start = new Date(e.date + 'T' + (e.time || '20:00'))
   const inD = Math.round((new Date(e.date + 'T12:00') - new Date(tdy + 'T12:00')) / DAYMS);
   return { id: e.id, name: e.name, day: dm(e.date), time: e.time || '—', wait: (window.PTC && PTC.spots().counts[e.id]) || 0,
     when: (e.date ? 'יום ' + DOW[new Date(e.date + 'T12:00').getDay()] + ' ' + dm(e.date) : 'התאריך ייקבע') + (e.time ? ' · ' + e.time : '') + ' · אונליין' + (e.cap > 0 ? ' · עד ' + e.cap + " ג'אבים לבודק בכל משחק" : e.cap === 0 ? " · בלי תקרת ג'אבים" : ''),
-    meta: 'יום ' + DOW[new Date(e.date + 'T12:00').getDay()] + ' ' + dm(e.date) + (e.time ? ' · ' + e.time : '') + ' · ' + ((e.games || []).join(', ') || 'המשחקים ייחשפו לנבחרים'),
+    meta: 'יום ' + DOW[new Date(e.date + 'T12:00').getDay()] + ' ' + dm(e.date) + (e.time ? ' · ' + e.time : '') + ' · ' + ((e.games || []).join(', ') || 'המשחקים ייחשפו בקרוב'),
     ...(() => { const f = window.PTC ? PTC.fit(e.id) : null, hasTok = !!(window.PTC && PTC.hasToken()) || (() => { try { return !!sessionStorage.getItem('ptc_as'); } catch (x) { return false; } })();
       const col = (v) => v >= 70 ? '#d7ff3a' : '#ff4f8b';
       if (f && !f.inc) { const d = f.d || {}, G = d.g || [], Pl = d.p || [], ap = d.ap || 0; f.prio = f.prio && !!(PTC.hasPriority && PTC.hasPriority()); // הכרטיס נצרך אחרי שיבוץ

@@ -500,8 +500,8 @@ const CTA = { open: ['לבקש מקום', '#d9a93f'], pending: ['ביקשת מק
 const myS = (e) => (PTC.me() && PTC.myEvent ? PTC.myEvent(e.id) : null);
 const neS = ne ? myS(ne) : null, neC = neS && neS.k === 'declined' && !(PTC.hasPriority && PTC.hasPriority()) ? ['לא הפעם', '#efe6d4'] : CTA[neS ? neS.k : 'open'] || CTA.open;
 const hn = ne ? { cta: neS && neS.k === 'pending' && neS.prio ? 'ביקשת מקום ★' : neC[0], ctaBg: neC[1], reqHref: (neS && neS.k === 'live' ? 'V3Arena.html' : 'V3Fights.html#ev-' + ne.id), typeHref: 'V3Fights.html#types-' + (ne.type || 'jab'), day: ne.date ? +ne.date.slice(8, 10) : '?', mon: ne.date ? MON[+ne.date.slice(5, 7) - 1] : 'ייקבע', name: ne.name,
-  sub: (ne.games || []).length ? 'במה נלחמים: ' + ne.games.join(', ') : 'המשחקים ייחשפו לנבחרים.' } : {};
-const hubCards = up.slice(0, 3).map((e, i) => ({ href: 'V3Fights.html#ev-' + e.id, d: e.date === tdy ? 'היום' : dm(e.date), n: e.name, s: (e.games || []).join(', ') || 'המשחקים ייחשפו לנבחרים.', meta: ({ jab: "ג'אב וורס", pis: 'פיספול מוד', open: 'שבוע פתוח', tag: 'טאג טים' }[e.type || 'jab']) + (e.time ? ' · ' + e.time : '') + ' · אונליין', cta: (() => { const s = myS(e); if (!s || s.k === 'open' || s.k === 'open-week') return i === 0 ? 'לבקש מקום ←' : 'פרטים ←'; return s.label + ' ←'; })() }));
+  sub: (ne.games || []).length ? 'במה נלחמים: ' + ne.games.join(', ') : 'המשחקים ייחשפו בקרוב.' } : {};
+const hubCards = up.slice(0, 3).map((e, i) => ({ href: 'V3Fights.html#ev-' + e.id, d: e.date === tdy ? 'היום' : dm(e.date), n: e.name, s: (e.games || []).join(', ') || 'המשחקים ייחשפו בקרוב.', meta: ({ jab: "ג'אב וורס", pis: 'פיספול מוד', open: 'שבוע פתוח', tag: 'טאג טים' }[e.type || 'jab']) + (e.time ? ' · ' + e.time : '') + ' · אונליין', cta: (() => { const s = myS(e); if (!s || s.k === 'open' || s.k === 'open-week') return i === 0 ? 'לבקש מקום ←' : 'פרטים ←'; return s.label + ' ←'; })() }));
 return Object.assign({ hubNext: !!ne, hubNoNext: !ne, hn: hn, hubCards: hubCards }, hb);
 }
 renderVals() {
