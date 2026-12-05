@@ -263,7 +263,14 @@
       var tok = myTok(); if (!tok) return Promise.resolve({ ok: false, err: 'not_member' });
       return rpc('request_spot', { p_event: eventId, p_tok: tok, p_on: on !== false, p_prio: !!prio }).then(function (d) { if (!d) return { ok: false, err: 'network' }; return loadSpots().then(function () { return d; }); });
     },
-    reload: load
+    reload: load,
+    // הצ'אט על השרת: החבר מזוהה לפי הקוד מהקישור האישי. השרת בודק כל פעולה
+    chat: {
+      on: function () { return !club.demo && !!myId && !!myTok(); },
+      feed: function () { var tok = myTok(); return tok ? rpc('chat_feed', { p_tok: tok }) : Promise.resolve(null); },
+      post: function (ch, text) { return rpc('chat_post', { p_tok: myTok(), p_ch: ch, p_text: text }).then(function (d) { return d || { ok: false, err: 'network' }; }); },
+      act: function (a, p) { return rpc('chat_act', { p_tok: myTok(), p_act: a, p: p || {} }).then(function (d) { return d || { ok: false, err: 'network' }; }); }
+    }
   };
   function banner() {
     if (!ssGet('ptc_as') || !document.body) return;
