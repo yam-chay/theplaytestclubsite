@@ -711,8 +711,8 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
         <sc-if value="{{ rn.reqOpen }}" hint-placeholder-val="{{ true }}"><button type="button" class="v-cta fp-cta" onClick="{{ rn.req }}">{{ rn.btn }}</button><span class="fp-note">השיבוץ יוצא עד 72 שעות לפני הקרב.</span></sc-if>
         <sc-if value="{{ rn.reqDone }}" hint-placeholder-val="{{ false }}"><span class="fp-st">בתור.</span><span class="fp-note">הבקשה הגיעה לשופט. אם לא תיבחרו, תקבלו עדיפות בקרב הבא.</span><button type="button" class="fp-x" onClick="{{ rn.cancel }}">ביטול</button></sc-if>
         <sc-if value="{{ rn.reqOk }}"><span class="fp-st">שובצת.</span><span class="fp-note">ההזמנה עם הטופס והקישור לזירה תגיע מהשופט.</span></sc-if>
-        <sc-if value="{{ rn.reqNo }}"><span class="fp-note">{{ rn.noTxt }}</span></sc-if>
-        <sc-if value="{{ rn.reqDev }}"><span class="fp-st">המשחק שלך.</span><span class="fp-note">אתה בקרב הזה כמפתח. הפרטים יגיעו מהשופט.</span></sc-if>
+        <sc-if value="{{ rn.reqNo }}"><span class="fp-st" style="color: #e8553e">לא הפעם.</span><span class="fp-note">{{ rn.noSub }}</span></sc-if>
+        <sc-if value="{{ rn.reqDev }}"><span class="fp-st" style="color: #b9a2ff">המשחק שלך.</span><span class="fp-note">{{ rn.devTxt }}</span></sc-if>
         <sc-if value="{{ rn.hasErr }}"><span class="fp-note" style="color: #ff4f8b">{{ rn.err }}</span></sc-if>
       </div>
     </section>
@@ -731,8 +731,8 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
         <sc-if value="{{ rn.reqOpen }}"><button type="button" class="openc-btn dirt" onClick="{{ rn.req }}">{{ rn.btn }}</button><span>השיבוץ יוצא עד 72 שעות לפני.</span></sc-if>
         <sc-if value="{{ rn.reqDone }}"><span class="dirt" style="font-size: var(--fs-2xl); color: #d7ff3a">בתור.</span><button type="button" class="fp-x" onClick="{{ rn.cancel }}">ביטול הבקשה</button></sc-if>
         <sc-if value="{{ rn.reqOk }}"><span class="dirt" style="font-size: var(--fs-2xl); color: #d7ff3a">שובצת.</span></sc-if>
-        <sc-if value="{{ rn.reqNo }}"><span>{{ rn.noTxt }}</span></sc-if>
-        <sc-if value="{{ rn.reqDev }}"><span class="dirt" style="font-size: var(--fs-2xl); color: #b9a2ff">המשחק שלך.</span></sc-if>
+        <sc-if value="{{ rn.reqNo }}"><span class="dirt" style="font-size: var(--fs-2xl); color: #e8553e">לא הפעם.</span><span>{{ rn.noSub }}</span></sc-if>
+        <sc-if value="{{ rn.reqDev }}"><span class="dirt" style="font-size: var(--fs-2xl); color: #b9a2ff">המשחק שלך.</span><span>{{ rn.devTxt }}</span></sc-if>
         <sc-if value="{{ rn.hasErr }}"><span style="color: #ff4f8b">{{ rn.err }}</span></sc-if>
       </div>
     </section>
@@ -994,7 +994,8 @@ const view = (e) => { const start = new Date(e.date + 'T' + (e.time || '20:00'))
     caps: (e.games || []).map((g, i) => { const u = (e.caps || [])[i] || ''; const ok = /^https:\/\//.test(u); return { t: g, src: ok ? u : '', img: ok, none: !ok }; }),
     games: (e.games || []).map((g, i) => ({ i: i + 1, t: g })), noGames: !(e.games || []).length,
     closeLbl: open ? 'ההרשמה נסגרת בעוד' : 'ההרשמה', closeIn: leftTxt, closed: !open && !my, reqDev: my === 'dev',
-    reqOpen: open && !my, reqDone: open && my === 'pending', reqOk: my === 'approved', reqNo: my === 'declined', noTxt: window.PTC && PTC.hasPriority && PTC.hasPriority() ? 'לא הפעם. העדיפות שלך עוברת לקרב הבא שתבקש.' : 'לא הפעם.',
+    reqOpen: open && !my, reqDone: open && my === 'pending', reqOk: my === 'approved', reqNo: my === 'declined', noSub: window.PTC && PTC.hasPriority && PTC.hasPriority() ? 'העדיפות שלך עוברת לקרב הבא שתבקש.' : 'כרטיס העדיפות כבר נוצל בקרב מאוחר יותר.',
+    devTxt: 'בילד מוכן עם מסמך מקשים, מגיעים לזירה לצפות ולפסוק כשבודק מרים יד, ומדרגים את הדוחות עד 48 שעות אחרי הקרב.',
     mini: FOLD[e.id] ? FOLD[e.id] === 'mini' : my === 'declined', full: FOLD[e.id] ? FOLD[e.id] !== 'mini' : my !== 'declined',
     fold: () => setFold(e.id, 'mini'), unfold: () => setFold(e.id, 'full'),
     req: () => spotGo(e.id, true), cancel: () => spotGo(e.id, false), err: st.err || '', hasErr: !!st.err, btn: st.busy ? 'שולח…' : 'לבקש מקום בזירה' }; };
