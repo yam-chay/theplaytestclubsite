@@ -329,9 +329,11 @@
   }
   // לפני שיש תשובה מהשרת: אם אין שום קוד בדפדפן, מסתירים מיד (בלי הבזק של נתוני הדמה)
   var urlTok = /[?&]m=/.test(location.search);
-  if (!judgeView() && !urlTok && !lsGet(LS.tok)) gate(true);
+  // השער: רק תצוגת "הפרופיל שלו באתר" (?as) עוקפת אותו. מצב כלי בדיקות (?tools=1) לא, כדי שקישור שבוטל יראה תמיד את מסך "הקישור כבר לא פעיל"
+  function asView() { return !!ssGet('ptc_as') || /[?&]as=/.test(location.search); }
+  if (!asView() && !urlTok && !lsGet(LS.tok)) gate(true);
   function decide() {
-    if (judgeView() || club.demo) return gate(false);
+    if (asView() || club.demo) return gate(false);
     if (myId) return gate(false);
     gate(true, lsGet(LS.tok) ? 'bad' : '');
   }
