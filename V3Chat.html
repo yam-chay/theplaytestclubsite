@@ -213,13 +213,13 @@ b.who:hover,b.who:focus-visible{outline:none;filter:none;text-decoration:underli
       <h1 class="h1">הצ'אט</h1>
       <div style="display: flex; align-items: center; gap: 10px; font-size: var(--fs-md); font-weight: 700"><span class="t-pulse" style="width: 10px; height: 10px; border-radius: 50%; background: #8fd3c4"></span>{{ onlineCount }} בפנים עכשיו</div>
     </section>
-    <div data-tool style="display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 6px">
+    <sc-if value="{{ notSrv }}"><div data-tool style="display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 6px">
       <button type="button" class="t-ghost tbtn" onClick="{{ toggleJudge }}" aria-pressed="{{ judgeOn }}" style="border-color: {{ judgeBorder }}">בדיקות: מצב שופט · {{ judgeState }}</button>
       <button type="button" class="t-ghost tbtn" onClick="{{ shuffle }}">בדיקות: צ'אט אקראי</button>
       <button type="button" class="t-ghost tbtn" onClick="{{ incoming }}">בדיקות: הודעה נכנסת</button>
       <button type="button" class="t-ghost tbtn" onClick="{{ joinOne }}">בדיקות: מישהו נכנס</button>
       <button type="button" class="t-ghost tbtn" onClick="{{ fakeReport }}">בדיקות: דיווח נכנס</button>
-    </div>
+    </div></sc-if>
     <div class="t-rise ptc-chat" style="animation-delay: .15s; display: flex; flex-wrap: wrap; gap: var(--sp-7); align-items: stretch">
       <aside class="ptc-chat-side" style="flex: 1 1 220px; display: flex; flex-direction: column; gap: 4px">
         <div class="lbl" style="margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center">ערוצים<sc-if value="{{ judge }}"><button type="button" class="t-ghost" onClick="{{ openDash }}" style="padding: 4px 10px; background: rgba(143,211,196,.14); border: 1px solid #8fd3c4; color: #8fd3c4; font: 700 14px 'Frank Ruhl Libre', serif">פנקס השופט<sc-if value="{{ repCount }}"> · ⚑{{ repCount }}</sc-if></button></sc-if></div>
@@ -607,7 +607,7 @@ const chanMenu = (ch) => (e) => {
 
 const v = {};
 v.closeAll = closeAll;
-v.judge = judge; v.judgeOn = judge ? 'true' : 'false'; v.judgeState = judge ? 'פועל' : 'כבוי'; v.judgeBorder = judge ? '#8fd3c4' : 'rgba(239,230,212,.45)';
+v.judge = judge || (SRV && imMod); v.srv = SRV; v.notSrv = !SRV; v.judgeOn = judge ? 'true' : 'false'; v.judgeState = judge ? 'פועל' : 'כבוי'; v.judgeBorder = judge ? '#8fd3c4' : 'rgba(239,230,212,.45)';
 v.toggleJudge = () => { if (SRV) { commit(say('בצ׳אט האמיתי התפקיד שלך נקבע בכלי הבקרה')); return; } this._div = null; this.setState({ judge: !judge, menu: null, pop: null, dash: null, toast: null }); };
 const roomRow = (ch) => ({ name: ch.name, icon: ch.type === 'ann' ? '📣 ' : ch.locked ? '🔒 ' : ch.type === 'fight' ? '🥊 ' : '', unread: ch.id === c ? 0 : ch.unread,
   bg: ch.id === c ? 'rgba(143,211,196,.16)' : 'transparent', font: (ch.id !== c && ch.unread) ? '700' : '500', op: '1', cur: ch.id === c ? 'true' : 'false', go: () => open(ch.id), menu: chanMenu(ch) });

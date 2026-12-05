@@ -44,10 +44,10 @@
   }
   function myName() { try { var m = JSON.parse(localStorage.getItem('ptc_me') || 'null'); return (m && m.name) || ZERO.name; } catch (e) { return ZERO.name; } }
   // כלי הבדיקות (הכפתור הזה וכל כפתורי "בדיקות:" בדפים) רק לשופט: ?tools=1 מדליק בדפדפן הזה, ?tools=0 מכבה.
-  // מופיעים גם בתצוגת "הפרופיל שלו באתר" (?as=) מכלי הבקרה. חבר רגיל לא רואה אותם, וגם לא מצבי ניקוי/דמה שנשארו.
   var TOOLS = false;
   try { var tq = new URL(location.href).searchParams.get('tools'); if (tq === '1') localStorage.setItem('ptc_tools', '1'); if (tq === '0') localStorage.removeItem('ptc_tools');
-    TOOLS = localStorage.getItem('ptc_tools') === '1' || !!sessionStorage.getItem('ptc_as') || /[?&]as=/.test(location.search); } catch (e) {}
+    // תצוגת "הפרופיל שלו באתר" (?as=) מראה בדיוק מה שהחבר רואה, בלי כלי בדיקות. כלי הבדיקות רק עם ?tools=1
+    TOOLS = localStorage.getItem('ptc_tools') === '1'; } catch (e) {}
   if (!TOOLS) { try { localStorage.removeItem(KEY); localStorage.removeItem('ptc_demo'); } catch (e) {} }
   document.documentElement.classList.toggle('ptc-tools', TOOLS);
   // כותרת הלשונית: "מועדון הפלייטסט - הטבלה", ובסוגריים כשזה לא מה שחבר רגיל רואה
