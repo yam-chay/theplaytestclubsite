@@ -28,6 +28,8 @@
   function hasReal() { return !!(window.PTC && !PTC.isDemo()); }
   function mode(d) {
     if (get().indexOf(d) >= 0) return 'empty';
+    // הפרופיל שלי: אמיתי כשיש חבר מזוהה (קישור אישי או תצוגת שופט), אחרת דמה
+    if (d === 'me' && hasReal() && PTC.me() && getD().indexOf('me') < 0) return 'real';
     if (LIVE.indexOf(d) >= 0 && hasReal() && getD().indexOf(d) < 0) { if (d === 'fights' && !PTC.events().length) return 'empty'; if (d === 'board' && !(PTC.board() || []).length) return 'empty'; return 'real'; }
     return 'demo';
   }

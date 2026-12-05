@@ -283,7 +283,7 @@ html.ptc-gain .t-line{animation:none!important}
         <h1 class="h1" style="margin-top: 6px; font-size: var(--fs-5xl)">{{ meName }}</h1>
         <sc-if value="{{ demoBio }}"><p style="margin: 10px 0 0; font-size: var(--fs-sm); font-weight: 500">בקרבות מנובמבר. PC. רוגלייט, פאזל, מטרוידווניה.</p></sc-if>
       </div>
-      <a href="V3Fights.html" class="t-stamp dirt" style="padding: 10px 18px; border: 3px solid #d9a93f; color: #d9a93f; font-size: var(--fs-xl)">כרטיס עדיפות</a>
+      <sc-if value="{{ hasPrio }}"><a href="V3Fights.html" class="t-stamp dirt" title="קיבלת &quot;לא הפעם&quot; בקרב קודם. בבקשה הבאה שלך תקבל עדיפות." style="padding: 10px 18px; border: 3px solid #d9a93f; color: #d9a93f; font-size: var(--fs-xl)">★ כרטיס עדיפות</a></sc-if>
     </section>
 
     <section class="t-rise" style="animation-delay: .15s">
@@ -363,7 +363,7 @@ html.ptc-gain .t-line{animation:none!important}
 
     <section id="forms" class="t-rise" style="animation-delay: .25s">
       <div class="hd"><h2>טפסי אחרי הקרב</h2><span class="pf-sub">הדרך היחידה לצבור נקודות. טופס אחד לכל משחק ששיחקת.</span></div>
-      <div class="tix">
+      <sc-if value="{{ hasForms }}"><div class="tix">
         <sc-for list="{{ myForms }}" as="f" hint-placeholder-count="3">
         <div class="tix-t {{ f.cls }}" style="--c: {{ m2 }}">
           <span class="tix-stub"><span class="dirt tix-d">{{ f.date }}</span><span class="tix-k">{{ f.kind }}</span></span>
@@ -374,7 +374,7 @@ html.ptc-gain .t-line{animation:none!important}
           <sc-if value="{{ f.closed }}"><span class="tix-acts"><span class="tix-stamp dirt" style="opacity: .6">נסגר</span></span></sc-if>
         </div>
         </sc-for>
-      </div>
+      </div></sc-if>
       <sc-if value="{{ noForms }}"><p class="tix-empty">{{ noFormsText }}</p></sc-if>
     </section>
 
@@ -395,6 +395,15 @@ html.ptc-gain .t-line{animation:none!important}
           </div>
         </div>
 
+        <div data-real="me" class="reqs">
+          <sc-for list="{{ myReqs }}" as="q" hint-placeholder-count="2"><a class="req {{ q.cls }}" href="{{ q.href }}">
+            <span class="dirt req-d">{{ q.d }}<small>.{{ q.m }}</small></span>
+            <span class="req-b"><b>{{ q.name }}</b><span>{{ q.sub }}</span></span>
+            <span class="req-st dirt" style="--s: {{ q.c }}">{{ q.st }}</span>
+          </a></sc-for>
+          <sc-if value="{{ noReqs }}"><div class="ptc-empty">אין לך כרגע בקשות פתוחות. <a class="t-more" href="V3Fights.html">ללוח הקרבות</a></div></sc-if>
+        </div>
+
         <div class="hd" style="margin-top: 52px"><h2>הרקורד</h2><span class="pf-sub">כל הופעה שלך במועדון</span></div>
         <div class="ptc-empty" data-empty="me"><b>עוד אין רקורד</b>ההופעה הראשונה שלך תופיע כאן אחרי הקרב.</div>
         <ol data-demo="me" class="rec">
@@ -402,6 +411,10 @@ html.ptc-gain .t-line{animation:none!important}
           <li><span class="rec-dot" style="--c: {{ m2 }}"></span><div class="rec-b"><span class="rec-k">נוב' · שבוע פתוח</span><b>Night Shift</b><span>הופעה · 4 ג'אבים · כוח פגיעה 4</span></div><span class="rec-p dirt" style="color: {{ m2 }}">+46</span></li>
           <li class="rec-big"><span class="rec-dot" style="--c: {{ m2 }}"></span><div class="rec-b"><span class="rec-k">נוב' · קרב</span><b>ג'אב וורס #1</b><span>הופעה · 9 ג'אבים · <b style="color: {{ m2 }}">אפרקאט</b></span></div><span class="rec-p dirt" style="color: {{ m2 }}">+118</span></li>
         </ol>
+        <ol data-real="me" class="rec">
+          <sc-for list="{{ myRec }}" as="r" hint-placeholder-count="2"><li class="{{ r.cls }}"><span class="rec-dot" style="--c: {{ m2 }}"></span><div class="rec-b"><span class="rec-k">{{ r.k }}</span><b>{{ r.name }}</b><span>{{ r.sub }}</span></div><sc-if value="{{ r.hasPts }}"><span class="rec-p dirt" style="color: {{ m2 }}">+{{ r.pts }}</span></sc-if><sc-if value="{{ r.wait }}"><span class="rec-p rec-wait">{{ r.waitTxt }}</span></sc-if></li></sc-for>
+        </ol>
+        <sc-if value="{{ noRec }}"><div data-real="me" class="ptc-empty"><b>עוד אין רקורד</b>ההופעה הראשונה שלך תופיע כאן אחרי הקרב.</div></sc-if>
       </section>
       <section style="flex: 1 1 300px">
         <div class="hd"><h2>החשבון</h2></div>
@@ -423,7 +436,7 @@ html.ptc-gain .t-line{animation:none!important}
 class Component extends DCLogic {
 pageVals() {
 if (!this._ptcOn) { this._ptcOn = true; window.addEventListener('ptc-store', () => this.setState({ st: Date.now() })); }
-const P = window.PTC; if (!P) return { demoBio: true, placeTxt: ' · מקום 7', myForms: [], noForms: true, noFormsText: '' };
+const P = window.PTC; if (!P) return { hasPrio: true, hasForms: false, myReqs: [], noReqs: true, myRec: [], noRec: true, demoBio: true, placeTxt: ' · מקום 7', myForms: [], noForms: true, noFormsText: '' };
 const list = P.formsFor().map((f) => ({
   date: f.date, kind: f.type === 'open' ? 'שבוע פתוח' : (f.when === 'before' ? 'לפני הקרב' : 'קרב'), event: f.event, sub: (f.game ? f.game + ' · ' : '') + f.label, url: f.url, closes: f.closes, note: f.when === 'before' ? 'נסגר לבד ביום הקרב' : 'מתעדכן לבד אחרי השליחה',
   showClock: !f.sent && !f.closed && !!f.closes, open: !f.sent && !f.closed, sent: f.sent, sentOnly: f.sent && !f.dlv, dlv: !!f.dlv, pts: f.pts || 0, closed: f.closed && !f.sent,
@@ -431,9 +444,24 @@ const list = P.formsFor().map((f) => ({
   }));
 let hot = false; list.forEach((x) => { if (x.cls === 'tix-hot') { if (hot) x.cls = 'tix-open'; hot = true; } });
 const realMe = !!(P.me() && !P.isDemo()), brd = (P.board && P.board()) || [];
-const srt = brd.slice().sort((a, b) => (b.s || 0) - (a.s || 0)), pl = realMe ? srt.findIndex((x) => x.n === P.me().name) : -1;
+const srt = brd.slice().sort((a, b) => (b.s || 0) - (a.s || 0)), pl = realMe && P.myRow() ? srt.indexOf(P.myRow()) : -1;
 const placeTxt = !realMe ? ' · מקום 7' : pl >= 0 ? ' · מקום ' + (pl + 1) : ' · עוד לא בטבלה';
-return { demoBio: !realMe, placeTxt: placeTxt, myForms: list, noForms: !list.length, noFormsText: (!P.me() && !P.isDemo()) ? 'כדי לראות את הטפסים שלך, פתחו פעם אחת את הקישור האישי שקיבלתם מהמועדון.' : 'אין כרגע טפסים בשבילך. הם מופיעים כאן אחרי שהשתתפת בקרב או בשבוע פתוח.' };
+const TN = { jab: "ג'אב וורס", pis: 'פיספול מוד', open: 'שבוע פתוח', tag: 'טאג טים' }, MS = ['ינו׳', 'פבר׳', 'מרץ', 'אפר׳', 'מאי', 'יוני', 'יולי', 'אוג׳', 'ספט׳', 'אוק׳', 'נוב׳', 'דצמ׳'];
+const ST = { pending: ['ממתין', '#d9a93f'], selected: ['שובצת', '#9bd27a'], live: ['בזירה', '#e8553e'], declined: ['★ עדיפות', 'rgba(239,230,212,.55)'], dev: ['המשחק שלך', '#b9a2ff'] };
+const prioNow = !!(P.hasPriority && P.hasPriority());
+const spt = P.spots(), myReqs = (P.myUpcoming ? P.myUpcoming() : []).map(({ e, s }) => {
+  const cnt = (spt.counts || {})[e.id] || 0, p = (e.date || '').split('-'), close = new Date(s.closeAt), cl = close.getDate() + '.' + (close.getMonth() + 1) + ' · ' + String(close.getHours()).padStart(2, '0') + ':' + String(close.getMinutes()).padStart(2, '0');
+  const sub = s.k === 'pending' ? cnt + (cnt === 1 ? ' ממתין' : ' ממתינים') + ' · ההרשמה נסגרת ' + cl
+    : s.k === 'selected' ? 'אתה בזירה. הפרטים יגיעו לפני הקרב.' : s.k === 'live' ? 'הקרב התחיל. לזירה ←'
+    : s.k === 'declined' ? (prioNow ? 'לא הפעם. יש לך כרטיס עדיפות לקרב הבא שתבקש.' : 'לא הפעם. כרטיס העדיפות כבר נוצל בקרב מאוחר יותר.') : 'המשחק שלך בקרב הזה.';
+  return { href: s.k === 'live' ? 'V3Arena.html' : 'V3Fights.html#ev-' + e.id, cls: s.k === 'declined' ? 'req-no' : '', d: +p[2] || '?', m: +p[1] || '', name: e.name, sub: sub, st: s.k === 'declined' && !prioNow ? 'לא הפעם' : ST[s.k][0], c: ST[s.k][1] }; });
+const myRec = (P.myRecord ? P.myRecord() : []).map((r) => { const p = (r.date || '').split('-'); const dev = r.as === 'dev';
+  // הנקודות כאן הן בדיוק מה שהטבלה סופרת לערב הזה. "בבדיקה" רק כשאין עדיין מספר מכלי הבקרה
+  const hasPts = !dev && r.pts != null, wait = !dev && r.pts == null;
+  return { cls: r.pts >= 50 ? 'rec-big' : '', k: (+p[2]) + '.' + (+p[1]) + ' · ' + (TN[r.type] || 'קרב') + (dev ? ' · כמפתח' : ''), name: r.name,
+    sub: dev ? 'הצגת: ' + (r.games.join(', ') || 'משחק') : (r.games.join(', ') || 'הופעה') + (r.rated ? '' : ' · המפתח עוד לא דירג'),
+    hasPts: hasPts, pts: r.pts, wait: wait, waitTxt: 'בבדיקה' }; });
+return { hasPrio: realMe ? !!(P.hasPriority && P.hasPriority()) : true, hasForms: !!list.length, myReqs: myReqs, noReqs: !myReqs.length, myRec: myRec, noRec: !myRec.length, demoBio: !realMe, placeTxt: placeTxt, myForms: list, noForms: !list.length, noFormsText: (!P.me() && !P.isDemo()) ? 'כדי לראות את הטפסים שלך, פתחו פעם אחת את הקישור האישי שקיבלתם מהמועדון.' : 'אין כרגע טפסים בשבילך. הם מופיעים כאן אחרי שהשתתפת בקרב או בשבוע פתוח.' };
 }
 renderVals() {
 if (this._r === undefined) this._r = Math.floor(Math.random() * 7);
@@ -444,8 +472,8 @@ const DEF = { name: 'נועה ב.', rank: 1, pts: 312, t: [2, 3, 3, 1], ap: 4, j
 let me = DEF;
 try { const s = localStorage.getItem('ptc_me'); if (s) me = JSON.parse(s); } catch (e) {}
 // חבר אמיתי (קישור אישי או "הפרופיל שלו באתר"): השם והנקודות מהנתונים שפורסמו
-if (window.PTC && PTC.me() && !(window.PTCT && PTCT.empty('me')) && !me.rand) { const bd = (PTC.board() || []).find((x) => x.n === PTC.me().name) || {}, sc = bd.s || 0;
-  me = { name: PTC.me().name, rank: sc >= 800 ? 3 : sc >= 400 ? 2 : sc >= 150 ? 1 : 0, pts: sc, t: [1, 1, 1, 1], ap: bd.e || 0, jb: bd.b || 0, pw: '0', up: bd.g || 0 }; }
+if (window.PTC && PTC.me() && !(window.PTCT && PTCT.empty('me')) && !me.rand) { const bd = (PTC.myRow && PTC.myRow()) || {}, sc = bd.s || 0;
+  me = { name: PTC.me().name, rank: sc >= 800 ? 3 : sc >= 400 ? 2 : sc >= 150 ? 1 : 0, pts: sc, t: [1, 1, 1, 1], ap: bd.e || 0, jb: bd.b || 0, pw: bd.w ? String(bd.w) : '0', up: bd.g || 0 }; }
 let noSplash = false;
 try { noSplash = localStorage.getItem('ptc_nosplash') === '1'; } catch (e) {}
 const R = RANKS[me.rank] || RANKS[1];

@@ -217,7 +217,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
       <div>
         <div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: #ff4f8b">עונה 1 · כרטיס הקרבות</div>
         <h1 style="margin: 12px 0 0; font-family: 'Rubik Dirt'; font-weight: 400; font-size: var(--fs-6xl); line-height: .86">הקרבות</h1>
-        <p style="margin: 14px 0 0; max-width: 48ch; color: rgba(239,230,216,.75); font-size: var(--fs-md)">מבקשים מקום, ויאם משבץ. מי שלא נבחר מקבל עדיפות בקרב הבא.</p>
+        <p style="margin: 14px 0 0; max-width: 48ch; color: rgba(239,230,216,.75); font-size: var(--fs-md)">מבקשים מקום, והשופט משבץ. מי שלא נבחר מקבל עדיפות בקרב הבא.</p>
       </div>
       <div role="group" aria-label="סינון לפי סוג קרב" style="display: flex; flex-wrap: wrap; gap: 6px; font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-xs)">
         <button type="button" onClick="{{ f0 }}" aria-pressed="{{ fp0 }}" style="padding: 10px 14px; min-height: var(--tap); background: {{ fb0 }}; color: {{ fc0 }}; border: {{ fd0 }}; font: {{ fw0 }} 15px 'Frank Ruhl Libre', serif; transform: {{ ft0 }}; cursor: pointer">הכול</button>
@@ -711,7 +711,8 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
         <sc-if value="{{ rn.reqOpen }}" hint-placeholder-val="{{ true }}"><button type="button" class="v-cta fp-cta" onClick="{{ rn.req }}">{{ rn.btn }}</button><span class="fp-note">השיבוץ יוצא עד 72 שעות לפני הקרב.</span></sc-if>
         <sc-if value="{{ rn.reqDone }}" hint-placeholder-val="{{ false }}"><span class="fp-st">בתור.</span><span class="fp-note">הבקשה הגיעה לשופט. אם לא תיבחרו, תקבלו עדיפות בקרב הבא.</span><button type="button" class="fp-x" onClick="{{ rn.cancel }}">ביטול</button></sc-if>
         <sc-if value="{{ rn.reqOk }}"><span class="fp-st">שובצת.</span><span class="fp-note">ההזמנה עם הטופס והקישור לזירה תגיע מהשופט.</span></sc-if>
-        <sc-if value="{{ rn.reqNo }}"><span class="fp-note">לא הפעם. העדיפות שלך עוברת לקרב הבא.</span></sc-if>
+        <sc-if value="{{ rn.reqNo }}"><span class="fp-note">{{ rn.noTxt }}</span></sc-if>
+        <sc-if value="{{ rn.reqDev }}"><span class="fp-st">המשחק שלך.</span><span class="fp-note">אתה בקרב הזה כמפתח. הפרטים יגיעו מהשופט.</span></sc-if>
         <sc-if value="{{ rn.hasErr }}"><span class="fp-note" style="color: #ff4f8b">{{ rn.err }}</span></sc-if>
       </div>
     </section>
@@ -730,7 +731,8 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
         <sc-if value="{{ rn.reqOpen }}"><button type="button" class="openc-btn dirt" onClick="{{ rn.req }}">{{ rn.btn }}</button><span>השיבוץ יוצא עד 72 שעות לפני.</span></sc-if>
         <sc-if value="{{ rn.reqDone }}"><span class="dirt" style="font-size: var(--fs-2xl); color: #d7ff3a">בתור.</span><button type="button" class="fp-x" onClick="{{ rn.cancel }}">ביטול הבקשה</button></sc-if>
         <sc-if value="{{ rn.reqOk }}"><span class="dirt" style="font-size: var(--fs-2xl); color: #d7ff3a">שובצת.</span></sc-if>
-        <sc-if value="{{ rn.reqNo }}"><span>לא הפעם. העדיפות עוברת לקרב הבא.</span></sc-if>
+        <sc-if value="{{ rn.reqNo }}"><span>{{ rn.noTxt }}</span></sc-if>
+        <sc-if value="{{ rn.reqDev }}"><span class="dirt" style="font-size: var(--fs-2xl); color: #b9a2ff">המשחק שלך.</span></sc-if>
         <sc-if value="{{ rn.hasErr }}"><span style="color: #ff4f8b">{{ rn.err }}</span></sc-if>
       </div>
     </section>
@@ -973,14 +975,16 @@ const spotGo = (id, on) => { const cur = (this.state && this.state.spot) || {}; 
   PTC.requestSpot(id, on).then((d) => { const c2 = (this.state && this.state.spot) || {}; this.setState({ spot: Object.assign({}, c2, { [id]: { busy: false, err: d && d.ok ? '' : ERR[(d && d.err) || 'network'] || ERR.network } }) }); }); };
 const view = (e) => { const start = new Date(e.date + 'T' + (e.time || '20:00')), left = start - 72 * 36e5 - Date.now();
   const leftTxt = left <= 0 ? 'נסגרה' : left >= 2 * DAYMS ? Math.floor(left / DAYMS) + ' ימים' : Math.floor(left / 36e5) + ':' + String(Math.floor(left / 6e4) % 60).padStart(2, '0');
-  const my = window.PTC ? PTC.spots().mine[e.id] : null, st = SS[e.id] || {}, open = left > 0;
+  // המצב שלי מהפונקציה המשותפת: בקשה, שיבוץ ידני מכלי הבקרה, או משחק שלי
+  const ms = window.PTC && PTC.myEvent ? PTC.myEvent(e.id) : null, mk = ms ? ms.k : 'open';
+  const my = ['selected', 'live', 'played'].indexOf(mk) >= 0 ? 'approved' : mk === 'pending' ? 'pending' : mk === 'declined' ? 'declined' : mk === 'dev' ? 'dev' : null, st = SS[e.id] || {}, open = left > 0;
   const inD = Math.round((new Date(e.date + 'T12:00') - new Date(tdy + 'T12:00')) / DAYMS);
   return { id: e.id, name: e.name, day: dm(e.date), time: e.time || '—', wait: (window.PTC && PTC.spots().counts[e.id]) || 0,
     when: (e.date ? 'יום ' + DOW[new Date(e.date + 'T12:00').getDay()] + ' ' + dm(e.date) : 'התאריך ייקבע') + (e.time ? ' · ' + e.time : '') + ' · אונליין',
     meta: 'יום ' + DOW[new Date(e.date + 'T12:00').getDay()] + ' ' + dm(e.date) + (e.time ? ' · ' + e.time : '') + ' · ' + ((e.games || []).join(', ') || 'המשחקים ייחשפו לנבחרים'),
     ...(() => { const f = window.PTC ? PTC.fit(e.id) : null, hasTok = !!(window.PTC && PTC.hasToken()) || (() => { try { return !!sessionStorage.getItem('ptc_as'); } catch (x) { return false; } })();
       const col = (v) => v >= 70 ? '#d7ff3a' : '#ff4f8b';
-      if (f && !f.inc) { const d = f.d || {}, G = d.g || [], Pl = d.p || [], ap = d.ap || 0;
+      if (f && !f.inc) { const d = f.d || {}, G = d.g || [], Pl = d.p || [], ap = d.ap || 0; f.prio = f.prio && !!(PTC.hasPriority && PTC.hasPriority()); // הכרטיס נצרך אחרי שיבוץ
         return { hasFit: true, fitNote: false, fitTxt: f.fit + '%',
           ckG: G.map(([n, h]) => ({ t: n, cls: h ? 'ck-on ck-g' : '' })), ckGnone: !G.length,
           ckP: Pl.map(([n, h]) => ({ t: n, cls: h ? 'ck-on' : '' })), ckPnone: !Pl.length,
@@ -989,8 +993,8 @@ const view = (e) => { const start = new Date(e.date + 'T' + (e.time || '20:00'))
     dayShort: dm(e.date), inDays: inD === 0 ? 'היום' : inD === 1 ? 'מחר' : 'בעוד ' + inD + ' ימים', type: TN[e.type || 'jab'], tag: inD > 7 ? 'בהמשך' : 'השבוע',
     caps: (e.games || []).map((g, i) => { const u = (e.caps || [])[i] || ''; const ok = /^https:\/\//.test(u); return { t: g, src: ok ? u : '', img: ok, none: !ok }; }),
     games: (e.games || []).map((g, i) => ({ i: i + 1, t: g })), noGames: !(e.games || []).length,
-    closeLbl: open ? 'ההרשמה נסגרת בעוד' : 'ההרשמה', closeIn: leftTxt, closed: !open && my !== 'approved' && my !== 'declined',
-    reqOpen: open && !my, reqDone: open && my === 'pending', reqOk: my === 'approved', reqNo: my === 'declined',
+    closeLbl: open ? 'ההרשמה נסגרת בעוד' : 'ההרשמה', closeIn: leftTxt, closed: !open && !my, reqDev: my === 'dev',
+    reqOpen: open && !my, reqDone: open && my === 'pending', reqOk: my === 'approved', reqNo: my === 'declined', noTxt: window.PTC && PTC.hasPriority && PTC.hasPriority() ? 'לא הפעם. העדיפות שלך עוברת לקרב הבא שתבקש.' : 'לא הפעם.',
     mini: FOLD[e.id] ? FOLD[e.id] === 'mini' : my === 'declined', full: FOLD[e.id] ? FOLD[e.id] !== 'mini' : my !== 'declined',
     fold: () => setFold(e.id, 'mini'), unfold: () => setFold(e.id, 'full'),
     req: () => spotGo(e.id, true), cancel: () => spotGo(e.id, false), err: st.err || '', hasErr: !!st.err, btn: st.busy ? 'שולח…' : 'לבקש מקום בזירה' }; };
@@ -1017,8 +1021,8 @@ const DEF = { name: 'נועה ב.', rank: 1, pts: 312, t: [2, 3, 3, 1], ap: 4, j
 let me = DEF;
 try { const s = localStorage.getItem('ptc_me'); if (s) me = JSON.parse(s); } catch (e) {}
 // חבר אמיתי (קישור אישי או "הפרופיל שלו באתר"): השם והנקודות מהנתונים שפורסמו
-if (window.PTC && PTC.me() && !(window.PTCT && PTCT.empty('me')) && !me.rand) { const bd = (PTC.board() || []).find((x) => x.n === PTC.me().name) || {}, sc = bd.s || 0;
-  me = { name: PTC.me().name, rank: sc >= 800 ? 3 : sc >= 400 ? 2 : sc >= 150 ? 1 : 0, pts: sc, t: [1, 1, 1, 1], ap: bd.e || 0, jb: bd.b || 0, pw: '0', up: bd.g || 0 }; }
+if (window.PTC && PTC.me() && !(window.PTCT && PTCT.empty('me')) && !me.rand) { const bd = (PTC.myRow && PTC.myRow()) || {}, sc = bd.s || 0;
+  me = { name: PTC.me().name, rank: sc >= 800 ? 3 : sc >= 400 ? 2 : sc >= 150 ? 1 : 0, pts: sc, t: [1, 1, 1, 1], ap: bd.e || 0, jb: bd.b || 0, pw: bd.w ? String(bd.w) : '0', up: bd.g || 0 }; }
 let noSplash = false;
 try { noSplash = localStorage.getItem('ptc_nosplash') === '1'; } catch (e) {}
 const R = RANKS[me.rank] || RANKS[1];

@@ -120,10 +120,39 @@
     });
   }
   // הנקודות בטבלה עלו מאז הביקור הקודם: הבר והמספר עולים בהדרגה, ואם עלית מקום בטבלה, אומרים
-  function myScore() {
+  // השורה שלי בטבלה: לפי המזהה (פרסום חדש), ואם הטבלה פורסמה לפני שהיה מזהה, לפי השם
+  function myRow() {
     var me = club.members.find(function (x) { return x.p === myId; }); if (!me || !club.board || !club.board.players) return null;
+    var L = club.board.players, byId = L.some(function (x) { return x.p; });
+    return (byId ? L.find(function (x) { return x.p === myId; }) : L.find(function (x) { return x.n === me.n; })) || null;
+  }
+  function myScore() {
+    var row = myRow(); if (!row) return null;
     var list = club.board.players.slice().sort(function (a, b) { return (b.s || 0) - (a.s || 0); });
-    var i = list.findIndex(function (x) { return x.n === me.n; }); if (i < 0) return null; return { p: list[i].s || 0, pl: i + 1 };
+    return { p: row.s || 0, pl: list.indexOf(row) + 1 };
+  }
+  // המצב שלי מול ערב אחד. מקור אחד לכל הדפים (בית, קרבות, פרופיל), כדי שלא יסתרו זה את זה.
+  // k: open-week | dev | live | played | selected | pending | declined | past | closed | open
+  var CLOSE_H = 72;
+  function startOf(e) { return new Date((e.date || '2999-01-01') + 'T' + (e.time || '20:00')).getTime(); }
+  function localToday() { return nowIso().slice(0, 10); }
+  var LBL = { 'open-week': 'שבוע פתוח', dev: 'המשחק שלך בקרב', live: 'עכשיו בזירה', played: 'הופעת', selected: 'שובצת', pending: 'ביקשת מקום', declined: 'לא הפעם', past: 'הסתיים', closed: 'ההרשמה נסגרה', open: 'פתוח להרשמה' };
+  function myEvent(eid) {
+    var e = ev(eid); if (!e) return null;
+    var now = Date.now(), st = startOf(e), closeAt = st - CLOSE_H * 36e5, today = localToday();
+    var ps = myId ? club.parts.filter(function (p) { return p.e === eid && p.m === myId; }) : [];
+    var dev = ps.some(function (p) { return p.as === 'dev'; }), t = ps.find(function (p) { return p.as !== 'dev'; });
+    var req = (spots.mine || {})[eid] || null, past = e.date < today, started = now >= st;
+    var k;
+    if (e.open) k = 'open-week';
+    else if (dev) k = 'dev';
+    else if (t || req === 'approved') k = past || (t && t.st === 'played') ? 'played' : started ? 'live' : 'selected';
+    else if (req === 'pending') k = past || started ? 'past' : 'pending';
+    else if (req === 'declined') k = 'declined';
+    else if (past || started) k = 'past';
+    else if (now >= closeAt) k = 'closed';
+    else k = 'open';
+    return { k: k, label: LBL[k], req: req, as: dev ? 'dev' : t || req === 'approved' ? 'tester' : null, start: st, closeAt: closeAt, canRequest: k === 'open', canCancel: k === 'pending' && now < closeAt };
   }
   function gainSeen() { try { return JSON.parse(lsGet('ptc_pts_seen') || 'null'); } catch (e) { return null; } }
   var gainDone = false;
@@ -186,6 +215,34 @@
     logout: function () { lsSet(LS.tok, null); lsSet(LS.mid, null); ssSet('ptc_as', null); try { localStorage.removeItem('ptc_tools'); } catch (x) {} myId = null; gate(true, 'out'); },
     forget: function () { lsSet(LS.tok, null); lsSet(LS.mid, null); myId = club.demo ? 'm1' : null; fire(); },
     spots: function () { return spots; },
+    myRow: function () { return myRow(); },
+    myEvent: myEvent,
+    // כרטיס עדיפות: "לא הפעם" בקרב, ואחריו לא שובצתי לאף קרב מאוחר יותר. אותו רעיון כמו בכלי הבקרה (שם לפי זמן ההחלטה)
+    hasPriority: function () {
+      if (!myId || club.demo) return false;
+      var S = club.events.map(function (e) { return { e: e, s: myEvent(e.id) }; });
+      return S.some(function (d) { return d.s && d.s.k === 'declined' && !S.some(function (a) { return a.s && ['selected', 'live', 'played'].indexOf(a.s.k) >= 0 && a.e.date > d.e.date; }); });
+    },
+    // הערבים שלי שעוד לפניי (בקשה, שיבוץ, משחק שלי). מה שעבר נמצא ברקורד
+    myUpcoming: function () {
+      if (!myId || club.demo) return [];
+      return club.events.map(function (e) { return { e: e, s: myEvent(e.id) }; })
+        .filter(function (x) { return x.s && ['pending', 'selected', 'declined', 'dev', 'live'].indexOf(x.s.k) >= 0; })
+        .sort(function (a, b) { return a.s.start - b.s.start; });
+    },
+    // הרקורד: ערבים שבהם הופעתי (כבודק או כמפתח), מהחדש לישן. הנקודות לכל ערב מגיעות מכלי הבקרה (אותו חישוב כמו בטבלה)
+    myRecord: function () {
+      if (!myId || club.demo) return [];
+      var dl = spots.dlv || [];
+      return club.events.map(function (e) { return { e: e, s: myEvent(e.id) }; })
+        .filter(function (x) { return x.s && (x.s.k === 'played' || (x.s.k === 'dev' && x.e.date < localToday()) || (x.s.k === 'open-week' && x.s.as)); })
+        .sort(function (a, b) { return b.s.start - a.s.start; })
+        .map(function (x) {
+          var rated = dl.some(function (d) { return String(d.f).indexOf(x.e.id + '-') === 0; });
+          var H = (club.hist || {})[myId], pts = H ? (H[x.e.id] != null ? H[x.e.id] : 0) : null; // בלי hist = פורסם בגרסה ישנה של כלי הבקרה
+          return { id: x.e.id, date: x.e.date, name: x.e.name, type: x.e.type || 'jab', games: x.e.games || [], as: x.s.as, pts: pts, rated: rated };
+        });
+    },
     // ההתאמה שלי לערב: {fit, g, p, x, inc} או null (אורח, או שהשופט עוד לא פרסם)
     fit: function (id) { return fits[id] || null; },
     // on=true: לבקש מקום, false: לבטל. מחזיר {ok} או {ok:false, err: not_member | closed | no_event | network}

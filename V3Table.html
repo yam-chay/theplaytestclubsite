@@ -481,8 +481,8 @@ const toAll = (base) => { const ex = POOL.filter((n) => !base.some((b) => b.name
 const EB = !!(window.PTCT && PTCT.empty('board'));
 const RB = !EB && !!(window.PTCT && PTCT.real('board') && window.PTC);
 // הטבלה מכלי הבקרה: s נקודות, e הופעות, b ג'אבים, g אפרקאטים. אין עדיין כוח פגיעה ממוצע בנתונים
-const myNm = RB && PTC.me() ? PTC.me().name : null;
-const fromPub = () => (PTC.board() || []).map((x) => ({ name: x.n, rk: x.s >= 800 ? 3 : x.s >= 400 ? 2 : x.s >= 150 ? 1 : 0, pts: x.s || 0, ap: x.e || 0, jb: x.b || 0, pw: 0, up: x.g || 0, me: !!myNm && x.n === myNm })).sort((a, b) => b.pts - a.pts);
+const myNm = RB && PTC.me() ? PTC.me().name : null, myRow = RB && PTC.myRow ? PTC.myRow() : null;
+const fromPub = () => (PTC.board() || []).map((x) => ({ name: x.n, rk: x.s >= 800 ? 3 : x.s >= 400 ? 2 : x.s >= 150 ? 1 : 0, pts: x.s || 0, ap: x.e || 0, jb: x.b || 0, pw: x.w || 0, up: x.g || 0, me: !!myNm && x === myRow })).sort((a, b) => b.pts - a.pts);
 const base = EB ? [] : RB && !st.players ? fromPub() : (st.players || DEF);
 const players = EB ? [] : (all && !RB) ? (this._allFor === base ? this._allList : (this._allFor = base, this._allList = toAll(base))) : base;
 const on = '#e8553e', off = 'transparent', dark = '#241514', ink = '#efe6d4';
@@ -558,8 +558,8 @@ const DEF = { name: 'נועה ב.', rank: 1, pts: 312, t: [2, 3, 3, 1], ap: 4, j
 let me = DEF;
 try { const s = localStorage.getItem('ptc_me'); if (s) me = JSON.parse(s); } catch (e) {}
 // חבר אמיתי (קישור אישי או "הפרופיל שלו באתר"): השם והנקודות מהנתונים שפורסמו
-if (window.PTC && PTC.me() && !(window.PTCT && PTCT.empty('me')) && !me.rand) { const bd = (PTC.board() || []).find((x) => x.n === PTC.me().name) || {}, sc = bd.s || 0;
-  me = { name: PTC.me().name, rank: sc >= 800 ? 3 : sc >= 400 ? 2 : sc >= 150 ? 1 : 0, pts: sc, t: [1, 1, 1, 1], ap: bd.e || 0, jb: bd.b || 0, pw: '0', up: bd.g || 0 }; }
+if (window.PTC && PTC.me() && !(window.PTCT && PTCT.empty('me')) && !me.rand) { const bd = (PTC.myRow && PTC.myRow()) || {}, sc = bd.s || 0;
+  me = { name: PTC.me().name, rank: sc >= 800 ? 3 : sc >= 400 ? 2 : sc >= 150 ? 1 : 0, pts: sc, t: [1, 1, 1, 1], ap: bd.e || 0, jb: bd.b || 0, pw: bd.w ? String(bd.w) : '0', up: bd.g || 0 }; }
 let noSplash = false;
 try { noSplash = localStorage.getItem('ptc_nosplash') === '1'; } catch (e) {}
 const R = RANKS[me.rank] || RANKS[1];

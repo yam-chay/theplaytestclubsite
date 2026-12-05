@@ -199,7 +199,7 @@ html.ptc-gain .lad-fill,html.ptc-gain .lad-me{animation:none!important;opacity:1
 
     <!-- 1 · אני: ברכה + סולם דרגות -->
     <section class="t-rise ptc-hub-s1" style="display: flex; flex-wrap: wrap; gap: var(--sp-8); align-items: center; justify-content: space-between">
-      <h1 class="dirt" style="margin: 0; font-size: var(--fs-greet); line-height: .85">ערב טוב,<br>{{ meFirst }}.</h1>
+      <h1 class="dirt" style="margin: 0; font-size: var(--fs-greet); line-height: .85; overflow-wrap: anywhere">{{ greet }},<br>{{ meName }}</h1>
       <div class="lad">
         <div style="display: flex; justify-content: space-between; align-items: baseline"><span class="lbl">הסולם</span><a class="lad-go" href="V3Profile.html">לפרופיל שלי ←</a></div>
         <div class="lad-now"><span class="dirt lad-rk" style="color: {{ m2 }}">{{ rankName }}</span><span class="dirt lad-pts"><span data-gain-num>{{ pts }}</span><small> נק'</small></span></div>
@@ -232,7 +232,7 @@ html.ptc-gain .lad-fill,html.ptc-gain .lad-me{animation:none!important;opacity:1
         <h2 class="dirt" style="margin: 6px 0 0; font-size: var(--fs-5xl); line-height: .95">{{ hn.name }}</h2>
         <p style="margin: 14px 0 0; font-size: var(--fs-lg); font-weight: 500">{{ hn.sub }}</p>
         <div style="display: flex; flex-wrap: wrap; gap: var(--sp-6); align-items: center; margin-top: 28px">
-          <a class="t-btn dirt" href="{{ hn.reqHref }}" style="padding: 16px 32px; background: #d9a93f; color: #1f1b16; font-size: var(--fs-2xl)">לבקש מקום</a>
+          <a class="t-btn dirt" href="{{ hn.reqHref }}" style="padding: 16px 32px; background: {{ hn.ctaBg }}; color: #1f1b16; font-size: var(--fs-2xl)">{{ hn.cta }}</a>
           <a class="t-more" href="{{ hn.typeHref }}">מה בקרב</a>
         </div>
         <aside class="t-rule t-pin" aria-label="חוק 1" style="--r: -4deg; position: absolute; left: 0; bottom: -24px; max-width: 280px; box-sizing: border-box; padding: 18px 20px 16px; border: 2px solid #d9a93f; background: rgba(0,0,0,.3); box-shadow: 6px 8px 0 rgba(0,0,0,.35)">
@@ -473,7 +473,7 @@ const meNm = BR && PTC.me() ? PTC.me().name : null;
 const brd = BR ? (PTC.board() || []).slice().sort((a, b) => (b.s || 0) - (a.s || 0)) : [];
 const tdy0 = (() => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); })();
 const nxt = BR ? (PTC.events() || []).find((e) => e.date > tdy0) : null;
-const mi = meNm ? brd.findIndex((x) => x.n === meNm) : -1, above = mi > 0 ? brd[mi - 1] : null, below = mi === 0 ? brd[1] : null;
+const myRw = meNm && PTC.myRow ? PTC.myRow() : null, mi = myRw ? brd.indexOf(myRw) : -1, above = mi > 0 ? brd[mi - 1] : null, below = mi === 0 ? brd[1] : null;
 const ov = { appear: nxt ? 'להופיע ב־' + (+nxt.date.slice(8, 10)) + '.' + (+nxt.date.slice(5, 7)) : 'להופיע בקרב הבא',
   title: above ? 'איך עוקפים את ' + above.n : mi === 0 ? 'במקום הראשון' : 'איך עולים בטבלה',
   pre: above ? 'חסרות לך' : 'מוביל ב־', gap: above ? (above.s || 0) - (brd[mi].s || 0) + 1 : below ? (brd[0].s || 0) - (below.s || 0) : 0,
@@ -487,7 +487,7 @@ if (chatMode !== 'demo') { try { const sv = JSON.parse(localStorage.getItem('ptc
   sv.chs.forEach((ch) => { hcUn += ch.unread || 0; ch.msgs.forEach((m) => { if (m.k === 'm' && !m.del) hcMsgs.push({ id: m.id, n: m.n, text: m.text, ch: ch.name, l: (m.n || '?').charAt(0), c: COL[(m.n || '').length % COL.length] }); }); });
   hcMsgs = hcMsgs.sort((a, b) => a.id - b.id).slice(-3); } } catch (e) {} }
 const hc = { hcSome: chatMode !== 'demo' && hcMsgs.length > 0, hcNone: chatMode !== 'demo' && !hcMsgs.length, hcMsgs: hcMsgs, hcUnread: chatMode !== 'demo' && hcUn > 0, hcUnreadLbl: hcUn === 1 ? 'הודעה חדשה' : hcUn + ' חדשות' };
-const hb = { ...hc, ov: ov, hubBoard: brd.slice(0, 6).map((x, i) => ({ i: i + 1, n: x.n, s: x.s || 0, cls: x.n === meNm ? 'me-row' : '' })), hubBoardNote: brd.length > 6 ? 'ועוד ' + (brd.length - 6) : brd.length + ' בטבלה' };
+const hb = { ...hc, ov: ov, hubBoard: brd.slice(0, 6).map((x, i) => ({ i: i + 1, n: x.n, s: x.s || 0, cls: x === myRw ? 'me-row' : '' })), hubBoardNote: brd.length > 6 ? 'ועוד ' + (brd.length - 6) : brd.length + ' בטבלה' };
 if (!(window.PTCT && PTCT.real('fights') && window.PTC)) return Object.assign({ hubNext: false, hn: {}, hubCards: [] }, hb);
 const evs = PTC.events();
 const tdy = (() => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); })();
@@ -495,9 +495,13 @@ const MON = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'י
 const dm = (iso) => { const p = (iso || '').split('-'); return p.length === 3 ? (+p[2]) + '.' + (+p[1]) : 'ייקבע'; };
 const up = evs.filter((e) => e.date >= tdy);
 const ne = up.find((e) => (e.type || 'jab') !== 'open'); // שבוע פתוח לא נכנס ל"הקרב הבא": אין בו בקשת מקום
-const hn = ne ? { reqHref: 'V3Fights.html#ev-' + ne.id, typeHref: 'V3Fights.html#types-' + (ne.type || 'jab'), day: ne.date ? +ne.date.slice(8, 10) : '?', mon: ne.date ? MON[+ne.date.slice(5, 7) - 1] : 'ייקבע', name: ne.name,
+// הכפתור משקף את המצב שלי מול הקרב (אותה פונקציה כמו בדף הקרבות ובפרופיל)
+const CTA = { open: ['לבקש מקום', '#d9a93f'], pending: ['ביקשת מקום ✓', '#efe6d4'], selected: ['שובצת ✓', '#9bd27a'], live: ['לזירה ←', '#e8553e'], declined: ['לא הפעם · ★ עדיפות', '#efe6d4'], closed: ['ההרשמה נסגרה', 'rgba(239,230,212,.55)'], dev: ['המשחק שלך בקרב', '#b9a2ff'], past: ['הסתיים', 'rgba(239,230,212,.55)'] };
+const myS = (e) => (PTC.me() && PTC.myEvent ? PTC.myEvent(e.id) : null);
+const neS = ne ? myS(ne) : null, neC = neS && neS.k === 'declined' && !(PTC.hasPriority && PTC.hasPriority()) ? ['לא הפעם', '#efe6d4'] : CTA[neS ? neS.k : 'open'] || CTA.open;
+const hn = ne ? { cta: neC[0], ctaBg: neC[1], reqHref: (neS && neS.k === 'live' ? 'V3Arena.html' : 'V3Fights.html#ev-' + ne.id), typeHref: 'V3Fights.html#types-' + (ne.type || 'jab'), day: ne.date ? +ne.date.slice(8, 10) : '?', mon: ne.date ? MON[+ne.date.slice(5, 7) - 1] : 'ייקבע', name: ne.name,
   sub: (ne.games || []).length ? 'במה נלחמים: ' + ne.games.join(', ') : 'המשחקים ייחשפו לנבחרים.' } : {};
-const hubCards = up.slice(0, 3).map((e, i) => ({ href: 'V3Fights.html#ev-' + e.id, d: e.date === tdy ? 'היום' : dm(e.date), n: e.name, s: (e.games || []).join(', ') || 'המשחקים ייחשפו לנבחרים.', meta: ({ jab: "ג'אב וורס", pis: 'פיספול מוד', open: 'שבוע פתוח', tag: 'טאג טים' }[e.type || 'jab']) + (e.time ? ' · ' + e.time : '') + ' · אונליין', cta: i === 0 ? 'לבקש מקום ←' : 'פרטים ←' }));
+const hubCards = up.slice(0, 3).map((e, i) => ({ href: 'V3Fights.html#ev-' + e.id, d: e.date === tdy ? 'היום' : dm(e.date), n: e.name, s: (e.games || []).join(', ') || 'המשחקים ייחשפו לנבחרים.', meta: ({ jab: "ג'אב וורס", pis: 'פיספול מוד', open: 'שבוע פתוח', tag: 'טאג טים' }[e.type || 'jab']) + (e.time ? ' · ' + e.time : '') + ' · אונליין', cta: (() => { const s = myS(e); if (!s || s.k === 'open' || s.k === 'open-week') return i === 0 ? 'לבקש מקום ←' : 'פרטים ←'; return s.label + ' ←'; })() }));
 return Object.assign({ hubNext: !!ne, hubNoNext: !ne, hn: hn, hubCards: hubCards }, hb);
 }
 renderVals() {
@@ -509,8 +513,8 @@ const DEF = { name: 'נועה ב.', rank: 1, pts: 312, t: [2, 3, 3, 1], ap: 4, j
 let me = DEF;
 try { const s = localStorage.getItem('ptc_me'); if (s) me = JSON.parse(s); } catch (e) {}
 // חבר אמיתי (קישור אישי או "הפרופיל שלו באתר"): השם והנקודות מהנתונים שפורסמו
-if (window.PTC && PTC.me() && !(window.PTCT && PTCT.empty('me')) && !me.rand) { const bd = (PTC.board() || []).find((x) => x.n === PTC.me().name) || {}, sc = bd.s || 0;
-  me = { name: PTC.me().name, rank: sc >= 800 ? 3 : sc >= 400 ? 2 : sc >= 150 ? 1 : 0, pts: sc, t: [1, 1, 1, 1], ap: bd.e || 0, jb: bd.b || 0, pw: '0', up: bd.g || 0 }; }
+if (window.PTC && PTC.me() && !(window.PTCT && PTCT.empty('me')) && !me.rand) { const bd = (PTC.myRow && PTC.myRow()) || {}, sc = bd.s || 0;
+  me = { name: PTC.me().name, rank: sc >= 800 ? 3 : sc >= 400 ? 2 : sc >= 150 ? 1 : 0, pts: sc, t: [1, 1, 1, 1], ap: bd.e || 0, jb: bd.b || 0, pw: bd.w ? String(bd.w) : '0', up: bd.g || 0 }; }
 let noSplash = false;
 try { noSplash = localStorage.getItem('ptc_nosplash') === '1'; } catch (e) {}
 const R = RANKS[me.rank] || RANKS[1];
@@ -524,7 +528,7 @@ const save = (k, val) => { try { if (val === null) localStorage.removeItem(k); e
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const v = {
 ruleNo: this._r + 1, ruleText: RULES[this._r],
-meName: me.name, meFirst: me.name.split(' ')[0], meLetter: me.name.charAt(0),
+meName: me.name, meFirst: me.name.split(' ')[0], greet: (() => { const h = new Date().getHours(); return h >= 5 && h < 12 ? 'בוקר טוב' : h < 17 && h >= 12 ? 'צהריים טובים' : h >= 17 && h < 22 ? 'ערב טוב' : 'לילה טוב'; })(), meLetter: me.name.charAt(0),
 ladStops: RANKS.map((k, i) => ({ n: k.n, min: k.min, x: (i * 100 / 3) + '%', c: k.m[1], d: (0.25 + i * 0.12) + 's', i: ['I', 'II', 'III', 'IV'][i], on: (this.state && this.state.rk === i) ? 'true' : 'false',
   cls: (i < me.rank ? 'done' : i === me.rank ? 'cur' : '') + ((this.state && this.state.rk === i) ? ' sel' : ''), pick: () => this.setState({ rk: this.state && this.state.rk === i ? null : i }) })),
 rkClose: () => this.setState({ rk: null }),
