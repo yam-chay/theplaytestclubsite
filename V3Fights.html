@@ -981,7 +981,7 @@ const view = (e) => { const start = new Date(e.date + 'T' + (e.time || '20:00'))
   const my = ['selected', 'live', 'played'].indexOf(mk) >= 0 ? 'approved' : mk === 'pending' ? 'pending' : mk === 'declined' ? 'declined' : mk === 'dev' ? 'dev' : null, st = SS[e.id] || {}, open = left > 0;
   const inD = Math.round((new Date(e.date + 'T12:00') - new Date(tdy + 'T12:00')) / DAYMS);
   return { id: e.id, name: e.name, day: dm(e.date), time: e.time || '—', wait: (window.PTC && PTC.spots().counts[e.id]) || 0,
-    when: (e.date ? 'יום ' + DOW[new Date(e.date + 'T12:00').getDay()] + ' ' + dm(e.date) : 'התאריך ייקבע') + (e.time ? ' · ' + e.time : '') + ' · אונליין',
+    when: (e.date ? 'יום ' + DOW[new Date(e.date + 'T12:00').getDay()] + ' ' + dm(e.date) : 'התאריך ייקבע') + (e.time ? ' · ' + e.time : '') + ' · אונליין' + (e.cap > 0 ? ' · עד ' + e.cap + " ג'אבים לבודק בכל משחק" : e.cap === 0 ? " · בלי תקרת ג'אבים" : ''),
     meta: 'יום ' + DOW[new Date(e.date + 'T12:00').getDay()] + ' ' + dm(e.date) + (e.time ? ' · ' + e.time : '') + ' · ' + ((e.games || []).join(', ') || 'המשחקים ייחשפו לנבחרים'),
     ...(() => { const f = window.PTC ? PTC.fit(e.id) : null, hasTok = !!(window.PTC && PTC.hasToken()) || (() => { try { return !!sessionStorage.getItem('ptc_as'); } catch (x) { return false; } })();
       const col = (v) => v >= 70 ? '#d7ff3a' : '#ff4f8b';
