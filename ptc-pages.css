@@ -117,19 +117,16 @@
   .ptc-hub-s3 .t-ticket > span:nth-child(4) { font-size: 0.9375rem !important; }
   .ptc-hub-s3 .t-ticket > span:nth-child(5) { font-size: var(--fs-md) !important; }
 
-  /* ---- Hub 4 · table: two swipeable cards (standings / how to pass) ---- */
+  /* ---- Hub 4 · table: standings, then "how to pass" note under it (stacked, no side scroll) ---- */
   .ptc-hub-s4 > div:last-child {
-    display: flex !important; flex-wrap: nowrap !important; gap: 10px !important; align-items: stretch !important;
-    overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
-    margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter);
+    display: flex !important; flex-direction: column !important; flex-wrap: nowrap !important; gap: var(--sp-4) !important; align-items: stretch !important;
   }
-  .ptc-hub-s4 > div:last-child::-webkit-scrollbar { display: none; }
-  .ptc-hub-s4 > div:last-child > * { flex: 0 0 86% !important; scroll-snap-align: start; box-sizing: border-box; }
+  .ptc-hub-s4 > div:last-child > * { flex: 0 0 auto !important; width: auto !important; max-width: none !important; box-sizing: border-box; }
   .ptc-hub-s4 ol { padding: 4px 4px !important; font-size: var(--fs-base) !important; }
   .ptc-hub-s4 ol > li { padding-block: 6px !important; gap: 12px !important; }
   .ptc-hub-s4 ol > li .dirt { font-size: var(--fs-lg) !important; width: auto !important; min-width: 1.5rem; }
   .ptc-hub-s4 ol > li:last-child { flex-direction: column; gap: 2px !important; padding-top: 10px !important; }
-  .ptc-hub-s4 > div:last-child > div { padding: 18px 16px !important; margin: 14px 8px 18px; transform: rotate(-1deg); }
+  .ptc-hub-s4 > div:last-child > div { padding: 18px 16px !important; margin: 4px 6px 12px; transform: rotate(-1deg); }
   .ptc-hub-s4 > div:last-child > div > div.dirt { font-size: var(--fs-3xl) !important; }
   .ptc-hub-s4 > div:last-child > div > div:nth-child(4) { margin-top: 12px !important; gap: 8px !important; font-size: var(--fs-base) !important; }
   .ptc-hub-s4 > div:last-child > div > div:nth-child(4) .dirt { width: 2.75rem !important; font-size: var(--fs-lg) !important; }

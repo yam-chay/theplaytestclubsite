@@ -363,7 +363,7 @@ html.ptc-gain .lad-fill,html.ptc-gain .lad-me{animation:none!important;opacity:1
 
     <!-- 4 · הטבלה: לא רשימה, אלא "מי לפנייך ואיך עוקפים" -->
     <section class="t-rise ptc-hub-s4 room room-table" style="animation-delay: .35s">
-      <div class="hd"><h2><a class="room-link" href="V3Table.html">הטבלה</a></h2><span style="font-size: var(--fs-base); font-weight: 500">עונה 1 · נשארו 3 קרבות</span></div>
+      <div class="hd"><h2><a class="room-link" href="V3Table.html">הטבלה</a></h2><span style="font-size: var(--fs-base); font-weight: 500">עונה 1 · {{ seasonLeft }}</span></div>
       <div style="display: flex; flex-wrap: wrap; gap: var(--sp-9); align-items: flex-start">
         <div class="ptc-empty" data-empty="board" style="flex: 1 1 380px"><b>הטבלה ריקה</b>עוד לא היה קרב. אחרי הקרב הראשון תראו כאן מי לפנייך וכמה חסר לך.</div>
         <ol data-real="board" style="flex: 1 1 380px; list-style: none; margin: 0; padding: 0; font-size: var(--fs-lg); font-weight: 500">
@@ -383,7 +383,7 @@ html.ptc-gain .lad-fill,html.ptc-gain .lad-me{animation:none!important;opacity:1
         <div data-real="board" class="paper" style="flex: 1 1 420px; padding: 26px 28px; position: relative">
           <span class="paper-tape" aria-hidden="true"></span>
           <div class="dirt" style="font-size: var(--fs-2xl); line-height: 1.1; color: #e8553e">{{ ov.title }}</div>
-          <sc-if value="{{ ov.hasGap }}"><div style="margin-top: 6px; font-size: var(--fs-xl); font-weight: 700">{{ ov.pre }} <span class="dirt" style="font-size: var(--fs-4xl); vertical-align: -.12em">{{ ov.gap }}</span> נקודות</div></sc-if>
+          <sc-if value="{{ ov.hasGap }}"><div style="margin-top: 6px; font-size: var(--fs-xl); font-weight: 700">{{ ov.pre }} <span class="dirt" style="font-size: var(--fs-4xl); vertical-align: -.12em; margin-inline: .2em">{{ ov.gap }}</span> נקודות</div></sc-if>
           <sc-if value="{{ ov.noGap }}"><div style="margin-top: 6px; font-size: var(--fs-md); font-weight: 500">{{ ov.line }}</div></sc-if>
           <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 22px; font-size: var(--fs-md); font-weight: 500">
             <div style="display: flex; gap: 14px; align-items: baseline"><span class="dirt mk" style="width: 64px; font-size: var(--fs-xl)">+5</span><span>{{ ov.appear }}</span></div>
@@ -416,7 +416,7 @@ html.ptc-gain .lad-fill,html.ptc-gain .lad-me{animation:none!important;opacity:1
         <dt>מה זוכים</dt><dd><span class="tbd">יפורסם בתקנון</span></dd>
         <dt>איך זוכים</dt><dd>שלושת החברים עם הכי הרבה נקודות בטבלה בסוף העונה.</dd>
         <dt>מי זכאי</dt><dd><span class="tbd">יפורסם בתקנון</span></dd>
-        <dt>מתי</dt><dd>עונה 1 · נשארו 3 קרבות. <span class="tbd">תאריך סיום ייקבע</span></dd>
+        <dt>מתי</dt><dd>עונה 1 · {{ seasonLeft }}. <span class="tbd">תאריך סיום ייקבע</span></dd>
       </dl>
       <a class="t-more" href="V3Table.html#rules" style="display: inline-block; margin-top: 16px; color: #efe6d4">לתקנון המלא ←</a>
     </div></sc-if>
@@ -526,7 +526,7 @@ const nx = RANKS[me.rank + 1];
 const pct = R.next ? Math.max(4, Math.min(100, Math.round((me.pts - R.min) / (R.next - R.min) * 100))) : 100;
 const save = (k, val) => { try { if (val === null) localStorage.removeItem(k); else localStorage.setItem(k, val); } catch (e) {} this.setState({ tick: Date.now() }); };
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
-const v = {
+const v = { seasonLeft: window.PTC && PTC.seasonLeft ? PTC.seasonLeft() : 'נשארו 3 קרבות',
 ruleNo: this._r + 1, ruleText: RULES[this._r],
 meName: me.name, meFirst: me.name.split(' ')[0], greet: (() => { const h = new Date().getHours(); return h >= 5 && h < 12 ? 'בוקר טוב' : h < 17 && h >= 12 ? 'צהריים טובים' : h >= 17 && h < 22 ? 'ערב טוב' : 'לילה טוב'; })(), meLetter: me.name.charAt(0),
 ladStops: RANKS.map((k, i) => ({ n: k.n, min: k.min, x: (i * 100 / 3) + '%', c: k.m[1], d: (0.25 + i * 0.12) + 's', i: ['I', 'II', 'III', 'IV'][i], on: (this.state && this.state.rk === i) ? 'true' : 'false',

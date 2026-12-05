@@ -223,6 +223,9 @@
     // יש כרטיס, והוא לא תפוס בבקשה פתוחה אחרת
     cardFree: function () { return !!spots.card && !(spots.prio || []).some(function (id) { return (spots.mine || {})[id] === 'pending'; }); },
     myEvent: myEvent,
+    // כמה קרבות עוד בלוח (לא שבוע פתוח, לא כאלה שכבר יש להם תוצאות). null בדמה
+    fightsLeft: function () { if (club.demo) return null; var t = localToday(); return club.events.filter(function (e) { return (e.type || 'jab') !== 'open' && e.date >= t && !hasRes(e); }).length; },
+    seasonLeft: function () { var n = PTC.fightsLeft(); return n == null ? 'נשארו 3 קרבות' : n === 0 ? 'אין כרגע קרבות בלוח' : n === 1 ? 'עוד קרב אחד בלוח' : 'עוד ' + n + ' קרבות בלוח'; },
     hasRes: function (e) { return hasRes(e); },
     // כרטיס עדיפות: "לא הפעם" בקרב, ואחריו לא שובצתי לאף קרב מאוחר יותר. אותו רעיון כמו בכלי הבקרה (שם לפי זמן ההחלטה)
     hasPriority: function () {

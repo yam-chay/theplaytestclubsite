@@ -231,7 +231,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
     <section class="t-rise" style="display: flex; flex-wrap: wrap; gap: var(--sp-6); justify-content: space-between; align-items: flex-end">
       <div>
         <h1 class="h1">הטבלה</h1>
-        <p style="margin: 18px 0 0; font-size: var(--fs-lg); font-weight: 500">עונה 1. נשארו 3 קרבות. טופ 3 זוכים בפרס. <a href="#rules" onClick="{{ regsGo }}" style="color: #e8553e; border-bottom: 2px solid currentColor; text-decoration: none">התקנון</a></p>
+        <p style="margin: 18px 0 0; font-size: var(--fs-lg); font-weight: 500">עונה 1. {{ seasonLeft }}. טופ 3 זוכים בפרס. <a href="#rules" onClick="{{ regsGo }}" style="color: #e8553e; border-bottom: 2px solid currentColor; text-decoration: none">התקנון</a></p>
       </div>
       <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
         <button type="button" data-tool class="t-ghost" onClick="{{ shuffle }}" style="padding: 10px 16px; background: none; border: 2px dashed rgba(239,230,212,.45); color: #efe6d4; font: 700 16px 'Frank Ruhl Libre', serif">בדיקות: טבלה אקראית</button>
@@ -429,7 +429,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
             <dt>איך זוכים</dt><dd>שלושת החברים עם הכי הרבה נקודות בטבלה בסוף העונה.</dd>
             <dt>מי זכאי</dt><dd><span class="tbd">ייקבע</span></dd>
             <dt>שוויון בנקודות</dt><dd><span class="tbd">ייקבע</span></dd>
-            <dt>מתי</dt><dd>עונה 1 · נשארו 3 קרבות. <span class="tbd">תאריך סיום ייקבע</span></dd>
+            <dt>מתי</dt><dd>עונה 1 · {{ seasonLeft }}. <span class="tbd">תאריך סיום ייקבע</span></dd>
           </dl>
           <h3 class="regs-h">איך מקבלים נקודות</h3>
           <p class="regs-p"><b>הדרך היחידה לצבור נקודות היא טופס הפידבק אחרי הקרב.</b> הודעות בצ'אט, שיחות בזירה או דיווח בכל דרך אחרת לא נספרים.</p>
@@ -567,7 +567,7 @@ const nx = RANKS[me.rank + 1];
 const pct = R.next ? Math.max(4, Math.min(100, Math.round((me.pts - R.min) / (R.next - R.min) * 100))) : 100;
 const save = (k, val) => { try { if (val === null) localStorage.removeItem(k); else localStorage.setItem(k, val); } catch (e) {} this.setState({ tick: Date.now() }); };
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
-const v = {
+const v = { seasonLeft: window.PTC && PTC.seasonLeft ? PTC.seasonLeft() : 'נשארו 3 קרבות',
 ruleNo: this._r + 1, ruleText: RULES[this._r],
 meName: me.name, meFirst: me.name.split(' ')[0], meLetter: me.name.charAt(0),
 rankName: R.n, pts: me.pts, nextName: nx ? nx.n : 'הפסגה', nextPts: R.next || me.pts, pctW: pct + '%',
