@@ -143,8 +143,8 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
         <sc-if value="{{ pfNone }}"><p style="font-size: var(--fs-md)">{{ pfNoneTxt }}</p></sc-if>
         <sc-if value="{{ pfOn }}"><form onSubmit="{{ pfSave }}" style="display: flex; flex-direction: column; gap: 18px; padding-top: 6px">
           <div><label for="pfName" class="lbl" style="display: block; margin-bottom: 8px">השם שלך במועדון</label><input id="pfName" class="fld" maxlength="24" value="{{ pf.name }}" autocomplete="nickname" style="width: 100%; box-sizing: border-box"><div style="font-size: var(--fs-sm); margin-top: 6px; opacity: .75">כך יראו אותך בטבלה, בצ'אט ובזירה. השם החדש מופיע אחרי העדכון הבא של השופט.</div></div>
-          <fieldset style="border: 0; padding: 0; margin: 0"><legend class="lbl" style="margin-bottom: 8px">ז'אנרים שאתה אוהב</legend>
-            <div style="display: flex; flex-wrap: wrap; gap: 8px 16px"><sc-for list="{{ pf.genres }}" as="g" hint-placeholder-count="6"><label style="display: flex; gap: 8px; align-items: center; font-size: var(--fs-md); cursor: pointer"><input type="checkbox" name="pfG" value="{{ g.t }}" checked="{{ g.on }}" disabled="{{ pfLock }}" style="width: 20px; height: 20px; accent-color: #d9a93f">{{ g.t }}</label></sc-for></div>
+          <fieldset style="border: 0; padding: 0; margin: 0"><legend class="lbl" style="margin-bottom: 8px">ז'אנרים שאתה אוהב · עד 5</legend>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px 16px"><sc-for list="{{ pf.genres }}" as="g" hint-placeholder-count="6"><label style="display: flex; gap: 8px; align-items: center; font-size: var(--fs-md); cursor: pointer"><input type="checkbox" name="pfG" value="{{ g.t }}" checked="{{ g.on }}" disabled="{{ pfLock }}" onChange="{{ pfG5 }}" style="width: 20px; height: 20px; accent-color: #d9a93f">{{ g.t }}</label></sc-for></div>
             <div style="font-size: var(--fs-sm); margin-top: 6px; opacity: .75">{{ pfGNote }}</div></fieldset>
           <fieldset style="border: 0; padding: 0; margin: 0"><legend class="lbl" style="margin-bottom: 8px">על מה אתה משחק</legend>
             <div style="display: flex; flex-wrap: wrap; gap: 8px 16px"><sc-for list="{{ pf.plats }}" as="g" hint-placeholder-count="4"><label style="display: flex; gap: 8px; align-items: center; font-size: var(--fs-md); cursor: pointer"><input type="checkbox" name="pfP" value="{{ g.t }}" checked="{{ g.on }}" style="width: 20px; height: 20px; accent-color: #d9a93f">{{ g.t }}</label></sc-for></div></fieldset>
@@ -199,10 +199,13 @@ const pf = s.pf;
 if (!pf || !pf.ok) return { pfOn: false, pfNone: true, pfNoneTxt: pf && pf.err === 'not_member' ? 'כדי לערוך את הפרופיל צריך לפתוח פעם אחת את הקישור האישי מהמועדון.' : 'טוען…', pf: { genres: [], plats: [] } };
 const lock = pf.genres_next ? new Date(pf.genres_next) : null, dd = (d) => d.getDate() + '.' + (d.getMonth() + 1);
 const all = (list, mine) => [...new Set(list.concat(mine || []))].map((x) => ({ t: x, on: (mine || []).indexOf(x) >= 0 }));
-const ERR = { bad_name: 'השם צריך לפחות 2 תווים.', genres_locked: "ז'אנרים אפשר לשנות פעם בשבוע.", not_member: 'צריך לפתוח את הקישור האישי.', network: 'לא נשמר. בדוק את החיבור ונסה שוב.' };
-return { pfOn: true, pfNone: false, pfLock: !!lock,
+const ERR = { too_many_genres: "אפשר לבחור עד 5 ז'אנרים.", bad_name: 'השם צריך לפחות 2 תווים.', genres_locked: "ז'אנרים אפשר לשנות פעם בשבוע.", not_member: 'צריך לפתוח את הקישור האישי.', network: 'לא נשמר. בדוק את החיבור ונסה שוב.' };
+// עד 5 ז'אנרים: אחרי החמישי שאר התיבות ננעלות (השרת אוכף גם הוא)
+const g5 = () => { const all = [...document.querySelectorAll('input[name="pfG"]')], n = all.filter((i) => i.checked).length; all.forEach((i) => { if (!lock) i.disabled = !i.checked && n >= 5; }); };
+setTimeout(g5, 0);
+return { pfOn: true, pfNone: false, pfLock: !!lock, pfG5: g5,
   pf: { name: pf.name || '', genres: all(GENRES, pf.genres), plats: all(PLATS, pf.platforms), board: !pf.hide_board, air: !!pf.broadcast_ok },
-  pfGNote: lock ? "את הז'אנרים אפשר לשנות שוב ב־" + dd(lock) + ". ככה ההתאמה לקרבות נשארת הוגנת." : "משפיע על ההתאמה לקרבות. אפשר לשנות פעם בשבוע.",
+  pfGNote: lock ? "את הז'אנרים אפשר לשנות שוב ב־" + dd(lock) + ". ככה ההתאמה לקרבות נשארת הוגנת." : "עד 5, כדי שההתאמה לקרבות תהיה אמיתית. אפשר לשנות פעם בשבוע.",
   pfBtn: s.pfBusy ? 'שומר…' : 'שמירה', pfMsg: s.pfMsg || '', pfMsgC: s.pfOk ? '#9bd27a' : '#ff8f7a',
   pfSave: (e) => { if (e && e.preventDefault) e.preventDefault(); if (s.pfBusy) return;
     const pick = (n) => [...document.querySelectorAll('input[name="' + n + '"]:checked')].map((i) => i.value);
