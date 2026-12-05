@@ -4,6 +4,7 @@
 //   LIVEKIT_API_KEY     - LiveKit API key
 //   LIVEKIT_API_SECRET  - LiveKit API secret (Secret type; never in code, never in the browser)
 //   ARENA_TEST_KEY      - shared test passphrase; the arena link carries it as ?k=...
+//   ARENA_HOST_KEY      - separate passphrase for the host and broadcast roles (typed on the join screen, never in the shared link)
 // GET /api/arena?k=<ARENA_TEST_KEY>&name=<display name>&role=tester|dev|host|broadcast&onair=1
 // LiveKit creates the room automatically when the first person joins.
 
@@ -18,6 +19,8 @@ const SOURCES = {
   broadcast: [],
 };
 
+// השוואה בזמן קבוע, כדי שאי אפשר לנחש מילת סיסמה לפי זמן התגובה
+function same(a, b) { const x = Buffer.from(String(a || '')), y = Buffer.from(String(b || '')); return x.length === y.length && crypto.timingSafeEqual(x, y); }
 const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
 function sign(payload, secret) {
   const head = b64({ alg: 'HS256', typ: 'JWT' });
@@ -32,11 +35,16 @@ module.exports = async (req, res) => {
   const missing = ['LIVEKIT_URL', 'LIVEKIT_API_KEY', 'LIVEKIT_API_SECRET', 'ARENA_TEST_KEY'].filter((n) => !process.env[n]);
   if (missing.length) return res.status(500).json({ error: 'missing_env', missing }); // names only, never values
   const q = req.query || {};
-  if (q.k !== ARENA_TEST_KEY) return res.status(403).json({ error: 'bad_key' });
+  if (!same(q.k, ARENA_TEST_KEY)) return res.status(403).json({ error: 'bad_key' });
 
   const name = String(q.name || '').trim().slice(0, 32);
   if (!name) return res.status(400).json({ error: 'missing_name' });
   const role = ROLES.includes(q.role) ? q.role : 'tester';
+  // מנחה ותצוגת שידור מקבלים שליטה או רואים את כל הפינות: צריך מילת סיסמה נפרדת
+  if (role === 'host' || role === 'broadcast') {
+    if (!process.env.ARENA_HOST_KEY) return res.status(403).json({ error: 'host_key_missing' });
+    if (!same(q.hk, process.env.ARENA_HOST_KEY)) return res.status(403).json({ error: 'bad_host_key' });
+  }
   const onAir = role === 'tester' && q.onair === '1';
 
   const now = Math.floor(Date.now() / 1000);

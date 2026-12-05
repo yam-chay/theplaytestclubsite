@@ -236,6 +236,10 @@ body.pip .dock-last{flex-basis:100%;font-size:13px;opacity:.8}
       <option value="host">מנחה: מנהל את הקרב</option>
       <option value="broadcast">תצוגת שידור (ללכידה ב־OBS)</option>
     </select>
+    <div id="hkWrap" style="display:none">
+      <label for="hk">מילת המנחה</label>
+      <input id="hk" class="fld" type="password" autocomplete="current-password" maxlength="80">
+    </div>
     <div class="check" id="airWrap">
       <input id="onair" type="checkbox">
       <label for="onair" style="margin:0">אני מאשר שהמסך, הקול והשם שלי יופיעו בשידור ציבורי של הערב. אפשר לשנות גם באמצע.</label>
@@ -417,11 +421,14 @@ const syncJoinForm = () => {
   const r = $('#role').value;
   $('#airWrap').style.display = r === 'tester' ? 'flex' : 'none';
   $('#guide').style.display = r === 'tester' ? 'block' : 'none';
+  $('#hkWrap').style.display = r === 'host' || r === 'broadcast' ? 'block' : 'none';
 };
+// מילת המנחה: מוקלדת כאן (נשמרת רק בלשונית הזו). לתצוגת שידור ב־OBS אפשר גם ?hk= בכתובת, שנמחק ממנה מיד
+try { const h = qs.get('hk'); if (h) { sessionStorage.setItem('ptc-arena-hk', h); const u = new URL(location.href); u.searchParams.delete('hk'); history.replaceState(null, '', u); } $('#hk').value = sessionStorage.getItem('ptc-arena-hk') || ''; } catch(e) {}
 $('#role').onchange = syncJoinForm; syncJoinForm();
 
 function toast(t){ const el=$('#toast'); el.textContent=t; el.style.display='block'; clearTimeout(el._t); el._t=setTimeout(()=>el.style.display='none',4000); }
-const ERR = { connect_timeout:'החיבור לזירה לא הצליח תוך 15 שניות. ייתכן שהרשת חוסמת. נסה רשת אחרת או רענן.', bad_key:'המפתח בקישור לא נכון.', missing_env:'הזירה עוד לא מוגדרת בשרת. תעדכן את המנחה.' };
+const ERR = { need_host_key:'למנחה ולתצוגת שידור צריך את מילת המנחה.', bad_host_key:'מילת המנחה לא נכונה.', host_key_missing:'עוד לא הוגדרה מילת מנחה בשרת (ARENA_HOST_KEY ב־Vercel).', connect_timeout:'החיבור לזירה לא הצליח תוך 15 שניות. ייתכן שהרשת חוסמת. נסה רשת אחרת או רענן.', bad_key:'המפתח בקישור לא נכון.', missing_env:'הזירה עוד לא מוגדרת בשרת. תעדכן את המנחה.' };
 
 $('#go').onclick = async () => {
   const name = $('#name').value.trim();
@@ -437,7 +444,8 @@ $('#go').onclick = async () => {
     let j = null;
     if (!DEMO) {
       step('מקבל כרטיס כניסה...');
-      const r = await fetch('/api/arena?' + new URLSearchParams({k:KEY, name, role:me.role, onair: onAir ? '1' : '0'}));
+      const hk = $('#hk').value.trim(); if (me.role === 'host' || me.role === 'broadcast') { if (!hk) throw new Error('need_host_key'); try { sessionStorage.setItem('ptc-arena-hk', hk); } catch(e) {} }
+      const r = await fetch('/api/arena?' + new URLSearchParams({k:KEY, name, role:me.role, onair: onAir ? '1' : '0', hk: me.role === 'host' || me.role === 'broadcast' ? hk : ''}));
       j = await r.json();
       if (!r.ok) throw new Error(j.error || r.status);
     }
