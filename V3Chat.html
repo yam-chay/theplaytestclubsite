@@ -435,14 +435,19 @@ if (SRV) { const F = this._feed;
     const mineRep = F.mine_reported || [];
     const chs = F.channels.map((c) => {
       const msgs = F.msgs.filter((m) => m.ch === c.id).map((m) => ({ id: m.id, k: m.k, n: m.k === 'm' ? nm(m.p) : '', text: m.text == null ? '' : m.text, t: hm2(m.at), tone: m.tone || '',
-        del: m.del, dismissed: !!m.dismissed, hiddenSrv: m.k === 'm' && !m.del && m.text == null,
+        del: m.del, dismissed: !!m.dismissed, hiddenSrv: m.k === 'm' && !m.del && m.text == null, toMe: m.k === 's' && m.to === F.me.p, tone: m.k === 's' && m.to === F.me.p ? 'me' : (m.tone || ''),
         reporters: m.rep ? m.rep.map((x) => ({ n: nm(x.p), why: x.why, t: hm2(x.at) })) : (mineRep.indexOf(m.id) >= 0 ? [{ n: NM[F.me.p], why: 'other', t: '' }] : []) }));
       const last = msgs.length ? msgs[msgs.length - 1].id : 0;
-      if (seenMap[c.id] == null) seenMap[c.id] = last; // בכניסה ראשונה לא מציפים בהודעות ישנות
-      const unread = msgs.filter((m) => m.k === 'm' && m.id > seenMap[c.id] && PID[m.n] !== F.me.p).length;
+      // בכניסה ראשונה לערוץ לא מציפים בהודעות ישנות, חוץ מהזמנה אליי
+      if (seenMap[c.id] == null) seenMap[c.id] = msgs.filter((m) => !m.toMe).reduce((a, m) => Math.max(a, m.id), 0);
+      const unread = msgs.filter((m) => (m.k === 'm' && PID[m.n] !== F.me.p || m.toMe) && m.id > seenMap[c.id]).length;
+      const invited = msgs.some((m) => m.toMe && m.id > seenMap[c.id]);
       return { id: c.id, name: c.name, topic: c.topic || '', type: c.type, locked: c.locked, archived: c.archived, life: c.life, expires: c.expires_at, readable: c.readable,
-        kicked: (c.kicked || []).map(nm), allowed: (c.allowed || []).map(nm), msgs: msgs, seen: msgs.length - unread, unread: unread, last: last }; });
+        kicked: (c.kicked || []).map(nm), allowed: (c.allowed || []).map(nm), msgs: msgs, seen: msgs.length - unread, unread: unread, last: last, invited: invited }; });
     try { localStorage.setItem('ptc_chat_seen', JSON.stringify(seenMap)); } catch (e) {}
+    // הוזמנת לערוץ: הודעה קופצת פעם אחת, שלחיצה עליה פותחת את הערוץ
+    const newInv = chs.find((ch) => ch.invited && !(this._invT || {})[ch.id]);
+    if (newInv) { this._invT = Object.assign(this._invT || {}, { [newInv.id]: 1 }); setTimeout(() => { this.setState({ toast: 'הוזמנת ל־#' + newInv.name + ' ←', toastCh: newInv.id }); clearTimeout(this._tt); this._tt = setTimeout(() => this.setState({ toast: null }), 6000); }, 0); }
     this._chat.chs = chs; this._chat.users = users; this._chat.online = F.users.filter((u) => u.online && !u.banned).map((u) => NM[u.p]);
     this._chat.log = (F.log || []).map((l) => ({ t: hm2(l.at), what: l.what, text: l.text || '' }));
     this._NM = NM; this._PID = PID; srvMe = NM[F.me.p]; this._chatMode = 'real!';
@@ -559,6 +564,10 @@ if (SRV) {
   A.lock = (ch) => { commit({ menu: null }); go('lock', { ch: ch.id }); };
   A.archive = (ch) => { commit({ menu: null }); go('archive', { ch: ch.id }, ch.archived ? '#' + ch.name + ' חזר לערוצים' : '#' + ch.name + ' בארכיון: לקריאה בלבד'); };
   A.delCh = (ch) => ask('למחוק את #' + ch.name + '?', 'כל ההודעות בערוץ יימחקו לצמיתות. אם רוצים לשמור אותן, עדיף להעביר לארכיון.', 'למחוק', () => { commit({ confirm: null, c: ch.id === c ? null : c }); go('del_ch', { ch: ch.id }, '#' + ch.name + ' נמחק'); });
+  // הזמנה לערוץ: אחד או כמה חברים. בערוץ נעול זה גם נותן גישה (שופט בלבד)
+  A.inviteTo = (names, ch) => { commit({ menu: null, pop: null }); const ps = names.map(pidOf).filter(Boolean); if (!ps.length) return;
+    PTC.chat.invite(ch.id, ps).then((d) => { commit(say(d.ok ? (names.length === 1 ? names[0] + ' הוזמן ל־#' + ch.name : d.n + ' חברים הוזמנו ל־#' + ch.name) : ERRS[d.err] || 'ההזמנה לא נשלחה')); refresh(); }); };
+  A.invite = (n) => A.inviteTo([n], cur);
   A.life = (ch, l) => { commit({ menu: null }); go('set_life', { ch: ch.id, life: l }, '#' + ch.name + ': ' + LIFE[l]); };
 }
 const lifeNote = (ch) => { if (!SRV || !ch.life || ch.life === 'forever') return ch.name === 'הלובי' ? 'הודעות נמחקות אחרי 7 ימים' : ''; if (ch.life === 'season') return 'נמחק בסוף העונה';
@@ -586,7 +595,9 @@ const userMenu = (n, inDash) => (e) => {
   const items = [!inDash && !self && canWrite(ch, meN) && item('תיוג', () => A.mention(n), { ic: '@' })];
   if (canAct) {
     const can = live.filter((x) => x.type !== 'ann');
-    items.push(SEP, can.some((x) => !inCh(n, x)) && item('צירוף לערוץ…', () => chMenu(n, true), { ic: '+' }),
+    const invCh = SRV ? live.filter((x) => x.type !== 'ann' && (!x.locked || imJudge)) : [];
+    items.push(SEP, invCh.length && item('הזמנה לערוץ…', () => showMenu(subAt(), 'להזמין את ' + n, invCh.map((x) => item('#' + x.name, () => A.inviteTo([n], x), { ic: x.locked ? '🔒' : x.type === 'fight' ? '🥊' : '#' })), 'note'), { ic: '✉' }),
+      !SRV && can.some((x) => !inCh(n, x)) && item('צירוף לערוץ…', () => chMenu(n, true), { ic: '+' }),
       can.some((x) => inCh(n, x)) && item('הסרה מערוץ…', () => chMenu(n, false), { ic: '−' }),
       SEP, item('אזהרה', () => A.warn(n), { hint: wf(U(n).warns), ic: '!' }), item(U(n).muted ? 'ביטול השתקה' : 'השתקה ל־24 שעות', () => A.mute(n), { ic: '◔' }));
     if (imJudge) items.push(item(role(n) === 'assist' ? 'הורדה מעוזר שופט' : 'מינוי לעוזר שופט', () => A.assist(n), { ic: '★' }), item(U(n).banned ? 'ביטול הפסילה' : 'פסילה מהמועדון', () => U(n).banned ? A.unban(n) : A.ban(n), { danger: true, hint: 'חסימה', ic: '⊘' }));
@@ -599,6 +610,9 @@ const chanAccessMenu = (ch, e) => { const ppl = Object.keys(st.users).filter((n)
   showMenu(e, '#' + ch.name + ': מי בפנים', ppl.map((n) => (ch.allowed || []).indexOf(n) >= 0 ? item(n, () => A.revoke(n, ch), { ic: '✓', hint: 'הסרה' }) : item(n, () => A.grant(n, ch), { ic: '+', hint: 'הוספה' }))); };
 const chanMenu = (ch) => (e) => {
   const items = [item('סימון כנקרא', () => { ch.unread = 0; ch.seen = ch.msgs.length; commit({ menu: null }); }, { ic: '✓' })];
+  const canInv = SRV && imMod && !ch.archived && ch.type !== 'ann' && (!ch.locked || imJudge);
+  if (canInv) { const ppl = Object.keys(st.users).filter((n) => n !== meN && !U(n).banned && role(n) !== 'judge').sort((a, b) => a.localeCompare(b, 'he'));
+    items.push(SEP, item('הזמנת חברים…', () => showMenu(subAt(), 'להזמין ל־#' + ch.name, [item('כל החברים (' + ppl.length + ')', () => A.inviteTo(ppl, ch), { ic: '✦' }), SEP].concat(ppl.map((n) => item(n, () => A.inviteTo([n], ch), { ic: '+', hint: ch.locked && (ch.allowed || []).indexOf(n) >= 0 ? 'יש גישה' : '' }))), 'note'), { ic: '+' })); }
   if (imJudge) items.push(SEP, !ch.archived && item('עריכת שם ותיאור…', () => { open(ch.id); commit({ edit: ch.id, menu: null }); }, { ic: '✎' }), ch.type !== 'ann' && !ch.archived && item(ch.locked ? 'פתיחת הערוץ' : 'נעילת הערוץ', () => A.lock(ch), { ic: '🔒' }),
     ch.locked && !ch.archived && item('מי בפנים…', () => chanAccessMenu(ch, subAt()), { ic: '✓', hint: (ch.allowed || []).length + ' עם גישה' }),
     SRV && ch.name !== 'הכרזות' && ch.name !== 'הלובי' && item('משך חיים…', () => showMenu(subAt(), '#' + ch.name + ': כמה זמן לשמור', Object.keys(LIFE).map((l) => item(LIFE[l], () => A.life(ch, l), { ic: ch.life === l ? '✓' : '·' })), 'note'), { ic: '⏱', hint: LIFE[ch.life] || '' }),
@@ -609,7 +623,7 @@ const v = {};
 v.closeAll = closeAll;
 v.judge = judge || (SRV && imMod); v.srv = SRV; v.notSrv = !SRV; v.judgeOn = judge ? 'true' : 'false'; v.judgeState = judge ? 'פועל' : 'כבוי'; v.judgeBorder = judge ? '#8fd3c4' : 'rgba(239,230,212,.45)';
 v.toggleJudge = () => { if (SRV) { commit(say('בצ׳אט האמיתי התפקיד שלך נקבע בכלי הבקרה')); return; } this._div = null; this.setState({ judge: !judge, menu: null, pop: null, dash: null, toast: null }); };
-const roomRow = (ch) => ({ name: ch.name, icon: ch.type === 'ann' ? '📣 ' : ch.locked ? '🔒 ' : ch.type === 'fight' ? '🥊 ' : '', unread: ch.id === c ? 0 : ch.unread,
+const roomRow = (ch) => ({ name: ch.name + (ch.invited && ch.id !== c ? ' · הוזמנת' : ''), icon: ch.type === 'ann' ? '📣 ' : ch.locked ? '🔒 ' : ch.type === 'fight' ? '🥊 ' : '', unread: ch.id === c ? 0 : ch.unread,
   bg: ch.id === c ? 'rgba(143,211,196,.16)' : 'transparent', font: (ch.id !== c && ch.unread) ? '700' : '500', op: '1', cur: ch.id === c ? 'true' : 'false', go: () => open(ch.id), menu: chanMenu(ch) });
 v.rooms = live.map(roomRow);
 const arch = st.chs.filter((x) => x.archived);
@@ -643,7 +657,7 @@ v.msgs = cur.msgs.map((m, i) => {
   if (m.k === 'm') { const fire = msgMenu(m, cur);
     press = (e) => { if (e.pointerType !== 'touch') return; const x = e.clientX, y = e.clientY; clearTimeout(this._lp); this._lp = setTimeout(() => fire({ clientX: x, clientY: y }), 520); };
     release = () => clearTimeout(this._lp); }
-  return { divider: i === dv && dv >= 0, sys: m.k === 's', sysColor: m.tone === 'bad' ? '#e8553e' : '#8fd3c4',
+  return { divider: i === dv && dv >= 0, sys: m.k === 's', sysColor: m.tone === 'bad' ? '#e8553e' : m.tone === 'me' ? '#d9a93f' : '#8fd3c4',
     gone: gone, goneText: m.del === 'self' ? 'ההודעה נמחקה' : m.del ? 'ההודעה נמחקה ע״י השופט' : 'ההודעה הוסתרה בעקבות דיווחים וממתינה לבדיקה',
     msg: m.k === 'm' && !gone, n: m.n + (U0.banned ? ' (נפסל)' : ''), l: (m.n || '?').charAt(0), rank: m.k === 'm' ? label(m.n) + (U0.muted && !U0.banned && imMod ? ' · מושתק' : '') : '', t: m.t, text: m.text,
     bg: o.bg, fg: o.fg, ring: o.ring, pop: popFor(m.n), umenu: m.k === 'm' ? userMenu(m.n) : null, menu: m.k === 'm' ? msgMenu(m, cur) : null, press: press, release: release,

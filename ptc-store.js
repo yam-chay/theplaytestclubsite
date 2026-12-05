@@ -269,6 +269,7 @@
       on: function () { return !club.demo && !!myId && !!myTok(); },
       feed: function () { var tok = myTok(); return tok ? rpc('chat_feed', { p_tok: tok }) : Promise.resolve(null); },
       post: function (ch, text) { return rpc('chat_post', { p_tok: myTok(), p_ch: ch, p_text: text }).then(function (d) { return d || { ok: false, err: 'network' }; }); },
+      invite: function (ch, pids) { return rpc('chat_invite', { p_tok: myTok(), p_ch: ch, p_pids: pids }).then(function (d) { return d || { ok: false, err: 'network' }; }); },
       act: function (a, p) { return rpc('chat_act', { p_tok: myTok(), p_act: a, p: p || {} }).then(function (d) { return d || { ok: false, err: 'network' }; }); }
     }
   };
