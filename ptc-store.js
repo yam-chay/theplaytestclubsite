@@ -253,8 +253,8 @@
           var H = (club.hist || {})[myId], v = H ? H[x.e.id] : undefined, o = v == null ? {} : typeof v === 'number' ? { s: v } : v;
           var pts = H ? (o.s != null ? o.s : 0) : null; // בלי hist = פורסם בגרסה ישנה של כלי הבקרה
           var top = x.e.top || [], pl = top.findIndex(function (t) { return t.p === myId; });
-          return { id: x.e.id, date: x.e.date, name: x.e.name, type: x.e.type || 'jab', games: x.e.games || [], as: x.s.as, pts: pts, rated: rated || hasRes(x.e), b: o.b || 0, g: o.g || 0, k: o.k || 0, w: o.w || 0, place: pl >= 0 ? pl + 1 : 0 };
-        });
+          return { id: x.e.id, date: x.e.date, name: x.e.name, type: x.e.type || 'jab', games: x.e.games || [], as: x.s.as, pts: pts, rated: rated || hasRes(x.e), b: o.b || 0, g: o.g || 0, k: o.k || 0, w: o.w || 0, a: o.a || 0, place: pl >= 0 ? pl + 1 : 0 };
+        }).concat((function () { var H = (club.hist || {})[myId]; return H && H.adj ? [{ id: 'adj', isAdj: true, date: '', name: 'תיקון ניקוד של השופט', type: '', games: [], as: 'tester', pts: H.adj, rated: true, b: 0, g: 0, k: 0, w: 0, a: 0, place: 0 }] : []; })());
     },
     // ההתאמה שלי לערב: {fit, g, p, x, inc} או null (אורח, או שהשופט עוד לא פרסם)
     fit: function (id) { return fits[id] || null; },

@@ -412,7 +412,7 @@ html.ptc-gain .t-line{animation:none!important}
           <li class="rec-big"><span class="rec-dot" style="--c: {{ m2 }}"></span><div class="rec-b"><span class="rec-k">נוב' · קרב</span><b>ג'אב וורס #1</b><span>הופעה · 9 ג'אבים · <b style="color: {{ m2 }}">אפרקאט</b></span></div><span class="rec-p dirt" style="color: {{ m2 }}">+118</span></li>
         </ol>
         <ol data-real="me" class="rec">
-          <sc-for list="{{ myRec }}" as="r" hint-placeholder-count="2"><li class="{{ r.cls }}"><span class="rec-dot" style="--c: {{ m2 }}"></span><div class="rec-b"><span class="rec-k">{{ r.k }}</span><b>{{ r.name }}</b><span>{{ r.sub }}</span></div><sc-if value="{{ r.hasPts }}"><span class="rec-p dirt" style="color: {{ m2 }}">+{{ r.pts }}</span></sc-if><sc-if value="{{ r.wait }}"><span class="rec-p rec-wait">{{ r.waitTxt }}</span></sc-if></li></sc-for>
+          <sc-for list="{{ myRec }}" as="r" hint-placeholder-count="2"><li class="{{ r.cls }}"><span class="rec-dot" style="--c: {{ m2 }}"></span><div class="rec-b"><span class="rec-k">{{ r.k }}</span><b>{{ r.name }}</b><span>{{ r.sub }}</span></div><sc-if value="{{ r.hasPts }}"><span class="rec-p dirt" style="color: {{ m2 }}"><bdi dir="ltr">{{ r.pv }}</bdi></span></sc-if><sc-if value="{{ r.wait }}"><span class="rec-p rec-wait">{{ r.waitTxt }}</span></sc-if></li></sc-for>
         </ol>
         <sc-if value="{{ noRec }}"><div data-real="me" class="ptc-empty"><b>עוד אין רקורד</b>ההופעה הראשונה שלך תופיע כאן אחרי הקרב.</div></sc-if>
       </section>
@@ -455,12 +455,13 @@ const spt = P.spots(), myReqs = (P.myUpcoming ? P.myUpcoming() : []).map(({ e, s
     : s.k === 'selected' ? 'אתה בזירה. הפרטים יגיעו לפני הקרב.' : s.k === 'live' ? 'הקרב התחיל. לזירה ←'
     : s.k === 'declined' ? (prioNow ? 'לא הפעם. יש לך כרטיס עדיפות לקרב הבא שתבקש.' : 'לא הפעם. כרטיס העדיפות כבר נוצל בקרב מאוחר יותר.') : 'המשחק שלך בקרב הזה.';
   return { href: s.k === 'live' ? 'V3Arena.html' : 'V3Fights.html#ev-' + e.id, cls: s.k === 'declined' ? 'req-no' : '', d: +p[2] || '?', m: +p[1] || '', name: e.name, sub: sub, st: s.k === 'declined' && !prioNow ? 'לא הפעם' : s.k === 'pending' && s.prio ? 'ממתין · ★' : ST[s.k][0], c: ST[s.k][1] }; });
-const myRec = (P.myRecord ? P.myRecord() : []).map((r) => { const p = (r.date || '').split('-'); const dev = r.as === 'dev';
+const myRec = (P.myRecord ? P.myRecord() : []).map((r) => { if (r.isAdj) return { cls: '', k: 'תיקון', name: r.name, sub: 'שורה ביומן הניקוד, שנספרת בטבלה', hasPts: true, pv: (r.pts > 0 ? '+' : '') + r.pts, wait: false, waitTxt: '' };
+  const p = (r.date || '').split('-'); const dev = r.as === 'dev';
   // הנקודות כאן הן בדיוק מה שהטבלה סופרת לערב הזה. "בבדיקה" רק כשאין עדיין מספר מכלי הבקרה
   const hasPts = !dev && r.pts != null, wait = !dev && r.pts == null;
   return { cls: r.pts >= 50 ? 'rec-big' : '', k: (+p[2]) + '.' + (+p[1]) + ' · ' + (TN[r.type] || 'קרב') + (dev ? ' · כמפתח' : ''), name: r.name,
-    sub: dev ? 'הצגת: ' + (r.games.join(', ') || 'משחק') : [r.place ? 'מקום ' + r.place + ' בערב' : '', r.b ? r.b + (r.b === 1 ? " ג'אב" : " ג'אבים") : '', r.g ? (r.g > 1 ? r.g + ' ' : '') + 'אפרקאט' : '', r.k ? (r.k > 1 ? r.k + ' ' : '') + 'נוקאאוט' : '', r.w ? 'כוח פגיעה ' + r.w : '', r.rated ? '' : 'המפתח עוד לא דירג'].filter(Boolean).join(' · ') || (r.games.join(', ') || 'הופעה'),
-    hasPts: hasPts, pts: r.pts, wait: wait, waitTxt: 'בבדיקה' }; });
+    sub: dev ? 'הצגת: ' + (r.games.join(', ') || 'משחק') : [r.place ? 'מקום ' + r.place + ' בערב' : '', r.b ? r.b + (r.b === 1 ? " ג'אב" : " ג'אבים") : '', r.g ? (r.g > 1 ? r.g + ' ' : '') + 'אפרקאט' : '', r.k ? (r.k > 1 ? r.k + ' ' : '') + 'נוקאאוט' : '', r.w ? 'כוח פגיעה ' + r.w : '', r.a ? 'כולל תיקון של השופט ' + (r.a > 0 ? '+' : '') + r.a : '', r.rated ? '' : 'המפתח עוד לא דירג'].filter(Boolean).join(' · ') || (r.games.join(', ') || 'הופעה'),
+    hasPts: hasPts, pv: (r.pts >= 0 ? '+' : '') + r.pts, wait: wait, waitTxt: 'בבדיקה' }; });
 return { hasPrio: realMe ? !!(P.hasPriority && P.hasPriority()) : true, hasForms: !!list.length, myReqs: myReqs, noReqs: !myReqs.length, myRec: myRec, noRec: !myRec.length, demoBio: !realMe, placeTxt: placeTxt, myForms: list, noForms: !list.length, noFormsText: (!P.me() && !P.isDemo()) ? 'כדי לראות את הטפסים שלך, פתחו פעם אחת את הקישור האישי שקיבלתם מהמועדון.' : 'אין כרגע טפסים בשבילך. הם מופיעים כאן אחרי שהשתתפת בקרב או בשבוע פתוח.' };
 }
 renderVals() {
