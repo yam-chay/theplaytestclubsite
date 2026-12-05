@@ -451,10 +451,10 @@ const ST = { pending: ['ממתין', '#d9a93f'], selected: ['שובצת', '#9bd2
 const prioNow = !!(P.hasPriority && P.hasPriority());
 const spt = P.spots(), myReqs = (P.myUpcoming ? P.myUpcoming() : []).map(({ e, s }) => {
   const cnt = (spt.counts || {})[e.id] || 0, p = (e.date || '').split('-'), close = new Date(s.closeAt), cl = close.getDate() + '.' + (close.getMonth() + 1) + ' · ' + String(close.getHours()).padStart(2, '0') + ':' + String(close.getMinutes()).padStart(2, '0');
-  const sub = s.k === 'pending' ? cnt + (cnt === 1 ? ' ממתין' : ' ממתינים') + ' · ההרשמה נסגרת ' + cl
+  const sub = s.k === 'pending' ? (s.prio ? 'עם כרטיס עדיפות · ' : '') + cnt + (cnt === 1 ? ' ממתין' : ' ממתינים') + ' · ההרשמה נסגרת ' + cl
     : s.k === 'selected' ? 'אתה בזירה. הפרטים יגיעו לפני הקרב.' : s.k === 'live' ? 'הקרב התחיל. לזירה ←'
     : s.k === 'declined' ? (prioNow ? 'לא הפעם. יש לך כרטיס עדיפות לקרב הבא שתבקש.' : 'לא הפעם. כרטיס העדיפות כבר נוצל בקרב מאוחר יותר.') : 'המשחק שלך בקרב הזה.';
-  return { href: s.k === 'live' ? 'V3Arena.html' : 'V3Fights.html#ev-' + e.id, cls: s.k === 'declined' ? 'req-no' : '', d: +p[2] || '?', m: +p[1] || '', name: e.name, sub: sub, st: s.k === 'declined' && !prioNow ? 'לא הפעם' : ST[s.k][0], c: ST[s.k][1] }; });
+  return { href: s.k === 'live' ? 'V3Arena.html' : 'V3Fights.html#ev-' + e.id, cls: s.k === 'declined' ? 'req-no' : '', d: +p[2] || '?', m: +p[1] || '', name: e.name, sub: sub, st: s.k === 'declined' && !prioNow ? 'לא הפעם' : s.k === 'pending' && s.prio ? 'ממתין · ★' : ST[s.k][0], c: ST[s.k][1] }; });
 const myRec = (P.myRecord ? P.myRecord() : []).map((r) => { const p = (r.date || '').split('-'); const dev = r.as === 'dev';
   // הנקודות כאן הן בדיוק מה שהטבלה סופרת לערב הזה. "בבדיקה" רק כשאין עדיין מספר מכלי הבקרה
   const hasPts = !dev && r.pts != null, wait = !dev && r.pts == null;

@@ -152,7 +152,7 @@
     else if (past || started) k = 'past';
     else if (now >= closeAt) k = 'closed';
     else k = 'open';
-    return { k: k, label: LBL[k], req: req, as: dev ? 'dev' : t || req === 'approved' ? 'tester' : null, start: st, closeAt: closeAt, canRequest: k === 'open', canCancel: k === 'pending' && now < closeAt };
+    return { k: k, label: LBL[k], prio: (spots.prio || []).indexOf(eid) >= 0, req: req, as: dev ? 'dev' : t || req === 'approved' ? 'tester' : null, start: st, closeAt: closeAt, canRequest: k === 'open', canCancel: k === 'pending' && now < closeAt };
   }
   function gainSeen() { try { return JSON.parse(lsGet('ptc_pts_seen') || 'null'); } catch (e) { return null; } }
   var gainDone = false;
@@ -216,10 +216,13 @@
     forget: function () { lsSet(LS.tok, null); lsSet(LS.mid, null); myId = club.demo ? 'm1' : null; fire(); },
     spots: function () { return spots; },
     myRow: function () { return myRow(); },
+    // יש כרטיס, והוא לא תפוס בבקשה פתוחה אחרת
+    cardFree: function () { return !!spots.card && !(spots.prio || []).some(function (id) { return (spots.mine || {})[id] === 'pending'; }); },
     myEvent: myEvent,
     // כרטיס עדיפות: "לא הפעם" בקרב, ואחריו לא שובצתי לאף קרב מאוחר יותר. אותו רעיון כמו בכלי הבקרה (שם לפי זמן ההחלטה)
     hasPriority: function () {
       if (!myId || club.demo) return false;
+      if (typeof spots.card === 'boolean') return spots.card; // מהשרת: יש כרטיס שעוד לא נוצל
       var S = club.events.map(function (e) { return { e: e, s: myEvent(e.id) }; });
       return S.some(function (d) { return d.s && d.s.k === 'declined' && !S.some(function (a) { return a.s && ['selected', 'live', 'played'].indexOf(a.s.k) >= 0 && a.e.date > d.e.date; }); });
     },
@@ -246,9 +249,9 @@
     // ההתאמה שלי לערב: {fit, g, p, x, inc} או null (אורח, או שהשופט עוד לא פרסם)
     fit: function (id) { return fits[id] || null; },
     // on=true: לבקש מקום, false: לבטל. מחזיר {ok} או {ok:false, err: not_member | closed | no_event | network}
-    requestSpot: function (eventId, on) {
+    requestSpot: function (eventId, on, prio) {
       var tok = myTok(); if (!tok) return Promise.resolve({ ok: false, err: 'not_member' });
-      return rpc('request_spot', { p_event: eventId, p_tok: tok, p_on: on !== false }).then(function (d) { if (!d) return { ok: false, err: 'network' }; return loadSpots().then(function () { return d; }); });
+      return rpc('request_spot', { p_event: eventId, p_tok: tok, p_on: on !== false, p_prio: !!prio }).then(function (d) { if (!d) return { ok: false, err: 'network' }; return loadSpots().then(function () { return d; }); });
     },
     reload: load
   };

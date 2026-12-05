@@ -91,6 +91,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 .fp-cta{padding:14px 26px;background:#d7ff3a;color:#0d100c;border:0;font:400 var(--fs-xl) 'Rubik Dirt';cursor:pointer}
 .fp-closed{padding:12px 22px;border:2px dashed rgba(239,230,216,.35);color:rgba(239,230,216,.6);font:400 var(--fs-xl) 'Rubik Dirt'}
 .fp-st{font:400 var(--fs-3xl) 'Rubik Dirt';color:#d7ff3a;transform:rotate(-3deg)}
+.fp-gold{background:#d9a93f!important;color:#14110f!important}.fp-gold:hover{transform:translate(-2px,-2px)}.fp-x-gold{border-color:#d9a93f!important;color:#d9a93f!important}.openc-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .fp-x{padding:6px 12px;background:none;color:#efe6d8;border:2px solid rgba(239,230,216,.3);font:500 var(--fs-2xs) 'Frank Ruhl Libre',serif;cursor:pointer}
 .fold-a{position:absolute;top:2px;left:50%;transform:translateX(-50%);z-index:3;width:58px;height:28px;padding:5px 12px;background:none;border:0;cursor:pointer;color:rgba(239,230,216,.72);transition:color .15s}
 .fold-a svg{display:block;width:100%;height:100%;overflow:visible;filter:url(#chalkf);transition:transform .25s}.fold-a path{fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
@@ -708,8 +709,8 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
       </div>
       <div class="fp-go">
         <sc-if value="{{ rn.closed }}"><span class="fp-closed">ההרשמה נסגרה</span><span class="fp-note">ההרשמה נסגרת 72 שעות לפני הקרב. השיבוץ כבר יצא.</span></sc-if>
-        <sc-if value="{{ rn.reqOpen }}" hint-placeholder-val="{{ true }}"><button type="button" class="v-cta fp-cta" onClick="{{ rn.req }}">{{ rn.btn }}</button><span class="fp-note">השיבוץ יוצא עד 72 שעות לפני הקרב.</span></sc-if>
-        <sc-if value="{{ rn.reqDone }}" hint-placeholder-val="{{ false }}"><span class="fp-st">בתור.</span><span class="fp-note">הבקשה הגיעה לשופט. אם לא תיבחרו, תקבלו עדיפות בקרב הבא.</span><button type="button" class="fp-x" onClick="{{ rn.cancel }}">ביטול</button></sc-if>
+        <sc-if value="{{ rn.reqOpen }}" hint-placeholder-val="{{ true }}"><button type="button" class="v-cta fp-cta" onClick="{{ rn.req }}">{{ rn.btn }}</button><sc-if value="{{ rn.card }}"><button type="button" class="fp-cta fp-gold" onClick="{{ rn.reqCard }}" title="קיבלת &quot;לא הפעם&quot; בקרב קודם. עם הכרטיס הבקשה שלך מגיעה לשופט ראשונה. משתמשים בו פעם אחת, והוא חוזר אליך אם תבטל את הבקשה.">{{ rn.btnCard }}</button></sc-if><span class="fp-note">{{ rn.openNote }}</span></sc-if>
+        <sc-if value="{{ rn.reqDone }}" hint-placeholder-val="{{ false }}"><span class="fp-st">{{ rn.doneSt }}</span><span class="fp-note">{{ rn.doneNote }}</span><sc-if value="{{ rn.canAddCard }}"><button type="button" class="fp-x fp-x-gold" onClick="{{ rn.addCard }}" title="קיבלת &quot;לא הפעם&quot; בקרב קודם. עם הכרטיס הבקשה שלך מגיעה לשופט ראשונה. משתמשים בו פעם אחת, והוא חוזר אליך אם תבטל את הבקשה.">★ להשתמש בכרטיס עדיפות</button></sc-if><button type="button" class="fp-x" onClick="{{ rn.cancel }}">ביטול</button></sc-if>
         <sc-if value="{{ rn.reqOk }}"><span class="fp-st">שובצת.</span><span class="fp-note">ההזמנה עם הטופס והקישור לזירה תגיע מהשופט.</span></sc-if>
         <sc-if value="{{ rn.reqNo }}"><span class="fp-st" style="color: #e8553e">לא הפעם.</span><span class="fp-note">{{ rn.noSub }}</span></sc-if>
         <sc-if value="{{ rn.reqDev }}"><span class="fp-st" style="color: #b9a2ff">המשחק שלך.</span><span class="fp-note">{{ rn.devTxt }}</span></sc-if>
@@ -728,8 +729,8 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
       </div>
       <div class="openc-stats"><div><span class="dirt">{{ rn.wait }}</span>נרשמו</div><div><span class="dirt">{{ rn.closeIn }}</span>עד סגירת ההרשמה</div></div>
       <div class="openc-go">
-        <sc-if value="{{ rn.reqOpen }}"><button type="button" class="openc-btn dirt" onClick="{{ rn.req }}">{{ rn.btn }}</button><span>השיבוץ יוצא עד 72 שעות לפני.</span></sc-if>
-        <sc-if value="{{ rn.reqDone }}"><span class="dirt" style="font-size: var(--fs-2xl); color: #d7ff3a">בתור.</span><button type="button" class="fp-x" onClick="{{ rn.cancel }}">ביטול הבקשה</button></sc-if>
+        <sc-if value="{{ rn.reqOpen }}"><span class="openc-row"><button type="button" class="openc-btn dirt" onClick="{{ rn.req }}">{{ rn.btn }}</button><sc-if value="{{ rn.card }}"><button type="button" class="openc-btn dirt fp-gold" onClick="{{ rn.reqCard }}" title="קיבלת &quot;לא הפעם&quot; בקרב קודם. עם הכרטיס הבקשה שלך מגיעה לשופט ראשונה. משתמשים בו פעם אחת, והוא חוזר אליך אם תבטל את הבקשה.">{{ rn.btnCard }}</button></sc-if></span><span>{{ rn.openNote }}</span></sc-if>
+        <sc-if value="{{ rn.reqDone }}"><span class="dirt" style="font-size: var(--fs-2xl); color: #d7ff3a">{{ rn.doneSt }}</span><sc-if value="{{ rn.prio }}"><span>הבקשה הגיעה לשופט עם כרטיס העדיפות שלך.</span></sc-if><span class="openc-row"><sc-if value="{{ rn.canAddCard }}"><button type="button" class="fp-x fp-x-gold" onClick="{{ rn.addCard }}" title="קיבלת &quot;לא הפעם&quot; בקרב קודם. עם הכרטיס הבקשה שלך מגיעה לשופט ראשונה. משתמשים בו פעם אחת, והוא חוזר אליך אם תבטל את הבקשה.">★ להשתמש בכרטיס עדיפות</button></sc-if><button type="button" class="fp-x" onClick="{{ rn.cancel }}">ביטול הבקשה</button></span></sc-if>
         <sc-if value="{{ rn.reqOk }}"><span class="dirt" style="font-size: var(--fs-2xl); color: #d7ff3a">שובצת.</span></sc-if>
         <sc-if value="{{ rn.reqNo }}"><span class="dirt" style="font-size: var(--fs-2xl); color: #e8553e">לא הפעם.</span><span>{{ rn.noSub }}</span></sc-if>
         <sc-if value="{{ rn.reqDev }}"><span class="dirt" style="font-size: var(--fs-2xl); color: #b9a2ff">המשחק שלך.</span><span>{{ rn.devTxt }}</span></sc-if>
@@ -969,10 +970,10 @@ const DAYMS = 864e5, SS = (this.state && this.state.spot) || {};
 // קיפול: מה שהחבר בחר נשמר בדפדפן. ברירת מחדל: פוסטר של "לא הפעם" מקופל, השאר פתוחים
 let FOLD = {}; try { FOLD = JSON.parse(localStorage.getItem('ptc_fold') || '{}') || {}; } catch (e) {}
 const setFold = (id, v) => { FOLD[id] = v; try { localStorage.setItem('ptc_fold', JSON.stringify(FOLD)); } catch (e) {} this.setState({ foldT: Date.now() }); };
-const ERR = { not_member: 'כדי לבקש מקום צריך לפתוח פעם אחת את הקישור האישי מהמועדון.', closed: 'ההרשמה לקרב הזה כבר נסגרה.', no_event: 'הקרב הזה כבר לא בלוח. רעננו את הדף.', network: 'הבקשה לא נשלחה. בדקו את החיבור ונסו שוב.' };
-const spotGo = (id, on) => { const cur = (this.state && this.state.spot) || {}; if (cur[id] && cur[id].busy) return;
+const ERR = { not_member: 'כדי לבקש מקום צריך לפתוח פעם אחת את הקישור האישי מהמועדון.', closed: 'ההרשמה לקרב הזה כבר נסגרה.', no_event: 'הקרב הזה כבר לא בלוח. רעננו את הדף.', network: 'הבקשה לא נשלחה. בדקו את החיבור ונסו שוב.', no_card: 'אין לך כרטיס עדיפות כרגע.', card_in_use: 'הכרטיס כבר בשימוש בבקשה פתוחה אחרת. בטלו אותה כדי להשתמש בו כאן.' };
+const spotGo = (id, on, prio) => { const cur = (this.state && this.state.spot) || {}; if (cur[id] && cur[id].busy) return;
   this.setState({ spot: Object.assign({}, cur, { [id]: { busy: true, err: '' } }) });
-  PTC.requestSpot(id, on).then((d) => { const c2 = (this.state && this.state.spot) || {}; this.setState({ spot: Object.assign({}, c2, { [id]: { busy: false, err: d && d.ok ? '' : ERR[(d && d.err) || 'network'] || ERR.network } }) }); }); };
+  PTC.requestSpot(id, on, prio).then((d) => { const c2 = (this.state && this.state.spot) || {}; this.setState({ spot: Object.assign({}, c2, { [id]: { busy: false, err: d && d.ok ? '' : ERR[(d && d.err) || 'network'] || ERR.network } }) }); }); };
 const view = (e) => { const start = new Date(e.date + 'T' + (e.time || '20:00')), left = start - 72 * 36e5 - Date.now();
   const leftTxt = left <= 0 ? 'נסגרה' : left >= 2 * DAYMS ? Math.floor(left / DAYMS) + ' ימים' : Math.floor(left / 36e5) + ':' + String(Math.floor(left / 6e4) % 60).padStart(2, '0');
   // המצב שלי מהפונקציה המשותפת: בקשה, שיבוץ ידני מכלי הבקרה, או משחק שלי
@@ -998,7 +999,13 @@ const view = (e) => { const start = new Date(e.date + 'T' + (e.time || '20:00'))
     devTxt: 'בילד מוכן עם מסמך מקשים, מגיעים לזירה לצפות ולפסוק כשבודק מרים יד, ומדרגים את הדוחות עד 48 שעות אחרי הקרב.',
     mini: FOLD[e.id] ? FOLD[e.id] === 'mini' : my === 'declined', full: FOLD[e.id] ? FOLD[e.id] !== 'mini' : my !== 'declined',
     fold: () => setFold(e.id, 'mini'), unfold: () => setFold(e.id, 'full'),
-    req: () => spotGo(e.id, true), cancel: () => spotGo(e.id, false), err: st.err || '', hasErr: !!st.err, btn: st.busy ? 'שולח…' : 'לבקש מקום בזירה' }; };
+    req: () => spotGo(e.id, true), cancel: () => spotGo(e.id, false),
+    ...(() => { const cf = !!(window.PTC && PTC.cardFree && PTC.cardFree()), pr = !!(ms && ms.prio);
+      return { card: cf && !st.busy, prio: pr, canAddCard: cf && !pr && !st.busy, reqCard: () => spotGo(e.id, true, true), addCard: () => spotGo(e.id, true, true),
+        btnCard: st.busy ? 'שולח…' : '★ עם כרטיס עדיפות',
+        openNote: cf ? 'יש לך כרטיס עדיפות: איתו הבקשה מגיעה לשופט ראשונה. השיבוץ יוצא עד 72 שעות לפני.' : 'השיבוץ יוצא עד 72 שעות לפני הקרב.',
+        doneSt: pr ? 'בתור · ★' : 'בתור.',
+        doneNote: pr ? 'הבקשה הגיעה לשופט עם כרטיס העדיפות שלך. אם תבטל, הכרטיס חוזר אליך.' : 'הבקשה הגיעה לשופט. אם לא תיבחרו, תקבלו כרטיס עדיפות לקרב הבא.' }; })(), err: st.err || '', hasErr: !!st.err, btn: st.busy ? 'שולח…' : 'לבקש מקום בזירה' }; };
 const upcoming = evs.filter((e) => e.date >= tdy);
 // כל קרב מקבל פוסטר (אפשר לקפל). שבוע פתוח הוא באנר קצר: אין בו בקשת מקום
 const soon = upcoming.filter((e) => (e.type || 'jab') !== 'open');
