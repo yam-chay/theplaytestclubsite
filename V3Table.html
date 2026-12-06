@@ -11,6 +11,13 @@
 <!-- Designed frame on the canvas: 1280 x 2000 px (fluid page; width-responsive) -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik+Dirt&amp;family=Frank+Ruhl+Libre:wght@400;500;700&amp;display=swap">
 <style>
+.season-soon{min-height:320px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:40px 16px}
+.ss-big{font-size:clamp(64px,12vw,140px);line-height:.9;color:#e8553e;transform:rotate(-4deg);text-shadow:0 4px 0 rgba(0,0,0,.45)}
+.ss-p{margin:8px 0 0;max-width:30ch;font-size:var(--fs-lg);font-weight:500}
+.season-soon .fp-tbl{display:inline-block;margin-top:6px;padding:2px 4px 6px;background:none;border:0;border-bottom:3px solid #e8553e;color:#e8553e;font-size:var(--fs-xl);cursor:pointer;transform:rotate(-2deg);transition:transform .15s}
+.season-soon .fp-tbl:hover{transform:rotate(-2deg) translate(-3px,-3px)}
+.season-soon .fp-tbl:focus-visible{outline:2px solid #e8553e;outline-offset:4px}
+.soon-tag{display:inline-block;margin-inline-start:6px;padding:0 5px;font:700 12px 'Frank Ruhl Libre',serif;background:#efe6d4;color:#241514;transform:rotate(-4deg);vertical-align:middle}
 body{margin:0;background:#241514}
 a{color:#efe6d4;text-decoration:none}
 a:hover{color:#e8553e}
@@ -102,7 +109,8 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 .lbb:disabled{opacity:.3;cursor:default}
 @media (min-width:88rem){
  .board{--bw:min(calc(100vw - 160px),1560px);width:var(--bw);margin-inline:calc((100% - var(--bw)) / 2);box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto 1fr;column-gap:var(--sp-8);row-gap:var(--sp-6);padding-inline:var(--sp-7)}
- .board > div:not(.board-tag){display:contents!important}
+ .board > div:not(.board-tag):not(.season-soon){display:contents!important}
+ .board .season-soon{grid-column:1;grid-row:1}
  .board section[aria-label="הפודיום"]{grid-column:1;grid-row:1;max-width:none!important;justify-self:center;width:min(100%,820px)}
  .board .t-rule{grid-column:2;grid-row:1;align-self:center;margin:0!important;max-width:none!important}
  .board section[data-pop-host]{grid-column:1;grid-row:2}
@@ -231,12 +239,12 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
     <section class="t-rise" style="display: flex; flex-wrap: wrap; gap: var(--sp-6); justify-content: space-between; align-items: flex-end">
       <div>
         <h1 class="h1">הטבלה</h1>
-        <p style="margin: 18px 0 0; font-size: var(--fs-lg); font-weight: 500">עונה 1. {{ seasonLeft }}. טופ 3 זוכים בפרס. <a href="#rules" onClick="{{ regsGo }}" style="color: #e8553e; border-bottom: 2px solid currentColor; text-decoration: none">התקנון</a></p>
+        <p style="margin: 18px 0 0; font-size: var(--fs-lg); font-weight: 500">{{ headLine }} <a href="#rules" onClick="{{ regsGo }}" style="color: #e8553e; border-bottom: 2px solid currentColor; text-decoration: none">התקנון</a></p>
       </div>
       <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
         <button type="button" data-tool class="t-ghost" onClick="{{ shuffle }}" style="padding: 10px 16px; background: none; border: 2px dashed rgba(239,230,212,.45); color: #efe6d4; font: 700 16px 'Frank Ruhl Libre', serif">בדיקות: טבלה אקראית</button>
         <div role="group" aria-label="תקופה" style="display: flex; gap: 8px">
-          <button type="button" class="t-ghost dirt peelable" data-peel="1" onClick="{{ setSeason }}" style="padding: 10px 18px; font-size: var(--fs-md); border: 2px solid #e8553e; background: {{ seasonBg }}; color: {{ seasonInk }}">העונה</button>
+          <button type="button" class="t-ghost dirt peelable" data-peel="1" onClick="{{ setSeason }}" style="padding: 10px 18px; font-size: var(--fs-md); border: 2px solid #e8553e; background: {{ seasonBg }}; color: {{ seasonInk }}">העונה<sc-if value="{{ soonS }}"> <span class="soon-tag">בקרוב</span></sc-if></button>
           <button type="button" class="t-ghost dirt peelable" data-peel="1" onClick="{{ setAll }}" style="padding: 10px 18px; font-size: var(--fs-md); border: 2px solid #e8553e; background: {{ allBg }}; color: {{ allInk }}">כל הזמנים</button>
         </div>
       </div>
@@ -244,6 +252,12 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 
     <div class="board t-rise" style="animation-delay: .15s">
     <button type="button" class="board-tag" onClick="{{ boardNext }}" aria-label="{{ boardTag }} · להחליף לוח"><span class="bt-arrow" aria-hidden="true">‹</span><span class="bt-name">{{ boardTag }}</span></button>
+    <sc-if value="{{ soonOn }}" hint-placeholder-val="{{ false }}"><div class="season-soon">
+      <div class="dirt ss-big">בקרוב.</div>
+      <p class="ss-p">עונה 1 נפתחת כשיהיו במועדון {{ goal }} חברים. עד אז, כל הנקודות נכנסות לטבלת כל הזמנים.</p>
+      <button type="button" class="fp-tbl dirt" onClick="{{ setAll }}">לטבלת כל הזמנים ←</button>
+    </div></sc-if>
+    <sc-if value="{{ notSoon }}" hint-placeholder-val="{{ true }}">
     <div style="display: flex; flex-wrap: wrap; gap: var(--sp-7) var(--sp-8); align-items: center">
     <section aria-label="הפודיום" class="pin{{ boardKey }}" style="flex: 1 1 460px; display: flex; gap: clamp(12px, 3vw, 40px); align-items: flex-end; max-width: 720px">
       <sc-for list="{{ podium }}" as="p" hint-placeholder-count="3">
@@ -267,10 +281,11 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
       <div class="dirt" style="font-size: var(--fs-xl); line-height: 1.1; margin-top: 4px">מספרים מה קרה, לא איך לתקן.</div><div style="font-size: var(--fs-base); font-weight: 500; margin-top: 6px; line-height: 1.4">"קפצתי על הארגז ונפלתי דרך הרצפה" שווה יותר מ"תוסיפו התנגשות לארגזים". אתה מספר מה קרה, המפתח מחליט איך לתקן.</div>
     </aside>
     </div>
+    </sc-if>
 
     <div class="t-fade" style="animation-delay: .3s; display: flex; flex-wrap: wrap; gap: var(--sp-8); align-items: flex-start; margin-top: var(--sp-7)">
       <section data-pop-host="1" style="position: relative; flex: 999 1 560px; min-width: 0">
-        <div class="hd"><h2>כל השאר</h2><span class="mut" style="font-size: var(--fs-base)">{{ periodNote }}</span></div>
+        <sc-if value="{{ notSoon }}" hint-placeholder-val="{{ true }}"><div class="hd"><h2>כל השאר</h2><span class="mut" style="font-size: var(--fs-base)">{{ periodNote }}</span></div>
         <div class="ptc-lb" style="overflow-x: auto; --cols: 56px 1.3fr 1fr .8fr .8fr .9fr 1fr">
           <div style="min-width: 560px">
           <div class="chalk-hd" style="display: grid; grid-template-columns: var(--cols); padding: 8px 12px; font-size: var(--fs-xs); font-weight: 700"><span>#</span><span>שם</span><span>דרגה</span><span>הופעות</span><span>ג'אבים</span><span>אפרקאטים</span><span>נק'</span></div>
@@ -289,6 +304,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
           <button type="button" class="lbb lb-me" onClick="{{ toMe }}">↧ לקפוץ אליי</button>
           <sc-if value="{{ multi }}"><div class="lb-pg" role="group" aria-label="עמודים"><button type="button" class="lbb" onClick="{{ pgPrev }}" disabled="{{ noPrev }}" aria-label="העמוד הקודם">‹</button><span class="dirt">{{ pgLbl }}</span><button type="button" class="lbb" onClick="{{ pgNext }}" disabled="{{ noNext }}" aria-label="העמוד הבא">›</button></div></sc-if>
         </div>
+        </sc-if>
         <sc-if value="{{ popOpen }}" hint-placeholder-val="{{ false }}">
           <button type="button" aria-label="סגירה" onClick="{{ closePop }}" style="position: fixed; inset: 0; z-index: 4; background: transparent; border: 0; padding: 0; cursor: default"></button>
           <div role="dialog" aria-label="{{ pop.name }}" style="position: absolute; z-index: 5; left: {{ popX }}; top: {{ popY }}; width: 320px; box-sizing: border-box; padding: 20px 20px 18px; background: #160d0c; border: 2px solid {{ pop.m2 }}; box-shadow: 8px 10px 0 rgba(0,0,0,.45)">
@@ -430,6 +446,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
             <dt>מי זכאי</dt><dd><span class="tbd">ייקבע</span></dd>
             <dt>שוויון בנקודות</dt><dd><span class="tbd">ייקבע</span></dd>
             <dt>מתי</dt><dd>עונה 1 · {{ seasonLeft }}. <span class="tbd">תאריך סיום ייקבע</span></dd>
+            <dt>פתיחת העונה</dt><dd>העונה נפתחת כשיהיו במועדון {{ goal }} חברים. עד אז נהנים מטבלת כל הזמנים, והיא נשמרת גם אחרי. בעונה כולם מתחילים מאפס.</dd>
           </dl>
           <h3 class="regs-h">איך מקבלים נקודות</h3>
           <p class="regs-p"><b>הדרך היחידה לצבור נקודות היא טופס הפידבק אחרי הקרב.</b> הודעות בצ'אט, שיחות בזירה או דיווח בכל דרך אחרת לא נספרים.</p>
@@ -473,7 +490,7 @@ const DEF = [{"name": "איתי", "rk": 3, "pts": 861, "ap": 12, "jb": 58, "pw":
 const POOL = ['איתי', 'רז', 'שקד', 'דניאל', 'מאיה', 'עומר', 'ליה', 'תום', 'גל', 'אור', 'נדב', 'יעל', 'עידו', 'הילה', 'בן', 'נועם', 'שירה', 'אלון', 'טל', 'רוני'];
 const METAL = ['#e9be52', '#c9cfd8', '#c27b46'];
 const tier = (v, c) => 1 + c.filter((x) => v >= x).length;
-const all = !!st.all;
+const soonS = !!(window.PTC && PTC.seasonOpen && !PTC.seasonOpen()), all = st.all === undefined ? soonS : !!st.all;
 const toAll = (base) => { const ex = POOL.filter((n) => !base.some((b) => b.name === n)).slice(0, 10);
   const lst = base.map((b, i) => Object.assign({}, b, { pts: Math.round(b.pts * (1.6 + ((i * 37) % 11) / 20)), ap: b.ap * 2 + (i % 3), jb: Math.round(b.jb * 1.9), up: b.up * 2 }))
     .concat(ex.map((n, k) => ({ name: n, rk: k < 3 ? 2 : k < 6 ? 1 : 0, pts: 720 - k * 47, ap: 9 - Math.floor(k / 2), jb: 40 - k * 3, pw: 3.4 - k * .12, up: Math.max(0, 3 - Math.floor(k / 3)), me: false })));
@@ -522,7 +539,8 @@ const key = bk + '.' + rk;
 if (this._lbKey !== key) { this._lbKey = key; setTimeout(() => { const box = document.getElementById('lbrows'), me = box && box.querySelector('[data-me="true"]');
   if (box) box.scrollTop = me ? Math.max(0, me.offsetTop - box.offsetTop - me.offsetHeight * 2) : 0; }, 30); }
 const v = { seasonBg: all ? off : on, seasonInk: all ? ink : dark, allBg: all ? on : off, allInk: all ? dark : ink,
-periodNote: all ? 'מאז הקרב הראשון' : 'עונה 1 · עד ינואר',
+periodNote: all ? 'מאז הקרב הראשון' : soonS ? 'עונה 1 · בקרוב' : 'עונה 1',
+soonS: soonS, soonOn: soonS && !all, notSoon: !(soonS && !all), goal: window.PTC && PTC.seasonGoal ? PTC.seasonGoal() : 20,
 regsExp: this._regs ? 'true' : 'false', regsCls: this._regs ? 'open' : '', regsLbl: this._regs ? 'לסגור' : 'לפתוח את התקנון',
 regsToggle: () => { this._regs = !this._regs; this.setState({ regsT: Date.now() }); },
 regsGo: () => { this._regs = true; this.setState({ regsT: Date.now() }); },
@@ -567,7 +585,9 @@ const nx = RANKS[me.rank + 1];
 const pct = R.next ? Math.max(4, Math.min(100, Math.round((me.pts - R.min) / (R.next - R.min) * 100))) : 100;
 const save = (k, val) => { try { if (val === null) localStorage.removeItem(k); else localStorage.setItem(k, val); } catch (e) {} this.setState({ tick: Date.now() }); };
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
-const v = { seasonLeft: window.PTC && PTC.seasonLeft ? PTC.seasonLeft() : 'נשארו 3 קרבות',
+const SO = !window.PTC || !PTC.seasonOpen || PTC.seasonOpen(), SL = window.PTC && PTC.seasonLeft ? PTC.seasonLeft() : 'נשארו 3 קרבות';
+const v = { seasonLeft: SL, goal: window.PTC && PTC.seasonGoal ? PTC.seasonGoal() : 20,
+headLine: SO ? 'עונה 1. ' + SL + '. טופ 3 זוכים בפרס.' : 'עונה 1 נפתחת כשיהיו במועדון ' + (window.PTC && PTC.seasonGoal ? PTC.seasonGoal() : 20) + ' חברים. עד אז, טבלת כל הזמנים.',
 ruleNo: this._r + 1, ruleText: RULES[this._r],
 meName: me.name, meFirst: me.name.split(' ')[0], meLetter: me.name.charAt(0),
 rankName: R.n, pts: me.pts, nextName: nx ? nx.n : 'הפסגה', nextPts: R.next || me.pts, pctW: pct + '%',

@@ -225,7 +225,10 @@
     myEvent: myEvent,
     // כמה קרבות עוד בלוח (לא שבוע פתוח, לא כאלה שכבר יש להם תוצאות). null בדמה
     fightsLeft: function () { if (club.demo) return null; var t = localToday(); return club.events.filter(function (e) { return (e.type || 'jab') !== 'open' && e.date >= t && !hasRes(e); }).length; },
-    seasonLeft: function () { var n = PTC.fightsLeft(); return n == null ? 'נשארו 3 קרבות' : n === 0 ? 'אין כרגע קרבות בלוח' : n === 1 ? 'עוד קרב אחד בלוח' : 'עוד ' + n + ' קרבות בלוח'; },
+    // עונה 1 נפתחת כשיש מספיק חברים (ים, 6.12: 20). עד אז רק טבלת כל הזמנים. בעתיד הדגל יגיע מכלי הבקרה (club.season)
+    seasonOpen: function () { return !!(club.season && club.season.open); },
+    seasonGoal: function () { return (club.season && club.season.min) || 20; },
+    seasonLeft: function () { if (!PTC.seasonOpen()) return 'נפתחת כשיהיו במועדון ' + PTC.seasonGoal() + ' חברים'; var n = PTC.fightsLeft(); return n == null ? 'נשארו 3 קרבות' : n === 0 ? 'אין כרגע קרבות בלוח' : n === 1 ? 'עוד קרב אחד בלוח' : 'עוד ' + n + ' קרבות בלוח'; },
     hasRes: function (e) { return hasRes(e); },
     // כרטיס עדיפות: "לא הפעם" בקרב, ואחריו לא שובצתי לאף קרב מאוחר יותר. אותו רעיון כמו בכלי הבקרה (שם לפי זמן ההחלטה)
     hasPriority: function () {
