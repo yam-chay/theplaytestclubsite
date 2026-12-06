@@ -132,7 +132,7 @@ html.ptc-gain .lad-fill,html.ptc-gain .lad-me{animation:none!important;opacity:1
 <link rel="stylesheet" href="ptc-pages.css">
 <script src="ptc-test.js" defer></script>
 <script src="dc-lite.js" defer></script>
-<script src="ptc-store.js" defer></script>
+<script src="ptc-demo.js" defer></script><script src="ptc-store.js" defer></script>
 <script src="ptc-notify.js" defer></script>
 </head>
 <body>
@@ -479,7 +479,9 @@ ov.hasGap = !!(above || below); ov.noGap = !ov.hasGap;
 // הצ'אט: מה ששמור בדפדפן מדף הצ'אט (עד שהצ'אט יעבור לשרת)
 const chatMode = window.PTCT ? PTCT.mode('chat') : 'demo';
 let hcMsgs = [], hcUn = 0;
-if (chatMode !== 'demo') { try { const sv = JSON.parse(localStorage.getItem('ptc_chat') || 'null'); if (sv && sv.mode === chatMode + '!') {
+if (window.PTC && PTC.isGen && PTC.isGen()) { const F = PTC.demoFeed(), COL = ['#d9a93f', '#e8553e', '#b9a2ff', '#5fd3c4', '#9aa3ae'], NM = {}; F.users.forEach((u) => { NM[u.p] = u.n; });
+  hcMsgs = F.msgs.filter((m) => m.ch === 2 && m.k === 'm').slice(-3).map((m) => ({ id: m.id, n: NM[m.p], text: m.text, ch: 'הלובי', l: (NM[m.p] || '?').charAt(0), c: COL[(NM[m.p] || '').length % COL.length] })); hcUn = 2; }
+else if (chatMode !== 'demo') { try { const sv = JSON.parse(localStorage.getItem('ptc_chat') || 'null'); if (sv && sv.mode === chatMode + '!') {
   const COL = ['#d9a93f', '#e8553e', '#b9a2ff', '#5fd3c4', '#9aa3ae'];
   sv.chs.forEach((ch) => { hcUn += ch.unread || 0; ch.msgs.forEach((m) => { if (m.k === 'm' && !m.del) hcMsgs.push({ id: m.id, n: m.n, text: m.text, ch: ch.name, l: (m.n || '?').charAt(0), c: COL[(m.n || '').length % COL.length] }); }); });
   hcMsgs = hcMsgs.sort((a, b) => a.id - b.id).slice(-3); } } catch (e) {} }

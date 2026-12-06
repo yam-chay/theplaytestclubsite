@@ -22,7 +22,7 @@
   function get() { return rd(KEY); }
   function put(a) { wr(KEY, a); }
   // דמה בכוח: גם כשיש נתונים שפורסמו מכלי הבקרה, להציג את נתוני הדמה
-  function getD() { return rd('ptc_demo'); }
+  function getD() { return window.PTC && PTC.isGen && PTC.isGen() ? [] : rd('ptc_demo'); }
   // תחומים שכבר מחוברים לנתונים שפורסמו (שאר התחומים עדיין דמה)
   var LIVE = ['fights', 'chat', 'board'];
   function hasReal() { return !!(window.PTC && !PTC.isDemo()); }

@@ -138,12 +138,13 @@ b.who:hover,b.who:focus-visible{outline:none;filter:none;text-decoration:underli
 .ch-ed button{min-height:44px;padding:0 16px;font:700 var(--fs-base) 'Frank Ruhl Libre',serif;cursor:pointer}
 .ch-ok{background:#8fd3c4;border:0;color:#171c21}.ch-no{background:none;border:2px solid rgba(239,230,212,.5);color:#efe6d4}
 .dirt{font-family:'Rubik Dirt',sans-serif;font-weight:400}
+.day-sep{display:flex;align-items:center;gap:12px;padding:18px 8px 6px}.day-sep span{flex:1;height:1px;background:rgba(239,230,212,.18)}.day-sep b{padding:2px 12px;border:1px solid rgba(239,230,212,.3);font-size:var(--fs-xs);font-weight:700;color:rgba(239,230,212,.75)}
 </style>
 <link rel="stylesheet" href="ptc-layout.css">
 <link rel="stylesheet" href="ptc-pages.css">
 <script src="ptc-test.js" defer></script>
 <script src="dc-lite.js" defer></script>
-<script src="ptc-store.js" defer></script>
+<script src="ptc-demo.js" defer></script><script src="ptc-store.js" defer></script>
 <script src="ptc-notify.js" defer></script>
 </head>
 <body>
@@ -246,12 +247,13 @@ b.who:hover,b.who:focus-visible{outline:none;filter:none;text-decoration:underli
         <div id="thread" class="{{ threadCls }}" aria-hidden="{{ veilAria }}" style="max-height: min(62vh, 640px); overflow-y: auto; overscroll-behavior: contain">
           <sc-if value="{{ empty }}"><div class="mut" style="padding: 28px 8px; font-size: var(--fs-md)">עוד אין כאן הודעות. תהיה הראשון.</div></sc-if>
           <sc-for list="{{ msgs }}" as="m" hint-placeholder-count="3">
+            <sc-if value="{{ m.showDay }}" hint-placeholder-val="{{ false }}"><div class="day-sep" role="separator"><span></span><b>{{ m.dayLbl }}</b><span></span></div></sc-if>
             <sc-if value="{{ m.divider }}"><div style="padding: 8px; display: flex; gap: 12px; align-items: center"><span style="flex: 1; height: 2px; background: #e8553e"></span><span style="font-size: var(--fs-xs); font-weight: 700; color: #e8553e">הודעות חדשות</span><span style="flex: 1; height: 2px; background: #e8553e"></span></div></sc-if>
             <sc-if value="{{ m.sys }}"><div style="padding: 14px 8px; display: flex; gap: 12px; align-items: center"><span style="flex: 1; height: 1px; background: rgba(239,230,212,.25)"></span><span class="dirt" style="font-size: var(--fs-md); text-align: center; color: {{ m.sysColor }}">{{ m.text }}</span><span style="flex: 1; height: 1px; background: rgba(239,230,212,.25)"></span></div></sc-if>
             <sc-if value="{{ m.gone }}"><div class="mut" style="padding: 10px 8px 10px 8px; padding-right: 72px; font-size: var(--fs-base); font-style: italic">{{ m.goneText }}</div></sc-if>
             <sc-if value="{{ m.msg }}"><div class="t-row msgrow" tabindex="0" onContextMenu="{{ m.menu }}" onPointerDown="{{ m.press }}" onPointerUp="{{ m.release }}" onPointerLeave="{{ m.release }}" aria-label="{{ m.aria }}" style="position: relative; display: flex; gap: 16px; padding: 14px 8px; background: {{ m.rowBg }}">
               <button type="button" class="dirt who" onClick="{{ m.pop }}" onContextMenu="{{ m.umenu }}" aria-label="{{ m.n }}" style="flex: none; width: 48px; height: 48px; border-radius: 50%; background: {{ m.bg }}; color: {{ m.fg }}; box-shadow: {{ m.ring }}; display: grid; place-items: center; font-size: var(--fs-xl)">{{ m.l }}</button>
-              <div style="min-width: 0; flex: 1"><div style="display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap"><b class="who" role="button" tabindex="0" onClick="{{ m.pop }}" onContextMenu="{{ m.umenu }}" style="font-size: var(--fs-md)">{{ m.n }}</b><span class="acc" style="font-size: var(--fs-xs); font-weight: 700">{{ m.rank }}</span><span class="mut" style="font-size: var(--fs-xs)">{{ m.t }}</span><sc-if value="{{ m.flag }}"><button type="button" class="flag t-tip" onClick="{{ m.flagGo }}" data-n="{{ m.flagTip }}" aria-label="{{ m.flagTip }}">⚑ {{ m.flag }}</button></sc-if></div><div style="font-size: var(--fs-md); margin-top: 4px; line-height: 1.45; overflow-wrap: anywhere; opacity: {{ m.textOp }}">{{ m.text }}</div></div>
+              <div style="min-width: 0; flex: 1"><div style="display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap"><b class="who" role="button" tabindex="0" onClick="{{ m.pop }}" onContextMenu="{{ m.umenu }}" style="font-size: var(--fs-md)">{{ m.n }}</b><span class="acc" style="font-size: var(--fs-xs); font-weight: 700">{{ m.rank }}</span><span class="mut" style="font-size: var(--fs-xs)" title="{{ m.tFull }}">{{ m.t }}</span><sc-if value="{{ m.flag }}"><button type="button" class="flag t-tip" onClick="{{ m.flagGo }}" data-n="{{ m.flagTip }}" aria-label="{{ m.flagTip }}">⚑ {{ m.flag }}</button></sc-if></div><div style="font-size: var(--fs-md); margin-top: 4px; line-height: 1.45; overflow-wrap: anywhere; opacity: {{ m.textOp }}">{{ m.text }}</div></div>
               <button type="button" class="more" onClick="{{ m.menu }}" aria-label="פעולות על ההודעה" title="פעולות (גם לחצן ימני)">•••</button>
             </div></sc-if>
           </sc-for>
@@ -434,7 +436,7 @@ if (SRV) { const F = this._feed;
     const hm2 = (iso) => { const d = new Date(iso); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); };
     const mineRep = F.mine_reported || [];
     const chs = F.channels.map((c) => {
-      const msgs = F.msgs.filter((m) => m.ch === c.id).map((m) => ({ id: m.id, k: m.k, n: m.k === 'm' ? nm(m.p) : '', text: m.text == null ? '' : m.text, t: hm2(m.at), tone: m.tone || '',
+      const msgs = F.msgs.filter((m) => m.ch === c.id).map((m) => ({ id: m.id, k: m.k, n: m.k === 'm' ? nm(m.p) : '', text: m.text == null ? '' : m.text, t: hm2(m.at), at: m.at, tone: m.tone || '',
         del: m.del, dismissed: !!m.dismissed, hiddenSrv: m.k === 'm' && !m.del && m.text == null, toMe: m.k === 's' && m.to === F.me.p, tone: m.k === 's' && m.to === F.me.p ? 'me' : (m.tone || ''),
         reporters: m.rep ? m.rep.map((x) => ({ n: nm(x.p), why: x.why, t: hm2(x.at) })) : (mineRep.indexOf(m.id) >= 0 ? [{ n: NM[F.me.p], why: 'other', t: '' }] : []) }));
       const last = msgs.length ? msgs[msgs.length - 1].id : 0;
@@ -650,7 +652,12 @@ const look = (n) => { const c = role(n) === 'judge' ? '#efe6d4' : role(n) === 'a
   return { bg: '#26221c', fg: c, ring: '0 0 0 2px ' + c + (n === meN ? ', 0 0 0 4px rgba(239,230,212,.25)' : '') }; };
 const popFor = (n) => (e) => { if (imMod && n !== meN) return userMenu(n)(e); const p = at(e, 260, 230); commit({ pop: Object.assign({ n: n }, p), menu: null }); };
 const dv = this._div && this._div.id === c ? this._div.at : -1;
+// מפריד יום בין הודעות (היום / אתמול / יום ג׳ · 3.12), ותאריך מלא בריחוף על השעה
+const DN = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'], dKey = (a) => { if (!a) return ''; const d = new Date(a); return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate(); };
+const dLbl = (a) => { const d = new Date(a), n = new Date(), y = new Date(); y.setDate(n.getDate() - 1); if (dKey(a) === dKey(n)) return 'היום'; if (dKey(a) === dKey(y)) return 'אתמול'; return 'יום ' + DN[d.getDay()] + ' · ' + d.getDate() + '.' + (d.getMonth() + 1) + (d.getFullYear() !== n.getFullYear() ? '.' + d.getFullYear() : ''); };
+const tFull = (a) => { if (!a) return ''; const d = new Date(a); return 'יום ' + DN[d.getDay()] + ' ' + d.getDate() + '.' + (d.getMonth() + 1) + '.' + d.getFullYear() + ' · ' + d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); };
 v.msgs = cur.msgs.map((m, i) => {
+  const dk = dKey(m.at), showDay = !!dk && (i === 0 || dKey(cur.msgs[i - 1].at) !== dk);
   const hiddenRep = m.k === 'm' && !m.del && m.reporters.length >= 3 && !m.dismissed;
   const gone = m.k === 'm' && (m.del || m.hiddenSrv || (hiddenRep && !imMod));
   const o = look(m.n), U0 = m.k === 'm' ? U(m.n) : {};
@@ -658,7 +665,7 @@ v.msgs = cur.msgs.map((m, i) => {
   if (m.k === 'm') { const fire = msgMenu(m, cur);
     press = (e) => { if (e.pointerType !== 'touch') return; const x = e.clientX, y = e.clientY; clearTimeout(this._lp); this._lp = setTimeout(() => fire({ clientX: x, clientY: y }), 520); };
     release = () => clearTimeout(this._lp); }
-  return { divider: i === dv && dv >= 0, sys: m.k === 's', sysColor: m.tone === 'bad' ? '#e8553e' : m.tone === 'me' ? '#d9a93f' : '#8fd3c4',
+  return { showDay: showDay, dayLbl: showDay ? dLbl(m.at) : '', tFull: tFull(m.at), divider: i === dv && dv >= 0, sys: m.k === 's', sysColor: m.tone === 'bad' ? '#e8553e' : m.tone === 'me' ? '#d9a93f' : '#8fd3c4',
     gone: gone, goneText: m.del === 'self' ? 'ההודעה נמחקה' : m.del ? 'ההודעה נמחקה ע״י השופט' : 'ההודעה הוסתרה בעקבות דיווחים וממתינה לבדיקה',
     msg: m.k === 'm' && !gone, n: m.n + (U0.banned ? ' (נפסל)' : ''), l: (m.n || '?').charAt(0), rank: m.k === 'm' ? label(m.n) + (U0.muted && !U0.banned && imMod ? ' · מושתק' : '') : '', t: m.t, text: m.text,
     bg: o.bg, fg: o.fg, ring: o.ring, pop: popFor(m.n), umenu: m.k === 'm' ? userMenu(m.n) : null, menu: m.k === 'm' ? msgMenu(m, cur) : null, press: press, release: release,

@@ -31,11 +31,17 @@
   function fire() { try { window.dispatchEvent(new CustomEvent('ptc-store')); } catch (e) {} }
   var club = null; try { club = JSON.parse(lsGet(LS.club) || 'null'); } catch (e) {}
   if (!club || club.v !== 1) club = DEMO;
-  var myId = club.demo ? 'm1' : (ssGet('ptc_as') ? null : lsGet(LS.mid));
+  // מצב הדגמה (?demo=1, או "דמה" בכלי הבדיקות): מועדון מדומה שלם מ־ptc-demo.js, דרך אותם מסלולים של נתונים אמיתיים
+  var GEN = null;
+  try { var dq = new URLSearchParams(location.search).get('demo'); if (dq === '1') ssSet('ptc_gen', '1'); if (dq === '0') ssSet('ptc_gen', null);
+    if (window.PTC_DEMO && (ssGet('ptc_gen') === '1' || (JSON.parse(lsGet('ptc_demo') || '[]') || []).length)) GEN = window.PTC_DEMO(); } catch (e) {}
+  if (GEN) club = GEN.club;
+  var myId = GEN ? GEN.me : club.demo ? 'm1' : (ssGet('ptc_as') ? null : lsGet(LS.mid));
   var sent = {}; try { sent = JSON.parse(lsGet(LS.sent) || '{}') || {}; } catch (e) {}
 
   async function sha(t) { var b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return Array.from(new Uint8Array(b)).map(function (x) { return x.toString(16).padStart(2, '0'); }).join(''); }
   async function resolveMe() {
+    if (GEN) { myId = GEN.me; return; }
     if (club.demo) { myId = 'm1'; return; }
     var tok = ssGet('ptc_as') || lsGet(LS.tok); if (!tok) { myId = null; lsSet(LS.mid, null); return; }
     try { var h = await sha(tok); var m = club.members.find(function (x) { return x.h === h; }); myId = m ? m.p : null; lsSet(LS.mid, myId); } catch (e) {}
@@ -57,12 +63,14 @@
   }
   // בקשות מקום: החבר מזוהה לפי הקוד מהקישור האישי. השרת בודק אותו מול הטביעה שפורסמה.
   function rpc(fn, body) {
+    if (GEN) return Promise.resolve(GEN.rpc(fn, body)).then(function (d) { return d == null ? null : JSON.parse(JSON.stringify(d)); });
     return fetch(SB.split('/rest/')[0] + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
   }
   var spots = { counts: {}, mine: {} };
-  function myTok() { return ssGet('ptc_as') || lsGet(LS.tok); }
+  function myTok() { return GEN ? 'demo_token_0000' : ssGet('ptc_as') || lsGet(LS.tok); }
   var fits = {};
+  if (GEN) { spots = JSON.parse(JSON.stringify(GEN.spots)); fits = GEN.fits; }
   function loadSpots() {
     var tok = myTok();
     return Promise.all([rpc('spot_status', { p_tok: tok }), tok ? rpc('my_fit', { p_tok: tok }) : Promise.resolve(null)]).then(function (r) {
@@ -70,6 +78,7 @@
   }
   function fromFile() { return fetch('club.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
   function load() {
+    if (GEN) return Promise.resolve().then(fire);
     return fromSupabase().then(function (d) { return d || fromFile(); }).then(function (d) {
       if (d && d.v === 1 && Array.isArray(d.events)) { club = d; lsSet(LS.club, JSON.stringify(d));
         // פרסום חדש מכלי הבקרה מבטל מצבי בדיקה ("נקי"/"דמה") שנשארו בדפדפן, כדי שתראו מיד את מה שפרסמתם
@@ -161,7 +170,7 @@
   var gainDone = false;
   function ease(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
   function runGain() {
-    if (gainDone || judgeView() || club.demo || !myId) return; var cur = myScore(); if (!cur) return; gainDone = true;
+    if (gainDone || judgeView() || club.demo || GEN || !myId) return; var cur = myScore(); if (!cur) return; gainDone = true;
     var was = gainSeen(); gainFrom(); lsSet('ptc_pts_seen', JSON.stringify(cur));
     if (!was || cur.p <= was.p) return;
     domReady(function () { setTimeout(function () {
@@ -195,7 +204,9 @@
     members: function () { return club.demo ? null : club.members.map(function (m) { return m.n; }); },
     updated: function () { return club.updated || ''; },
     me: function () { var m = club.members.find(function (x) { return x.p === myId; }); return m ? { id: m.p, name: m.n } : null; },
-    hasToken: function () { return !!lsGet(LS.tok); },
+    hasToken: function () { return !!GEN || !!lsGet(LS.tok); },
+    isGen: function () { return !!GEN; },
+    demoFeed: function () { return GEN ? GEN.rpc('chat_feed') : null; },
     short: short,
     formsFor: function () {
       if (!myId || (window.PTCT && PTCT.empty('me'))) return [];
@@ -258,7 +269,7 @@
         .map(function (x) {
           var rated = dl.some(function (d) { return String(d.f).indexOf(x.e.id + '-') === 0; });
           var H = (club.hist || {})[myId], v = H ? H[x.e.id] : undefined, o = v == null ? {} : typeof v === 'number' ? { s: v } : v;
-          var pts = H ? (o.s != null ? o.s : 0) : null; // בלי hist = פורסם בגרסה ישנה של כלי הבקרה
+          var pts = H ? (v == null ? null : o.s != null ? o.s : 0) : null; // אין שורה לערב הזה = עוד לא דורג // בלי hist = פורסם בגרסה ישנה של כלי הבקרה
           var top = x.e.top || [], pl = top.findIndex(function (t) { return t.p === myId; });
           return { id: x.e.id, date: x.e.date, name: x.e.name, type: x.e.type || 'jab', games: x.e.games || [], as: x.s.as, pts: pts, rated: rated || hasRes(x.e), b: o.b || 0, g: o.g || 0, k: o.k || 0, w: o.w || 0, a: o.a || 0, place: pl >= 0 ? pl + 1 : 0 };
         }).concat((function () { var H = (club.hist || {})[myId]; return H && H.adj ? [{ id: 'adj', isAdj: true, date: '', name: 'תיקון ניקוד של השופט', type: '', games: [], as: 'tester', pts: H.adj, rated: true, b: 0, g: 0, k: 0, w: 0, a: 0, place: 0 }] : []; })());
@@ -307,6 +318,12 @@
     b.appendChild(t); b.appendChild(x);
   }
   window.addEventListener('ptc-store', banner);
+  if (GEN) domReady(function () {
+    var b = document.createElement('div'); b.id = 'ptc-gen'; b.setAttribute('role', 'status');
+    b.style.cssText = 'position:relative;z-index:90;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;padding:5px 12px;background:#d7ff3a;color:#0d100c;font:700 13px "Frank Ruhl Libre",serif;direction:rtl;text-align:center';
+    b.innerHTML = '<span>הדגמה · נתונים מדומים, אתה ' + (club.members.find(function (m) { return m.p === myId; }) || {}).n + '</span><a href="?demo=0" style="color:#0d100c;border:2px solid #0d100c;padding:1px 10px;text-decoration:none">יציאה</a>';
+    document.body.insertBefore(b, document.body.firstChild);
+  });
   window.PTC = PTC;
   window.addEventListener('storage', function (e) { if (e.key === LS.sent) { try { sent = JSON.parse(e.newValue || '{}'); } catch (x) {} fire(); } });
 
@@ -352,9 +369,9 @@
   var urlTok = /[?&]m=/.test(location.search);
   // השער: רק תצוגת "הפרופיל שלו באתר" (?as) עוקפת אותו. מצב כלי בדיקות (?tools=1) לא, כדי שקישור שבוטל יראה תמיד את מסך "הקישור כבר לא פעיל"
   function asView() { return !!ssGet('ptc_as') || /[?&]as=/.test(location.search); }
-  if (!asView() && !urlTok && !lsGet(LS.tok)) gate(true);
+  if (!GEN && !asView() && !urlTok && !lsGet(LS.tok)) gate(true);
   function decide() {
-    if (asView() || club.demo) return gate(false);
+    if (GEN || asView() || club.demo) return gate(false);
     if (myId) return gate(false);
     gate(true, lsGet(LS.tok) ? 'bad' : '');
   }
