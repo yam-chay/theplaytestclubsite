@@ -426,7 +426,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
           <div class="sc-row"><span class="sc-v dirt">+10</span><span><b>נוקאאוט</b> · באג שהפיל את המשחק</span></div>
           <div class="sc-row"><span class="sc-v dirt">+1-4</span><span><b>כוח פגיעה</b> · כמה הפידבק עזר למפתח</span></div>
           <div class="sc-row"><span class="sc-v dirt">+10</span><span><b>אפרקאט</b> · פידבק שפגע בול</span></div>
-          <div class="sc-row"><span class="sc-v" aria-label="כתר"><svg viewBox="0 0 48 32" width="34" height="23" aria-hidden="true"><polygon points="4,27 7,7 17,17 24,2 31,17 41,7 44,27" fill="#d9a93f" stroke="#241514" stroke-width="2" stroke-linejoin="round"></polygon></svg></span><span><b>הופעת הערב</b> · כתר וניקוד כפול בערב הבא</span></div>
+          <div class="sc-row"><span class="sc-v" aria-label="כתר"><svg viewBox="0 0 48 32" width="34" height="23" aria-hidden="true"><polygon points="4,27 7,7 17,17 24,2 31,17 41,7 44,27" fill="#d9a93f" stroke="#241514" stroke-width="2" stroke-linejoin="round"></polygon></svg></span><span><b>הופעת הערב</b> · כתר וניקוד כפול בקרב הבא, מוגבל לפעם אחת בעונה</span></div>
         </div>
         <p class="sc-foot">טופס אחרי הקרב נשלח עד 48 שעות אחריו. המפתח מדרג עד 48 שעות אחרי זה. התוצאות בטבלה בדרך כלל 4 עד 5 ימים אחרי הקרב.</p>
       </aside>
@@ -450,7 +450,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
             <dt>איך זוכים</dt><dd>שלושת החברים עם הכי הרבה נקודות בטבלה בסוף העונה.</dd>
             <dt>מי זכאי</dt><dd><span class="tbd">יוכרז בפתיחת העונה</span></dd>
             <dt>שוויון בנקודות</dt><dd><span class="tbd">יוכרז בפתיחת העונה</span></dd>
-            <dt>מתי</dt><dd>עונה 1 · {{ seasonLeft }}. <span class="tbd">התאריכים יוכרזו בפתיחת העונה</span></dd>
+            <dt>מתי</dt><dd>עונה 1 · {{ seasonLeft }}. <sc-if value="{{ seasonTbd }}" hint-placeholder-val="{{ true }}"><span class="tbd">התאריכים יוכרזו בפתיחת העונה</span></sc-if></dd>
             <dt>פתיחת העונה</dt><dd>העונה נפתחת כשיהיו במועדון {{ goal }} חברים. עד אז נהנים מטבלת כל הזמנים, והיא נשמרת גם אחרי. בעונה כולם מתחילים מאפס. הפרס והתאריכים יוכרזו כשהמד יתמלא.</dd>
           </dl>
           <h3 class="regs-h">איך מקבלים נקודות</h3>
@@ -595,7 +595,7 @@ const pct = R.next ? Math.max(4, Math.min(100, Math.round((me.pts - R.min) / (R.
 const save = (k, val) => { try { if (val === null) localStorage.removeItem(k); else localStorage.setItem(k, val); } catch (e) {} this.setState({ tick: Date.now() }); };
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const SO = !window.PTC || !PTC.seasonOpen || PTC.seasonOpen(), SL = window.PTC && PTC.seasonLeft ? PTC.seasonLeft() : 'נשארו 3 קרבות';
-const v = { seasonLeft: SL, goal: window.PTC && PTC.seasonGoal ? PTC.seasonGoal() : 20,
+const v = { seasonTbd: !(window.PTC && PTC.seasonOpen && PTC.seasonOpen()), seasonLeft: SL, goal: window.PTC && PTC.seasonGoal ? PTC.seasonGoal() : 20,
 headLine: SO ? 'עונה 1. ' + SL + '. טופ 3 זוכים בפרס.' : 'עונה 1: ' + SL + '. עד אז, טבלת כל הזמנים.',
 ruleNo: this._r + 1, ruleText: RULES[this._r],
 meName: me.name, meFirst: me.name.split(' ')[0], meLetter: me.name.charAt(0),

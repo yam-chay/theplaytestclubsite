@@ -232,7 +232,7 @@
     seasonGoal: function () { return (club.season && club.season.min) || 20; },
     memberCount: function () { return (club.members || []).length; },
     seasonToGo: function () { return Math.max(0, PTC.seasonGoal() - PTC.memberCount()); },
-    seasonLeft: function () { if (!PTC.seasonOpen()) { var k = PTC.seasonToGo(); return k === 0 ? 'נפתחת בקרוב' : k === 1 ? 'עוד חבר אחד לפתיחה' : 'עוד ' + k + ' חברים לפתיחה'; } var n = PTC.fightsLeft(); return n == null ? 'נשארו 3 קרבות' : n === 0 ? 'אין כרגע קרבות בלוח' : n === 1 ? 'עוד קרב אחד בלוח' : 'עוד ' + n + ' קרבות בלוח'; },
+    seasonLeft: function () { if (!PTC.seasonOpen()) { var k = PTC.seasonToGo(); return k === 0 ? 'נפתחת בקרוב' : k === 1 ? 'עוד חבר אחד לפתיחה' : 'עוד ' + k + ' חברים לפתיחה'; } var n = PTC.fightsLeft(), en = club.season && club.season.end ? ' · עד ' + club.season.end.split('-').slice(1).reverse().map(Number).join('.') : ''; return (n == null ? 'נשארו 3 קרבות' : n === 0 ? 'אין כרגע קרבות בלוח' : n === 1 ? 'עוד קרב אחד בלוח' : 'עוד ' + n + ' קרבות בלוח') + en; },
     hasRes: function (e) { return hasRes(e); },
     // כרטיס עדיפות: "לא הפעם" בקרב, ואחריו לא שובצתי לאף קרב מאוחר יותר. אותו רעיון כמו בכלי הבקרה (שם לפי זמן ההחלטה)
     hasPriority: function () {
