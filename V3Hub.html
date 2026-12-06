@@ -108,6 +108,10 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
  background:repeating-linear-gradient(-45deg,rgba(255,138,61,.05) 0 14px,transparent 14px 28px),#262a2e}
 .room-submit:hover{box-shadow:6px 6px 0 #ff8a3d}
 .room-submit .hd{border-bottom-color:rgba(255,138,61,.55)}
+.hn-stamp{display:inline-block;padding:8px 18px 6px;border:3px solid var(--c);color:var(--c);font-size:var(--fs-2xl);line-height:1.1;text-decoration:none;transform:rotate(-4deg);box-shadow:inset 0 0 0 2px rgba(0,0,0,.25);animation:hn-stamp .55s .5s cubic-bezier(.2,.9,.3,1.2) both;transition:transform .15s}
+.hn-stamp:hover{transform:rotate(-4deg) scale(1.04)}.hn-stamp:focus-visible{outline:2px solid var(--c);outline-offset:5px}
+@keyframes hn-stamp{0%{opacity:0;transform:scale(1.5) rotate(-10deg)}70%{opacity:1;transform:scale(.96) rotate(-3deg)}100%{transform:rotate(-4deg)}}
+@media (prefers-reduced-motion:reduce){.hn-stamp{animation:none}}
 .crate-stamp{position:absolute;left:18px;bottom:14px;padding:2px 10px;border:3px solid rgba(255,138,61,.45);color:rgba(255,138,61,.45);font-size:var(--fs-2xl);transform:rotate(-8deg);pointer-events:none}
 .prize-open{position:relative;z-index:1;padding:0;border:0;background:none;font:inherit;font-weight:700;color:#c8371f;border-bottom:2px solid currentColor;cursor:pointer}
 .prize-veil{position:fixed;inset:0;z-index:60;background:rgba(10,8,6,.72);animation:pvIn .2s both}
@@ -232,7 +236,8 @@ html.ptc-gain .lad-fill,html.ptc-gain .lad-me{animation:none!important;opacity:1
         <h2 class="dirt" style="margin: 6px 0 0; font-size: var(--fs-5xl); line-height: .95">{{ hn.name }}</h2>
         <p style="margin: 14px 0 0; font-size: var(--fs-lg); font-weight: 500">{{ hn.sub }}</p>
         <div style="display: flex; flex-wrap: wrap; gap: var(--sp-6); align-items: center; margin-top: 28px">
-          <a class="t-btn dirt" href="{{ hn.reqHref }}" style="padding: 16px 32px; background: {{ hn.ctaBg }}; color: #1f1b16; font-size: var(--fs-2xl)">{{ hn.cta }}</a>
+          <sc-if value="{{ hn.isBtn }}" hint-placeholder-val="{{ true }}"><a class="t-btn dirt" href="{{ hn.reqHref }}" style="padding: 16px 32px; background: {{ hn.ctaBg }}; color: #1f1b16; font-size: var(--fs-2xl)">{{ hn.cta }}</a></sc-if>
+          <sc-if value="{{ hn.isStamp }}" hint-placeholder-val="{{ false }}"><a class="hn-stamp dirt" href="{{ hn.reqHref }}" style="--c: {{ hn.ctaBg }}">{{ hn.cta }}</a></sc-if>
           <a class="t-more" href="{{ hn.typeHref }}">מה בקרב</a>
         </div>
         <aside class="t-rule t-pin" aria-label="חוק 1" style="--r: -4deg; position: absolute; left: 0; bottom: -24px; max-width: 280px; box-sizing: border-box; padding: 18px 20px 16px; border: 2px solid #d9a93f; background: rgba(0,0,0,.3); box-shadow: 6px 8px 0 rgba(0,0,0,.35)">
@@ -505,7 +510,8 @@ const ne = up.find((e) => (e.type || 'jab') !== 'open'); // שבוע פתוח ל
 const CTA = { open: ['לבקש מקום', '#d9a93f'], pending: ['ביקשת מקום ✓', '#efe6d4'], selected: ['שובצת ✓', '#9bd27a'], live: ['לזירה ←', '#e8553e'], declined: ['לא הפעם · ★ עדיפות', '#efe6d4'], closed: ['ההרשמה נסגרה', 'rgba(239,230,212,.55)'], dev: ['המשחק שלך בקרב', '#b9a2ff'], past: ['הסתיים', 'rgba(239,230,212,.55)'] };
 const myS = (e) => (PTC.me() && PTC.myEvent ? PTC.myEvent(e.id) : null);
 const neS = ne ? myS(ne) : null, neC = neS && neS.k === 'declined' && !(PTC.hasPriority && PTC.hasPriority()) ? ['לא הפעם', '#efe6d4'] : CTA[neS ? neS.k : 'open'] || CTA.open;
-const hn = ne ? { cta: neS && neS.k === 'pending' && neS.prio ? 'ביקשת מקום ★' : neC[0], ctaBg: neC[1], reqHref: (neS && neS.k === 'live' ? 'V3Arena.html' : 'V3Fights.html#ev-' + ne.id), typeHref: 'V3Fights.html#types-' + (ne.type || 'jab'), day: ne.date ? +ne.date.slice(8, 10) : '?', mon: ne.date ? MON[+ne.date.slice(5, 7) - 1] : 'ייקבע', name: ne.name,
+const hnBtn = !neS || neS.k === 'open' || neS.k === 'live';
+const hn = ne ? { isBtn: hnBtn, isStamp: !hnBtn, cta: neS && neS.k === 'pending' && neS.prio ? 'ביקשת מקום ★' : neC[0], ctaBg: neC[1], reqHref: (neS && neS.k === 'live' ? 'V3Arena.html' : 'V3Fights.html#ev-' + ne.id), typeHref: 'V3Fights.html#types-' + (ne.type || 'jab'), day: ne.date ? +ne.date.slice(8, 10) : '?', mon: ne.date ? MON[+ne.date.slice(5, 7) - 1] : 'ייקבע', name: ne.name,
   sub: (ne.games || []).length ? 'במה נלחמים: ' + ne.games.join(', ') : 'המשחקים ייחשפו בקרוב.' } : {};
 const hubCards = up.slice(0, 3).map((e, i) => ({ href: 'V3Fights.html#ev-' + e.id, d: e.date === tdy ? 'היום' : dm(e.date), n: e.name, s: (e.games || []).join(', ') || 'המשחקים ייחשפו בקרוב.', meta: ({ jab: "ג'אב וורס", pis: 'פיספול מוד', open: 'שבוע פתוח', tag: 'טאג טים' }[e.type || 'jab']) + (e.time ? ' · ' + e.time : '') + ' · אונליין', cta: (() => { const s = myS(e); if (!s || s.k === 'open' || s.k === 'open-week') return i === 0 ? 'לבקש מקום ←' : 'פרטים ←'; return s.label + ' ←'; })() }));
 return Object.assign({ hubNext: !!ne, hubNoNext: !ne, hn: hn, hubCards: hubCards }, hb);

@@ -105,6 +105,7 @@
   .ptc-hub-s2 p { margin-top: 6px !important; font-size: var(--fs-base) !important; }
   .ptc-hub-s2 > div:nth-child(2) > div:nth-of-type(2) { grid-column: 1 / -1; margin-top: var(--sp-4) !important; gap: var(--sp-4) !important; flex-wrap: nowrap !important; }
   .ptc-hub-s2 .t-btn { flex: 1; text-align: center; padding: 12px 16px !important; font-size: var(--fs-xl) !important; }
+  .ptc-hub-s2 .hn-stamp { font-size: var(--fs-xl); padding: 6px 14px 4px; margin-inline-start: 4px; }
   .ptc-hub-s2 .t-stamp { top: 10px !important; left: 10px !important; padding: 3px 8px !important; font-size: var(--fs-xs) !important; border-width: 2px !important; }
   .ptc-hub-s2 .t-pin { grid-column: 1 / -1; justify-self: stretch; margin: var(--sp-5) 4px 4px !important; padding: 14px 16px !important; max-width: none !important; --r: -1.5deg !important; }
 
