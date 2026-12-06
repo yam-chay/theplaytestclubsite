@@ -382,15 +382,13 @@ html.ptc-gain .lad-fill,html.ptc-gain .lad-me{animation:none!important;opacity:1
 
         <div data-real="board" class="paper" style="flex: 1 1 420px; padding: 26px 28px; position: relative">
           <span class="paper-tape" aria-hidden="true"></span>
-          <div class="dirt" style="font-size: var(--fs-2xl); line-height: 1.1; color: #e8553e">{{ ov.title }}</div>
-          <sc-if value="{{ ov.hasGap }}"><div style="margin-top: 6px; font-size: var(--fs-xl); font-weight: 700">{{ ov.pre }} <span class="dirt" style="font-size: var(--fs-4xl); vertical-align: -.12em; margin-inline: .2em">{{ ov.gap }}</span> נקודות</div></sc-if>
-          <sc-if value="{{ ov.noGap }}"><div style="margin-top: 6px; font-size: var(--fs-md); font-weight: 500">{{ ov.line }}</div></sc-if>
+          <div class="dirt" style="font-size: var(--fs-2xl); line-height: 1.1; color: #e8553e">הרקורד שלך</div>
+          <sc-if value="{{ rc.has }}"><div style="margin-top: 6px; font-size: var(--fs-xl); font-weight: 700"><span class="dirt" style="font-size: var(--fs-4xl); vertical-align: -.12em; margin-inline-end: .2em">{{ rc.total }}</span> נקודות · {{ rc.apps }}</div></sc-if>
+          <sc-if value="{{ rc.none }}"><div style="margin-top: 6px; font-size: var(--fs-md); font-weight: 500">{{ rc.noneTxt }}</div></sc-if>
           <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 22px; font-size: var(--fs-md); font-weight: 500">
-            <div style="display: flex; gap: 14px; align-items: baseline"><span class="dirt mk" style="width: 64px; font-size: var(--fs-xl)">+5</span><span>{{ ov.appear }}</span></div>
-            <div style="display: flex; gap: 14px; align-items: baseline"><span class="dirt mk" style="width: 64px; font-size: var(--fs-xl)">+2</span><span>כל ג׳אב: באג שמצאת והמפתח אישר</span></div>
-            <div style="display: flex; gap: 14px; align-items: baseline"><span class="dirt mk" style="width: 64px; font-size: var(--fs-xl)">+10</span><span>אפרקאט: פידבק שפגע בול</span></div>
+            <sc-for list="{{ rc.rows }}" as="x" hint-placeholder-count="3"><div style="display: flex; gap: 14px; align-items: baseline"><span class="dirt mk" style="width: 64px; flex: none; font-size: var(--fs-xl)">{{ x.pts }}</span><span style="display: flex; flex-direction: column"><b>{{ x.name }}</b><span style="font-size: var(--fs-xs); opacity: .7">{{ x.sub }}</span></span></div></sc-for>
           </div>
-          <div style="margin-top: 22px; padding-top: 16px; border-top: 2px dashed rgba(239,230,212,.25); font-size: var(--fs-base); font-weight: 500">🏆 טופ 3 בסוף העונה זוכים בפרס. <button type="button" class="prize-open" onClick="{{ prizeOpen }}">מה הפרס?</button></div>
+          <div style="margin-top: 22px; padding-top: 16px; border-top: 2px dashed rgba(239,230,212,.25); font-size: var(--fs-base); font-weight: 500"><a class="prize-open" href="{{ rc.href }}">{{ rc.link }}</a></div>
         </div>
         <div data-demo="board" class="paper" style="flex: 1 1 420px; padding: 26px 28px; position: relative">
           <span class="paper-tape" aria-hidden="true"></span>
@@ -486,7 +484,14 @@ if (chatMode !== 'demo') { try { const sv = JSON.parse(localStorage.getItem('ptc
   sv.chs.forEach((ch) => { hcUn += ch.unread || 0; ch.msgs.forEach((m) => { if (m.k === 'm' && !m.del) hcMsgs.push({ id: m.id, n: m.n, text: m.text, ch: ch.name, l: (m.n || '?').charAt(0), c: COL[(m.n || '').length % COL.length] }); }); });
   hcMsgs = hcMsgs.sort((a, b) => a.id - b.id).slice(-3); } } catch (e) {} }
 const hc = { hcSome: chatMode !== 'demo' && hcMsgs.length > 0, hcNone: chatMode !== 'demo' && !hcMsgs.length, hcMsgs: hcMsgs, hcUnread: chatMode !== 'demo' && hcUn > 0, hcUnreadLbl: hcUn === 1 ? 'הודעה חדשה' : hcUn + ' חדשות' };
-const hb = { ...hc, ov: ov, hubBoard: brd.slice(0, 6).map((x, i) => ({ i: i + 1, n: x.n, s: x.s || 0, cls: x === myRw ? 'me-row' : '' })), hubBoardNote: brd.length > 6 ? 'ועוד ' + (brd.length - 6) : brd.length + ' בטבלה' };
+// הרקורד שלי: שלושת הערבים האחרונים, באותו פירוט כמו בפרופיל
+const REC = BR && PTC.myRecord ? PTC.myRecord().filter((r) => !r.isAdj) : [];
+const dmH = (iso) => { const p = (iso || '').split('-'); return p.length === 3 ? (+p[2]) + '.' + (+p[1]) : ''; };
+const rc = { has: REC.length > 0, none: !REC.length, total: (myRw && myRw.s) || REC.reduce((s, r) => s + (r.pts || 0), 0), apps: REC.length === 1 ? 'הופעה אחת' : REC.length + ' הופעות',
+  noneTxt: meNm ? 'עוד אין הופעות. הקרב הראשון שלך יופיע כאן.' : 'פתחו את הקישור האישי כדי לראות את הרקורד שלכם.',
+  rows: REC.slice(0, 3).map((r) => ({ pts: r.pts == null ? '—' : '+' + r.pts, name: r.name, sub: [dmH(r.date), r.place ? 'מקום ' + r.place : '', r.b ? r.b + (r.b === 1 ? " ג'אב" : " ג'אבים") : '', r.g ? 'אפרקאט' : '', r.k ? 'נוקאאוט' : '', r.rated ? '' : 'המפתח עוד לא דירג'].filter(Boolean).join(' · ') })),
+  href: REC.length ? 'V3Profile.html' : 'V3Fights.html', link: REC.length ? 'לרקורד המלא בפרופיל ←' : 'לבקש מקום בקרב ←' };
+const hb = { ...hc, ov: ov, rc: rc, hubBoard: brd.slice(0, 6).map((x, i) => ({ i: i + 1, n: x.n, s: x.s || 0, cls: x === myRw ? 'me-row' : '' })), hubBoardNote: brd.length > 6 ? 'ועוד ' + (brd.length - 6) : brd.length + ' בטבלה' };
 if (!(window.PTCT && PTCT.real('fights') && window.PTC)) return Object.assign({ hubNext: false, hn: {}, hubCards: [] }, hb);
 const evs = PTC.events();
 const tdy = (() => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); })();
