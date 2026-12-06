@@ -504,8 +504,11 @@ const EB = !!(window.PTCT && PTCT.empty('board'));
 const RB = !EB && !!(window.PTCT && PTCT.real('board') && window.PTC);
 // הטבלה מכלי הבקרה: s נקודות, e הופעות, b ג'אבים, g אפרקאטים. 
 const myNm = RB && PTC.me() ? PTC.me().name : null, myRow = RB && PTC.myRow ? PTC.myRow() : null;
-const fromPub = () => (PTC.board() || []).map((x) => ({ name: x.n, rk: x.s >= 800 ? 3 : x.s >= 400 ? 2 : x.s >= 150 ? 1 : 0, pts: x.s || 0, ap: x.e || 0, jb: x.b || 0, pw: x.w || 0, up: x.g || 0, me: !!myNm && x === myRow })).sort((a, b) => b.pts - a.pts);
-const base = EB ? [] : RB && !st.players ? fromPub() : (st.players || DEF);
+// הדרגה תמיד לפי נקודות כל הזמנים, גם בטבלת העונה
+const ALLS = {}; if (RB) (PTC.board() || []).forEach((x) => { if (x.p) ALLS[x.p] = x.s || 0; });
+const SB = RB && !all && PTC.seasonBoard ? PTC.seasonBoard() : null;
+const fromPub = (src) => (src || []).map((x) => { const rs = x.p && ALLS[x.p] != null ? ALLS[x.p] : (x.s || 0); return { name: x.n, rk: rs >= 800 ? 3 : rs >= 400 ? 2 : rs >= 150 ? 1 : 0, pts: x.s || 0, ap: x.e || 0, jb: x.b || 0, pw: x.w || 0, up: x.g || 0, me: !!myNm && (x === myRow || (!!myRow && !!x.p && x.p === myRow.p)) }; }).sort((a, b) => b.pts - a.pts);
+const base = EB ? [] : RB && !st.players ? fromPub(SB || PTC.board()) : (st.players || DEF);
 const players = EB ? [] : (all && !RB) ? (this._allFor === base ? this._allList : (this._allFor = base, this._allList = toAll(base))) : base;
 const on = '#e8553e', off = 'transparent', dark = '#241514', ink = '#efe6d4';
 const PL = players.map((p, i) => {

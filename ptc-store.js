@@ -190,6 +190,8 @@
     isDemo: function () { return !!club.demo; },
     events: function () { return club.demo ? null : club.events.slice().sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; }); },
     board: function () { return club.demo || !club.board ? null : (club.board.players || []); },
+    // טבלת העונה: נפרדת, רק ערבים מתאריך הפתיחה. הדרגה וההתקדמות נשארות לפי כל הזמנים
+    seasonBoard: function () { return club.demo || !club.board || !PTC.seasonOpen() ? null : (club.board.season || []); },
     members: function () { return club.demo ? null : club.members.map(function (m) { return m.n; }); },
     updated: function () { return club.updated || ''; },
     me: function () { var m = club.members.find(function (x) { return x.p === myId; }); return m ? { id: m.p, name: m.n } : null; },
