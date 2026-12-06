@@ -129,7 +129,7 @@
   .ptc-hub-s4 > div:last-child > div { padding: 18px 16px !important; margin: 4px 6px 12px; transform: rotate(-1deg); }
   .ptc-hub-s4 > div:last-child > div > div.dirt { font-size: var(--fs-3xl) !important; }
   .ptc-hub-s4 > div:last-child > div > div:nth-child(4) { margin-top: 12px !important; gap: 8px !important; font-size: var(--fs-base) !important; }
-  .ptc-hub-s4 > div:last-child > div > div:nth-child(4) .dirt { width: 2.75rem !important; font-size: var(--fs-lg) !important; }
+  .ptc-hub-s4 > div:last-child > div > div:nth-child(4) .mk { width: 2.75rem !important; font-size: var(--fs-lg) !important; }
 
   /* ---- Hub 5 · chat + submit: stacked (no side scroll) ---- */
   .ptc-hub-s5 { flex-direction: column !important; flex-wrap: nowrap !important; gap: var(--sp-4) !important; }
