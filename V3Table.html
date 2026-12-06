@@ -13,6 +13,10 @@
 <style>
 .season-soon{min-height:320px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:40px 16px}
 .ss-big{font-size:clamp(64px,12vw,140px);line-height:.9;color:#e8553e;transform:rotate(-4deg);text-shadow:0 4px 0 rgba(0,0,0,.45)}
+.ss-meter{display:flex;align-items:center;gap:14px;width:min(100%,360px)}
+.ss-bar{flex:1;height:14px;border:2px solid #efe6d4;transform:rotate(-1deg);box-shadow:3px 3px 0 rgba(0,0,0,.4)}
+.ss-bar span{display:block;height:100%;background:repeating-linear-gradient(135deg,#e8553e 0 8px,#c8432f 8px 14px)}
+.ss-num{font-size:var(--fs-2xl);color:#efe6d4}
 .ss-p{margin:8px 0 0;max-width:30ch;font-size:var(--fs-lg);font-weight:500}
 .season-soon .fp-tbl{display:inline-block;margin-top:6px;padding:2px 4px 6px;background:none;border:0;border-bottom:3px solid #e8553e;color:#e8553e;font-size:var(--fs-xl);cursor:pointer;transform:rotate(-2deg);transition:transform .15s}
 .season-soon .fp-tbl:hover{transform:rotate(-2deg) translate(-3px,-3px)}
@@ -254,6 +258,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
     <button type="button" class="board-tag" onClick="{{ boardNext }}" aria-label="{{ boardTag }} · להחליף לוח"><span class="bt-arrow" aria-hidden="true">‹</span><span class="bt-name">{{ boardTag }}</span></button>
     <sc-if value="{{ soonOn }}" hint-placeholder-val="{{ false }}"><div class="season-soon">
       <div class="dirt ss-big">בקרוב.</div>
+      <div class="ss-meter" role="img" aria-label="{{ cnt }} מתוך {{ goal }} חברים"><div class="ss-bar"><span style="width: {{ cntPct }}"></span></div><div class="dirt ss-num"><bdi dir="ltr">{{ cnt }}/{{ goal }}</bdi></div></div>
       <p class="ss-p">עונה 1 נפתחת כשיהיו במועדון {{ goal }} חברים. עד אז, כל הנקודות נכנסות לטבלת כל הזמנים.</p>
       <button type="button" class="fp-tbl dirt" onClick="{{ setAll }}">לטבלת כל הזמנים ←</button>
     </div></sc-if>
@@ -441,12 +446,12 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
         <div>
           <h3 class="regs-h">פרס העונה</h3>
           <dl class="regs-dl">
-            <dt>מה זוכים</dt><dd><span class="tbd">ייקבע</span></dd>
+            <dt>מה זוכים</dt><dd><span class="tbd">יוכרז בפתיחת העונה</span></dd>
             <dt>איך זוכים</dt><dd>שלושת החברים עם הכי הרבה נקודות בטבלה בסוף העונה.</dd>
-            <dt>מי זכאי</dt><dd><span class="tbd">ייקבע</span></dd>
-            <dt>שוויון בנקודות</dt><dd><span class="tbd">ייקבע</span></dd>
-            <dt>מתי</dt><dd>עונה 1 · {{ seasonLeft }}. <span class="tbd">תאריך סיום ייקבע</span></dd>
-            <dt>פתיחת העונה</dt><dd>העונה נפתחת כשיהיו במועדון {{ goal }} חברים. עד אז נהנים מטבלת כל הזמנים, והיא נשמרת גם אחרי. בעונה כולם מתחילים מאפס.</dd>
+            <dt>מי זכאי</dt><dd><span class="tbd">יוכרז בפתיחת העונה</span></dd>
+            <dt>שוויון בנקודות</dt><dd><span class="tbd">יוכרז בפתיחת העונה</span></dd>
+            <dt>מתי</dt><dd>עונה 1 · {{ seasonLeft }}. <span class="tbd">התאריכים יוכרזו בפתיחת העונה</span></dd>
+            <dt>פתיחת העונה</dt><dd>העונה נפתחת כשיהיו במועדון {{ goal }} חברים. עד אז נהנים מטבלת כל הזמנים, והיא נשמרת גם אחרי. בעונה כולם מתחילים מאפס. הפרס והתאריכים יוכרזו כשהמד יתמלא.</dd>
           </dl>
           <h3 class="regs-h">איך מקבלים נקודות</h3>
           <p class="regs-p"><b>הדרך היחידה לצבור נקודות היא טופס הפידבק אחרי הקרב.</b> הודעות בצ'אט, שיחות בזירה או דיווח בכל דרך אחרת לא נספרים.</p>
@@ -540,6 +545,7 @@ if (this._lbKey !== key) { this._lbKey = key; setTimeout(() => { const box = doc
   if (box) box.scrollTop = me ? Math.max(0, me.offsetTop - box.offsetTop - me.offsetHeight * 2) : 0; }, 30); }
 const v = { seasonBg: all ? off : on, seasonInk: all ? ink : dark, allBg: all ? on : off, allInk: all ? dark : ink,
 periodNote: all ? 'מאז הקרב הראשון' : soonS ? 'עונה 1 · בקרוב' : 'עונה 1',
+cnt: window.PTC && PTC.memberCount ? PTC.memberCount() : 0, cntPct: Math.min(100, Math.round(100 * (window.PTC && PTC.memberCount ? PTC.memberCount() : 0) / (window.PTC && PTC.seasonGoal ? PTC.seasonGoal() : 20))) + '%',
 soonS: soonS, soonOn: soonS && !all, notSoon: !(soonS && !all), goal: window.PTC && PTC.seasonGoal ? PTC.seasonGoal() : 20,
 regsExp: this._regs ? 'true' : 'false', regsCls: this._regs ? 'open' : '', regsLbl: this._regs ? 'לסגור' : 'לפתוח את התקנון',
 regsToggle: () => { this._regs = !this._regs; this.setState({ regsT: Date.now() }); },
@@ -587,7 +593,7 @@ const save = (k, val) => { try { if (val === null) localStorage.removeItem(k); e
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const SO = !window.PTC || !PTC.seasonOpen || PTC.seasonOpen(), SL = window.PTC && PTC.seasonLeft ? PTC.seasonLeft() : 'נשארו 3 קרבות';
 const v = { seasonLeft: SL, goal: window.PTC && PTC.seasonGoal ? PTC.seasonGoal() : 20,
-headLine: SO ? 'עונה 1. ' + SL + '. טופ 3 זוכים בפרס.' : 'עונה 1 נפתחת כשיהיו במועדון ' + (window.PTC && PTC.seasonGoal ? PTC.seasonGoal() : 20) + ' חברים. עד אז, טבלת כל הזמנים.',
+headLine: SO ? 'עונה 1. ' + SL + '. טופ 3 זוכים בפרס.' : 'עונה 1: ' + SL + '. עד אז, טבלת כל הזמנים.',
 ruleNo: this._r + 1, ruleText: RULES[this._r],
 meName: me.name, meFirst: me.name.split(' ')[0], meLetter: me.name.charAt(0),
 rankName: R.n, pts: me.pts, nextName: nx ? nx.n : 'הפסגה', nextPts: R.next || me.pts, pctW: pct + '%',
