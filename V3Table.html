@@ -273,7 +273,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
             <sc-if value="{{ p.is3 }}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 40 30" width="40" height="30" aria-hidden="true" style="overflow: visible; filter: drop-shadow(0 3px 2px rgba(0,0,0,.5))"><polygon points="20,1 24.5,11 35,12 27,19.5 29.5,29 20,24 10.5,29 13,19.5 5,12 15.5,11" fill="{{ p.metal }}" stroke="rgba(0,0,0,.45)" stroke-width="1.5" stroke-linejoin="round"></polygon></svg></sc-if>
           </span>
           <span class="t-pod-av" style="width: 66px; height: 66px; border-radius: 50%; border: 4px solid {{ p.metal }}; background: {{ p.avBg }}; box-shadow: 0 0 0 2px rgba(0,0,0,.4), 0 6px 14px rgba(0,0,0,.45); display: grid; place-items: center"><span class="dirt" style="font-size: var(--fs-2xl)">{{ p.letter }}</span></span>
-          <span style="font-size: var(--fs-xl); font-weight: 700">{{ p.nameC }}</span>
+          <span style="font-size: var(--fs-xl); font-weight: 700">{{ p.name }}<sc-if value="{{ p.cr }}" hint-placeholder-val="{{ false }}"><i class="cr-ic" title="מחזיק בכתר של הופעת הערב"></i></sc-if></span>
           <span style="font-size: var(--fs-xs); font-weight: 700; color: {{ p.m2 }}">{{ p.rank }}</span>
           <span class="dirt" style="font-size: var(--fs-3xl); color: {{ p.metal }}">{{ p.pts }}</span>
           <span class="dirt t-pod-block" style="width: 100%; height: {{ p.h }}; box-sizing: border-box; background: {{ p.blockBg }}; border-top: 5px solid {{ p.metal }}; box-shadow: {{ p.glow }}; color: {{ p.metal }}; display: grid; place-items: start center; padding-top: 10px; font-size: var(--fs-5xl); text-shadow: 0 3px 0 rgba(0,0,0,.45)">{{ p.place }}</span>
@@ -298,7 +298,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
             <div class="ptc-empty" data-empty="board" style="margin: 14px 0; border-color: rgba(238,240,234,.3)">הלוח ריק. עוד לא היה קרב בעונה הזו. הנקודות הראשונות נכנסות כמה ימים אחרי הקרב הראשון.</div>
           <sc-for list="{{ rows }}" as="r" hint-placeholder-count="8">
             <button type="button" class="t-tr rin{{ rowsKey }}" data-me="{{ r.isMe }}" onClick="{{ r.open }}" aria-label="{{ r.name }}, מקום {{ r.place }}" style="display: grid; grid-template-columns: var(--cols); align-items: baseline; width: 100%; padding: 14px 12px; border: 0; border-top: 2px dashed rgba(233,236,230,.16); text-align: right; cursor: pointer; font: inherit; background: {{ r.rowBg }}; background-repeat: no-repeat; background-origin: border-box; animation-delay: {{ r.delay }}; color: {{ r.rowInk }}; font-weight: {{ r.fw }}">
-              <span class="dirt" style="font-size: var(--fs-2xl)">{{ r.place }}</span><span style="font-size: var(--fs-lg); font-weight: 700">{{ r.label }}</span><span style="font-weight: 700; color: {{ r.rankInk }}">{{ r.rank }}</span><span class="dirt" style="font-size: var(--fs-lg)">{{ r.ap }}</span><span class="dirt" style="font-size: var(--fs-lg)">{{ r.jb }}</span><span class="dirt" style="font-size: var(--fs-lg)">{{ r.up }}</span><span class="dirt" style="font-size: var(--fs-2xl)">{{ r.pts }}</span>
+              <span class="dirt" style="font-size: var(--fs-2xl)">{{ r.place }}</span><span style="font-size: var(--fs-lg); font-weight: 700">{{ r.label }}<sc-if value="{{ r.cr }}" hint-placeholder-val="{{ false }}"><i class="cr-ic" title="מחזיק בכתר של הופעת הערב"></i></sc-if></span><span style="font-weight: 700; color: {{ r.rankInk }}">{{ r.rank }}</span><span class="dirt" style="font-size: var(--fs-lg)">{{ r.ap }}</span><span class="dirt" style="font-size: var(--fs-lg)">{{ r.jb }}</span><span class="dirt" style="font-size: var(--fs-lg)">{{ r.up }}</span><span class="dirt" style="font-size: var(--fs-2xl)">{{ r.pts }}</span>
             </button>
           </sc-for>
           </div>
@@ -513,7 +513,7 @@ const players = EB ? [] : (all && !RB) ? (this._allFor === base ? this._allList 
 const on = '#e8553e', off = 'transparent', dark = '#241514', ink = '#efe6d4';
 const PL = players.map((p, i) => {
   const R = RK[p.rk], t = [tier(p.ap, [3, 5, 8]), tier(p.jb, [10, 20, 30]), tier(p.pw, [2.5, 3.5, 4.3]), tier(p.up, [1, 2, 4])];
-  const d = { name: p.me && !RB ? 'נועה ב.' : p.name, label: p.name + (p.cr ? ' 👑' : ''), nameC: (p.me && !RB ? 'נועה ב.' : p.name) + (p.cr ? ' 👑' : ''), letter: p.name.charAt(0), rank: R.n, place: i + 1, pts: p.pts, ap: p.ap, jb: p.jb, up: p.up,
+  const d = { name: p.me && !RB ? 'נועה ב.' : p.name, label: p.name, cr: !!p.cr, letter: p.name.charAt(0), rank: R.n, place: i + 1, pts: p.pts, ap: p.ap, jb: p.jb, up: p.up,
     m1: R.m[0], m2: R.m[1], m3: R.m[2], nap: p.ap, njb: p.jb, npw: p.pw, nup: p.up,
     rowBg: p.me ? 'linear-gradient(178deg, transparent 0 14%, rgba(232,85,62,.82) 16% 84%, transparent 86%)' : 'linear-gradient(270deg, ' + R.m[1] + '33, ' + R.m[1] + '0d 50%, transparent 85%)',
     isMe: p.me ? 'true' : 'false', rowInk: '#eef0ea', rankInk: p.me ? '#fff3e6' : R.m[1], fw: p.me ? 700 : 400 };
@@ -529,7 +529,7 @@ const PL = players.map((p, i) => {
   return d;
 });
 const HG = { 1: '210px', 2: '150px', 3: '110px' };
-const PH = (n) => ({ name: 'פנוי', nameC: 'פנוי', label: '', letter: '?', rank: 'עוד לא נקבע', place: n, pts: '—', m1: '#8a8f96', m2: '#6b7078', m3: '#3a3e44', open: () => {} });
+const PH = (n) => ({ name: 'פנוי', cr: false, label: '', letter: '?', rank: 'עוד לא נקבע', place: n, pts: '—', m1: '#8a8f96', m2: '#6b7078', m3: '#3a3e44', open: () => {} });
 const podium = [PL[1] || PH(2), PL[0] || PH(1), PL[2] || PH(3)].map((d) => Object.assign({}, d, {
   is1: d.place === 1, is2: d.place === 2, is3: d.place === 3, h: HG[d.place], metal: METAL[d.place - 1],
   avBg: 'radial-gradient(circle at 35% 30%, ' + d.m2 + '66, rgba(0,0,0,.35))',

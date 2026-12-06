@@ -745,7 +745,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
         </div>
         <div class="fp-caps"><sc-for list="{{ rn.caps }}" as="c" hint-placeholder-count="1"><figure class="fp-cap"><sc-if value="{{ c.img }}"><img src="{{ c.src }}" alt="{{ c.t }}" loading="lazy" referrerpolicy="no-referrer"></sc-if><sc-if value="{{ c.none }}"><span class="fp-cap-ph"><b>{{ c.t }}</b><small>קפסול ארט בקרוב</small></span></sc-if></figure></sc-for></div>
         <div class="fp-why">
-          <sc-if value="{{ rn.res }}"><h3>תוצאות הערב</h3><ol class="fr-list"><sc-for list="{{ rn.resRows }}" as="x" hint-placeholder-count="3"><li class="fr-row {{ x.cls }}"><span class="fr-pl">{{ x.pl }}</span><span class="fr-n">{{ x.n }}<small>{{ x.sub }}</small></span><span class="fr-s">+{{ x.s }}</span></li></sc-for></ol><p>{{ rn.resNote }}</p></sc-if>
+          <sc-if value="{{ rn.res }}"><h3>תוצאות הערב</h3><ol class="fr-list"><sc-for list="{{ rn.resRows }}" as="x" hint-placeholder-count="3"><li class="fr-row {{ x.cls }}"><span class="fr-pl">{{ x.pl }}</span><span class="fr-n"><span>{{ x.n }}<sc-if value="{{ x.cw }}" hint-placeholder-val="{{ false }}"><i class="cr-ic" title="הופעת הערב"></i></sc-if></span><small>{{ x.sub }}</small></span><span class="fr-s">+{{ x.s }}</span></li></sc-for></ol><p>{{ rn.resNote }}</p></sc-if>
           <sc-if value="{{ rn.hasFit }}"><h3>למה {{ rn.fitTxt }}</h3>
           <div class="ck-row"><span class="ck-l">ז׳אנרים</span><span class="ck-v"><sc-for list="{{ rn.ckG }}" as="c" hint-placeholder-count="3"><span class="ck-w {{ c.cls }}">{{ c.t }}</span></sc-for><sc-if value="{{ rn.ckGnone }}"><span class="ck-w ck-dim">המפתח עוד לא סימן</span></sc-if></span></div>
           <div class="ck-row"><span class="ck-l">פלטפורמות</span><span class="ck-v"><sc-for list="{{ rn.ckP }}" as="c" hint-placeholder-count="2"><span class="ck-w {{ c.cls }}">{{ c.t }}<svg class="ck-v-mark" viewBox="0 0 24 20" aria-hidden="true"><path d="M3 11 L9 17 L21 3"/></svg></span></sc-for><sc-if value="{{ rn.ckPnone }}"><span class="ck-w ck-dim">המפתח עוד לא סימן</span></sc-if></span></div>
@@ -1007,7 +1007,7 @@ const addD = (iso, n) => { const d = new Date(iso + 'T12:00'); d.setDate(d.getDa
 // לחיצה על כרטיס בלוח: פותחת את הפוסטר שלו (גם אם קופל) וגוללת אליו. קרב שמחוץ לסינון מחזיר ל"הכל"
 const goEv = (e) => { if (!match(e)) this.setState({ fmt: 'all' });
   if (FOLD[e.id] !== 'full') setFold(e.id, 'full');
-  setTimeout(() => { const el = document.getElementById('ev-' + e.id); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); el.classList.remove('ev-flash'); void el.offsetWidth; el.classList.add('ev-flash'); }
+  setTimeout(() => { const el = document.getElementById('ev-' + e.id); if (el) { window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - 90), behavior: 'smooth' }); el.classList.remove('ev-flash'); void el.offsetWidth; el.classList.add('ev-flash'); }
     else if (e.date < tdy) location.href = 'V3Table.html'; }, 60); };
 const realCards = allEvs.map((e, i) => { const ty = e.type || 'jab', isOpen = ty === 'open', live = isOpen && e.date <= tdy && tdy < addD(e.date, 7);
   const past = isOpen ? addD(e.date, 7) <= tdy : e.date < tdy, today = !isOpen && e.date === tdy, nx = i === nextI && !today && !live;
@@ -1068,8 +1068,8 @@ const view = (e) => { const start = new Date(e.date + 'T' + (e.time || '20:00'))
       const me = window.PTC && PTC.me() ? PTC.me().id : null, top = e.top || [], H = me && window.PTC ? ((PTC.myHist && PTC.myHist()) || {})[e.id] : null;
       const mine = H == null ? null : typeof H === 'number' ? { s: H } : H, inTop = top.findIndex((x) => x.p === me);
       const sub = (x) => [x.b ? x.b + (x.b === 1 ? " ג'אב" : " ג'אבים") : '', x.g ? (x.g > 1 ? x.g + ' ' : '') + 'אפרקאט' : '', x.k ? (x.k > 1 ? x.k + ' ' : '') + 'נוקאאוט' : '', x.w ? 'כוח פגיעה ' + x.w : ''].filter(Boolean).join(' · ') || 'הופעה';
-      const rows = top.map((x, i) => ({ pl: i + 1, n: x.n, s: x.s || 0, sub: sub(x), cls: (i === 0 ? 'fr-1' : '') + (x.p === me ? ' fr-me' : '') }));
-      if (mine && inTop < 0) rows.push({ pl: '·', n: 'אתה', s: mine.s || 0, sub: sub(mine), cls: 'fr-me' });
+      const rows = top.map((x, i) => ({ pl: i + 1, n: x.n, cw: !!e.cw && x.p === e.cw, s: x.s || 0, sub: sub(x), cls: (i === 0 ? 'fr-1' : '') + (x.p === me ? ' fr-me' : '') }));
+      if (mine && inTop < 0) rows.push({ pl: '·', n: 'אתה', cw: !!e.cw && e.cw === me, s: mine.s || 0, sub: sub(mine), cls: 'fr-me' });
       const was = !!mine || mk === 'played';
       return { res: true, resRows: rows, hasFit: false, fitNote: false, s1L: was ? 'הנקודות שלך' : 'מצב', s1V: was ? '+' + ((mine && mine.s) || 0) : 'הסתיים',
         closeLbl: 'הקרב', closeIn: 'הסתיים', waitL: 'השתתפו', wait: e.ppl != null ? e.ppl : (e.top || []).length, closed: false, reqOpen: false, reqDone: false, reqOk: false, reqNo: false, reqDev: false, card: false, canAddCard: false,

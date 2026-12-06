@@ -280,3 +280,8 @@
 .ptc-drawer-foot { margin-top: auto; padding-top: 14px; border-top: 1px dashed rgba(239,230,212,.35); display: flex; gap: 22px; font-size: 1rem; font-weight: 700; }
 .ptc-drawer-foot a { color: #efe6d4 !important; display: inline-flex; align-items: center; min-height: var(--tap); }
 @media (prefers-reduced-motion: reduce) { .ptc-menu-cb:checked ~ .ptc-drawer { animation: none; } }
+
+/* כתר הופעת הערב: מדבקת גרפיטי קטנה ליד השם (טבלה, פוסטר תוצאות, פרופיל) */
+.cr-ic{display:inline-block;width:1.25em;height:.95em;margin-inline-start:.35em;vertical-align:-.08em;background:url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 38"%3E%3Cpath d="M5 31 L7 9 L17 19 L26 4 L35 19 L45 9 L47 31 Z" fill="%23e9b949" stroke="%2314110f" stroke-width="3" stroke-linejoin="round"/%3E%3Cpath d="M6 27 L46 27 L47 33 L5 33 Z" fill="%23c9922c" stroke="%2314110f" stroke-width="3" stroke-linejoin="round"/%3E%3Cpath d="M12 22 L17 19 M23 12 L26 7" stroke="%23fff6d8" stroke-width="2.2" stroke-linecap="round" opacity=".85"/%3E%3Ccircle cx="7" cy="8" r="3.4" fill="%23ff4f8b" stroke="%2314110f" stroke-width="2"/%3E%3Ccircle cx="26" cy="4" r="3.4" fill="%23d7ff3a" stroke="%2314110f" stroke-width="2"/%3E%3Ccircle cx="45" cy="8" r="3.4" fill="%23ff4f8b" stroke="%2314110f" stroke-width="2"/%3E%3Ccircle cx="26" cy="30" r="2.2" fill="%2314110f"/%3E%3C/svg%3E') center/contain no-repeat;transform:rotate(-10deg);filter:drop-shadow(1px 2px 0 rgba(0,0,0,.55))}
+.cr-stamp{display:inline-flex;align-items:center;gap:10px;padding:8px 16px;border:3px solid #e9b949;color:#e9b949;text-decoration:none;font-size:var(--fs-xl)}
+.cr-stamp .cr-ic{width:1.6em;height:1.2em;margin:0}
