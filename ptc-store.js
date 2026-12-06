@@ -266,6 +266,14 @@
     // ההתאמה שלי לערב: {fit, g, p, x, inc} או null (אורח, או שהשופט עוד לא פרסם)
     fit: function (id) { return fits[id] || null; },
     // on=true: לבקש מקום, false: לבטל. מחזיר {ok} או {ok:false, err: not_member | closed | no_event | network}
+    // הכתר: השופט נותן אותו על הופעת הערב. החבר בוחר לפני קרב להשתמש בו, ונקודות הטופס שלו בקרב הזה מוכפלות. פעם אחת בעונה
+    crowns: function () { return +spots.crowns || 0; },
+    crownFree: function () { return !!spots.crownFree; },
+    crownOn: function (eid) { return (spots.crowned || []).indexOf(eid) >= 0; },
+    setCrown: function (eventId, on) {
+      var tok = myTok(); if (!tok) return Promise.resolve({ ok: false, err: 'not_member' });
+      return rpc('crown_set', { p_event: eventId, p_tok: tok, p_on: on !== false }).then(function (d) { if (!d) return { ok: false, err: 'network' }; return loadSpots().then(function () { return d; }); });
+    },
     requestSpot: function (eventId, on, prio) {
       var tok = myTok(); if (!tok) return Promise.resolve({ ok: false, err: 'not_member' });
       return rpc('request_spot', { p_event: eventId, p_tok: tok, p_on: on !== false, p_prio: !!prio }).then(function (d) { if (!d) return { ok: false, err: 'network' }; return loadSpots().then(function () { return d; }); });
