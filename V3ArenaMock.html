@@ -87,20 +87,21 @@ main.am{position:relative;max-width:1240px;margin:0 auto;padding:24px clamp(14px
 .lobby div{padding:12px;border:2px solid rgba(239,230,212,.18)}.lobby div.ok{border-color:#d7ff3a}
 .ytbox{position:relative;aspect-ratio:16/9;border:2px solid rgba(239,230,212,.2);display:grid;place-items:center;background:repeating-linear-gradient(135deg,rgba(255,68,54,.06) 0 14px,transparent 14px 28px)}
 
-/* מסכי הסבר לפי תפקיד */
-.gwrap{margin:22px 0 4px}
-.gcard{position:relative;padding:clamp(18px,3vw,30px);background:#efe6d4;color:#141210;transform:rotate(-.4deg);box-shadow:8px 10px 0 rgba(0,0,0,.45)}
-.gtape{position:absolute;top:-11px;right:40%;width:90px;height:22px;background:rgba(255,68,54,.75);transform:rotate(-4deg)}
-.glbl{font-weight:700;color:#c2311f;font-size:var(--fs-sm)}
-.gh{font-size:var(--fs-2xl);line-height:1.1;margin-top:4px}
-.gsteps{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
-.gsteps li{position:relative;display:flex;flex-direction:column;gap:6px;padding:14px 14px 16px;border:2px solid #141210;background:rgba(255,255,255,.35)}
-.gsteps li b{font-size:var(--fs-lg);line-height:1.1}.gsteps li span:last-child{font-size:var(--fs-sm);line-height:1.4}
-.gno{position:absolute;top:-12px;left:-8px;width:32px;height:32px;display:grid;place-items:center;background:#ff4436;color:#110f0f;font-size:var(--fs-lg);transform:rotate(-6deg)}
-.gic{width:44px;height:40px;color:#141210}
-.gover{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.72)}
-.gover{overflow:auto;place-items:start center}.gover>div{margin:auto 0}.gover .gcard{transform:none;width:100%;box-sizing:border-box}
-.gx{position:absolute;z-index:3;top:10px;left:12px;width:38px;height:38px;border:2px solid #141210;background:none;font-size:20px;cursor:pointer;color:#141210}
+/* מסכי הסבר לפי תפקיד: נייר כהה כמו פתקי האתר */
+.gwrap{margin:26px 0 4px}
+.gcard{position:relative;box-sizing:border-box;padding:clamp(18px,3vw,30px);background:#1c1917;color:#efe6d4;border:2px solid rgba(239,230,212,.28);transform:rotate(-.4deg);box-shadow:8px 10px 0 rgba(0,0,0,.5)}
+.gtape{position:absolute;top:-12px;right:calc(50% - 45px);width:90px;height:22px;background:#ff4436;opacity:.6;transform:rotate(-4deg)}
+.glbl{font-weight:700;color:#ff4436;font-size:var(--fs-sm)}
+.gh{font-size:var(--fs-2xl);line-height:1.1;margin-top:4px;padding-inline-end:44px}
+.gsteps{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:18px 14px}
+.gsteps li{position:relative;display:flex;flex-direction:column;gap:6px;padding:16px 14px;border:2px solid rgba(239,230,212,.18);background:rgba(0,0,0,.25)}
+.gsteps li b{font-size:var(--fs-lg);line-height:1.1}.gsteps li span:last-child{font-size:var(--fs-sm);line-height:1.45;color:rgba(239,230,212,.75)}
+.gno{position:absolute;top:-13px;left:-8px;width:30px;height:30px;display:grid;place-items:center;background:#ff4436;color:#110f0f;font-size:var(--fs-lg);transform:rotate(-6deg)}
+.gic{width:40px;height:36px;color:#e9b949}
+.gover{position:fixed;inset:0;z-index:20;display:flex;justify-content:center;align-items:flex-start;overflow:auto;padding:40px 16px;background:rgba(0,0,0,.78);box-sizing:border-box}
+.gover>div{position:relative;width:min(980px,100%);margin:auto 0}
+.gover .gcard{transform:none;width:100%}
+.gx{position:absolute;z-index:3;top:12px;left:12px;width:38px;height:38px;border:2px solid rgba(239,230,212,.4);background:none;font-size:20px;cursor:pointer;color:#efe6d4}
 .howbtn{padding:6px 14px;border:2px solid #efe6d4;background:none;color:#efe6d4;font:700 var(--fs-sm) 'Frank Ruhl Libre',serif;cursor:pointer}
 [hidden]{display:none!important}
 </style>
