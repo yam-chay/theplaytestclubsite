@@ -138,11 +138,12 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 .fp-cancel:hover{background:#e8553e;color:#1a0f0d;transform:translate(-2px,-2px)}.fp-cancel:focus-visible{outline:2px solid #ff7a62;outline-offset:3px}
 .fp-st .cr-ic{width:.95em;height:.75em}
 /* פוסטר מקופל: הטוגלים קטנים ובשורה אחת */
-.openc .tg-row{flex-wrap:nowrap;gap:8px}
-.openc .tg{padding:7px 11px;font-size:var(--fs-sm);border-width:2px;gap:6px}
-.openc .tg small{font-size:var(--fs-2xs)}
-.openc .tg::after{width:13px;height:13px}
-.openc .tg .cr-ic{width:1.15em;height:.9em}
+.openc .openc-row{flex-wrap:wrap;align-items:stretch;gap:10px}
+.openc .tg-row{display:contents}
+.openc .tg{padding:10px 16px}
+.openc.later .openc-go .tg,.openc.later .openc-go .fp-cancel{font-family:'Rubik Dirt'!important}
+.openc-go .tg span{color:inherit;font-size:inherit}
+@media (min-width:40rem){.openc.later{grid-template-columns:minmax(0,1fr) auto auto}.openc .openc-row{flex-wrap:nowrap}.openc-go>span:not(.openc-row){max-width:34ch}}
 .openc .fp-cancel{padding:7px 14px;font-size:var(--fs-sm);border-width:2px}
 .tg .tg-star{font-size:1.1em}
 .tg .cr-ic{margin:0;width:1.3em;height:1em}
@@ -792,7 +793,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
       <div class="openc-stats"><div><span class="dirt">{{ rn.wait }}</span>נרשמו</div><div><span class="dirt">{{ rn.closeIn }}</span>עד סגירת ההרשמה</div></div>
       <div class="openc-go">
         <sc-if value="{{ rn.res }}"><span class="dirt" style="font-size: var(--fs-2xl); color: {{ rn.resC }}">{{ rn.resSt }}</span><span>{{ rn.resGo }}</span></sc-if>
-        <sc-if value="{{ rn.reqOpen }}"><span class="openc-row"><button type="button" class="openc-btn dirt" onClick="{{ rn.req }}">{{ rn.btn }}</button></span><sc-if value="{{ rn.tgShow }}"><span class="tg-row"><sc-if value="{{ rn.card }}"><button type="button" class="{{ rn.tgPrioCls }}" aria-pressed="{{ rn.tgPrioP }}" onClick="{{ rn.tgPrioGo }}" title="קיבלת &quot;לא הפעם&quot; בקרב קודם. עם הכרטיס הבקשה שלך מגיעה לשופט ראשונה. משתמשים בו פעם אחת, והוא חוזר אליך אם תבטל את הבקשה."><span class="tg-star">★</span>כרטיס עדיפות</button></sc-if><sc-if value="{{ rn.tgCrown }}"><button type="button" class="{{ rn.tgCrownCls }}" aria-pressed="{{ rn.tgCrownP }}" onClick="{{ rn.tgCrownGo }}" title="קיבלת כתר על הופעת הערב. בקרב שתבחר, הנקודות מהטופס שלך יוכפלו. פעם אחת בעונה. המפתח לא רואה את זה."><i class="cr-ic"></i>כתר <small><bdi dir="ltr">×2</bdi> נקודות</small></button></sc-if></span></sc-if><span>{{ rn.openNote }}</span></sc-if>
+        <sc-if value="{{ rn.reqOpen }}"><span class="openc-row"><button type="button" class="openc-btn dirt" onClick="{{ rn.req }}">{{ rn.btn }}</button><sc-if value="{{ rn.tgShow }}"><span class="tg-row"><sc-if value="{{ rn.card }}"><button type="button" class="{{ rn.tgPrioCls }}" aria-pressed="{{ rn.tgPrioP }}" onClick="{{ rn.tgPrioGo }}" title="קיבלת &quot;לא הפעם&quot; בקרב קודם. עם הכרטיס הבקשה שלך מגיעה לשופט ראשונה. משתמשים בו פעם אחת, והוא חוזר אליך אם תבטל את הבקשה."><span class="tg-star">★</span>כרטיס עדיפות</button></sc-if><sc-if value="{{ rn.tgCrown }}"><button type="button" class="{{ rn.tgCrownCls }}" aria-pressed="{{ rn.tgCrownP }}" onClick="{{ rn.tgCrownGo }}" title="קיבלת כתר על הופעת הערב. בקרב שתבחר, הנקודות מהטופס שלך יוכפלו. פעם אחת בעונה. המפתח לא רואה את זה."><i class="cr-ic"></i>כתר <small><bdi dir="ltr">×2</bdi> נקודות</small></button></sc-if></span></sc-if></span><span>{{ rn.openNote }}</span></sc-if>
         <sc-if value="{{ rn.reqDone }}"><span class="dirt" style="font-size: var(--fs-2xl); color: #d7ff3a">{{ rn.doneSt }}<sc-if value="{{ rn.doneCrown }}" hint-placeholder-val="{{ false }}"><i class="cr-ic"></i></sc-if></span><sc-if value="{{ rn.prio }}"><span>הבקשה הגיעה לשופט עם כרטיס העדיפות שלך.</span></sc-if><span class="openc-row"><sc-if value="{{ rn.canAddCard }}"><button type="button" class="fp-x fp-x-gold" onClick="{{ rn.addCard }}" title="קיבלת &quot;לא הפעם&quot; בקרב קודם. עם הכרטיס הבקשה שלך מגיעה לשופט ראשונה. משתמשים בו פעם אחת, והוא חוזר אליך אם תבטל את הבקשה.">★ להשתמש בכרטיס עדיפות</button></sc-if><sc-if value="{{ rn.crownCtl }}"><button type="button" class="{{ rn.crownCtlCls }}" aria-pressed="{{ rn.crownCtlP }}" onClick="{{ rn.crownCtlGo }}"><i class="cr-ic"></i>{{ rn.crownCtlTxt }}<sc-if value="{{ rn.crownCtlSub }}" hint-placeholder-val="{{ true }}"> <small><bdi dir="ltr">×2</bdi> נקודות</small></sc-if></button></sc-if><button type="button" class="fp-cancel" onClick="{{ rn.cancel }}">ביטול</button></span></sc-if>
         <sc-if value="{{ rn.reqOk }}"><span class="dirt" style="font-size: var(--fs-2xl); color: #d7ff3a">שובצת.</span><span class="openc-row"><sc-if value="{{ rn.crownCtl }}"><button type="button" class="{{ rn.crownCtlCls }}" aria-pressed="{{ rn.crownCtlP }}" onClick="{{ rn.crownCtlGo }}"><i class="cr-ic"></i>{{ rn.crownCtlTxt }}<sc-if value="{{ rn.crownCtlSub }}" hint-placeholder-val="{{ true }}"> <small><bdi dir="ltr">×2</bdi> נקודות</small></sc-if></button></sc-if></span></sc-if>
         <sc-if value="{{ rn.reqNo }}"><span class="dirt" style="font-size: var(--fs-2xl); color: #e8553e">לא הפעם.</span><span>{{ rn.noSub }}</span></sc-if>
