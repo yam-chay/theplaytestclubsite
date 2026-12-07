@@ -17,6 +17,7 @@
       { id: 'gp1', type: 'pis', name: 'PEACEFUL MODE #1', date: iso(-19), time: '20:00', cap: 0, games: ['SOLORIS'], caps: [''] },
       { id: 'gt1', type: 'tag', name: 'TAG TEAM #1', date: iso(-12), time: '20:00', cap: 5, games: ['GIGAMASK'], caps: [''] },
       { id: 'go1', type: 'open', name: 'NIGHT SHIFT', date: iso(-3), time: '', cap: 0, games: ['ASHFALL'], caps: [''], open: true },
+      { id: 'go2', type: 'open', name: 'OPEN WEEK #2', date: iso(4), time: '', cap: 0, games: ['HELL O'], caps: [''], open: true },
       { id: 'gw2', type: 'jab', name: 'JAB WARS #2', date: iso(2), time: '20:00', cap: 0, games: ['SPACE ACTIONS'], caps: [''] },
       { id: 'gt2', type: 'tag', name: 'TAG TEAM #2', date: iso(9), time: '20:00', cap: 0, games: ['GIGAMASK'], caps: [''] },
       { id: 'gp2', type: 'pis', name: 'PEACEFUL MODE #2', date: iso(16), time: '20:00', cap: 0, games: ['SOLORIS'], caps: [''] },
@@ -28,7 +29,7 @@
       gp1: [['g03', 2, 1, 0, 4.5], ['g01', 3, 0, 0, 3], ['g06', 1, 0, 0, 3], ['g07', 2, 0, 0, 2.5]],
       gt1: [['g03', 3, 1, 1, 4], ['g02', 2, 1, 0, 4.5], ['g08', 1, 0, 0, 2], ['g09', 0, 0, 0, 1]]
     };
-    var DEVS = { gw1: 'g15', gp1: 'g12', gt1: 'g13', go1: 'g11', gw2: 'g15', gt2: 'g13', gp2: 'g12' };
+    var DEVS = { gw1: 'g15', gp1: 'g12', gt1: 'g13', go1: 'g11', go2: 'g14', gw2: 'g15', gt2: 'g13', gp2: 'g12' };
     var crownOf = { gw1: 'g01', gt1: 'g03' };
     var hist = {}, parts = [], forms = [];
     Object.keys(played).forEach(function (eid) {
@@ -46,6 +47,9 @@
     // שבוע פתוח: אני ועוד שניים בפנים, הטופס פתוח
     ['g03', 'g06', 'g10'].forEach(function (m) { parts.push({ e: 'go1', m: m, as: 'tester', st: 'selected' }); });
     forms.push({ id: 'go1-f', e: 'go1', label: 'טופס שבוע פתוח · ASHFALL', url: 'https://docs.google.com/forms/', for: 'testers', closes: '' });
+    // שבוע פתוח שני: אני לא בפנים (רואים את "לבקש מקום")
+    ['g01', 'g07'].forEach(function (m) { parts.push({ e: 'go2', m: m, as: 'tester', st: 'selected' }); });
+    forms.push({ id: 'go2-f', e: 'go2', label: 'טופס שבוע פתוח · HELL O', url: 'https://docs.google.com/forms/', for: 'testers', closes: '' });
     // קרבות קדימה: משובצים, ואני שובצתי ידנית לג'אב וורס #3
     ['g01', 'g02', 'g04', 'g07'].forEach(function (m) { parts.push({ e: 'gw2', m: m, as: 'tester', st: 'selected' }); });
     parts.push({ e: 'gw3', m: ME, as: 'tester', st: 'selected' });
