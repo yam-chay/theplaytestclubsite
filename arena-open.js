@@ -38,14 +38,14 @@
     var k = st === 'rated' ? 'נסגר ' + fmt(g.closes) : 'פתוח עד ' + fmt(g.closes) + ' · ' + left(g.closes);
     var act = {
       none: '<button class="btn lime sm" data-req="' + g.id + '">לבקש מקום</button>',
-      pending: '<span class="og-stamp" style="color:#d7ff3a">ביקשת מקום</span><a href="#" class="og-lnk" data-cancel="' + g.id + '">לבטל</a>',
-      approved: buildBtn(g.build) + '<a href="#" class="og-lnk" data-send="' + g.id + '">לטופס</a>',
+      pending: '<span class="og-stamp" style="color:#d7ff3a">ביקשת מקום</span><button class="btn gh sm" data-cancel="' + g.id + '">לבטל</button>',
+      approved: '<a class="btn lime sm" href="#" data-send="' + g.id + '">לטופס</a><a class="btn gh sm" href="V3Fights.html#open">לבילד בלוח הקרבות</a>',
       sent: '<span class="og-stamp" style="color:#d7ff3a">שלחת ✓</span><span class="m">מדרגים עד ' + fmt(g.rateBy) + '</span>',
       rated: '<span class="og-pts" dir="ltr">+' + g.pts + '</span>',
       full: '<span class="og-stamp" style="color:rgba(239,230,212,.6)">מלא</span>'
     }[st];
     return '<div class="orow' + (mine && !done ? ' mine' : '') + (done ? ' done' : '') + '"><div><div class="k">' + k + '</div><div class="n">' + esc(g.game) + '</div><div class="m">' + esc(g.dev) + ' · ' + esc(g.tags) + '</div></div>' +
-      '<div class="seat"><b>' + g.taken + '/' + g.cap + '</b> מקומות</div><div class="og-act">' + act + '</div></div>';
+      '<div class="seat">' + (g.cap - g.taken ? '<b>' + (g.cap - g.taken) + '</b> מקומות נשארו' : 'אין מקומות') + '</div><div class="og-act">' + act + '</div></div>';
   }
 
   // שורת המפתח: מה היא נותנת בכל שלב
@@ -92,6 +92,8 @@
     else list.innerHTML = DEMO.slice().sort(function (a, b) { return ORDER[a.st] - ORDER[b.st]; }).map(row).join('');
     document.getElementById('ogFoot').innerHTML = 'הבילד נפתח רק למי שאושר. חוק 3 חל גם כאן.' + (devSt === 'none' ? ' · יש לך משחק בפיתוח? <a href="V3Submit.html">להגיש לבדיקה</a>' : '');
     document.getElementById('ogDev').innerHTML = m === 'demo' ? devRow() : '';
+    var n = m === 'demo' ? DEMO.filter(function (g) { return g.st !== 'rated' && g.st !== 'full'; }).length : m === 'real' ? document.querySelectorAll('#ogList .orow').length : 0;
+    var on = document.getElementById('opN'); if (on) on.textContent = n;
   }
 
   document.addEventListener('click', function (e) {
@@ -107,6 +109,8 @@
     render();
   });
   document.addEventListener('DOMContentLoaded', function () {
+    var tg = document.getElementById('opTgl');
+    if (tg) tg.onclick = function () { var o = tg.getAttribute('aria-expanded') !== 'true'; tg.setAttribute('aria-expanded', o); document.getElementById('opBody').hidden = !o; document.getElementById('opArr').textContent = o ? '▴' : '▾'; };
     var sd = document.getElementById('segD');
     if (sd) sd.onclick = function (e) { var b = e.target.closest('button'); if (!b) return; devSt = b.getAttribute('data-d'); sd.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); render(); };
     render();
