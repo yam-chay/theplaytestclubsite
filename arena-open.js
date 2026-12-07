@@ -46,7 +46,7 @@
       full: '<span class="og-stamp" style="color:rgba(239,230,212,.6)">מלא</span>'
     }[st];
     return '<div class="orow' + (mine && !done ? ' mine' : '') + (done ? ' done' : '') + '"><div><div class="k">' + k + '</div><div class="n">' + esc(g.game) + '</div><div class="m">' + esc(g.dev) + ' · ' + esc(g.tags) + '</div></div>' +
-      '<div class="seat">' + (g.cap - g.taken ? '<b>' + (g.cap - g.taken) + '</b> מקומות נשארו' : 'אין מקומות') + '</div><div class="og-act">' + act + '</div></div>';
+      '<div class="seat">' + (st === 'rated' ? 'השתתפת' : st === 'full' ? 'נסגר' : g.cap - g.taken ? '<b>' + (g.cap - g.taken) + '</b> מקומות נשארו' : 'אין מקומות') + '</div><div class="og-act">' + act + '</div></div>';
   }
 
   // שורת המפתח: מה היא נותנת בכל שלב

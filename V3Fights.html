@@ -1158,7 +1158,8 @@ const view = (e) => { const start = new Date(e.date + 'T' + (e.time || '20:00'))
         doneNote: pr || cm ? 'הבקשה הגיעה לשופט' + (pr && cm ? ' עם כרטיס העדיפות והכתר שלך' : pr ? ' עם כרטיס העדיפות שלך' : ' עם הכתר שלך') + '. אם תבטל, ' + (pr && cm ? 'שניהם חוזרים' : pr ? 'הכרטיס חוזר' : 'הכתר חוזר') + ' אליך.' : 'הבקשה הגיעה לשופט. אם לא תיבחרו, תקבלו כרטיס עדיפות לקרב הבא.' }; })(), err: st.err || '', hasErr: !!st.err, btn: st.busy ? 'שולח…' : 'לבקש מקום בזירה' }; };
 const weekAgo = new Date(Date.now() - 7 * DAYMS).toISOString().slice(0, 10);
 // ספארינג שכבר נפתח נשאר בלוח עד שבוע אחרי שנפתח
-const upcoming = evs.filter((e) => (e.date >= tdy || ((e.open || (e.type || 'jab') === 'open') && e.date >= weekAgo)) && !PTC.hasRes(e));
+// ספארינג נשאר בלוח שבוע מהפתיחה גם כשכבר נכנסו טפסים (הניקוד שלו מצטבר לאורך השבוע)
+const upcoming = evs.filter((e) => (e.open || (e.type || 'jab') === 'open') ? e.date >= weekAgo : e.date >= tdy && !PTC.hasRes(e));
 // ערבים עם תוצאות: הפוסטר נשאר שלושה שבועות אחרי הערב, כפוסטר תוצאות
 const resWin = new Date(Date.now() - 21 * DAYMS).toISOString().slice(0, 10);
 const results = evs.filter((e) => PTC.hasRes(e) && (e.type || 'jab') !== 'open' && e.date >= resWin);
