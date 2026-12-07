@@ -1,0 +1,340 @@
+// הזירה האמיתית (8.12): מחבר את V3Arena ל־LiveKit ולפסיקות ב־Supabase.
+// נדלק רק כשיש קרב אמיתי בחלון הזמן (מ־60 דקות לפני ועד הבוקר שאחרי), לחבר עם קישור אישי, בלי מצב דמה.
+// ?e=<id> בוחר קרב מסוים (לחזרה גנרלית). בלי זה, נשאר המוקאפ עם כלי הבדיקה.
+// התפקיד מגיע מהשרת לפי השיבוץ: השופט = מנחה, מגיש המשחק = מפתח, משובץ = בודק, כל חבר אחר = צופה.
+(function () {
+  'use strict';
+  var qs = new URLSearchParams(location.search);
+  var R = { on: false, ev: null, role: null, me: null, room: null, L: null, testers: [], focusId: null, phase: null, mode: 'all', round: '', feed: [], ear: false, hand: false, share: false };
+  window.ARENA_REAL = R;
+  var $ = function (s) { return document.querySelector(s); };
+  var esc = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var ROLE_HE = { tester: 'בודק', dev: 'מפתח', host: 'מנחה', viewer: 'צופה' };
+  var TNM = { jab: "ג'אב וורס", pis: 'פיספול מוד', tag: 'טאג טים', open: 'ספארינג' };
+  var ERR = { not_member: 'כדי להיכנס לזירה צריך לפתוח פעם אחת את הקישור האישי מהמועדון.', no_event: 'הקרב הזה כבר לא בלוח. רעננו את הדף.', network: 'אין חיבור לשרת. בדקו את הרשת ונסו שוב.', missing_env: 'הזירה עוד לא מוגדרת בשרת. תעדכנו את השופט.', connect_timeout: 'החיבור לזירה לא הצליח תוך 15 שניות. נסו רשת אחרת או רעננו.' };
+
+  // ---------- איזה קרב ----------
+  function startOf(e) { return new Date(e.date + 'T' + (e.time || '20:00') + ':00'); }
+  function pickEvent() {
+    if (!window.PTC || !PTC.events) return null;
+    var L = (PTC.events() || []).filter(function (e) { return (e.type || 'jab') !== 'open'; });
+    var want = qs.get('e'); if (want) return L.find(function (e) { return e.id === want; }) || null;
+    var now = Date.now();
+    return L.find(function (e) { var t = startOf(e).getTime(); return now >= t - 60 * 60000 && now <= t + 14 * 3600000; }) || null;
+  }
+  function timePhase() { var t = startOf(R.ev).getTime(), n = Date.now(); return n < t ? 'lobby' : n < t + 3 * 3600000 ? 'live' : 'after'; }
+
+  function tryStart() {
+    if (R.on || !window.PTC) return;
+    if (!window.ARENA_FAKE && ((PTC.isDemo && PTC.isDemo()) || (PTC.isGen && PTC.isGen()))) return;
+    var e = pickEvent(); if (!e) return;
+    R.on = true; R.ev = e;
+    if (window.LivekitClient || window.ARENA_FAKE) return start();
+    // ספריית LiveKit נטענת רק כשיש קרב אמיתי
+    var sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/livekit-client@2/dist/livekit-client.umd.js';
+    sc.onload = start; sc.onerror = function () { banner('לא הצלחתי לטעון את הזירה. בדקו את החיבור ורעננו.', false); };
+    document.head.appendChild(sc);
+  }
+  window.addEventListener('ptc-store', tryStart);
+  document.addEventListener('DOMContentLoaded', function () { setTimeout(tryStart, 400); });
+
+  // ---------- כניסה ----------
+  function banner(msg, retry) {
+    var b = $('#arenaReal'); if (!b) { b = document.createElement('div'); b.id = 'arenaReal'; b.className = 'box'; b.style.cssText = 'margin:0 0 18px;border-color:#d7ff3a'; $('main.am').prepend(b); }
+    b.innerHTML = '<div class="dirt" style="font-size:var(--fs-xl)">' + esc(msg) + '</div>' + (retry ? '<button class="btn lime sm" style="margin-top:10px" id="arenaRetry">לנסות שוב</button>' : '');
+    b.hidden = !msg; if (retry) $('#arenaRetry').onclick = function () { b.hidden = true; connect(); };
+  }
+  function start() {
+    document.querySelectorAll('[data-tool]').forEach(function (el) { el.hidden = true; });
+    var nm = R.ev.name, ty = TNM[R.ev.type || 'jab'] || '';
+    var lob = document.querySelector('section[data-s="lobby"] .live'); if (lob) lob.innerHTML = '<i style="background:#d7ff3a" class="pulse"></i>הזירה פתוחה · ' + esc(nm);
+    var liv = document.querySelector('section[data-s="live"] .head .live'); if (liv) liv.innerHTML = '<i class="pulse"></i>לייב · ' + esc(nm);
+    var aft = document.querySelector('section[data-s="after"] .poster .live'); if (aft) aft.textContent = 'הקרב נגמר · ' + nm;
+    var lh = $('#lobHint'); if (lh) lh.textContent = 'מתחילים ב־' + (R.ev.time || '20:00') + '. ' + ty + ' · ' + (R.ev.games || []).join(' · ');
+    document.querySelectorAll('section[data-s="live"] .meta, #afterClock').forEach(function (el) { el.hidden = true; });
+    BOARD_LIVE.t = nm; BOARD_LIVE.type = R.ev.type || 'jab'; BOARD_LIVE.games = [];
+    connect();
+  }
+  async function connect() {
+    banner('מתחבר לזירה…');
+    try {
+      var j = window.ARENA_FAKE ? await window.ARENA_FAKE.ticket(R.ev.id) : await PTC.arenaTicket(R.ev.id);
+      if (!j || j.error) throw new Error((j && j.error) || 'network');
+      R.role = j.role; R.me = { p: j.p, name: j.name };
+      R.L = window.LivekitClient || window.ARENA_FAKE.L;
+      var E = R.L.RoomEvent;
+      R.room = window.ARENA_FAKE ? window.ARENA_FAKE.room(j) : new R.L.Room({ adaptiveStream: true, dynacast: true });
+      [E.TrackPublished, E.TrackUnpublished, E.ActiveSpeakersChanged, E.ParticipantConnected, E.ParticipantDisconnected, E.TrackSubscribed, E.TrackUnsubscribed, E.TrackMuted, E.TrackUnmuted, E.LocalTrackPublished, E.LocalTrackUnpublished, E.ParticipantMetadataChanged]
+        .forEach(function (ev) { R.room.on(ev, later); });
+      R.room.on(E.DataReceived, onData);
+      R.room.on(E.Disconnected, function () { banner('התנתקת מהזירה.', true); });
+      if (!window.ARENA_FAKE) await within(R.room.connect(j.url, j.token, { autoSubscribe: R.role !== 'tester' }), 15000, 'connect_timeout');
+      if (R.role !== 'viewer') { try { await within(R.room.localParticipant.setMicrophoneEnabled(true), 10000, 'mic'); } catch (e) { note('אין גישה למיקרופון. אפשר להמשיך, אבל לא ישמעו אותך.'); } }
+      try { await R.room.startAudio(); } catch (e) {}
+      banner('');
+      S.r = R.role; R.phase = timePhase(); S.s = R.phase; pushMd();
+      wire(); feed('🥊 נכנסת לזירה כ' + ROLE_HE[R.role] + '.');
+      window.sync(); render();
+      if (window.PTC) PTC.refreshLive().then(function () { renderBoard(); });
+    } catch (e) {
+      var c = (e && e.message) || 'network';
+      banner(ERR[c] || 'לא הצלחתי להתחבר (' + c + ').', true);
+    }
+  }
+  function within(pr, ms, code) { return Promise.race([pr, new Promise(function (_, rej) { setTimeout(function () { rej(new Error(code)); }, ms); })]); }
+
+  // ---------- מצב משותף: מה שהמנחה בוחר עובר לכולם דרך המטא־דאטה שלו ----------
+  function md(p) { try { return JSON.parse(p.metadata || '{}'); } catch (e) { return {}; } }
+  function all() { return R.room ? [R.room.localParticipant].concat(Array.from(R.room.remoteParticipants.values())) : []; }
+  function host() { return all().find(function (p) { return md(p).role === 'host'; }); }
+  function pidOf(p) { return String(p.identity).replace(/^[a-z]+-/, ''); }
+  function pushMd() {
+    if (!R.room) return; var m = { role: R.role, hand: R.hand };
+    if (R.role === 'host') { m.phase = R.phase; m.mode = S.m; m.stage = S.m === 'all' ? null : (R.testers[S.focus] || {}).identity || null; m.round = R.round; }
+    if (R.role === 'dev') m.focus = S.peek != null ? (R.testers[S.peek] || {}).identity || null : null;
+    R.room.localParticipant.setMetadata(JSON.stringify(m)).catch(function () {});
+  }
+  var tmr = null; function later() { clearTimeout(tmr); tmr = setTimeout(render, 120); }
+  function track(p, src) { var pub = p.getTrackPublication(src); return pub && pub.track && !pub.isMuted ? pub.track : null; }
+  var SRC = { mic: 'microphone', screen: 'screen_share', screenAudio: 'screen_share_audio' };
+
+  function render() {
+    if (!R.room) return;
+    var A = all(), lp = R.room.localParticipant, h = host(), hm = h ? md(h) : {};
+    // הבודקים, לפי סדר הכניסה. הם הפינות בדף
+    R.testers = A.filter(function (p) { return md(p).role === 'tester'; }).sort(function (a, b) { return (a.joinedAt || 0) - (b.joinedAt || 0) || String(a.identity).localeCompare(b.identity); });
+    var games = R.ev.games || [];
+    C.length = 0;
+    R.testers.forEach(function (p, i) { C.push({ n: p === lp ? (p.name || 'אתה') : p.name, g: games.length === 1 ? games[0] : '', h: 1000 + i, hand: !!md(p).hand, lock: false, id: p.identity }); });
+    // שלב הערב: לפי המנחה אם הוא בפנים, אחרת לפי השעה
+    var ph = R.role === 'host' ? R.phase : (hm.phase || timePhase());
+    if (ph !== S.s) { S.s = ph; R.phase = ph; window.sync(); }
+    if (R.role !== 'host' && h) { S.m = hm.mode || 'all'; var si = R.testers.findIndex(function (p) { return p.identity === hm.stage; }); if (si >= 0) S.focus = si; }
+    if (S.s === 'live' && C.length) stage(); else if (S.s === 'live') { $('#prog').innerHTML = '<div class="og-empty" style="margin:20px">עוד אין בודקים בזירה. פינה תופיע כאן ברגע שבודק ייכנס.</div>'; $('#corners').innerHTML = ''; }
+    if (S.s === 'lobby') renderLobby(A);
+    renderMine(A); renderDev(A); renderHost(A); renderCons(A); route(A); renderBoard();
+    if (S.s === 'after') afterView();
+  }
+  // אחרי הקרב: הסיכום, הרקורד והטקסטים מהנתונים האמיתיים (לא מהמוקאפ)
+  function afterView() {
+    var sec = document.querySelector('section[data-s="after"]'); if (!sec) return;
+    var rows = PTC.liveFor(R.ev.id), j = 0, k = 0; rows.forEach(function (r) { j += r.jab; k += r.ko; });
+    var big = sec.querySelector('.poster .big'); if (big) big.textContent = j + (j === 1 ? " ג'אב. " : " ג'אבים. ") + (k ? (k === 1 ? 'נוקאאוט אחד.' : k + ' נוקאאוטים.') : 'בלי נוקאאוט.');
+    var hint = $('#afterHint'); if (hint) hint.textContent = R.role === 'tester' ? 'שלחו את הטופס עד 48 שעות. ממנו מגיעים כוח הפגיעה והאפרקאט.' : R.role === 'dev' ? 'הטפסים של הבודקים מגיעים אליך לדירוג. עד 48 שעות.' : R.role === 'host' ? 'הפסיקות כבר בכלי הבקרה, בשלב "אחרי". שם בוחרים את הופעת הערב.' : 'התוצאות והרקורד של הקרב. הקרב הבא כבר בלוח.';
+    var yt = sec.querySelector('.ytbox'); if (yt) { yt.hidden = true; var ph = yt.previousElementSibling; if (ph && ph.classList.contains('panel')) ph.hidden = true; }
+    var rec = sec.querySelector('.rec'); if (rec && !rec._busy) { rec._busy = 1; PTC.rulings(R.ev.id).then(function (L) { rec._busy = 0;
+      var t0 = R.ev.time || '20:00', out = ['<div><b>' + esc(t0) + '</b>נפתח · ' + esc(R.ev.name) + '</div>'];
+      L.filter(function (x) { return !x.void && x.kind !== 'show'; }).forEach(function (x) { var d = new Date(x.at), hm = isNaN(d) ? '' : String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); out.push('<div><b>' + hm + '</b>' + (x.kind === 'ko' ? '💥 נוקאאוט · ' : '🥊 ג\'אב · ') + esc(PTC.memberName(x.pid) || '') + '</div>'); });
+      rec.innerHTML = out.join(''); }); }
+  }
+
+  // ---------- וידאו במקום הקנבס של המוקאפ ----------
+  var origDraw = window.draw;
+  window.draw = function (c, hue, label) {
+    if (!R.on || !R.room) return origDraw(c, hue, label);
+    var p = c.dataset.feed ? R.room.localParticipant : R.testers[hue - 1000];
+    var t = p && track(p, SRC.screen);
+    var v = document.createElement('video'); v.autoplay = true; v.muted = true; v.playsInline = true; v.style.cssText = 'width:100%;height:100%;object-fit:contain;background:#0d100c;display:block';
+    if (t) t.attach(v);
+    else { v = document.createElement('div'); v.style.cssText = 'width:100%;height:100%;display:grid;place-items:center;background:#0d100c;color:#efe6d4;font-size:var(--fs-sm);aspect-ratio:16/9;text-align:center;padding:8px'; if (c.dataset.feed) v.innerHTML = '<button type="button" class="btn lime" data-ar="share">⧉ לשתף מסך עם המשחק</button>'; else v.textContent = label ? 'מחכה לשיתוף מסך' : '⧉'; }
+    if (c.dataset.feed) { v.dataset.feed = c.dataset.feed; }
+    c.replaceWith(v);
+  };
+
+  // ---------- חדר ההמתנה ----------
+  function renderLobby(A) {
+    var el = document.querySelector('section[data-s="lobby"] .lobby'); if (!el) return;
+    var rows = R.testers.map(function (p, i) { var sv = !!track(p, SRC.screen), sa = !!track(p, SRC.screenAudio);
+      return '<div' + (sv && sa ? ' class="ok"' : '') + '><b>פינה ' + (i + 1) + ' · ' + esc(p === R.room.localParticipant ? 'אתה' : p.name) + '</b><div class="note">' + (sv ? '✓' : '✗') + ' מסך ' + (sa ? '✓' : '✗') + ' סאונד המשחק</div></div>'; });
+    A.filter(function (p) { return md(p).role === 'dev'; }).forEach(function (p) { rows.push('<div class="ok"><b>מפתח · ' + esc(p.name) + '</b><div class="note">' + (track(p, SRC.mic) ? '✓' : '✗') + ' מיקרופון</div></div>'); });
+    var h = host(); rows.push(h ? '<div class="ok"><b>המנחה · ' + esc(h.name) + '</b><div class="note">בפנים</div></div>' : '<div><b>המנחה</b><div class="note">עוד לא הגיע</div></div>');
+    el.innerHTML = rows.join('');
+    var v = A.filter(function (p) { return md(p).role === 'viewer'; }).length, vc = document.querySelector('section[data-s="lobby"] aside .dirt'); if (vc) vc.textContent = v;
+    var vn = document.querySelector('section[data-s="lobby"] aside .note'); if (vn) vn.textContent = 'חברי מועדון בחדר.';
+    var ck = document.querySelector('section[data-s="lobby"] .clock .dirt'); if (ck) { var ms = startOf(R.ev) - Date.now(); ck.textContent = ms > 0 ? Math.floor(ms / 60000) + ':' + String(Math.floor(ms / 1000) % 60).padStart(2, '0') : 'עכשיו'; }
+  }
+  // בלייב: כמה זמן הקרב רץ (במקום שעון הסיבוב של המוקאפ)
+  setInterval(function () { if (!R.on || S.s !== 'live') return; var l = $('#clockL'), c = document.querySelector('section[data-s="live"] .head .clock .dirt'); if (!c) return;
+    if (l) l.textContent = 'מאז הפתיחה'; var m = Math.max(0, Math.floor((Date.now() - startOf(R.ev)) / 60000)); c.textContent = Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); }, 1000);
+  setInterval(function () { if (R.on && S.s === 'lobby') { var ck = document.querySelector('section[data-s="lobby"] .clock .dirt'); if (ck) { var ms = startOf(R.ev) - Date.now(); ck.textContent = ms > 0 ? Math.floor(ms / 60000) + ':' + String(Math.floor(ms / 1000) % 60).padStart(2, '0') : 'עכשיו'; } } }, 1000);
+
+  // ---------- הבודק ----------
+  async function toggleShare() {
+    var lp = R.room.localParticipant, on = lp.isScreenShareEnabled;
+    try { await lp.setScreenShareEnabled(!on, { audio: true, systemAudio: 'include', selfBrowserSurface: 'exclude', surfaceSwitching: 'exclude' });
+      if (!on && !lp.getTrackPublication(SRC.screenAudio)) note('המסך משותף, אבל בלי סאונד. עצרו, שתפו שוב וסמנו "שיתוף אודיו של המערכת".');
+    } catch (e) { note('השיתוף לא התחיל. נסו שוב, ובחרו "כל המסך".'); }
+    render();
+  }
+  function renderMine(A) {
+    if (R.role !== 'tester') return; var lp = R.room.localParticipant, n = R.testers.indexOf(lp) + 1;
+    var me = document.querySelector('[data-only="tester"] .me'); if (!me) return;
+    var slot = me.querySelector('[data-feed]'), vt = track(lp, SRC.screen);
+    if (!slot || slot._t !== vt) { var c = document.createElement('canvas'); c.dataset.feed = '1'; if (slot) slot.replaceWith(c); else me.prepend(c); window.draw(c, 0, 'המשחק שלך'); var s2 = me.querySelector('[data-feed]'); if (s2) s2._t = vt; }
+    me.querySelector('.tag').textContent = 'פינה ' + (n || '') + ' · אתה';
+    var dev = A.find(function (p) { return md(p).role === 'dev' && md(p).focus === lp.identity; });
+    var rg = me.querySelector('.ring'); rg.hidden = !dev; if (dev) rg.textContent = 'ברינג עם ' + dev.name;
+    var dock = document.querySelector('[data-only="tester"] .dock');
+    if (dock) dock.innerHTML = '<button type="button" class="' + (vt ? 'on' : '') + '" data-ar="share" title="' + (vt ? 'להפסיק לשתף' : 'לשתף מסך עם המשחק') + '" style="all:unset;cursor:pointer;padding:6px 10px' + (vt ? '' : ';color:#ff4436') + '">⧉</button><span class="' + (track(lp, SRC.mic) ? 'on' : '') + '" title="מיקרופון">🎙</span>';
+    var hb = document.querySelector('[data-only="tester"] .row > .btn:not(.lime)'); if (hb) { hb.dataset.ar = 'hand'; hb.textContent = R.hand ? '✋ היד למעלה · להוריד' : '✋ להרים יד לקורנר'; }
+    var lb = document.querySelector('section[data-s="lobby"] [data-only="tester"] .btn.lime'); if (lb) { lb.dataset.ar = 'share'; lb.textContent = vt ? (track(lp, SRC.screenAudio) ? '✓ משותף עם סאונד · להפסיק' : '⚠ משותף בלי סאונד · לשתף שוב') : 'לשתף מסך עם המשחק'; }
+    var h = host(), hm = h ? md(h) : {}, st = R.testers.find(function (p) { return p.identity === hm.stage; });
+    var mini = document.querySelector('#sbTester .lockc .dirt'); if (mini) mini.textContent = st ? 'פינה ' + (R.testers.indexOf(st) + 1) + ' · ' + (st === lp ? 'אתה' : st.name) : 'כל הפינות';
+  }
+
+  // ---------- המפתח והמנחה: פסיקות ----------
+  function ringTarget() {
+    if (R.role === 'dev') return S.peek != null ? R.testers[S.peek] : null;
+    if (R.role === 'host') return S.m !== 'all' ? R.testers[S.focus] : null;
+    return null;
+  }
+  function ruleBox(t) {
+    if (!t) return '<div class="note">' + (R.role === 'dev' ? 'לחיצה על פינה מכניסה את הבודק לרינג איתך. שם פוסקים.' : 'מעלים פינה לבמה, ואז אפשר לפסוק עליה.') + '</div>';
+    var i = R.testers.indexOf(t);
+    return '<div class="dirt" style="font-size:var(--fs-xl)">' + (R.role === 'dev' ? 'ברינג עם' : 'על הבמה:') + ' פינה ' + (i + 1) + ' · ' + esc(t.name) + '</div><div class="row" style="margin-top:10px"><button class="btn lime sm" data-ar="rule" data-k="jab">✔ ג\'אב</button><button class="btn sm" data-ar="rule" data-k="ko">💥 נוקאאוט</button><button class="btn gh sm" data-ar="design">חלק מהמשחק</button></div><p class="note">נוקאאוט: אחרי שהבודק שחזר מולך. פסיקה נשמרת מיד, ואפשר לבטל אותה ברשימה למטה.</p>';
+  }
+  function myRulings() { return '<div id="arMine" class="hands" style="margin-top:10px"></div>'; }
+  function renderDev(A) {
+    if (R.role !== 'dev') return; var box = document.querySelector('#sbDev'); if (!box) return;
+    var hands = R.testers.filter(function (p) { return md(p).hand; }).map(function (p) { return '<div><span>✋ פינה ' + (R.testers.indexOf(p) + 1) + ' · ' + esc(p.name) + '</span></div>'; }).join('') || '<div><span class="mut">אין ידיים למעלה</span></div>';
+    var hd = box.querySelector('.hands'); if (hd) hd.innerHTML = hands;
+    var bx = box.querySelector('.box'); if (bx) bx.innerHTML = ruleBox(ringTarget()) + myRulings();
+    var askBtn = box.querySelector(':scope > .btn.gh'); if (askBtn) askBtn.hidden = true;
+    listMine();
+  }
+  function renderHost(A) {
+    if (R.role !== 'host') return; var box = document.querySelector('#sbHost .ctrl'); if (!box) return;
+    var rows = box.querySelectorAll(':scope > .row');
+    if (rows[0]) rows[0].innerHTML = R.phase === 'lobby' ? '<button class="btn lime sm" data-ar="phase" data-v="live">▶ פותחים את הקרב</button>' : R.phase === 'live' ? '<input id="arRound" placeholder="שם הסיבוב" value="' + esc(R.round) + '" style="padding:6px 8px;background:#110f0f;color:#efe6d4;border:2px solid rgba(239,230,212,.3);font:inherit;width:150px"><button class="btn gh sm" data-ar="round">לעדכן סיבוב</button><button class="btn sm" data-ar="phase" data-v="after">■ סיום הקרב</button>' : '<button class="btn gh sm" data-ar="phase" data-v="live">↩ חזרה ללייב</button>';
+    if (rows[1]) rows[1].hidden = true; if (rows[2]) rows[2].hidden = true;
+    var hd = box.querySelector('.hands'); if (hd) hd.outerHTML = '<div class="hands" style="margin-top:4px">' + (R.testers.filter(function (p) { return md(p).hand; }).map(function (p) { return '<div><span>✋ פינה ' + (R.testers.indexOf(p) + 1) + ' · ' + esc(p.name) + '</span></div>'; }).join('') || '') + '</div>';
+    var rb = box.querySelector('#arHostRule'); if (!rb) { rb = document.createElement('div'); rb.id = 'arHostRule'; rb.className = 'box'; rb.style.marginTop = '10px'; box.appendChild(rb); }
+    rb.innerHTML = ruleBox(ringTarget()) + myRulings();
+    listMine();
+  }
+  function listMine() {
+    var el = document.getElementById('arMine'); if (!el || !window.PTC) return;
+    PTC.rulings(R.ev.id).then(function (rows) {
+      var L = rows.filter(function (x) { return x.kind !== 'show' && (R.role === 'host' || x.by_pid === R.me.p); }).slice(-6).reverse();
+      el.innerHTML = L.map(function (x) { return '<div style="' + (x.void ? 'opacity:.5' : '') + '"><span>' + (x.kind === 'ko' ? '💥 נוקאאוט' : '🥊 ג\'אב') + ' · ' + esc(PTC.memberName(x.pid) || '') + (x.void ? ' · בוטל' : '') + '</span>' + (x.void ? '' : '<button class="btn gh sm" data-ar="undo" data-id="' + x.id + '">ביטול</button>') + '</div>'; }).join('');
+    });
+  }
+  async function rule(kind) {
+    var t = ringTarget(); if (!t) return;
+    var res = await PTC.rule(R.ev.id, pidOf(t), kind);
+    if (!res || res.error) { note(res && res.error === 'not_live' ? 'אפשר לפסוק רק ביום הקרב.' : 'הפסיקה לא נשמרה (' + ((res && res.error) || 'network') + '). נסו שוב.'); return; }
+    var d = { type: 'rule', to: t.identity, kind: kind, by: R.me.name };
+    send(d); onRule(d);
+  }
+  function onRule(d) {
+    var who = d.to === R.room.localParticipant.identity ? 'לך' : 'ל' + (nameOf(d.to));
+    if (d.kind === 'design') feed('🎮 חלק מהמשחק: ' + nameOf(d.to) + ' · ' + d.by);
+    else feed((d.kind === 'ko' ? '💥 נוקאאוט ' : '🥊 ג\'אב ') + who + ' · ' + d.by);
+    verdict(d);
+    if (d.to === R.room.localParticipant.identity) { R.hand = false; pushMd(); note(d.kind === 'jab' ? 'ג\'אב! המפתח אישר שזה באג.' : d.kind === 'ko' ? 'נוקאאוט! הפלת את המשחק.' : 'המפתח: זה חלק מהמשחק.'); }
+    PTC.refreshLive().then(function () { renderBoard(); listMine(); });
+  }
+  function verdict(d) {
+    var o = document.createElement('div'); o.style.cssText = 'position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:90';
+    o.innerHTML = '<div style="padding:18px 34px;background:' + (d.kind === 'ko' ? '#ff4436' : d.kind === 'jab' ? '#d7ff3a' : '#efe6d4') + ';color:#110f0f;transform:rotate(-4deg);box-shadow:8px 8px 0 rgba(0,0,0,.5);text-align:center"><div class="dirt" style="font-size:var(--fs-5xl,64px);line-height:1">' + (d.kind === 'ko' ? 'נוקאאוט!' : d.kind === 'jab' ? 'ג\'אב!' : 'חלק מהמשחק') + '</div><div style="font-weight:700">' + esc(nameOf(d.to)) + ' · ' + esc(d.by) + '</div></div>';
+    document.body.appendChild(o); setTimeout(function () { o.remove(); }, 2600);
+  }
+  function nameOf(id) { var p = all().find(function (q) { return q.identity === id; }); return p ? (p === R.room.localParticipant ? 'אתה' : p.name) : 'מישהו'; }
+
+  // ---------- לוח הערב: מנקודות הלייב ----------
+  function renderBoard() {
+    if (!R.on || !window.PTC) return;
+    var rows = PTC.liveFor(R.ev.id), seen = {};
+    var ps = rows.map(function (r) { seen[r.pid] = 1; return [PTC.memberName(r.pid) || '?', r.jab, r.ko, '—', r.s]; });
+    R.testers.forEach(function (p) { var id = pidOf(p); if (!seen[id]) ps.push([p.name, 0, 0, '—', 0]); });
+    BOARD_LIVE.games = [{ g: (R.ev.games || []).join(' · ') || R.ev.name, ps: ps }];
+    if (R.role === 'tester' && R.me) BOARD_LIVE.meName = R.me.name;
+    boards();
+  }
+  // הלוח של הבודק מסמן אותו לפי השם האמיתי, לא לפי שם המוקאפ
+  var origBoards = window.boards;
+  window.boards = function () {
+    if (!R.on || R.role !== 'tester' || !R.me) return origBoards();
+    // המוקאפ מחפש בודק בשם קבוע. כאן מציירים את הלוח המלא, מסמנים את השורה שלי, ומקפלים לשורה אחת אם צריך
+    var want = miniOpen; miniOpen = true; origBoards(); miniOpen = want;
+    var allp = BOARD_LIVE.games.flatMap(function (g) { return g.ps; }).sort(function (a, b) { return b[4] - a[4]; });
+    var i = allp.findIndex(function (p) { return p[0] === R.me.name; }), me = allp[i];
+    document.querySelectorAll('.chalkb[data-board="live"]').forEach(function (el) {
+      el.querySelectorAll('.cb-row').forEach(function (r) { var b = r.querySelector('b'); if (b && b.textContent === R.me.name) r.classList.add('me'); });
+      if (!want) el.innerHTML = '<div class="cb-in"><h3 class="cb-h">לוח הערב</h3><div class="cb-mini"><span>' + (me ? 'אתה: ' + me[1] + ' ג׳אבים · ' + me[4] + ' נקודות · מקום ' + (i + 1) + ' מתוך ' + allp.length : 'עוד אין לך פסיקות') + '</span><button type="button" data-mini>הלוח המלא ▾</button></div></div>';
+    });
+  };
+
+  // ---------- קונסולת המנחה: מי שומע את מי ----------
+  function renderCons(A) {
+    if (R.role !== 'host') return; var tb = $('#consRows'); if (!tb) return;
+    tb.innerHTML = A.map(function (p) { var u = md(p), r = u.role, mic = !!track(p, SRC.mic), ga = !!track(p, SRC.screenAudio);
+      var hears = r === 'tester' ? 'מנחה' + (A.some(function (d) { return md(d).role === 'dev' && md(d).focus === p.identity; }) ? ', מפתח (רינג)' : '') : r === 'dev' ? 'מנחה' + (u.focus ? ', ' + nameOf(u.focus) + ' (רינג)' : '') : r === 'host' ? 'מפתחים, הבמה' : 'מנחה, הבמה';
+      var st = []; if (u.hand) st.push('✋ יד'); if (r === 'tester' && p.identity === (md(host() || p).stage)) st.push('על הבמה'); if (r === 'dev' && u.focus) st.push('ברינג');
+      return '<tr><td>' + esc(p.name) + ' · ' + ROLE_HE[r] + '</td><td class="' + (mic ? 'on' : 'off') + '">' + (mic ? 'פתוח' : 'סגור') + '</td><td>—</td><td>' + (ga ? '<span class="mtr"><i></i></span>' : '—') + '</td><td>' + hears + '</td><td>' + st.join(' · ') + '</td></tr>'; }).join('');
+  }
+
+  // ---------- ניתוב סאונד (כמו בניסוי הטכני) ----------
+  var audioEls = {};
+  function play(p, src, allow) {
+    var key = p.identity + '|' + src, t = allow ? track(p, src) : null, cur = audioEls[key];
+    if (cur && cur.track !== t) { cur.track.detach(cur.el); cur.el.remove(); delete audioEls[key]; }
+    if (t && !audioEls[key]) { var el = t.attach(); document.body.appendChild(el); audioEls[key] = { el: el, track: t }; }
+  }
+  function route(A) {
+    var lp = R.room.localParticipant, h = host(), hm = h ? md(h) : {}, stageId = hm.mode && hm.mode !== 'all' ? hm.stage : null;
+    var peekId = S.peek != null && R.testers[S.peek] ? R.testers[S.peek].identity : null;
+    if (R.role === 'tester') { R.room.remoteParticipants.forEach(function (p) { p.trackPublications.forEach(function (pub) { var want = pub.kind === 'audio'; if (pub.isSubscribed !== want && pub.setSubscribed) pub.setSubscribed(want); }); }); }
+    A.forEach(function (p) {
+      if (p === lp) return; var u = md(p), voice, game;
+      if (R.role === 'tester') { voice = u.role === 'host' || (u.role === 'dev' && u.focus === lp.identity) || (R.ear && u.role === 'tester' && p.identity === stageId); game = R.ear && p.identity === stageId; }
+      else if (R.role === 'dev') { voice = u.role === 'host' || (u.role === 'tester' && p.identity === peekId); game = p.identity === peekId; }
+      else if (R.role === 'host') { voice = u.role === 'dev' || (u.role === 'tester' && p.identity === stageId); game = p.identity === stageId; }
+      else { var f = peekId || stageId; voice = u.role === 'host' || (u.role === 'dev' && hm.mode === 'dev') || (u.role === 'tester' && p.identity === f); game = p.identity === f; }
+      play(p, SRC.mic, voice); play(p, SRC.screenAudio, game);
+    });
+    Object.keys(audioEls).forEach(function (k) { if (!A.some(function (p) { return k.indexOf(p.identity + '|') === 0; })) { var a = audioEls[k]; a.track.detach(a.el); a.el.remove(); delete audioEls[k]; } });
+  }
+
+  // ---------- השופט (פיד) ----------
+  function feed(text) {
+    var d = new Date(), t = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    R.feed.unshift([t, text]); R.feed = R.feed.slice(0, 8);
+    var el = $('#sbFeed'); if (el) el.innerHTML = (el.querySelector('.mv') ? el.querySelector('.mv').outerHTML : '') + '<h2>השופט</h2>' + R.feed.map(function (x) { return '<div><b>' + x[0] + '</b>' + esc(x[1]) + '</div>'; }).join('');
+  }
+  function note(t) { feed(t); var o = document.createElement('div'); o.className = 'box'; o.style.cssText = 'position:fixed;bottom:22px;inset-inline-start:22px;z-index:95;max-width:420px;background:#1a1712'; o.textContent = t; document.body.appendChild(o); setTimeout(function () { o.remove(); }, 6000); }
+  function send(obj) { try { R.room.localParticipant.publishData(new TextEncoder().encode(JSON.stringify(obj)), { reliable: true }); } catch (e) {} }
+  function onData(payload) {
+    var d = {}; try { d = JSON.parse(new TextDecoder().decode(payload)); } catch (e) {}
+    if (d.type === 'rule') onRule(d);
+    if (d.type === 'hand') { feed('✋ ' + d.name + ' מרים יד'); if (R.role === 'dev' || R.role === 'host') note('✋ ' + d.name + ' מרים יד'); }
+    if (d.type === 'phase') feed(d.v === 'live' ? '🔔 הקרב התחיל' : d.v === 'after' ? '🏁 הקרב נגמר' : '↩ חזרה ללייב');
+    if (d.type === 'round') feed('🔔 ' + d.v);
+    later();
+  }
+
+  // ---------- כפתורים ----------
+  function wire() {
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-ar]'); if (!b || !R.room) return; e.preventDefault(); e.stopPropagation();
+      var a = b.dataset.ar;
+      if (a === 'share') toggleShare();
+      if (a === 'hand') { R.hand = !R.hand; pushMd(); if (R.hand) send({ type: 'hand', name: R.me.name }); render(); }
+      if (a === 'rule') rule(b.dataset.k);
+      if (a === 'design') { var t = ringTarget(); if (t) { var d = { type: 'rule', to: t.identity, kind: 'design', by: R.me.name }; send(d); onRule(d); } }
+      if (a === 'undo') PTC.unrule(+b.dataset.id).then(function (r) { if (r && r.ok) { feed('↩ פסיקה בוטלה'); send({ type: 'rule-undo' }); renderBoard(); listMine(); } else note('הביטול לא נשמר.'); });
+      if (a === 'phase') { R.phase = b.dataset.v; S.s = R.phase; pushMd(); send({ type: 'phase', v: R.phase }); window.sync(); render(); }
+      if (a === 'round') { var v = ($('#arRound') || {}).value || ''; R.round = v; var rn = $('#roundName'); if (rn) rn.textContent = v || 'הקרב'; pushMd(); send({ type: 'round', v: v }); feed('🔔 ' + v); }
+    }, true);
+    var eb = $('#earBtn'); if (eb) eb.addEventListener('click', function () { R.ear = !R.ear; route(all()); });
+    // המנחה בוחר מה על הבמה: כל לחיצה בקורנרים או במתג המצב עוברת לכולם
+    var origSync = window.sync;
+    window.sync = function () { origSync(); if (R.on && R.room && R.role === 'host') pushMd(); if (R.on && S.s === 'after') afterView(); };
+    document.getElementById('corners').addEventListener('click', function () { setTimeout(function () { if (R.role === 'host' || R.role === 'dev') pushMd(); route(all()); render(); }, 0); });
+    document.getElementById('backBtn').addEventListener('click', function () { setTimeout(function () { if (R.role === 'dev') pushMd(); route(all()); render(); }, 0); });
+    var rn = $('#roundName'); if (rn) rn.textContent = 'הקרב';
+    if (R.role === 'host') { var sm = $('#segM'), cx = document.querySelector('#sbHost .ctrl'); if (sm && cx) { sm.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;margin:8px 0'; cx.insertBefore(sm, cx.firstChild); } }
+    var ah = document.getElementById('afterCta'); if (ah && R.role === 'host') ah.innerHTML = '<span class="note">הפסיקות כבר בכלי הבקרה. בוחרים שם את הופעת הערב.</span>';
+    setInterval(function () { if (R.on) PTC.refreshLive().then(renderBoard); }, 15000);
+  }
+})();

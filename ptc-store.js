@@ -241,6 +241,17 @@
     me: function () { var m = club.members.find(function (x) { return x.p === myId; }); return m ? { id: m.p, name: m.n } : null; },
     hasToken: function () { return !!GEN || !!lsGet(LS.tok); },
     isGen: function () { return !!GEN; },
+    // הזירה החיה: כרטיס כניסה לפי הקוד האישי, פסיקות, ונקודות הלייב של קרב אחד
+    arenaTicket: function (e) { var tok = myTok(); if (!tok || GEN) return Promise.resolve({ error: 'not_member' });
+      return fetch('/api/arena', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tok: tok, e: e }) })
+        .then(function (r) { return r.json().catch(function () { return { error: 'network' }; }); }).catch(function () { return { error: 'network' }; }); },
+    rule: function (e, pid, kind) { var tok = myTok(); return tok ? rpc('arena_rule', { p_tok: tok, p_event: e, p_pid: pid, p_kind: kind }).then(function (d) { loadLive(); return d || { error: 'network' }; }) : Promise.resolve({ error: 'not_member' }); },
+    unrule: function (id) { var tok = myTok(); return tok ? rpc('arena_unrule', { p_tok: tok, p_id: id }).then(function (d) { loadLive(); return d || { error: 'network' }; }) : Promise.resolve({ error: 'not_member' }); },
+    rulings: function (e) { return fetch(SB.split('/rest/')[0] + '/rest/v1/arena_rulings?select=id,pid,kind,by_pid,at,void&order=id&event_id=eq.' + encodeURIComponent(e), { cache: 'no-store', headers: { apikey: SB_KEY } })
+        .then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; }); },
+    liveFor: function (e) { return liveRows.filter(function (r) { return r.event_id === e; }); },
+    refreshLive: function () { return loadLive(); },
+    memberName: function (p) { var m = club.members.find(function (x) { return x.p === p; }); return m ? m.n : null; },
     demoFeed: function () { return GEN ? GEN.rpc('chat_feed') : null; },
     short: short,
     formsFor: function () {
