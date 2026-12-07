@@ -779,23 +779,8 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
     </section>
     <sc-if value="{{ fEmpty }}"><section data-real="fights" class="fstrip" style="padding: 22px 26px; gap: 8px 18px"><span class="fs-name">{{ fEmptyT }}</span><span class="fs-meta" style="font-size: var(--fs-sm)">{{ fEmptyS }}</span></section></sc-if>
     <svg width="0" height="0" style="position: absolute" aria-hidden="true"><filter id="chalkf"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4"/></filter></svg>
-    <sc-for list="{{ banners }}" as="bn" hint-placeholder-count="0">
-    <sc-if value="{{ bn.full }}">
-    <section data-real="fights" id="ev-{{ bn.id }}" class="openc later fp-t-{{ bn.tk }}" data-when="{{ bn.inDays }}" aria-label="{{ bn.name }}"><span class="fp-orn" aria-hidden="true"></span>
-      <button type="button" class="fold-a" onClick="{{ bn.fold }}" aria-label="לקפל" title="לקפל"><svg viewBox="0 0 30 16" aria-hidden="true"><path d="M4 12.5 L15.2 4 L26 12"/></svg></button>
-      <div class="ftype ftype-sm dirt" aria-hidden="true">{{ bn.type }}</div>
-      <div class="openc-main">
-        <div class="openc-tag">{{ bn.tag }}</div>
-        <h2 class="dirt">{{ bn.name }}</h2>
-        <div class="openc-meta">{{ bn.meta }}</div>
-      </div>
-      <div class="openc-stats"><div><span class="dirt">{{ bn.dayShort }}</span>נפתח</div><sc-if value="{{ bn.owHasSeats }}"><div><span class="dirt"><bdi dir="ltr">{{ bn.owSeats }}</bdi></span>שיחקו ושלחו טופס</div></sc-if></div>
-      <div class="openc-go"><sc-if value="{{ bn.owBuild }}"><span class="openc-row"><a class="openc-btn dirt" href="#" onclick="return false" title="דמה: הקישור האמיתי יגיע מכלי הבקרה">לשחק ב־itch</a><a class="ow-sec" href="{{ bn.owForm }}" target="_blank" rel="noopener">לטופס</a></span><span>{{ bn.owAcc }}. משחקים מתי שנוח, והנקודות נצברות דרך הטופס.</span></sc-if><sc-if value="{{ bn.owNoBuild }}"><span class="dirt" style="font-size: var(--fs-xl); color: var(--acc, #d7ff3a)">{{ bn.owAcc }}.</span><span>הקישור לבילד מגיע מהשופט. בקרוב גם כאן.</span></sc-if><sc-if value="{{ bn.owReq }}"><span class="openc-row"><a class="openc-btn dirt" href="V3Arena.html#open">לבקש מקום</a></span><span>הספארינג הזה בהזמנה. השופט מאשר לפי המקומות שהמפתח יכול לקבל.</span></sc-if><sc-if value="{{ bn.owFull }}"><span class="dirt" style="font-size: var(--fs-xl); color: rgba(239,230,216,.6)">מלא.</span><span>כל המקומות נתפסו. הספארינג הבא בלוח.</span></sc-if></div>
-    </section>
-    </sc-if>
-    <sc-if value="{{ bn.mini }}"><div class="fstrip fp-t-{{ bn.tk }}" id="ev-{{ bn.id }}" data-real="fights"><button type="button" class="fold-a dn" onClick="{{ bn.unfold }}" aria-label="לפתוח" title="לפתוח"><svg viewBox="0 0 30 16" aria-hidden="true"><path d="M4 12.5 L15.2 4 L26 12"/></svg></button><span class="fs-type" aria-hidden="true">{{ bn.type }}</span><span class="fs-name">{{ bn.name }}</span><span class="fs-meta">{{ bn.inDays }} · {{ bn.meta }}</span><sc-if value="{{ bn.owHasSeats }}"><span class="fs-seat"><bdi dir="ltr">{{ bn.owSeats }}</bdi></span></sc-if><sc-if value="{{ bn.owBuild }}"><a class="fs-go" href="#" onclick="return false">לשחק ב־itch</a></sc-if><sc-if value="{{ bn.owReq }}"><a class="fs-go fs-go-gh" href="V3Arena.html#open">לבקש מקום</a></sc-if></div></sc-if>
-    </sc-for>
-    <sc-for list="{{ posters }}" as="rn" hint-placeholder-count="1">
+    <sc-for list="{{ feed }}" as="it" hint-placeholder-count="1">
+    <sc-for list="{{ it.p }}" as="rn" hint-placeholder-count="1">
     <sc-if value="{{ rn.full }}" hint-placeholder-val="{{ true }}">
     <section data-real="fights" id="ev-{{ rn.id }}" aria-label="{{ rn.name }}" class="v-rise fposter fp-t-{{ rn.tk }}"><span class="fp-orn" aria-hidden="true"></span>
       <button type="button" class="fold-a" onClick="{{ rn.fold }}" aria-label="לקפל" title="לקפל"><svg viewBox="0 0 30 16" aria-hidden="true"><path d="M4 12.5 L15.2 4 L26 12"/></svg></button>
@@ -863,6 +848,23 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
       </div>
     </section>
     </sc-if>
+    </sc-for>
+    <sc-for list="{{ it.b }}" as="bn" hint-placeholder-count="0">
+    <sc-if value="{{ bn.full }}">
+    <section data-real="fights" id="ev-{{ bn.id }}" class="openc later fp-t-{{ bn.tk }}" data-when="{{ bn.inDays }}" aria-label="{{ bn.name }}"><span class="fp-orn" aria-hidden="true"></span>
+      <button type="button" class="fold-a" onClick="{{ bn.fold }}" aria-label="לקפל" title="לקפל"><svg viewBox="0 0 30 16" aria-hidden="true"><path d="M4 12.5 L15.2 4 L26 12"/></svg></button>
+      <div class="ftype ftype-sm dirt" aria-hidden="true">{{ bn.type }}</div>
+      <div class="openc-main">
+        <div class="openc-tag">{{ bn.tag }}</div>
+        <h2 class="dirt">{{ bn.name }}</h2>
+        <div class="openc-meta">{{ bn.meta }}</div>
+      </div>
+      <div class="openc-stats"><div><span class="dirt">{{ bn.dayShort }}</span>נפתח</div><sc-if value="{{ bn.owHasSeats }}"><div><span class="dirt"><bdi dir="ltr">{{ bn.owSeats }}</bdi></span>שיחקו ושלחו טופס</div></sc-if></div>
+      <div class="openc-go"><sc-if value="{{ bn.owBuild }}"><span class="openc-row"><a class="openc-btn dirt" href="#" onclick="return false" title="דמה: הקישור האמיתי יגיע מכלי הבקרה">לשחק ב־itch</a><a class="ow-sec" href="{{ bn.owForm }}" target="_blank" rel="noopener">לטופס</a></span><span>{{ bn.owAcc }}. משחקים מתי שנוח, והנקודות נצברות דרך הטופס.</span></sc-if><sc-if value="{{ bn.owNoBuild }}"><span class="dirt" style="font-size: var(--fs-xl); color: var(--acc, #d7ff3a)">{{ bn.owAcc }}.</span><span>הקישור לבילד מגיע מהשופט. בקרוב גם כאן.</span></sc-if><sc-if value="{{ bn.owReq }}"><span class="openc-row"><a class="openc-btn dirt" href="V3Arena.html#open">לבקש מקום</a></span><span>הספארינג הזה בהזמנה. השופט מאשר לפי המקומות שהמפתח יכול לקבל.</span></sc-if><sc-if value="{{ bn.owFull }}"><span class="dirt" style="font-size: var(--fs-xl); color: rgba(239,230,216,.6)">מלא.</span><span>כל המקומות נתפסו. הספארינג הבא בלוח.</span></sc-if></div>
+    </section>
+    </sc-if>
+    <sc-if value="{{ bn.mini }}"><div class="fstrip fp-t-{{ bn.tk }}" id="ev-{{ bn.id }}" data-real="fights"><button type="button" class="fold-a dn" onClick="{{ bn.unfold }}" aria-label="לפתוח" title="לפתוח"><svg viewBox="0 0 30 16" aria-hidden="true"><path d="M4 12.5 L15.2 4 L26 12"/></svg></button><span class="fs-type" aria-hidden="true">{{ bn.type }}</span><span class="fs-name">{{ bn.name }}</span><span class="fs-meta">{{ bn.inDays }} · {{ bn.meta }}</span><sc-if value="{{ bn.owHasSeats }}"><span class="fs-seat"><bdi dir="ltr">{{ bn.owSeats }}</bdi></span></sc-if><sc-if value="{{ bn.owBuild }}"><a class="fs-go" href="#" onclick="return false">לשחק ב־itch</a></sc-if><sc-if value="{{ bn.owReq }}"><a class="fs-go fs-go-gh" href="V3Arena.html#open">לבקש מקום</a></sc-if></div></sc-if>
+    </sc-for>
     </sc-for>
     <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}">
     <section data-demo="fights" id="next" aria-label="ג'אב וורס #3" class="v-rise" style="position: relative; background: #1a2019; border: 2px solid rgba(239,230,216,.18); padding: clamp(22px, 3.5vw, 40px); display: flex; flex-direction: column; gap: var(--sp-6); clip-path: polygon(0 0, 100% 0, 100% 100%, 36px 100%, 0 calc(100% - 36px))">
@@ -1165,10 +1167,14 @@ const soon = upcoming.filter((e) => (e.type || 'jab') !== 'open');
 const lastTag = (e, i) => e.date < tdy ? 'הקרב האחרון' : i === 0 ? 'הקרב הבא' : (new Date(e.date + 'T12:00') - new Date(tdy + 'T12:00')) / DAYMS <= 7 ? 'השבוע' : 'בהמשך';
 const posters = results.map((e) => Object.assign(view(e), { tag: 'תוצאות' })).concat((soon.length ? soon : upcoming.length || results.length ? [] : evs.slice(-1)).map((e, i) => Object.assign(view(e), { tag: lastTag(e, i) })));
 const banners = upcoming.filter((e) => soon.indexOf(e) < 0).map(view);
+const bEv = upcoming.filter((e) => soon.indexOf(e) < 0), pUp = soon.length ? soon : [];
+const nRes = posters.length - pUp.length < 0 ? 0 : posters.length - pUp.length;
+// סדר אחד לפי תאריך: תוצאות, ואז הקרובים, והספארינג משתבץ ביניהם לפי התאריך שבו הוא נפתח
+const feed = posters.slice(0, nRes).map((v) => ({ d: '', p: [v], b: [] })).concat(posters.slice(nRes).map((v, k) => ({ d: (pUp[k] || {}).date || '', p: [v], b: [] })).concat(bEv.map((e, k) => ({ d: e.date, p: [], b: [banners[k]] }))).sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : b.b.length - a.b.length));
 const fEmpty = realOn && fsel !== 'all' && !posters.length && !banners.length;
 const fEmptyT = fsel === 'pres' ? 'טאג טים עוד נעול' : 'אין כרגע קרבות ' + (TN[Object.keys(TF).find((k) => TF[k] === fsel)] || '') + ' בלוח';
 const fEmptyS = fsel === 'pres' ? 'מולטיפלייר וקו־אופ, נרשמים בזוגות או בקבוצות. נפתח בדרגת קונטנדר.' : 'כשהשופט יפתח קרב כזה הוא יופיע כאן. בינתיים אפשר לבקש מקום בשאר הקרבות.';
-return Object.assign(out, { fEmpty: fEmpty, fEmptyT: fEmptyT, fEmptyS: fEmptyS, posters: realOn ? posters : [], banners: realOn ? banners : [], realCards: realCards, requested2: r2, notRequested2: !r2, waiting2: r2 ? 12 : 11, request2: () => this.setState({ requested2: true }), cancel2: () => this.setState({ requested2: false }),
+return Object.assign(out, { fEmpty: fEmpty, fEmptyT: fEmptyT, fEmptyS: fEmptyS, posters: realOn ? posters : [], banners: realOn ? banners : [], feed: realOn ? feed : [], realCards: realCards, requested2: r2, notRequested2: !r2, waiting2: r2 ? 12 : 11, request2: () => this.setState({ requested2: true }), cancel2: () => this.setState({ requested2: false }),
 requested: r, notRequested: !r, waiting: r ? 18 : 17,
 request: () => this.setState({ requested: true }),
 cancel: () => this.setState({ requested: false }) });
