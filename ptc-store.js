@@ -76,15 +76,50 @@
     return Promise.all([rpc('spot_status', { p_tok: tok }), tok ? rpc('my_fit', { p_tok: tok }) : Promise.resolve(null)]).then(function (r) {
       if (r[0] && r[0].counts) { var had = (spots.sent || []).join() + '/' + JSON.stringify(spots.dlv || []); spots = r[0]; if ((spots.sent || []).join() + '/' + JSON.stringify(spots.dlv || []) !== had) fire(); dlvToast(); } if (r[1] && typeof r[1] === 'object') fits = r[1]; fire(); });
   }
+  // נקודות לייב מהזירה (8.12): נשמרות ב־Supabase ברגע הפסיקה, וכלי הבקרה לא מפרסם אותן.
+  // האתר מוסיף אותן על מה שפורסם: לטבלה, לעונה, לרקורד של החבר ולתוצאות הקרב.
+  var pub = null, liveRows = [];
+  function applyLive(base, rows) {
+    var d = JSON.parse(JSON.stringify(base)); if (!rows || !rows.length) return d;
+    var today = new Date().toISOString().slice(0, 10), S = d.season || {};
+    var inSeason = function (e) { return !!(S.open && S.start && e && e.date >= S.start && (!S.end || e.date <= S.end)); };
+    var nameOf = function (p) { var m = (d.members || []).find(function (x) { return x.p === p; }); return m ? m.n : null; };
+    var addTo = function (L, r) { if (!L) return; var x = L.find(function (y) { return y.p === r.pid; });
+      if (!x) { var n = nameOf(r.pid); if (!n) return; x = { n: n, p: r.pid, s: 0, e: 0, b: 0, k: 0, g: 0 }; L.push(x); }
+      x.s = (x.s || 0) + r.s; if (r.show) x.e = (x.e || 0) + 1; x.b = (x.b || 0) + r.jab; x.k = (x.k || 0) + r.ko; };
+    d.hist = d.hist || {};
+    rows.forEach(function (r) {
+      var e = (d.events || []).find(function (x) { return x.id === r.event_id; }); if (!e) return;
+      if (d.board) { addTo(d.board.players = d.board.players || [], r); if (inSeason(e) && d.board.season) addTo(d.board.season, r); }
+      var h = (d.hist[r.pid] = d.hist[r.pid] || {}), o = h[r.event_id] = h[r.event_id] || { s: 0 };
+      o.s = (o.s || 0) + r.s; if (r.jab) o.b = (o.b || 0) + r.jab; if (r.ko) o.k = (o.k || 0) + r.ko;
+      // תוצאות הקרב: מהרגע שיש נקודות לייב, גם לפני שהטפסים נכנסים
+      var t = e.top = e.top || [], y = t.find(function (z) { return z.p === r.pid; });
+      if (!y) { var nm = nameOf(r.pid); if (!nm) return; y = { n: nm, p: r.pid, s: 0 }; t.push(y); }
+      y.s = (y.s || 0) + r.s; if (r.jab) y.b = (y.b || 0) + r.jab; if (r.ko) y.k = (y.k || 0) + r.ko;
+      if (e.date <= today) { e.res = true; e.ppl = Math.max(e.ppl || 0, t.length); }
+    });
+    (d.events || []).forEach(function (e) { if (e.top) e.top.sort(function (a, b) { return (b.s || 0) - (a.s || 0); }); });
+    return d;
+  }
+  function loadLive() {
+    if (GEN || !pub) return Promise.resolve();
+    return rpc('arena_live', {}).then(function (rows) {
+      if (!Array.isArray(rows)) return; var k = JSON.stringify(rows); if (k === JSON.stringify(liveRows)) return;
+      liveRows = rows; club = applyLive(pub, rows); fire();
+    });
+  }
+  // בזמן קרב הטבלה מתעדכנת לבד: בדיקה כל 20 שניות כשהדף פתוח
+  setInterval(function () { if (!document.hidden) loadLive(); }, 20000);
   function fromFile() { return fetch('club.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
   function load() {
     if (GEN) return Promise.resolve().then(fire);
     return fromSupabase().then(function (d) { return d || fromFile(); }).then(function (d) {
-      if (d && d.v === 1 && Array.isArray(d.events)) { club = d; lsSet(LS.club, JSON.stringify(d));
+      if (d && d.v === 1 && Array.isArray(d.events)) { pub = d; club = applyLive(d, liveRows); lsSet(LS.club, JSON.stringify(d));
         // פרסום חדש מכלי הבקרה מבטל מצבי בדיקה ("נקי"/"דמה") שנשארו בדפדפן, כדי שתראו מיד את מה שפרסמתם
         var stamp = d.updated || JSON.stringify(d).length + ''; if (lsGet('ptc_seen_pub') !== stamp) { lsSet('ptc_seen_pub', stamp); lsSet('ptc_demo', null); lsSet('ptc_empty', null); } }
       return resolveMe();
-    }).catch(function () { return resolveMe(); }).then(fire);
+    }).catch(function () { return resolveMe(); }).then(fire).then(loadLive);
   }
 
   var DAY = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
