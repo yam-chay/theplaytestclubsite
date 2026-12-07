@@ -173,7 +173,7 @@ main.am{position:relative;max-width:1240px;margin:0 auto;padding:24px clamp(14px
 .cb-flip .t span i{font-style:normal;font-family:'Rubik Dirt';color:#d9a93f}
 @keyframes cbIn{from{opacity:0;transform:translateX(var(--dx,0))}to{opacity:1;transform:none}}
 .cb-anim{animation:cbIn .28s ease-out}
-.past .pl{display:block!important}.past .pl>.chalkb{padding:0;border:0}
+.past .pl:not([hidden]){display:block!important}.past .pl[hidden]{display:none!important}.past .pl-more{display:flex;justify-content:center;margin-top:14px}.past .pl>.chalkb{padding:0;border:0}
 .cb-mini{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700;font-size:var(--fs-sm)}
 .cb-mini button,.cb-open{padding:6px 10px;border:2px solid rgba(233,239,228,.45);background:none;color:#e9efe4;font:700 12px 'Frank Ruhl Libre',serif;cursor:pointer}
 .sb{position:relative}.mv{position:absolute;top:8px;left:0;display:none;gap:4px}.mv button{width:28px;height:28px;border:2px solid rgba(239,230,212,.3);background:#110f0f;color:#efe6d4;cursor:pointer;font-size:14px}
@@ -273,7 +273,7 @@ main.am{position:relative;max-width:1240px;margin:0 auto;padding:24px clamp(14px
       <div><div class="panel"><h2>הקרב האחרון</h2></div>
         <div class="ytbox"><div style="text-align:center"><div class="dirt" style="font-size:var(--fs-2xl)">▶ השידור המלא ביוטיוב</div><div class="note">הקלטה של הבמה, כמו שיצאה לאוויר</div></div></div>
         <div class="past"><button type="button" aria-expanded="false" id="pastBtn"><span>תוצאות קרבות קודמים</span><span>▾</span></button>
-          <div class="pl" id="pastList" hidden><div class="chalkb" data-board="past"></div></div><a class="note" href="V3Table.html">לטבלה המלאה ←</a></div>
+          <div class="pl" id="pastList" hidden><div class="chalkb" data-board="past"></div><div class="pl-more"><a class="btn gh sm" href="V3Table.html">לטבלה המלאה ←</a></div></div></div>
       </div>
       <aside class="side"><div class="panel"><h2>הפינות בקרב הבא</h2></div><div class="lineup" id="lineupNone"></div><p class="note">בזמן הקרב: לחיצה על פינה פותחת אותה אצלך. הבמה של המנחה היא מה שעולה ליוטיוב.</p></aside>
     </div>
