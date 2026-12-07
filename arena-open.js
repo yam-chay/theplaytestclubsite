@@ -14,7 +14,7 @@
 
   // st: none | pending | approved | sent | rated | full
   var DEMO = [
-    { id: 'ashfall', game: 'ASHFALL', dev: 'מאיה ר.', tags: 'אקשן · PC · כ־20 דקות', closes: inDays(4), rateBy: inDays(9), cap: 8, taken: 5, st: 'approved', build: 'itch.io' },
+    { id: 'ashfall', game: 'ASHFALL', dev: 'מאיה ר.', tags: 'אקשן · PC · כ־20 דקות', closes: inDays(4), rateBy: inDays(9), cap: 8, taken: 5, st: 'approved', build: 'itch' },
     { id: 'hello', game: 'HELL O', dev: 'שירה ה.', tags: 'רוגלייט · PC · כ־30 דקות', closes: inDays(6), rateBy: inDays(11), cap: 6, taken: 3, st: 'none' },
     { id: 'space', game: 'SPACE ACTIONS', dev: 'גל נ.', tags: 'יריות · PC + שלט · כ־15 דקות', closes: inDays(5), rateBy: inDays(10), cap: 6, taken: 4, st: 'pending' },
     { id: 'cubes', game: 'קוביות בחושך', dev: 'עומר ג.', tags: 'פאזל · PC · כ־25 דקות', closes: inDays(1), rateBy: inDays(4), cap: 6, taken: 6, st: 'sent' },
@@ -28,13 +28,18 @@
 
   function mode() { return window.PTCT ? PTCT.mode('open') : 'demo'; }
 
+  // הכפתור לבילד לפי סוג הקישור: חנות = לשחק, קובץ = להוריד
+  function buildBtn(kind) {
+    var L = { itch: 'לשחק ב־itch ↗', steam: 'לשחק ב־Steam ↗', file: 'להוריד את הבילד ⬇' };
+    return '<a class="btn lime sm" href="#" data-demo-link>' + (L[kind] || L.file) + '</a>';
+  }
   function row(g) {
     var st = g.st, mine = st === 'approved' || st === 'sent' || st === 'rated', done = st === 'rated' || st === 'full';
     var k = st === 'rated' ? 'נסגר ' + fmt(g.closes) : 'פתוח עד ' + fmt(g.closes) + ' · ' + left(g.closes);
     var act = {
       none: '<button class="btn lime sm" data-req="' + g.id + '">לבקש מקום</button>',
       pending: '<span class="og-stamp" style="color:#d7ff3a">ביקשת מקום</span><a href="#" class="og-lnk" data-cancel="' + g.id + '">לבטל</a>',
-      approved: '<a class="btn lime sm" href="#" data-demo-link>לבילד · ' + esc(g.build) + ' ↗</a><a href="#" class="og-lnk" data-send="' + g.id + '">לטופס</a>',
+      approved: buildBtn(g.build) + '<a href="#" class="og-lnk" data-send="' + g.id + '">לטופס</a>',
       sent: '<span class="og-stamp" style="color:#d7ff3a">שלחת ✓</span><span class="m">מדרגים עד ' + fmt(g.rateBy) + '</span>',
       rated: '<span class="og-pts" dir="ltr">+' + g.pts + '</span>',
       full: '<span class="og-stamp" style="color:rgba(239,230,212,.6)">מלא</span>'

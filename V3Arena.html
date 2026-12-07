@@ -104,6 +104,45 @@ main.am{position:relative;max-width:1240px;margin:0 auto;padding:24px clamp(14px
 .gx{position:absolute;z-index:3;top:12px;left:12px;width:38px;height:38px;border:2px solid rgba(239,230,212,.4);background:none;font-size:20px;cursor:pointer;color:#efe6d4}
 .howbtn{padding:6px 14px;border:2px solid #efe6d4;background:none;color:#efe6d4;font:700 var(--fs-sm) 'Frank Ruhl Libre',serif;cursor:pointer}
 [hidden]{display:none!important}
+/* רשימת הפינות בצד (מחליפה את הרשת מתחת לבמה) */
+.corners{display:flex;flex-direction:column;gap:8px;margin:0}
+.corner{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;align-items:center;aspect-ratio:auto;padding:6px;text-align:right}
+.corner .th{position:relative;display:block;aspect-ratio:16/9;background:#0b0a0a;overflow:hidden}
+.corner .th canvas{width:100%;height:100%;display:block}
+.corner.lock .th canvas{filter:blur(8px) brightness(.5)}
+.corner .lk{position:absolute;inset:0;display:grid;place-items:center;font:400 var(--fs-sm) 'Rubik Dirt';color:#ff4436}
+.corner .ci{display:flex;flex-direction:column;gap:2px;min-width:0}
+.corner .ci b{font-size:var(--fs-sm)}.corner .ci small{font:700 11px Cousine,monospace;letter-spacing:.06em;opacity:.75;direction:ltr;text-align:right}
+.corner .fl{display:flex;flex-wrap:wrap;gap:4px}.corner .fl i{font-style:normal;padding:0 6px;font:400 12px 'Rubik Dirt';background:#d7ff3a;color:#0d100c}.corner .fl i.red{background:#ff4436}
+.corner.host{border-color:#ff4436}.corner.host .th{display:grid;place-items:center;background:repeating-linear-gradient(135deg,rgba(255,68,54,.12) 0 10px,transparent 10px 20px);font:400 var(--fs-lg) 'Rubik Dirt';color:#ff4436}
+.lineup{display:flex;flex-direction:column;gap:6px}
+.lineup div{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;border:2px solid rgba(239,230,212,.16);font-weight:700;font-size:var(--fs-sm)}
+.lineup div.h{border-color:#ff4436}.lineup small{font:700 11px Cousine,monospace;opacity:.75;direction:ltr}
+/* לוח גיר: ספירה כללית לכל משחק */
+.chalk{position:relative;padding:14px 16px 12px;background:radial-gradient(ellipse at 40% 30%,#2b3b33,#1b2621 80%);border:8px solid #5a3b22;box-shadow:inset 0 0 30px rgba(0,0,0,.5),6px 6px 0 rgba(0,0,0,.45);color:#e9efe4}
+.chalk h3{margin:0 0 6px;font:400 var(--fs-xl) 'Rubik Dirt';color:#e9efe4}
+.chalk table{width:100%;border-collapse:collapse;font-family:'Rubik Dirt';font-weight:400}
+.chalk th{font:700 11px 'Frank Ruhl Libre',serif;opacity:.7;text-align:center;padding:2px 4px}.chalk th:first-child{text-align:right}
+.chalk td{padding:6px 4px;border-top:2px dashed rgba(233,239,228,.25);text-align:center;font-size:var(--fs-2xl);line-height:1}
+.chalk td:first-child{text-align:right;font:700 12px Cousine,monospace;letter-spacing:.06em;direction:ltr}
+.chalk .n{font-size:11px;opacity:.65;margin-top:6px;font-family:'Frank Ruhl Libre',serif;font-weight:700}
+/* קונסולת המנחה */
+.cons{margin-top:18px;border:2px solid rgba(239,230,212,.2);background:#0d0c0b;overflow-x:auto}
+.cons h3{margin:0;padding:10px 12px;font:400 var(--fs-lg) 'Rubik Dirt';border-bottom:2px solid rgba(239,230,212,.12)}
+.cons table{width:100%;border-collapse:collapse;font-size:var(--fs-xs);font-weight:700;min-width:560px}
+.cons th{text-align:right;padding:6px 10px;opacity:.6;font-weight:700}.cons td{padding:7px 10px;border-top:1px dashed rgba(239,230,212,.12);white-space:nowrap}
+.cons .on{color:#d7ff3a}.cons .off{color:#ff4436}
+.mtr{display:inline-block;width:54px;height:8px;background:rgba(239,230,212,.12);vertical-align:middle;position:relative;overflow:hidden}
+.mtr i{position:absolute;inset:0 auto 0 0;background:#d7ff3a;animation:mtr 1.1s infinite alternate ease-in-out}
+@keyframes mtr{from{width:12%}to{width:78%}}
+@media(max-width:62rem){#mainCol>.chalk{display:none}}@media(min-width:62.01rem){#sideCol>.chalk{display:none}}
+.earbtn{padding:8px 12px;border:2px solid rgba(239,230,212,.35);background:none;color:#efe6d4;font:700 var(--fs-sm) 'Frank Ruhl Libre',serif;cursor:pointer}
+.earbtn[aria-pressed=true]{border-color:#d7ff3a;color:#d7ff3a}
+.past{margin-top:14px}.past>button{width:100%;display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border:2px solid rgba(239,230,212,.25);background:none;color:#efe6d4;font:400 var(--fs-lg) 'Rubik Dirt';cursor:pointer}
+.past>button[aria-expanded=true]{border-color:#efe6d4}
+.past .pl{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:10px}
+.past .pl>div{padding:12px;border:2px solid rgba(239,230,212,.15)}.past .pl b{display:block;font:400 var(--fs-lg) 'Rubik Dirt';margin-bottom:6px}
+.rec div{display:flex;gap:10px;padding:6px 0;border-bottom:1px dashed rgba(239,230,212,.12);font-size:var(--fs-sm)}.rec b{color:#d9a93f;font-family:'Rubik Dirt';font-weight:400;min-width:44px}
 /* שורת המפתח: רק למי שהגיש משחק */
 .dv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 28px;align-items:center;margin-bottom:24px;padding:16px clamp(16px,2.4vw,24px);border:2px solid #d9a93f;background:linear-gradient(90deg,rgba(217,169,63,.12),transparent 70%),#1a1716}
 @media(max-width:40rem){.dv{grid-template-columns:1fr}}
@@ -185,8 +224,15 @@ main.am{position:relative;max-width:1240px;margin:0 auto;padding:24px clamp(14px
       <p class="op-f" id="ogFoot"></p></div>
     <div class="grid">
       <div><div class="panel"><h2>הקרב האחרון</h2></div>
-        <div class="ytbox"><div style="text-align:center"><div class="dirt" style="font-size:var(--fs-2xl)">▶ השידור המלא ביוטיוב</div><div class="note">הקלטה של הבמה, כמו שיצאה לאוויר</div></div></div></div>
-      <aside class="side"><div class="panel"><h2>תוצאות · ג'אב וורס #1</h2><ol class="res"><li><span>1. רומי <i class="cr-ic"></i></span><span class="dirt acc">+31</span></li><li><span>2. שאול</span><span class="dirt">+25</span></li><li><span>3. נועה</span><span class="dirt">+19</span></li></ol><a class="note" href="V3Table.html">לטבלה המלאה ←</a></div></aside>
+        <div class="ytbox"><div style="text-align:center"><div class="dirt" style="font-size:var(--fs-2xl)">▶ השידור המלא ביוטיוב</div><div class="note">הקלטה של הבמה, כמו שיצאה לאוויר</div></div></div>
+        <div class="past"><button type="button" aria-expanded="false" id="pastBtn"><span>תוצאות קרבות קודמים</span><span>▾</span></button>
+          <div class="pl" id="pastList" hidden>
+            <div><b>ג'אב וורס #1</b><ol class="res"><li><span>1. רומי <i class="cr-ic"></i></span><span class="dirt acc">+31</span></li><li><span>2. שאול</span><span class="dirt">+25</span></li><li><span>3. נועה</span><span class="dirt">+19</span></li></ol></div>
+            <div><b>פיספול מוד #1</b><ol class="res"><li><span>1. נועה</span><span class="dirt acc">+28</span></li><li><span>2. רומי</span><span class="dirt">+22</span></li><li><span>3. דנה</span><span class="dirt">+17</span></li></ol></div>
+            <div><b>טאג טים #1</b><ol class="res"><li><span>1. שאול <i class="cr-ic"></i></span><span class="dirt acc">+33</span></li><li><span>2. מני</span><span class="dirt">+26</span></li><li><span>3. תום</span><span class="dirt">+12</span></li></ol></div>
+          </div><a class="note" href="V3Table.html">לטבלה המלאה ←</a></div>
+      </div>
+      <aside class="side"><div class="panel"><h2>הפינות בקרב הבא</h2></div><div class="lineup" id="lineupNone"></div><p class="note">בזמן הקרב: לחיצה על פינה פותחת אותה אצלך. הבמה של המנחה היא מה שעולה ליוטיוב.</p></aside>
     </div>
   </section>
 
@@ -198,7 +244,7 @@ main.am{position:relative;max-width:1240px;margin:0 auto;padding:24px clamp(14px
     <div class="grid">
       <div>
         <div class="panel"><h2>מי בפנים</h2></div>
-        <div class="lobby"><div class="ok"><b>פינה 1 · רומי</b><div class="note">✓ מסך ✓ סאונד המשחק</div></div><div class="ok"><b>פינה 2 · שאול</b><div class="note">✓ מסך ✓ סאונד המשחק</div></div><div><b>פינה 3 · נועה</b><div class="note">✓ מסך ✗ סאונד המשחק</div></div><div><b>פינה 4 · עוד לא הגיע</b><div class="note">—</div></div><div class="ok"><b>המפתח · נדי</b><div class="note">✓ מיקרופון</div></div><div class="ok"><b>המנחה · ים</b><div class="note">✓ שידור ביוטיוב מוכן</div></div></div>
+        <div class="lobby"><div class="ok"><b>פינה 1 · רומי</b><div class="note mono">🎮 HELL O</div><div class="note">✓ מסך ✓ סאונד המשחק</div></div><div class="ok"><b>פינה 2 · שאול</b><div class="note mono">🎮 HELL O</div><div class="note">✓ מסך ✓ סאונד המשחק</div></div><div><b>פינה 3 · נועה</b><div class="note mono">🎮 SPACE ACTIONS</div><div class="note">✓ מסך ✗ סאונד המשחק</div></div><div><b>פינה 4 · אורי</b><div class="note mono">🎮 SPACE ACTIONS</div><div class="note">עוד לא הגיע</div></div><div class="ok"><b>מפתח · נדי</b><div class="note mono">🎮 HELL O · פינות 1–2</div><div class="note">✓ מיקרופון</div></div><div class="ok"><b>מפתח · גל</b><div class="note mono">🎮 SPACE ACTIONS · פינות 3–4</div><div class="note">✓ מיקרופון</div></div><div class="ok"><b>המנחה · ים</b><div class="note">✓ שידור ביוטיוב מוכן</div></div></div>
         <div class="box" style="margin-top:18px" data-only="tester"><div class="dirt" style="font-size:var(--fs-xl)">בדיקת סאונד</div><div class="row" style="margin-top:10px"><button class="btn lime">לשתף מסך עם המשחק</button><span>המפתח לא שומע את המשחק? משתפים שוב ומסמנים "שיתוף אודיו של המערכת".</span></div></div>
       </div>
       <aside class="side"><div class="panel"><h2>צופים מחכים</h2><div class="dirt" style="font-size:var(--fs-4xl)">12</div><div class="note">חברי מועדון בחדר. ביוטיוב: השידור מתחיל ב־20:00.</div></div></aside>
@@ -209,7 +255,7 @@ main.am{position:relative;max-width:1240px;margin:0 auto;padding:24px clamp(14px
   <section data-s="live">
     <div class="head">
       <div><div class="live"><i class="pulse"></i>לייב · ג'אב וורס #2</div><h1 class="h1" id="roundName">סיבוב 2: שוברים</h1><p class="hint" id="roleHint"></p>
-        <div class="meta"><span class="chip">👁 23 צופים בחדר</span><span class="chip yt">▶ ביוטיוב: 140</span><span class="chip">🥊 11 ג'אבים הערב</span></div></div>
+        <div class="meta"><span class="chip">👁 23 צופים בחדר</span><span class="chip yt">▶ ביוטיוב: 140</span></div></div>
       <div class="clock"><small id="clockL">עד סוף הסיבוב</small><span class="dirt">06:12</span></div>
     </div>
     <div class="grid">
@@ -217,17 +263,20 @@ main.am{position:relative;max-width:1240px;margin:0 auto;padding:24px clamp(14px
         <!-- בודק: המסך שלי -->
         <div data-only="tester">
           <div class="me"><canvas data-feed="2"></canvas><span class="tag">פינה 2 · אתה</span><span class="ring">ברינג עם המפתח</span></div>
-          <div class="row" style="margin-top:12px;justify-content:space-between"><div class="dock"><span class="on" title="משתף">⧉</span><span class="on" title="מיקרופון">🎙</span><span title="לשמוע את הזירה">🎧</span><span class="on" title="מסכים לשידור">📡</span></div><button class="btn">✋ להרים יד לקורנר</button></div>
+          <div class="row" style="margin-top:12px;justify-content:space-between"><div class="row"><div class="dock"><span class="on" title="משתף">⧉</span><span class="on" title="מיקרופון">🎙</span><span class="on" title="מסכים לשידור">📡</span></div><button type="button" class="earbtn" id="earBtn" aria-pressed="false">🎧 לשמוע את הבמה</button></div><button class="btn">✋ להרים יד לקורנר</button></div>
           <p class="note">את המסכים של אחרים לא מורידים אצלך, כדי שהמשחק לא ייתקע.</p>
         </div>
         <!-- כולם חוץ מבודק: הבמה -->
         <div data-not="tester">
           <div class="stage" id="stage"><span class="tag" id="stageTag">הבמה</span><button class="back" id="backBtn" hidden>חזרה לבמה ↩</button><div class="prog all" id="prog"></div><div class="lower" id="lower"></div></div>
-          <div class="corners" id="corners"></div>
-          <p class="note" id="cornerNote"></p>
+          <div data-only="host" class="cons"><h3>קונסולה · מי שומע את מי</h3><table><thead><tr><th>מי</th><th>🎙 מיקרופון</th><th>🔊 רמקול</th><th>🎮 סאונד משחק</th><th>שומע את</th><th>מצב</th></tr></thead><tbody id="consRows"></tbody></table></div>
         </div>
+        <div class="chalk" style="margin-top:22px"><h3>לוח הערב</h3><table><thead><tr><th>משחק</th><th>ג'אבים</th><th>נוקאאוטים</th></tr></thead><tbody><tr><td>HELL O</td><td>7</td><td>1</td></tr><tr><td>SPACE ACTIONS</td><td>4</td><td>0</td></tr></tbody></table><div class="n">ספירה לכל משחק. אפרקאטים נספרים אחר כך, מהטפסים.</div></div>
       </div>
       <aside class="side" id="sideCol">
+        <div data-not="tester"><div class="panel"><h2>הפינות</h2></div><div class="corners" id="corners"></div><p class="note" id="cornerNote"></p></div>
+        <div class="chalk"><h3>לוח הערב</h3><table><thead><tr><th>משחק</th><th>ג'אבים</th><th>נוקאאוטים</th></tr></thead><tbody><tr><td>HELL O</td><td>7</td><td>1</td></tr><tr><td>SPACE ACTIONS</td><td>4</td><td>0</td></tr></tbody></table><div class="n">ספירה לכל משחק. אפרקאטים נספרים אחר כך, מהטפסים.</div></div>
+
         <!-- בודק: הבמה קטנה -->
         <div data-only="tester"><div class="panel"><h2>על הבמה עכשיו</h2></div><div class="mini"><span class="tag" style="position:absolute;top:6px;right:6px;padding:1px 8px;background:#ff4436;color:#110f0f;font:400 var(--fs-sm) 'Rubik Dirt'">הבמה</span><div class="lockc" style="position:absolute;inset:0;display:grid;place-items:center"><div><div class="dirt">פינה 1 · רומי</div><div class="note">שם בלבד, בלי וידאו</div></div></div></div></div>
         <!-- מפתח -->
@@ -252,9 +301,11 @@ main.am{position:relative;max-width:1240px;margin:0 auto;padding:24px clamp(14px
   <section data-s="after" hidden>
     <div class="poster"><div><div class="live" style="color:#d9a93f">הקרב נגמר · ג'אב וורס #2</div><div class="big">11 ג'אבים. נוקאאוט אחד.</div><div class="hint" id="afterHint"></div>
       <div class="row" style="margin-top:18px" id="afterCta"></div></div>
-      <div class="clock"><small>הטופס נסגר בעוד</small><span class="dirt">47:59</span></div></div>
-    <div class="grid"><div><div class="panel"><h2>השידור המלא</h2></div><div class="ytbox"><div class="dirt" style="font-size:var(--fs-2xl)">▶ ההקלטה ביוטיוב</div></div></div>
-      <aside class="side"><div class="panel"><h2>מה עכשיו</h2><p style="margin:0">הנקודות נכנסות לטבלה בדרך כלל 4 עד 5 ימים אחרי הקרב. הופעת הערב מוכרזת יחד איתן.</p></div></aside></div>
+      <div class="clock" id="afterClock"><small>הטופס נסגר בעוד</small><span class="dirt">47:59</span></div></div>
+    <div class="grid"><div><div class="panel"><h2>השידור המלא</h2></div><a class="ytbox" href="#" style="color:inherit"><div style="text-align:center"><div class="dirt" style="font-size:var(--fs-2xl)">▶ לצפות ביוטיוב ↗</div><div class="note">ההקלטה של הבמה, כמו שיצאה לאוויר</div></div></a>
+        <div class="chalk" style="margin-top:22px"><h3>התוצאות · ג'אב וורס #2</h3><table><thead><tr><th>משחק</th><th>פינות</th><th>ג'אבים</th><th>נוקאאוטים</th></tr></thead><tbody><tr><td>HELL O</td><td dir="ltr">1–2</td><td>7</td><td>1</td></tr><tr><td>SPACE ACTIONS</td><td dir="ltr">3–4</td><td>4</td><td>0</td></tr></tbody></table><div class="n">הנקודות של כל שחקן נכנסות לטבלה אחרי שהמפתחים מדרגים את הטפסים, בדרך כלל 4–5 ימים. הופעת הערב מוכרזת איתן.</div></div>
+        <div class="past"><button type="button" aria-expanded="false" data-past><span>תוצאות קרבות קודמים</span><span>▾</span></button><div class="pl" hidden></div></div></div>
+      <aside class="side"><div class="panel"><h2>הרקורד של הקרב</h2></div><div class="rec"><div><b>20:00</b>נפתח · 4 פינות · 23 צופים בחדר, 140 ביוטיוב</div><div><b>20:10</b>סיבוב 1: היכרות</div><div><b>20:14</b>🥊 ג'אב ראשון · HELL O</div><div><b>20:23</b>☕ הפסקה</div><div><b>20:26</b>סיבוב 2: שוברים</div><div><b>20:31</b>💥 נוקאאוט · HELL O קרס בשלב 2</div><div><b>20:36</b>🔔 נגמר · 11 ג'אבים, נוקאאוט אחד</div></div></aside></div>
   </section>
 </main>
 <div class="gover" id="gover" hidden><div style="position:relative;width:100%;max-width:980px"><button class="gx" id="gx" aria-label="סגירה">✕</button><div id="gslot"></div></div></div>
@@ -265,7 +316,7 @@ main.am{position:relative;max-width:1240px;margin:0 auto;padding:24px clamp(14px
 <script src="arena-open.js" defer></script>
 <script>
 const S={s:'none',r:'viewer',m:'all',focus:1,peek:null};
-const C=[{n:'רומי',h:150},{n:'שאול',h:28},{n:'נועה',h:290,hand:true},{n:'אורי',h:200,lock:true}];
+const C=[{n:'רומי',g:'HELL O',h:150},{n:'שאול',g:'HELL O',h:28},{n:'נועה',g:'SPACE ACTIONS',h:290,hand:true},{n:'אורי',g:'SPACE ACTIONS',h:200,lock:true}];
 const HINT={viewer:'אתה בחדר המועדון. הבמה היא מה שהמנחה בוחר. לחיצה על פינה: רק אצלך.',tester:'משחקים כמו שחקן רגיל, חושבים בקול. בבאג: יד לקורנר.',dev:'הבמה וכל הפינות. לחיצה על פינה: רינג עם הבודק.',host:'אתה בוחר מה על הבמה. מה שעל הבמה יוצא ליוטיוב.'};
 function draw(c,hue,label){const g=c.getContext('2d');c.width=480;c.height=270;let t=Math.random()*500;(function f(){t++;g.fillStyle='hsl('+hue+',35%,12%)';g.fillRect(0,0,480,270);for(let i=0;i<5;i++){g.fillStyle='hsl('+hue+',55%,'+(30+i*7)+'%)';g.fillRect(((t*1.6+i*110)%600)-60,170-i*18,34,34)}g.fillStyle='#efe6d4';g.font='bold 22px sans-serif';g.textAlign='center';g.fillText(label,240,70);if(c.isConnected)requestAnimationFrame(f)})()}
 function feedEl(i){const d=document.createElement('div');d.className='feedv'+(C[i].lock?' lock':'');if(C[i].lock){d.innerHTML='<div class="lockc"><div class="dirt">🔒 פינה '+(i+1)+'</div><div class="note">המשחק לא אושר לשידור · חוק 3</div></div>'}else{const c=document.createElement('canvas');d.appendChild(c);draw(c,C[i].h,'המשחק של '+C[i].n)}const l=document.createElement('span');l.className='lab';l.textContent='פינה '+(i+1)+' · '+C[i].n;d.appendChild(l);return d}
@@ -277,16 +328,24 @@ function stage(){const p=document.getElementById('prog');p.innerHTML='';const pe
  else{p.appendChild(feedEl(S.focus));const v=document.createElement('div');v.className='voices';v.innerHTML='<div class="voice talk"><span class="av">י</span><b>ים · מנחה</b></div><div class="voice"><span class="av" style="background:#b9a2ff">נ</span><b>נדי · מפתח</b></div>';p.appendChild(v);ears=['המנחה','המפתח','המשחק של '+C[S.focus].n];document.getElementById('stageTag').textContent='הבמה'}
  low.innerHTML=(peek?'':'<span class="who">'+(mode==='all'?'כל הפינות':'פינה '+(S.focus+1)+' · '+C[S.focus].n)+'</span>')+'<span class="ears">🔊 שומעים: '+ears.join(' · ')+'</span>';
  document.getElementById('backBtn').hidden=!peek;
- const cs=document.getElementById('corners');cs.innerHTML='';C.forEach((x,i)=>{const b=document.createElement('button');b.className='corner'+(x.lock?' lock':'')+((S.r==='host'||!peek)&&S.m!=='all'&&S.focus===i?' staged':'')+(peek&&S.peek===i?' on':'');const c=document.createElement('canvas');b.appendChild(c);draw(c,x.h,'');b.insertAdjacentHTML('beforeend',(x.hand?'<span class="flag">✋ יד</span>':'')+(S.m!=='all'&&S.focus===i&&!peek?'<span class="flag red">על הבמה</span>':'')+(x.lock?'<span class="lk">🔒 חוק 3</span>':'')+'<span class="cn"><span>פינה '+(i+1)+' · '+x.n+'</span><span>'+(i===1?'🥊 4':i===0?'🥊 3':'')+'</span></span>');
+ const cs=document.getElementById('corners');cs.innerHTML='';
+ {const h=document.createElement('button');h.className='corner host'+(!peek?' on':'');h.innerHTML='<span class="th">🎙 הבמה</span><span class="ci"><b>המנחה · ים</b><small>ביוטיוב</small><span class="fl">'+(!peek?'<i>אתה כאן</i>':'')+'</span></span>';h.onclick=()=>{S.peek=null;stage()};if(S.r!=='host')cs.appendChild(h)}
+ C.forEach((x,i)=>{const b=document.createElement('button');b.className='corner'+(x.lock?' lock':'')+((S.r==='host'||!peek)&&S.m!=='all'&&S.focus===i?' staged':'')+(peek&&S.peek===i?' on':'');
+  const th=document.createElement('span');th.className='th';const c=document.createElement('canvas');th.appendChild(c);draw(c,x.h,'');if(x.lock)th.insertAdjacentHTML('beforeend','<span class="lk">🔒</span>');b.appendChild(th);
+  b.insertAdjacentHTML('beforeend','<span class="ci"><b>פינה '+(i+1)+' · '+x.n+'</b><small>'+x.g+'</small><span class="fl">'+(x.hand?'<i>✋ יד</i>':'')+(S.m!=='all'&&S.focus===i&&!peek?'<i class="red">על הבמה</i>':'')+(x.lock?'<i class="red">חוק 3</i>':'')+'</span></span>');
   b.onclick=()=>{if(x.lock&&S.r==='viewer')return;if(S.r==='host'){S.focus=i;if(S.m==='all')S.m='one';sync()}else if(S.r==='dev'){S.peek=i;stage()}else{S.peek=S.peek===i?null:i;stage()}};cs.appendChild(b)});
  document.getElementById('cornerNote').textContent=S.r==='host'?'לחיצה על פינה מעלה אותה לבמה. מה שעל הבמה יוצא ליוטיוב.':S.r==='dev'?'לחיצה על פינה: אתה ברינג עם הבודק ושומעים זה את זה. השאר לא שומעים אתכם.':'לחיצה על פינה פותחת אותה רק אצלך, עם המשחק והקול. פינה נעולה: המשחק לא אושר לשידור.'}
+function lineup(){const el=document.getElementById('lineupNone');if(!el)return;el.innerHTML='<div class="h"><span>🎙 הבמה · המנחה</span><small>ביוטיוב</small></div>'+C.map((x,i)=>'<div><span>פינה '+(i+1)+' · '+x.n+'</span><small>'+x.g+'</small></div>').join('')}
+function cons(){const R=[['ים · מנחה',1,1,0,'כולם'],['נדי · מפתח',1,1,0,'מנחה, פינה 3'],['גל · מפתח',0,1,0,'מנחה'],['רומי · פינה 1',1,0,1,'מנחה'],['שאול · פינה 2',1,1,1,'מנחה'],['נועה · פינה 3',1,1,1,'מנחה, נדי (רינג)'],['אורי · פינה 4',0,1,1,'מנחה']];
+ const st=['על הבמה','ברינג','','','','✋ יד',''];document.getElementById('consRows').innerHTML=R.map((r,i)=>'<tr><td>'+r[0]+'</td><td class="'+(r[1]?'on':'off')+'">'+(r[1]?'פתוח':'סגור')+'</td><td class="'+(r[2]?'on':'off')+'">'+(r[2]?'פתוח':'סגור')+'</td><td>'+(r[3]?'<span class="mtr"><i style="animation-delay:-'+(i*.3)+'s"></i></span>':'—')+'</td><td>'+r[4]+'</td><td>'+st[i]+'</td></tr>').join('')}
+function past(btn,list){btn.onclick=()=>{const o=btn.getAttribute('aria-expanded')!=='true';btn.setAttribute('aria-expanded',o);list.hidden=!o;btn.lastElementChild.textContent=o?'▴':'▾'}}
 function sync(){document.querySelectorAll('#segS button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===S.s));document.querySelectorAll('#segR button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===S.r));document.querySelectorAll('#segM button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.m));
  document.querySelectorAll('main > section[data-s]').forEach(s=>s.hidden=s.dataset.s!==S.s);
  document.querySelectorAll('[data-only]').forEach(e=>e.hidden=e.dataset.only!==S.r);document.querySelectorAll('[data-not]').forEach(e=>e.hidden=e.dataset.not===S.r);
  document.getElementById('segM').hidden=S.s!=='live';
  document.getElementById('roleHint').textContent=HINT[S.r];
- document.getElementById('afterHint').textContent=S.r==='tester'?'שלח את הטופס עד 48 שעות. רק דרכו נצברות נקודות.':S.r==='dev'?'הדוחות של הבודקים מגיעים אליך לדירוג. עד 48 שעות.':S.r==='host'?'בוחרים הופעת הערב ומעבירים את הג\'אבים לכלי הבקרה.':'תודה שצפית. הקרב הבא כבר בלוח.';
- document.getElementById('afterCta').innerHTML=S.r==='tester'?'<a class="btn lime" href="V3Profile.html#forms">לטופס אחרי הקרב</a>':S.r==='dev'?'<a class="btn lime" href="#">לטופס הדירוג</a>':S.r==='host'?'<a class="btn lime" href="#">לכלי הבקרה</a>':'<a class="btn lime" href="V3Fights.html">לקרב הבא</a>';
+ document.getElementById('afterHint').textContent=S.r==='tester'?'שלח את הטופס עד 48 שעות. רק דרכו נצברות נקודות.':S.r==='dev'?'6 טפסים מחכים לדירוג שלך. עד 48 שעות.':S.r==='host'?'בוחרים הופעת הערב ומעבירים את הג\'אבים לכלי הבקרה.':'ההקלטה, התוצאות והרקורד של הקרב. הקרב הבא כבר בלוח.';
+ document.getElementById('afterCta').innerHTML=S.r==='tester'?'<a class="btn lime" href="V3Profile.html#forms">לטופס אחרי הקרב</a>':S.r==='dev'?'<a class="btn lime" href="#">לטופסי הדירוג · 6</a>':S.r==='host'?'':'<a class="btn lime" href="V3Fights.html">לקרב הבא</a>';document.getElementById('afterClock').hidden=S.r!=='tester'&&S.r!=='dev';
  S.peek=null;if(S.s==='live')stage();
  const lg=document.getElementById('lobGuide');lg.innerHTML='';const c=document.querySelector('#gpool [data-g="'+S.r+'"]').cloneNode(true);c.hidden=false;lg.appendChild(c)}
 function openGuide(role){const sl=document.getElementById('gslot');sl.innerHTML='';const c=document.querySelector('#gpool [data-g="'+role+'"]').cloneNode(true);c.hidden=false;sl.appendChild(c);document.getElementById('gover').hidden=false}
@@ -298,6 +357,9 @@ document.getElementById('segS').onclick=e=>{const b=e.target.closest('button');i
 document.getElementById('segR').onclick=e=>{const b=e.target.closest('button');if(b){S.r=b.dataset.r;sync()}};
 document.getElementById('segM').onclick=e=>{const b=e.target.closest('button');if(b){S.m=b.dataset.m;sync()}};
 document.getElementById('backBtn').onclick=()=>{S.peek=null;stage()};
+lineup();cons();past(document.getElementById('pastBtn'),document.getElementById('pastList'));
+{const b=document.querySelector('[data-past]');const l=b.nextElementSibling;l.innerHTML=document.getElementById('pastList').innerHTML;past(b,l)}
+document.getElementById('earBtn').onclick=e=>{const b=e.currentTarget,o=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',o);b.textContent=o?'🎧 שומע את הבמה':'🎧 לשמוע את הבמה'};
 document.querySelectorAll('canvas[data-feed]').forEach(c=>draw(c,C[+c.dataset.feed-1].h,'המשחק שלך'));
 sync();
 {const g=new URLSearchParams(location.search).get('guide');if(g&&document.querySelector('#gpool [data-g="'+g+'"]'))openGuide(g)}
