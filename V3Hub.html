@@ -351,7 +351,7 @@ html.ptc-gain .lad-fill,html.ptc-gain .lad-me{animation:none!important;opacity:1
         </a>
         <a class="t-ticket" href="V3Arena.html" style="display: flex; flex-direction: column; gap: 14px; padding: 22px 22px 26px; border-left: 2px dashed rgba(239,230,212,.3); border-bottom: 2px dashed rgba(239,230,212,.3); min-height: 280px">
           <span class="dirt gold" style="font-size: var(--fs-4xl); line-height: 1">עכשיו</span>
-          <span class="dirt" style="font-size: var(--fs-3xl); line-height: 1">שבוע פתוח</span>
+          <span class="dirt" style="font-size: var(--fs-3xl); line-height: 1">ספארינג</span>
           <span style="font-size: var(--fs-md); font-weight: 500; flex: 1"><b>Ashfall</b><br>משחקים ונותנים פידבק, בלי הגבלת זמן.</span>
           <span style="font-size: var(--fs-base); opacity: .7">פתוח · 23 כבר שיחקו</span>
           <span class="dirt" style="font-size: var(--fs-lg); border-top: 2px solid #d9a93f; padding-top: 10px; color: #d9a93f">להוריד בילד ←</span>
@@ -505,7 +505,7 @@ const tdy = (() => { const d = new Date(); return new Date(d - d.getTimezoneOffs
 const MON = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
 const dm = (iso) => { const p = (iso || '').split('-'); return p.length === 3 ? (+p[2]) + '.' + (+p[1]) : 'ייקבע'; };
 const up = evs.filter((e) => e.date >= tdy && !PTC.hasRes(e)); // ערב עם תוצאות כבר היה
-const ne = up.find((e) => (e.type || 'jab') !== 'open'); // שבוע פתוח לא נכנס ל"הקרב הבא": אין בו בקשת מקום
+const ne = up.find((e) => (e.type || 'jab') !== 'open'); // ספארינג לא נכנס ל"הקרב הבא": אין בו בקשת מקום
 // הכפתור משקף את המצב שלי מול הקרב (אותה פונקציה כמו בדף הקרבות ובפרופיל)
 const CTA = { open: ['לבקש מקום', '#d9a93f'], pending: ['ביקשת מקום ✓', '#efe6d4'], selected: ['שובצת ✓', '#9bd27a'], live: ['לזירה ←', '#e8553e'], declined: ['לא הפעם · ★ עדיפות', '#efe6d4'], closed: ['ההרשמה נסגרה', 'rgba(239,230,212,.55)'], dev: ['המשחק שלך בקרב', '#b9a2ff'], past: ['הסתיים', 'rgba(239,230,212,.55)'] };
 const myS = (e) => (PTC.me() && PTC.myEvent ? PTC.myEvent(e.id) : null);
@@ -513,7 +513,7 @@ const neS = ne ? myS(ne) : null, neC = neS && neS.k === 'declined' && !(PTC.hasP
 const hnBtn = !neS || neS.k === 'open' || neS.k === 'live';
 const hn = ne ? { isBtn: hnBtn, isStamp: !hnBtn, cta: neS && neS.k === 'pending' && neS.prio ? 'ביקשת מקום ★' : neC[0], ctaBg: neC[1], reqHref: (neS && neS.k === 'live' ? 'V3Arena.html' : 'V3Fights.html#ev-' + ne.id), typeHref: 'V3Fights.html#types-' + (ne.type || 'jab'), day: ne.date ? +ne.date.slice(8, 10) : '?', mon: ne.date ? MON[+ne.date.slice(5, 7) - 1] : 'ייקבע', name: ne.name,
   sub: (ne.games || []).length ? 'במה נלחמים: ' + ne.games.join(', ') : 'המשחקים ייחשפו בקרוב.' } : {};
-const hubCards = up.slice(0, 3).map((e, i) => ({ href: 'V3Fights.html#ev-' + e.id, d: e.date === tdy ? 'היום' : dm(e.date), n: e.name, s: (e.games || []).join(', ') || 'המשחקים ייחשפו בקרוב.', meta: ({ jab: "ג'אב וורס", pis: 'פיספול מוד', open: 'שבוע פתוח', tag: 'טאג טים' }[e.type || 'jab']) + (e.time ? ' · ' + e.time : '') + ' · אונליין', cta: (() => { const s = myS(e); if (!s || s.k === 'open' || s.k === 'open-week') return i === 0 ? 'לבקש מקום ←' : 'פרטים ←'; return s.label + ' ←'; })() }));
+const hubCards = up.slice(0, 3).map((e, i) => ({ href: 'V3Fights.html#ev-' + e.id, d: e.date === tdy ? 'היום' : dm(e.date), n: e.name, s: (e.games || []).join(', ') || 'המשחקים ייחשפו בקרוב.', meta: ({ jab: "ג'אב וורס", pis: 'פיספול מוד', open: 'ספארינג', tag: 'טאג טים' }[e.type || 'jab']) + (e.time ? ' · ' + e.time : '') + ' · אונליין', cta: (() => { const s = myS(e); if (!s || s.k === 'open' || s.k === 'open-week') return i === 0 ? 'לבקש מקום ←' : 'פרטים ←'; return s.label + ' ←'; })() }));
 return Object.assign({ hubNext: !!ne, hubNoNext: !ne, hn: hn, hubCards: hubCards }, hb);
 }
 renderVals() {
@@ -546,7 +546,7 @@ ladStops: RANKS.map((k, i) => ({ n: k.n, min: k.min, x: (i * 100 / 3) + '%', c: 
 rkClose: () => this.setState({ rk: null }),
 prizeOn: !!(this.state && this.state.prize), prizeOpen: (e) => { if (e) { e.preventDefault(); e.stopPropagation(); } this.setState({ prize: true }); }, prizeClose: () => this.setState({ prize: false }),
 rkCard: (this.state && this.state.rk !== undefined && this.state.rk !== null) ? (() => { const i = this.state.rk, k = RANKS[i];
-  const PERKS = [['ג׳אב וורס ושבוע פתוח', 'מקום בטבלה'], ['פיספול מוד', 'מסגרת זהב בטבלה ובצ׳אט'], ['טאג טים (בקרוב)', 'עדיפות בשיבוץ לקרבות'], ['כתר סגול וכינוי בטבלה', 'פרסים בסוף העונה']];
+  const PERKS = [['ג׳אב וורס וספארינג', 'מקום בטבלה'], ['פיספול מוד', 'מסגרת זהב בטבלה ובצ׳אט'], ['טאג טים (בקרוב)', 'עדיפות בשיבוץ לקרבות'], ['כתר סגול וכינוי בטבלה', 'פרסים בסוף העונה']];
   const COUNT = [41, 17, 6, 2];
   return { n: k.n, c: k.m[1], perks: PERKS[i], count: COUNT[i],
     where: i < me.rank ? 'עברת את זה' : i === me.rank ? 'אתה כאן' : 'נפתח ב־' + k.min + ' נק׳ · עוד ' + Math.max(0, k.min - me.pts) }; })() : null,

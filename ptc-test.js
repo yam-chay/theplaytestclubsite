@@ -112,7 +112,7 @@
       if (hasReal() && P.doms.some(function (d) { return LIVE.indexOf(d) >= 0; })) r1.appendChild(btn('מה שפורסם', function () { setDoms(P.doms, false); location.reload(); }, '', false, 'הנתונים שפרסמת מכלי הבקרה'));
       p.appendChild(r1);
       p.appendChild(document.createElement('hr'));
-      var h2 = document.createElement('div'); h2.className = 'st'; h2.textContent = 'כל האתר' + (hasReal() ? ' · יש נתונים מכלי הבקרה (קרבות, טבלה, צ׳אט ושבוע פתוח)' : ' · עוד לא פורסם כלום מכלי הבקרה'); p.appendChild(h2);
+      var h2 = document.createElement('div'); h2.className = 'st'; h2.textContent = 'כל האתר' + (hasReal() ? ' · יש נתונים מכלי הבקרה (קרבות, טבלה, צ׳אט וספארינג)' : ' · עוד לא פורסם כלום מכלי הבקרה'); p.appendChild(h2);
       var r2 = document.createElement('div'); r2.className = 'row';
       r2.appendChild(btn('לנקות הכל', function () { setDoms(ALL, true); location.reload(); }, 'red'));
       r2.appendChild(btn('דמה בכל האתר', function () { setDoms(ALL, 'demo'); location.reload(); }));

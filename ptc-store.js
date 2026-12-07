@@ -10,7 +10,7 @@
     events: [
       { id: 'e1', name: "ג'אב וורס #2", date: '2026-12-05', time: '20:30', games: ['שני משחקים'] },
       { id: 'e2', name: "ג'אב וורס #3", date: '2026-12-12', time: '20:30', games: ['Night Shift'] },
-      { id: 'e3', name: 'שבוע פתוח', date: '2026-12-08', time: '', games: ['Ashfall'], open: true }
+      { id: 'e3', name: 'ספארינג', date: '2026-12-08', time: '', games: ['Ashfall'], open: true }
     ],
     members: [{ p: 'm1', n: 'נועה ב.' }, { p: 'm4', n: 'איתי ל.' }],
     parts: [
@@ -20,7 +20,7 @@
     forms: [
       { id: 'f1', e: 'e2', label: 'טופס אחרי הקרב', url: DEMO_URL, for: 'testers', closes: '2026-12-12T22:30' },
       { id: 'f2', e: 'e2', label: 'דירוג הפידבק', url: DEMO_URL, for: 'devs', closes: '2026-12-13T20:00' },
-      { id: 'f3', e: 'e3', label: 'טופס שבוע פתוח', url: DEMO_URL, for: 'testers', closes: '' },
+      { id: 'f3', e: 'e3', label: 'טופס ספארינג', url: DEMO_URL, for: 'testers', closes: '' },
       { id: 'f4', e: 'e1', label: 'טופס אחרי הקרב', url: DEMO_URL, for: 'testers', closes: '2026-12-05T22:30' }
     ]
   };
@@ -145,7 +145,7 @@
   var CLOSE_H = 72;
   function startOf(e) { return new Date((e.date || '2999-01-01') + 'T' + (e.time || '20:00')).getTime(); }
   function localToday() { return nowIso().slice(0, 10); }
-  var LBL = { 'open-week': 'שבוע פתוח', dev: 'המשחק שלך בקרב', live: 'עכשיו בזירה', played: 'הופעת', selected: 'שובצת', pending: 'ביקשת מקום', declined: 'לא הפעם', past: 'הסתיים', closed: 'ההרשמה נסגרה', open: 'פתוח להרשמה' };
+  var LBL = { 'open-week': 'ספארינג', dev: 'המשחק שלך בקרב', live: 'עכשיו בזירה', played: 'הופעת', selected: 'שובצת', pending: 'ביקשת מקום', declined: 'לא הפעם', past: 'הסתיים', closed: 'ההרשמה נסגרה', open: 'פתוח להרשמה' };
   // תוצאות מוצגות רק אחרי שהקרב התחיל. בתצוגת שופט (?as / ?tools) גם לפני, כדי לבדוק
   function hasRes(e) { return !!(e && e.res) && (Date.now() >= startOf(e) || judgeView()); }
   function myEvent(eid) {
@@ -236,7 +236,7 @@
     // יש כרטיס, והוא לא תפוס בבקשה פתוחה אחרת
     cardFree: function () { return !!spots.card && !(spots.prio || []).some(function (id) { return (spots.mine || {})[id] === 'pending'; }); },
     myEvent: myEvent,
-    // כמה קרבות עוד בלוח (לא שבוע פתוח, לא כאלה שכבר יש להם תוצאות). null בדמה
+    // כמה קרבות עוד בלוח (לא ספארינג, לא כאלה שכבר יש להם תוצאות). null בדמה
     fightsLeft: function () { if (club.demo) return null; var t = localToday(); return club.events.filter(function (e) { return (e.type || 'jab') !== 'open' && e.date >= t && !hasRes(e); }).length; },
     // עונה 1 נפתחת כשיש מספיק חברים (ים, 6.12: 20). עד אז רק טבלת כל הזמנים. בעתיד הדגל יגיע מכלי הבקרה (club.season)
     seasonOpen: function () { return !!(club.season && club.season.open); },

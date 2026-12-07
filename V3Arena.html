@@ -143,26 +143,19 @@ main.am{position:relative;max-width:1240px;margin:0 auto;padding:24px clamp(14px
 .past .pl{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:10px}
 .past .pl>div{padding:12px;border:2px solid rgba(239,230,212,.15)}.past .pl b{display:block;font:400 var(--fs-lg) 'Rubik Dirt';margin-bottom:6px}
 .rec div{display:flex;gap:10px;padding:6px 0;border-bottom:1px dashed rgba(239,230,212,.12);font-size:var(--fs-sm)}.rec b{color:#d9a93f;font-family:'Rubik Dirt';font-weight:400;min-width:44px}
-/* לוח הגיר בתוך זירת אגרוף: שלושה חבלים, עמודי פינה, לוחית חגורה */
+/* לוח הגיר: המסגרת הראשונה (לוח ירקרק, מסגרת חומה פשוטה) */
 .chalkb{position:relative}
-.ring{position:relative;padding:20px;background:#0d0c0b;box-shadow:inset 0 0 0 3px #ff4436,inset 0 0 0 7px #0d0c0b,inset 0 0 0 10px #efe6d4,inset 0 0 0 14px #0d0c0b,inset 0 0 0 17px #ff4436,7px 9px 0 rgba(0,0,0,.5)}
-.post{position:absolute;width:24px;height:24px;background:linear-gradient(135deg,#f1d27a,#b8862b);border:3px solid #14110f;z-index:2}
-.post.tr{top:-6px;right:-6px}.post.tl{top:-6px;left:-6px}.post.br{bottom:-6px;right:-6px}.post.bl{bottom:-6px;left:-6px}
-.cb-in{position:relative;padding:40px 20px 18px;background:radial-gradient(ellipse at 35% 25%,#33463c,#1e2b25 75%);box-shadow:inset 0 0 26px rgba(0,0,0,.55);color:#e9efe4;min-height:120px}
-.cb-in::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 70% 80%,rgba(233,239,228,.07),transparent 45%),radial-gradient(ellipse at 20% 60%,rgba(233,239,228,.05),transparent 40%)}
-.belt{position:absolute;top:-20px;right:50%;transform:translateX(50%);z-index:3;display:flex;align-items:center;gap:10px;padding:7px 22px;border-radius:999px;background:linear-gradient(180deg,#f6dc8a,#c99a3a 55%,#a07524);border:3px solid #14110f;box-shadow:0 4px 0 rgba(0,0,0,.5);color:#14110f;font:400 var(--fs-lg)/1 'Rubik Dirt';white-space:nowrap}
-.belt::before,.belt::after{content:"";width:9px;height:9px;border-radius:50%;background:#14110f;opacity:.7}
-.cb-cols{display:grid;grid-template-columns:minmax(0,1fr) 68px 68px;gap:0 6px;font-size:11px;font-weight:700;opacity:.65;letter-spacing:.04em;padding-bottom:12px;margin-bottom:2px}
-.cb-cols span:not(:first-child),.cb-row span:not(:first-child){text-align:center}
-.cb-g{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:16px;padding-bottom:8px;border-bottom:2px solid rgba(233,239,228,.55)}
+.cb-in{position:relative;padding:16px 18px 14px;background:radial-gradient(ellipse at 40% 30%,#2b3b33,#1b2621 80%);border:8px solid #5a3b22;box-shadow:inset 0 0 30px rgba(0,0,0,.5),6px 6px 0 rgba(0,0,0,.45);color:#e9efe4}
+.cb-h{margin:0 0 4px;font:400 var(--fs-xl) 'Rubik Dirt';color:#e9efe4}
+.cb-g{display:grid;grid-template-columns:minmax(0,1fr) 72px 72px;gap:0 6px;align-items:end;margin-top:18px;padding-bottom:8px;border-bottom:2px solid rgba(233,239,228,.55)}
 .cb-g b{font:400 var(--fs-xl)/1 'Rubik Dirt';color:#f4f6ee;letter-spacing:.02em}
-.cb-g small{font-size:11px;font-weight:700;opacity:.6}
-.cb-row{display:grid;grid-template-columns:minmax(0,1fr) 68px 68px;gap:0 6px;align-items:center;padding:10px 0;border-bottom:2px dashed rgba(233,239,228,.18)}
-.cb-row span:first-child{font-weight:700;font-size:var(--fs-sm);display:flex;align-items:center;gap:10px}
-.cb-row span:not(:first-child){font:400 var(--fs-2xl)/1 'Rubik Dirt'}
+.cb-g span{font-size:var(--fs-xs);font-weight:700;opacity:.7;text-align:center}
+.cb-row{display:grid;grid-template-columns:minmax(0,1fr) 72px 72px;gap:0 6px;align-items:center;padding:11px 0;border-bottom:2px dashed rgba(233,239,228,.18)}
+.cb-row span:first-child{font-weight:700;font-size:var(--fs-base);display:flex;align-items:center;gap:10px}
+.cb-row span:not(:first-child){font:400 var(--fs-2xl)/1 'Rubik Dirt';text-align:center}
 .cb-row.me{background:linear-gradient(90deg,transparent,rgba(255,68,54,.22))}
-.cb-lead{display:inline-block;white-space:nowrap;padding:2px 9px;font:400 12px 'Rubik Dirt';background:#d9a93f;color:#1f1b16;transform:rotate(-3deg)}
-.cb-note{margin-top:16px;font-size:11px;font-weight:700;opacity:.6;line-height:1.5}
+.cb-lead{display:inline-block;white-space:nowrap;padding:2px 9px;font:400 13px 'Rubik Dirt';background:#d9a93f;color:#1f1b16;transform:rotate(-3deg)}
+.cb-note{margin-top:16px;font-size:var(--fs-sm);font-weight:700;opacity:.75;line-height:1.5}
 .cb-flip{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;gap:12px;margin-bottom:30px}
 .cb-flip button{width:52px;height:52px;display:grid;place-items:center;border:3px solid #efe6d4;background:none;color:#efe6d4;cursor:pointer;transition:transform .1s,background .1s,color .1s}
 .cb-flip button svg{width:22px;height:22px;stroke:currentColor;stroke-width:3.2;fill:none;stroke-linecap:square}
@@ -189,7 +182,16 @@ main.am{position:relative;max-width:1240px;margin:0 auto;padding:24px clamp(14px
 /* הפינה הפתוחה */
 .op{margin-top:26px}
 .op-h{width:100%;background:none;color:#efe6d4;font:inherit;cursor:pointer;text-align:right;border-left:0;border-right:0;border-bottom:0;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 20px;border-top:2px solid #efe6d4;padding-top:10px;margin-bottom:12px}
-.cnt-o{display:inline-grid;place-items:center;min-width:28px;height:28px;margin-inline-start:6px;padding:0 6px;background:#d7ff3a;color:#0d100c;font-size:var(--fs-lg);vertical-align:middle}
+.op-hd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 20px;border-top:2px solid #efe6d4;padding:12px 0 14px;margin-bottom:12px}
+.op-hd h2{margin:0;font-size:var(--fs-3xl);line-height:1;color:#5fd3c4}.op-sub{margin-top:6px;font-weight:700;font-size:var(--fs-sm);opacity:.8}
+.fold{display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s cubic-bezier(.3,1.1,.4,1)}
+.fold>.fold-in{overflow:hidden;min-height:0;opacity:0;transform:translateY(-14px) rotateX(-25deg);transform-origin:50% 0;transition:opacity .35s ease,transform .55s cubic-bezier(.3,1.3,.5,1)}
+.fold.open{grid-template-rows:1fr}.fold.open>.fold-in{opacity:1;transform:none;transition-delay:.08s}
+.fold-btn{display:inline-flex;align-items:center;gap:10px;padding:8px 16px;min-height:var(--tap,44px);border:2px solid #5fd3c4;background:transparent;color:#5fd3c4;font:700 var(--fs-base) 'Frank Ruhl Libre',serif;cursor:pointer;transition:background .15s,color .15s,transform .12s}
+.fold-btn i{font-style:normal;display:inline-block;transition:transform .4s cubic-bezier(.3,1.4,.5,1)}
+.fold-btn[aria-expanded="true"] i{transform:rotate(180deg)}
+.fold-btn:hover{background:#5fd3c4;color:#0d100c}.fold-btn:active{transform:translateY(2px)}
+.cnt-o{display:inline-grid;place-items:center;min-width:28px;height:28px;margin-inline-start:6px;padding:0 6px;background:#5fd3c4;color:#0d100c;font-size:var(--fs-lg);vertical-align:middle}
 .op-h h2{margin:0;font:400 var(--fs-2xl) 'Rubik Dirt'}.op-h span{font-size:var(--fs-sm);opacity:.75}
 .orow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px 22px;align-items:center;padding:14px 16px;border:2px solid rgba(239,230,212,.16);background:#1a1716;margin-bottom:8px}
 @media(max-width:40rem){.orow{grid-template-columns:minmax(0,1fr) auto}.orow .og-act{grid-column:1/-1}}
@@ -244,7 +246,7 @@ main.am{position:relative;max-width:1240px;margin:0 auto;padding:24px clamp(14px
   <div class="mock" data-tool aria-label="בדיקות: מצב הזירה, תפקיד והמשחק שלי">
     <b>בדיקות · הקרב החי</b><span class="seg" id="segS"><button data-s="none">אין אירוע</button><button data-s="lobby">לפני</button><button data-s="live" aria-pressed="true">לייב</button><button data-s="after">אחרי</button></span>
     <b>אני</b><span class="seg" id="segR"><button data-r="viewer" aria-pressed="true">צופה (חבר)</button><button data-r="tester">בודק</button><button data-r="dev">מפתח</button><button data-r="host">מנחה</button></span>
-    <b>המשחק שלי</b><span class="seg" id="segD"><button data-d="none" aria-pressed="true">אין</button><button data-d="pending">הוגש</button><button data-d="sched">משובץ לקרב</button><button data-d="open">בשבוע פתוח</button></span><button class="howbtn" id="howBtn">? איך זה עובד</button><span id="segM" class="seg" data-host-only><b style="margin-inline-end:6px">במה</b><button data-m="all" aria-pressed="true">כל הפינות</button><button data-m="one">פוקוס</button><button data-m="duo">מפתח על הבמה</button></span>
+    <b>המשחק שלי</b><span class="seg" id="segD"><button data-d="none" aria-pressed="true">אין</button><button data-d="pending">הוגש</button><button data-d="sched">משובץ לקרב</button><button data-d="open">בספארינג</button></span><button class="howbtn" id="howBtn">? איך זה עובד</button><span id="segM" class="seg" data-host-only><b style="margin-inline-end:6px">במה</b><button data-m="all" aria-pressed="true">כל הפינות</button><button data-m="one">פוקוס</button><button data-m="duo">מפתח על הבמה</button></span>
   </div>
   <div id="ogDev"></div>
 
@@ -255,8 +257,10 @@ main.am{position:relative;max-width:1240px;margin:0 auto;padding:24px clamp(14px
         <div class="row" style="margin-top:18px"><a class="btn lime" href="V3Fights.html">לבקש מקום בזירה</a><span class="chip">🔔 הזירה נפתחת 30 דקות לפני</span></div></div>
       <div class="clock"><small>עוד</small><span class="dirt">3:04:12</span><small>ימים · שעות · דקות</small></div>
     </div>
-    <div class="op" id="open"><button type="button" class="op-h" id="opTgl" aria-expanded="true"><h2>ספארינג <span class="cnt-o" id="opN"></span></h2><span>שבוע פתוח: משחקים מתי שבא לך, בין הקרבות. הנקודות מהטופס. <b id="opArr">▴</b></span></button><div id="opBody"><div id="ogList"></div>
-      <p class="op-f" id="ogFoot"></p></div></div>
+    <div class="op" id="open"><div class="op-hd"><div><h2 class="dirt">ספארינג <span class="cnt-o" id="opN"></span></h2><div class="op-sub">משחקים מתי שבא לך, בין הקרבות. הנקודות מהטופס.</div></div>
+      <button type="button" class="fold-btn" id="opTgl" aria-expanded="true" aria-controls="opBody"><span id="opLbl">לסגור</span> <i aria-hidden="true">▾</i></button></div>
+      <div class="fold open" id="opFold"><div class="fold-in"><div id="opBody"><div id="ogList"></div>
+      <p class="op-f" id="ogFoot"></p></div></div></div></div>
     <div class="grid">
       <div><div class="panel"><h2>הקרב האחרון</h2></div>
         <div class="ytbox"><div style="text-align:center"><div class="dirt" style="font-size:var(--fs-2xl)">▶ השידור המלא ביוטיוב</div><div class="note">הקלטה של הבמה, כמו שיצאה לאוויר</div></div></div>
@@ -377,12 +381,12 @@ let pastI=0,pastDir=0,miniOpen=false;
 const score=p=>p[1]*2+p[2]*10;
 function boardHTML(B,opts){opts=opts||{};const all=B.games.flatMap(g=>g.ps);const lead=all.slice().sort((a,b)=>score(b)-score(a))[0];
  const tag=opts.crown?'<span class="cb-lead">👑 הופעת הערב</span>':'<span class="cb-lead">מוביל</span>';
- return '<div class="ring"><i class="post tr"></i><i class="post tl"></i><i class="post br"></i><i class="post bl"></i><div class="cb-in"><span class="belt">'+(opts.title||'לוח הערב')+(opts.noT?'':' · '+B.t)+'</span><div class="cb-cols"><span>מתחרה</span><span>ג׳אבים</span><span>נוקאאוטים</span></div>'+
- B.games.map(g=>'<div class="cb-g"><b>'+g.g+'</b><small>'+g.c+'</small></div>'+g.ps.slice().sort((a,b)=>score(b)-score(a)).map(p=>'<div class="cb-row'+(opts.me===p[0]?' me':'')+'"><span>'+p[0]+((opts.crown?opts.crown===p[0]:p===lead)?' '+tag:'')+'</span><span>'+p[1]+'</span><span>'+p[2]+'</span></div>').join('')).join('')+
- '<div class="cb-note">'+(opts.note||'ספירה לייב, לפי פסיקות המפתחים. אפרקאטים נספרים אחר כך, מהטפסים.')+'</div></div></div>'}
+ return '<div class="cb-in"><h3 class="cb-h">'+(opts.title||'לוח הערב')+(opts.noT?'':' · '+B.t)+'</h3>'+
+ B.games.map(g=>'<div class="cb-g"><b>'+g.g+'</b><span>ג׳אבים</span><span>נוקאאוטים</span></div>'+g.ps.slice().sort((a,b)=>score(b)-score(a)).map(p=>'<div class="cb-row'+(opts.me===p[0]?' me':'')+'"><span>'+p[0]+((opts.crown?opts.crown===p[0]:p===lead)?' '+tag:'')+'</span><span>'+p[1]+'</span><span>'+p[2]+'</span></div>').join('')).join('')+
+ '<div class="cb-note">'+(opts.note||'ספירה לייב, לפי פסיקות המפתחים. אפרקאטים נספרים אחר כך, מהטפסים.')+'</div></div>'}
 function boards(){document.querySelectorAll('.chalkb').forEach(el=>{const k=el.dataset.board;
  if(k==='live'&&S.r==='tester'&&!miniOpen){const all=BOARD_LIVE.games.flatMap(g=>g.ps).sort((a,b)=>score(b)-score(a));const i=all.findIndex(p=>p[0]==='שאול'),me=all[i];
-  el.innerHTML='<div class="ring"><div class="cb-in" style="min-height:0;padding-top:30px"><span class="belt">לוח הערב</span><div class="cb-mini"><span>אתה: '+me[1]+' ג׳אבים · מקום '+(i+1)+' מתוך '+all.length+'</span><button type="button" data-mini>הלוח המלא ▾</button></div></div></div>';return}
+  el.innerHTML='<div class="cb-in"><h3 class="cb-h">לוח הערב</h3><div class="cb-mini"><span>אתה: '+me[1]+' ג׳אבים · מקום '+(i+1)+' מתוך '+all.length+'</span><button type="button" data-mini>הלוח המלא ▾</button></div></div>';return}
  if(k==='live')el.innerHTML=boardHTML(BOARD_LIVE,{me:S.r==='tester'?'שאול':null})+(S.r==='tester'?'<button type="button" class="cb-open" data-mini style="margin-top:10px">לסגור ▴</button>':'');
  else if(k==='after')el.innerHTML=boardHTML(BOARD_LIVE,{title:'התוצאות',note:'הנקודות לכל מתחרה נכנסות לטבלה אחרי שהמפתחים מדרגים את הטפסים, בדרך כלל 4–5 ימים. הופעת הערב מוכרזת איתן.'});
  else if(k==='past'){const B=BOARD_PAST[pastI];el.innerHTML='<div class="cb-flip"><button type="button" data-pi="-1" aria-label="קרב חדש יותר"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button><div class="t"><b>'+B.t+'</b><span>'+B.d+' · 20:00<i dir="ltr">'+(pastI+1)+' / '+BOARD_PAST.length+'</i></span></div><button type="button" data-pi="1" aria-label="קרב ישן יותר"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button></div><div class="cb-anim" style="--dx:'+(pastDir*24)+'px">'+boardHTML(B,{title:'הלוח הסופי',noT:true,crown:B.crown,note:'הלוח הסופי של הערב. הופעת הערב: '+B.crown+'.'})+'</div>'}});}

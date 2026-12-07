@@ -1,7 +1,7 @@
-/* מועדון הפלייטסט · הזירה: הפינה הפתוחה (שבוע פתוח) ושורת המפתח.
+/* מועדון הפלייטסט · הזירה: הפינה הפתוחה (ספארינג) ושורת המפתח.
    מוקאפ. לפי כלי הבדיקות (תחום "משחקים פתוחים"):
    דמה = משחקים מדומים בכל המצבים, לחיצות שעובדות בדפדפן בלבד.
-   מה שפורסם = רק מה שכלי הבקרה כבר מפרסם (שבוע פתוח, הטופס שלי). בלי קישורי בילד.
+   מה שפורסם = רק מה שכלי הבקרה כבר מפרסם (ספארינג, הטופס שלי). בלי קישורי בילד.
    נקי = אין משחקים פתוחים.
    שורת המפתח מופיעה רק למי שהגיש משחק. אין בחירת תפקיד: מי שאין לו משחק לא רואה אותה.
    קישורי בילד לעולם לא עוברים בנתונים הציבוריים (site_snapshot). בבנייה: רק דרך הקוד האישי. */
@@ -15,8 +15,8 @@
   // st: none | pending | approved | sent | rated | full
   var DEMO = [
     { id: 'ashfall', game: 'ASHFALL', dev: 'מאיה ר.', tags: 'אקשן · PC · כ־20 דקות', closes: inDays(4), rateBy: inDays(9), cap: 8, taken: 5, st: 'approved', build: 'itch' },
-    { id: 'hello', game: 'HELL O', dev: 'שירה ה.', tags: 'רוגלייט · PC · כ־30 דקות', closes: inDays(6), rateBy: inDays(11), cap: 6, taken: 3, st: 'none' },
-    { id: 'space', game: 'SPACE ACTIONS', dev: 'גל נ.', tags: 'יריות · PC + שלט · כ־15 דקות', closes: inDays(5), rateBy: inDays(10), cap: 6, taken: 4, st: 'pending' },
+    { id: 'hello', inv: true, game: 'HELL O', dev: 'שירה ה.', tags: 'רוגלייט · PC · כ־30 דקות', closes: inDays(6), rateBy: inDays(11), cap: 6, taken: 3, st: 'none' },
+    { id: 'space', inv: true, game: 'SPACE ACTIONS', dev: 'גל נ.', tags: 'יריות · PC + שלט · כ־15 דקות', closes: inDays(5), rateBy: inDays(10), cap: 6, taken: 4, st: 'pending' },
     { id: 'cubes', game: 'קוביות בחושך', dev: 'עומר ג.', tags: 'פאזל · PC · כ־25 דקות', closes: inDays(1), rateBy: inDays(4), cap: 6, taken: 6, st: 'sent' },
     { id: 'soloris', game: 'SOLORIS', dev: 'איתי ס.', tags: 'הרפתקאות · PC · כ־40 דקות', closes: inDays(-3), rateBy: inDays(2), cap: 8, taken: 8, st: 'rated', pts: 13 },
     { id: 'giga', game: 'GIGAMASK', dev: 'גל נ.', tags: 'קו־אופ · PC · כ־30 דקות', closes: inDays(3), rateBy: inDays(8), cap: 4, taken: 4, st: 'full' }
@@ -35,7 +35,8 @@
   }
   function row(g) {
     var st = g.st, mine = st === 'approved' || st === 'sent' || st === 'rated', done = st === 'rated' || st === 'full';
-    var k = st === 'rated' ? 'נסגר ' + fmt(g.closes) : 'פתוח עד ' + fmt(g.closes) + ' · ' + left(g.closes);
+    if (st === 'none' && !g.inv) st = 'approved';
+    var k = (g.inv ? 'בהזמנה · ' : '') + (st === 'rated' ? 'נסגר ' + fmt(g.closes) : 'פתוח עד ' + fmt(g.closes) + ' · ' + left(g.closes));
     var act = {
       none: '<button class="btn lime sm" data-req="' + g.id + '">לבקש מקום</button>',
       pending: '<span class="og-stamp" style="color:#d7ff3a">ביקשת מקום</span><button class="btn gh sm" data-cancel="' + g.id + '">לבטל</button>',
@@ -53,7 +54,7 @@
     if (devSt === 'none') return '';
     var head = '<div class="dv-k">המשחק שלך</div><div class="dv-n">' + esc(MY.game) + '</div>', body = '', go = '';
     if (devSt === 'pending') {
-      body = '<div class="dv-s">הוגש. השופט עובר על ההגשות ומשבץ לקרב או לשבוע פתוח. בינתיים: בילד עם עצירה ושמירה, ומסמך מקשים.</div>';
+      body = '<div class="dv-s">הוגש. השופט עובר על ההגשות ומשבץ לקרב או לספארינג. בינתיים: בילד עם עצירה ושמירה, ומסמך מקשים.</div>';
       go = '<a class="btn gold sm" href="V3Submit.html">ההגשה שלך</a>';
     } else if (devSt === 'sched') {
       body = '<div class="dv-s">משובץ ל־' + MY.fight + ' · ' + fmt(MY.fightAt) + ' 20:00 · ' + left(MY.fightAt) + '.</div>' +
@@ -61,7 +62,7 @@
       go = '<button class="btn gold sm" data-guide="dev">איך זה עובד למפתח</button><a class="og-lnk" href="V3Submit.html">לעדכן בילד</a>';
     } else {
       var wait = MY.forms - MY.rated;
-      body = '<div class="dv-s">בשבוע פתוח עד ' + fmt(MY.rateBy) + '. איחור משמעותי בדירוג = אזהרה. שתי אזהרות = פסילה.</div>' +
+      body = '<div class="dv-s">בספארינג עד ' + fmt(MY.rateBy) + '. איחור משמעותי בדירוג = אזהרה. שתי אזהרות = פסילה.</div>' +
         '<div class="dv-nums"><span><b>' + MY.taken + '/' + MY.cap + '</b>שחקנים</span><span><b>' + MY.forms + '</b>טפסים</span><span class="' + (wait ? 'hot' : '') + '"><b>' + wait + '</b>מחכים לדירוג</span><span><b>' + MY.warns + '/2</b>אזהרות</span></div>';
       go = '<a class="btn lime sm" href="#" data-demo-link>לדרג טפסים</a>';
     }
@@ -86,11 +87,11 @@
 
   function render() {
     var list = document.getElementById('ogList'); if (!list) return;
-    var m = mode(), empty = '<div class="og-empty">אין כרגע משחקים פתוחים. כשהשופט פותח שבוע פתוח, הם מופיעים כאן.</div>';
+    var m = mode(), empty = '<div class="og-empty">אין כרגע משחקים פתוחים. כשהשופט פותח ספארינג, הם מופיעים כאן.</div>';
     if (m === 'empty') list.innerHTML = empty;
     else if (m === 'real') list.innerHTML = realRows() || empty;
     else list.innerHTML = DEMO.slice().sort(function (a, b) { return ORDER[a.st] - ORDER[b.st]; }).map(row).join('');
-    document.getElementById('ogFoot').innerHTML = 'הבילד נפתח רק למי שאושר. חוק 3 חל גם כאן.' + (devSt === 'none' ? ' · יש לך משחק בפיתוח? <a href="V3Submit.html">להגיש לבדיקה</a>' : '');
+    document.getElementById('ogFoot').innerHTML = 'הבילד נמצא בפוסטר שבלוח הקרבות. חוק 3 חל גם כאן.' + (devSt === 'none' ? ' · יש לך משחק בפיתוח? <a href="V3Submit.html">להגיש לבדיקה</a>' : '');
     document.getElementById('ogDev').innerHTML = m === 'demo' ? devRow() : '';
     var n = m === 'demo' ? DEMO.filter(function (g) { return g.st !== 'rated' && g.st !== 'full'; }).length : m === 'real' ? document.querySelectorAll('#ogList .orow').length : 0;
     var on = document.getElementById('opN'); if (on) on.textContent = n;
@@ -110,7 +111,7 @@
   });
   document.addEventListener('DOMContentLoaded', function () {
     var tg = document.getElementById('opTgl');
-    if (tg) tg.onclick = function () { var o = tg.getAttribute('aria-expanded') !== 'true'; tg.setAttribute('aria-expanded', o); document.getElementById('opBody').hidden = !o; document.getElementById('opArr').textContent = o ? '▴' : '▾'; };
+    if (tg) tg.onclick = function () { var o = tg.getAttribute('aria-expanded') !== 'true'; tg.setAttribute('aria-expanded', o); document.getElementById('opFold').classList.toggle('open', o); document.getElementById('opLbl').textContent = o ? 'לסגור' : 'לפתוח את הספארינג'; };
     var sd = document.getElementById('segD');
     if (sd) sd.onclick = function (e) { var b = e.target.closest('button'); if (!b) return; devSt = b.getAttribute('data-d'); sd.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); render(); };
     render();

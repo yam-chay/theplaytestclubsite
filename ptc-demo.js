@@ -11,13 +11,13 @@
     var NAMES = ['רומי ב.', 'מני ב.', 'שאול מ.', 'יורי מ.', 'אילי מ.', 'נועה ב.', 'דנה ק.', 'תום א.', 'ליה ש.', 'עומר ג.', 'מאיה ר.', 'איתי ס.', 'גל נ.', 'שירה ה.', 'נדי ק.', 'בן צ.'];
     var members = NAMES.map(function (n, i) { return { p: 'g' + String(i + 1).padStart(2, '0'), n: n, h: 'demo' + i }; });
     var nm = {}; members.forEach(function (m) { nm[m.p] = m.n; });
-    // ערבים: עברו (עם תוצאות), שבוע פתוח שרץ עכשיו, וקרבות קדימה בכל המצבים
+    // ערבים: עברו (עם תוצאות), ספארינג שרץ עכשיו, וקרבות קדימה בכל המצבים
     var events = [
       { id: 'gw1', type: 'jab', name: 'JAB WARS #1', date: iso(-26), time: '20:00', cap: 0, games: ['HELL O'], caps: [''] },
       { id: 'gp1', type: 'pis', name: 'PEACEFUL MODE #1', date: iso(-19), time: '20:00', cap: 0, games: ['SOLORIS'], caps: [''] },
       { id: 'gt1', type: 'tag', name: 'TAG TEAM #1', date: iso(-12), time: '20:00', cap: 5, games: ['GIGAMASK'], caps: [''] },
-      { id: 'go1', type: 'open', name: 'NIGHT SHIFT', date: iso(-3), time: '', cap: 0, games: ['ASHFALL'], caps: [''], open: true },
-      { id: 'go2', type: 'open', name: 'OPEN WEEK #2', date: iso(4), time: '', cap: 0, games: ['HELL O'], caps: [''], open: true },
+      { id: 'go1', type: 'open', name: 'NIGHT SHIFT', date: iso(-3), time: '', cap: 0, games: ['ASHFALL'], caps: [''], open: true, seats: 8, n: 3 },
+      { id: 'go2', type: 'open', name: 'SPARRING #2', date: iso(4), time: '', cap: 0, games: ['HELL O'], caps: [''], open: true, access: 'invite', seats: 6, n: 2 },
       { id: 'gw2', type: 'jab', name: 'JAB WARS #2', date: iso(2), time: '20:00', cap: 0, games: ['SPACE ACTIONS'], caps: [''] },
       { id: 'gt2', type: 'tag', name: 'TAG TEAM #2', date: iso(9), time: '20:00', cap: 0, games: ['GIGAMASK'], caps: [''] },
       { id: 'gp2', type: 'pis', name: 'PEACEFUL MODE #2', date: iso(16), time: '20:00', cap: 0, games: ['SOLORIS'], caps: [''] },
@@ -44,12 +44,12 @@
       e.res = true; e.ppl = rows.length; e.top = rows.slice(0, 5); if (crownOf[eid]) e.cw = crownOf[eid];
       forms.push({ id: eid + '-f', e: eid, label: 'טופס אחרי הקרב · ' + e.games[0], url: 'https://docs.google.com/forms/', for: 'testers', closes: e.date + 'T22:00' });
     });
-    // שבוע פתוח: אני ועוד שניים בפנים, הטופס פתוח
+    // ספארינג: אני ועוד שניים בפנים, הטופס פתוח
     ['g03', 'g06', 'g10'].forEach(function (m) { parts.push({ e: 'go1', m: m, as: 'tester', st: 'selected' }); });
-    forms.push({ id: 'go1-f', e: 'go1', label: 'טופס שבוע פתוח · ASHFALL', url: 'https://docs.google.com/forms/', for: 'testers', closes: '' });
-    // שבוע פתוח שני: אני לא בפנים (רואים את "לבקש מקום")
+    forms.push({ id: 'go1-f', e: 'go1', label: 'טופס ספארינג · ASHFALL', url: 'https://docs.google.com/forms/', for: 'testers', closes: '' });
+    // ספארינג שני: אני לא בפנים (רואים את "לבקש מקום")
     ['g01', 'g07'].forEach(function (m) { parts.push({ e: 'go2', m: m, as: 'tester', st: 'selected' }); });
-    forms.push({ id: 'go2-f', e: 'go2', label: 'טופס שבוע פתוח · HELL O', url: 'https://docs.google.com/forms/', for: 'testers', closes: '' });
+    forms.push({ id: 'go2-f', e: 'go2', label: 'טופס ספארינג · HELL O', url: 'https://docs.google.com/forms/', for: 'testers', closes: '' });
     // קרבות קדימה: משובצים, ואני שובצתי ידנית לג'אב וורס #3
     ['g01', 'g02', 'g04', 'g07'].forEach(function (m) { parts.push({ e: 'gw2', m: m, as: 'tester', st: 'selected' }); });
     parts.push({ e: 'gw3', m: ME, as: 'tester', st: 'selected' });
