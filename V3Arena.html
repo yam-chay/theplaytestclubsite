@@ -161,7 +161,7 @@ main.am{position:relative;max-width:1240px;margin:0 auto;padding:24px clamp(14px
 .cb-row .pts{color:#f1d27a}
 @media(max-width:40rem){.cb-g,.cb-row{grid-template-columns:minmax(0,1fr) repeat(4,44px)}.cb-g span{font-size:10px}.cb-row span:not(:first-child){font-size:var(--fs-lg)}}
 .cb-row span:not(:first-child){font:400 var(--fs-2xl)/1 'Rubik Dirt';text-align:center}
-.cb-row.me{background:linear-gradient(90deg,transparent,rgba(255,68,54,.22))}
+.cb-row.cb-me{background:linear-gradient(90deg,transparent,rgba(255,68,54,.22))}
 .cb-lead{display:inline-block;white-space:nowrap;padding:2px 9px;font:400 13px 'Rubik Dirt';background:#d9a93f;color:#1f1b16;transform:rotate(-3deg)}
 .cb-note{margin-top:16px;font-size:var(--fs-sm);font-weight:700;opacity:.75;line-height:1.5}
 .cb-flip{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;gap:12px;margin-bottom:30px}
@@ -387,14 +387,14 @@ const lv=(n,b,k)=>[n,b,k,'—',5+2*b+10*k];
 const BOARD_LIVE={t:"ג'אב וורס #2",type:'jab',live:true,games:[{g:'HELL O',ps:[lv('רומי',4,1),lv('שאול',3,0)]},{g:'SPACE ACTIONS',ps:[lv('נועה',3,0),lv('אורי',1,0)]}]};
 // הלוחות של קרבות קודמים: אותם נתונים כמו פוסטרי התוצאות בלוח הקרבות (הדמה המלא של האתר). בנתונים אמיתיים: מהתוצאות שכלי הבקרה מפרסם
 const TNM={jab:"ג'אב וורס",pis:'פיספול מוד',tag:'טאג טים',open:'ספארינג'};
-let BOARD_PAST=[];const loadPast=()=>{try{const D=window.PTC_DEMO&&PTC_DEMO();return D.club.events.filter(e=>e.res).sort((a,b)=>a.date<b.date?1:-1).map(e=>{const cw=(e.top.find(x=>x.p===e.cw)||{}).n;const d=e.date.split('-');
+let BOARD_PAST=[];const loadPast=()=>{try{const RE=window.PTC&&PTC.events&&PTC.events();const D=RE?{club:{events:RE}}:window.PTC_DEMO&&PTC_DEMO();return D.club.events.filter(e=>e.res&&(e.top||[]).length).sort((a,b)=>a.date<b.date?1:-1).map(e=>{const cw=(e.top.find(x=>x.p===e.cw)||{}).n;const d=e.date.split('-');
  return {t:e.name,type:e.type||'jab',d:(+d[2])+'.'+(+d[1]),time:e.time||'20:00',crown:cw,games:[{g:e.games[0],ps:e.top.map(x=>[x.n,x.b||0,x.k||0,x.g||0,x.s||0])}]}})}catch(_){return []}};
 let pastI=0,pastDir=0,miniOpen=false;
 const score=p=>p[4];
 function boardHTML(B,opts){opts=opts||{};const all=B.games.flatMap(g=>g.ps);const lead=all.slice().sort((a,b)=>score(b)-score(a))[0];
  const tag=opts.crown?'<span class="cb-lead">👑 הופעת הערב</span>':'<span class="cb-lead">מוביל</span>';
  return '<div class="cb-in cb-t-'+(B.type||'jab')+'"><span class="cb-orn" aria-hidden="true"></span><h3 class="cb-h">'+(opts.title||'לוח הערב')+(opts.noT?'':' · '+B.t)+'</h3>'+
- B.games.map(g=>'<div class="cb-g"><b>'+g.g+'</b><span>ג׳אבים</span><span>נוקאאוטים</span><span>אפרקאטים</span><span>נקודות</span></div>'+g.ps.slice().sort((a,b)=>score(b)-score(a)).map(p=>'<div class="cb-row'+(opts.me===p[0]?' me':'')+'"><span><b>'+p[0]+'</b>'+((opts.crown?opts.crown===p[0]:p===lead)?' '+tag:'')+'</span><span>'+p[1]+'</span><span>'+p[2]+'</span><span>'+p[3]+'</span><span class="pts" dir="ltr">'+(B.live?'~':'+')+p[4]+'</span></div>').join('')).join('')+
+ B.games.map(g=>'<div class="cb-g"><b>'+g.g+'</b><span>ג׳אבים</span><span>נוקאאוטים</span><span>אפרקאטים</span><span>נקודות</span></div>'+g.ps.slice().sort((a,b)=>score(b)-score(a)).map(p=>'<div class="cb-row'+(opts.me===p[0]?' cb-me':'')+'"><span><b>'+p[0]+'</b>'+((opts.crown?opts.crown===p[0]:p===lead)?' '+tag:'')+'</span><span>'+p[1]+'</span><span>'+p[2]+'</span><span>'+p[3]+'</span><span class="pts" dir="ltr">'+(B.live?'~':'+')+p[4]+'</span></div>').join('')).join('')+
  '<div class="cb-note">'+(opts.note||'ספירה לייב, לפי פסיקות המפתחים. הנקודות זמניות: אפרקאטים וכוח פגיעה נכנסים אחר כך, מהטפסים.')+'</div></div>'}
 function boards(){if(!BOARD_PAST.length)BOARD_PAST=loadPast();document.querySelectorAll('.chalkb').forEach(el=>{const k=el.dataset.board;
  if(k==='live'&&S.r==='tester'&&!miniOpen){const all=BOARD_LIVE.games.flatMap(g=>g.ps).sort((a,b)=>score(b)-score(a));const i=all.findIndex(p=>p[0]==='שאול'),me=all[i];
@@ -410,6 +410,8 @@ function sideOrder(){const side=document.getElementById('sideCol');let o=SIDE[S.
  document.body.classList.toggle('host-mode',S.r==='host')}
 document.querySelectorAll('#sideCol>.sb:not(.chalkb)').forEach(b=>b.insertAdjacentHTML('afterbegin','<span class="mv"><button type="button" data-mv="up" title="למעלה">▲</button><button type="button" data-mv="down" title="למטה">▼</button></span>'));
 document.addEventListener('DOMContentLoaded',()=>boards());
+// הלוחות של קרבות קודמים: מהנתונים האמיתיים כשהם נטענים (בדמה: מהמועדון המדומה)
+window.addEventListener('ptc-store',()=>{BOARD_PAST=[];pastI=0;boards()});
 function past(btn,list){btn.onclick=()=>{const o=btn.getAttribute('aria-expanded')!=='true';btn.setAttribute('aria-expanded',o);list.hidden=!o;btn.lastElementChild.textContent=o?'▴':'▾'}}
 function sync(){document.querySelectorAll('#segS button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===S.s));document.querySelectorAll('#segR button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===S.r));document.querySelectorAll('#segM button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.m));
  document.querySelectorAll('main > section[data-s]').forEach(s=>s.hidden=s.dataset.s!==S.s);

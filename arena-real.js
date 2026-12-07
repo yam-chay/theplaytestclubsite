@@ -260,7 +260,7 @@
     var allp = BOARD_LIVE.games.flatMap(function (g) { return g.ps; }).sort(function (a, b) { return b[4] - a[4]; });
     var i = allp.findIndex(function (p) { return p[0] === R.me.name; }), me = allp[i];
     document.querySelectorAll('.chalkb[data-board="live"]').forEach(function (el) {
-      el.querySelectorAll('.cb-row').forEach(function (r) { var b = r.querySelector('b'); if (b && b.textContent === R.me.name) r.classList.add('me'); });
+      el.querySelectorAll('.cb-row').forEach(function (r) { var b = r.querySelector('b'); if (b && b.textContent === R.me.name) r.classList.add('cb-me'); });
       if (!want) el.innerHTML = '<div class="cb-in"><h3 class="cb-h">לוח הערב</h3><div class="cb-mini"><span>' + (me ? 'אתה: ' + me[1] + ' ג׳אבים · ' + me[4] + ' נקודות · מקום ' + (i + 1) + ' מתוך ' + allp.length : 'עוד אין לך פסיקות') + '</span><button type="button" data-mini>הלוח המלא ▾</button></div></div>';
     });
   };
