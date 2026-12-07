@@ -1162,7 +1162,8 @@ const weekAgo = new Date(Date.now() - 7 * DAYMS).toISOString().slice(0, 10);
 const upcoming = evs.filter((e) => (e.open || (e.type || 'jab') === 'open') ? e.date >= weekAgo : e.date >= tdy && !PTC.hasRes(e));
 // ערבים עם תוצאות: הפוסטר נשאר שלושה שבועות אחרי הערב, כפוסטר תוצאות
 const resWin = new Date(Date.now() - 21 * DAYMS).toISOString().slice(0, 10);
-const results = evs.filter((e) => PTC.hasRes(e) && (e.type || 'jab') !== 'open' && e.date >= resWin);
+// ספארינג עובר לפוסטר תוצאות כשהשבוע שלו נגמר, כמו שאר הקרבות
+const results = evs.filter((e) => PTC.hasRes(e) && (!(e.open || (e.type || 'jab') === 'open') || e.date < weekAgo) && e.date >= resWin);
 // כל קרב מקבל פוסטר (אפשר לקפל). ספארינג הוא באנר קצר: אין בו בקשת מקום
 const soon = upcoming.filter((e) => (e.type || 'jab') !== 'open');
 const lastTag = (e, i) => e.date < tdy ? 'הקרב האחרון' : i === 0 ? 'הקרב הבא' : (new Date(e.date + 'T12:00') - new Date(tdy + 'T12:00')) / DAYMS <= 7 ? 'השבוע' : 'בהמשך';
