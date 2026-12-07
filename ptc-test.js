@@ -1,10 +1,10 @@
 /* מועדון הפלייטסט · כלי בדיקות (מוקאפ).
    כפתור "בדיקות" בכל דף: אקראי, ניקוי וחזרה לדמה, לדף הזה או לכל האתר.
    משפיע רק על הדפדפן הזה (localStorage). לא נוגע ב־club.json, בכלי הבקרה או ב־Supabase.
-   תחומים: fights (ערבים וקרבות), board (טבלה), chat (צ'אט), me (הפרופיל שלי: נקודות, טפסים, בקשות, רקורד).
+   תחומים: fights (ערבים וקרבות), board (טבלה), chat (צ'אט), me (הפרופיל שלי: נקודות, טפסים, בקשות, רקורד), open (פינת המשחקים הפתוחים בזירה).
    בתבנית: data-demo="board" מוסתר כשהתחום נוקה; data-empty="board" מוצג רק אז. */
 (function () {
-  var KEY = 'ptc_empty', ALL = ['fights', 'board', 'chat', 'me'];
+  var KEY = 'ptc_empty', ALL = ['fights', 'board', 'chat', 'me', 'open'];
   var PAGES = {
     'V3Hub.html': { name: 'הבית', doms: ALL, rnd: 'randomizeMe', rndLbl: 'פרופיל אקראי' },
     'V3Fights.html': { name: 'הקרבות', doms: ['fights'] },
@@ -13,7 +13,7 @@
     'V3Profile.html': { name: 'הפרופיל', doms: ['me'], rnd: 'randomizeMe', rndLbl: 'פרופיל אקראי' },
     'V3Settings.html': { name: 'ההגדרות', doms: ['me'], rnd: 'randomizeMe', rndLbl: 'פרופיל אקראי' },
     'V3Submit.html': { name: 'הגשת משחק', doms: [], form: true },
-    'V3Arena.html': { name: 'הזירה', doms: [], rnd: 'nextRound', rndLbl: 'לסיבוב הבא' }
+    'V3Arena.html': { name: 'הזירה', doms: ['open'] }
   };
   var page = (location.pathname.split('/').pop() || 'V3Hub.html');
   var P = PAGES[page] || PAGES['V3Hub.html'];
@@ -24,13 +24,13 @@
   // דמה בכוח: גם כשיש נתונים שפורסמו מכלי הבקרה, להציג את נתוני הדמה
   function getD() { return window.PTC && PTC.isGen && PTC.isGen() ? [] : rd('ptc_demo'); }
   // תחומים שכבר מחוברים לנתונים שפורסמו (שאר התחומים עדיין דמה)
-  var LIVE = ['fights', 'chat', 'board'];
+  var LIVE = ['fights', 'chat', 'board', 'open'];
   function hasReal() { return !!(window.PTC && !PTC.isDemo()); }
   function mode(d) {
     if (get().indexOf(d) >= 0) return 'empty';
     // הפרופיל שלי: אמיתי כשיש חבר מזוהה (קישור אישי או תצוגת שופט), אחרת דמה
     if (d === 'me' && hasReal() && PTC.me() && getD().indexOf('me') < 0) return 'real';
-    if (LIVE.indexOf(d) >= 0 && hasReal() && getD().indexOf(d) < 0) { if (d === 'fights' && !PTC.events().length) return 'empty'; if (d === 'board' && !(PTC.board() || []).length) return 'empty'; return 'real'; }
+    if (LIVE.indexOf(d) >= 0 && hasReal() && getD().indexOf(d) < 0) { if (d === 'fights' && !PTC.events().length) return 'empty'; if (d === 'board' && !(PTC.board() || []).length) return 'empty'; if (d === 'open' && !PTC.events().some(function (e) { return e.open && !PTC.hasRes(e); })) return 'empty'; return 'real'; }
     return 'demo';
   }
   var ZERO = { name: 'נועה ב.', rank: 0, pts: 0, t: [1, 1, 1, 1], ap: 0, jb: 0, pw: '0', up: 0 };
@@ -82,7 +82,7 @@
     '@media print{.ptc-tb{display:none}}';
   var s = document.createElement('style'); s.textContent = css; document.head.appendChild(s);
 
-  var DOM_LBL = { fights: 'קרבות', board: 'טבלה', chat: "צ'אט", me: 'פרופיל' };
+  var DOM_LBL = { fights: 'קרבות', board: 'טבלה', chat: "צ'אט", me: 'פרופיל', open: 'משחקים פתוחים' };
   function state() {
     if (!P.doms.length) return 'בדף הזה אין נתונים לניקוי';
     var L = { empty: 'נקי', real: 'מכלי הבקרה', demo: 'דמה' };
@@ -110,7 +110,7 @@
       if (hasReal() && P.doms.some(function (d) { return LIVE.indexOf(d) >= 0; })) r1.appendChild(btn('מה שפורסם', function () { setDoms(P.doms, false); location.reload(); }, '', false, 'הנתונים שפרסמת מכלי הבקרה'));
       p.appendChild(r1);
       p.appendChild(document.createElement('hr'));
-      var h2 = document.createElement('div'); h2.className = 'st'; h2.textContent = 'כל האתר' + (hasReal() ? ' · יש נתונים מכלי הבקרה (קרבות, טבלה וצ׳אט)' : ' · עוד לא פורסם כלום מכלי הבקרה'); p.appendChild(h2);
+      var h2 = document.createElement('div'); h2.className = 'st'; h2.textContent = 'כל האתר' + (hasReal() ? ' · יש נתונים מכלי הבקרה (קרבות, טבלה, צ׳אט ושבוע פתוח)' : ' · עוד לא פורסם כלום מכלי הבקרה'); p.appendChild(h2);
       var r2 = document.createElement('div'); r2.className = 'row';
       r2.appendChild(btn('לנקות הכל', function () { setDoms(ALL, true); location.reload(); }, 'red'));
       r2.appendChild(btn('דמה בכל האתר', function () { setDoms(ALL, 'demo'); location.reload(); }));

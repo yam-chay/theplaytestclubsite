@@ -1,98 +1,139 @@
 <!doctype html>
 <html lang="he" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8"><meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>מועדון הפלייטסט - הזירה</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="ptc-tokens.css">
-<!-- Designed frame on the canvas: 1280 x 1450 px (fluid page; width-responsive) -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik+Dirt&amp;family=Frank+Ruhl+Libre:wght@400;500;700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik+Dirt&amp;family=Frank+Ruhl+Libre:wght@400;500;700&amp;family=Cousine:wght@400;700&amp;display=swap">
+<link rel="stylesheet" href="ptc-layout.css"><link rel="stylesheet" href="ptc-pages.css">
 <style>
-body{margin:0;background:#110f0f}
+body{margin:0;background:#110f0f;color:#efe6d4;font-family:'Frank Ruhl Libre',serif;font-size:var(--fs-base)}
 a{color:#efe6d4;text-decoration:none}
-a:hover{color:#ff4436}
-@keyframes t-rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
-@keyframes t-line{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-@keyframes t-stamp{0%{opacity:0;transform:scale(1.6) rotate(-14deg)}70%{opacity:1;transform:scale(.95) rotate(-8deg)}100%{transform:scale(1) rotate(-8deg)}}
-@keyframes t-pulse{0%,100%{opacity:1}50%{opacity:.25}}
-.t-rise{animation:t-rise .9s cubic-bezier(.2,.8,.2,1) both}
-.t-line{transform-origin:right;animation:t-line 1.4s .4s cubic-bezier(.2,.8,.2,1) both}
-.t-stamp{animation:t-stamp .6s 1s cubic-bezier(.2,.9,.3,1.2) both}
-.t-pulse{animation:t-pulse 1.4s infinite}
-.t-btn{transition:transform .15s, box-shadow .15s;cursor:pointer}
-.t-btn:hover{color:#110f0f;transform:translate(-3px,-3px);box-shadow:3px 3px 0 #efe6d4}
-.t-ghost{transition:transform .15s, background .15s;cursor:pointer}
-.t-ghost:hover{transform:translate(-3px,-3px);background:rgba(255,255,255,.06)}
-.t-row{transition:background .15s, transform .15s}
-.t-row:hover{background:rgba(255,255,255,.05);transform:translateX(-4px)}
-@keyframes t-float{0%,100%{transform:translateY(0) rotate(var(--r))}50%{transform:translateY(-4px) rotate(var(--r))}}
-.t-rule{animation:t-float 6s ease-in-out infinite}
-@keyframes t-splice{0%,70%{opacity:1}100%{opacity:0;visibility:hidden}}
-.t-splice{animation:t-splice 1.6s .1s both}
-.t-splice-long{animation-duration:2.8s}
-@keyframes t-pop{from{opacity:0;transform:scale(.4) translateY(18px)}to{opacity:1;transform:none}}
-.t-pop{animation:t-pop .5s cubic-bezier(.2,.9,.3,1.35) both}
-@keyframes t-spin{to{transform:rotate(360deg)}}
-.t-spin{animation:t-spin 24s linear infinite;transform-origin:50% 50%}
-.t-more{display:inline-block;align-self:flex-start;font-size:var(--fs-base);font-weight:500;border-bottom:1px solid currentColor}
-.t-tr{transition:box-shadow .15s;user-select:none}
-.t-podium{user-select:none}.t-pod-av,.t-pod-block{transition:transform .2s cubic-bezier(.3,1.6,.5,1), box-shadow .2s, filter .2s}.t-podium:hover .t-pod-av,.t-podium:focus-visible .t-pod-av{transform:translateY(-6px) scale(1.08);box-shadow:0 0 0 4px rgba(255,255,255,.12)}.t-podium:hover .t-pod-block,.t-podium:focus-visible .t-pod-block{filter:brightness(1.25);transform:translateY(-4px)}.t-podium:focus-visible{outline:none}
-.t-tr:hover,.t-tr:focus-visible{box-shadow:inset 0 0 0 9999px rgba(255,255,255,.07), inset -5px 0 0 #ff4436;outline:none}
-html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}.t-medal{transition:transform .6s cubic-bezier(.3,1.5,.5,1)}.t-mwrap{transition:transform .2s cubic-bezier(.3,1.6,.5,1), filter .2s}.t-mbtn:hover .t-mwrap,.t-mbtn:focus-visible .t-mwrap{transform:scale(1.14) rotate(-4deg);filter:drop-shadow(0 0 10px rgba(255,255,255,.35))}.t-mbtn:active .t-mwrap{transform:scale(.94)}.t-pel{transition:transform .35s cubic-bezier(.3,1.8,.5,1)}
-.t-tip{position:relative;outline:none}
-.t-tip::after{content:attr(data-n);position:absolute;bottom:calc(100% + 4px);left:50%;transform:translate(-50%,6px);padding:4px 10px;background:#efe6d4;color:#110f0f;font:700 var(--fs-xs) 'Frank Ruhl Libre',serif;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s, transform .15s}
-.t-tip:hover::after,.t-tip:focus::after{opacity:1;transform:translate(-50%,0)}
-.dirt{font-family:'Rubik Dirt';font-weight:400}
-.acc{color:#ff4436}
-.lbl{font-size:var(--fs-base);font-weight:700;color:#ff4436}
-.mut{opacity:.7}
-.h1{margin:0;font-family:'Rubik Dirt';font-weight:400;font-size:var(--fs-display);line-height:.85}
-.hd{display:flex;align-items:baseline;justify-content:space-between;gap:24px;margin-bottom:22px;border-bottom:2px solid #efe6d4;padding-bottom:10px}
-.hd h2{margin:0;font-family:'Rubik Dirt';font-weight:400;font-size:var(--fs-4xl);line-height:1}
-.fld{width:100%;box-sizing:border-box;padding:14px 16px;background:rgba(0,0,0,.25);border:2px solid rgba(239,230,212,.3);color:#efe6d4;font:500 var(--fs-md) 'Frank Ruhl Libre',serif}
-.fld:focus{outline:none;border-color:#ff4436}
+.dirt{font-family:'Rubik Dirt';font-weight:400}.mono{font-family:Cousine,monospace}
+.acc{color:#ff4436}.mut{opacity:.7}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}.pulse{animation:pulse 1.4s infinite}
+.bg{position:fixed;inset:0;pointer-events:none;background-image:repeating-linear-gradient(0deg,transparent 0 35px,rgba(239,230,212,.06) 35px 36px),radial-gradient(rgba(239,230,212,.07) 1px,transparent 1.3px);background-size:auto,4px 4px}
+main.am{position:relative;max-width:1240px;margin:0 auto;padding:24px clamp(14px,3vw,36px) 80px}
+/* מתגי המוקאפ */
+.mock{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;padding:12px 16px;margin-bottom:22px;border:2px dashed rgba(215,255,58,.5);background:rgba(215,255,58,.04)}
+.mock b{font-size:var(--fs-xs);color:#d7ff3a}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px}.seg button{padding:7px 14px;border:2px solid rgba(239,230,212,.3);background:none;color:#efe6d4;font:700 var(--fs-sm) 'Frank Ruhl Libre',serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:#d7ff3a;border-color:#d7ff3a;color:#0d100c}
+/* ראש */
+.head{display:flex;flex-wrap:wrap;gap:16px 30px;align-items:flex-end;justify-content:space-between}
+.live{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:#ff4436}.live i{width:11px;height:11px;border-radius:50%;background:#ff4436}
+.h1{margin:6px 0 0;font:400 var(--fs-display)/0.85 'Rubik Dirt'}
+.hint{margin:10px 0 0;font-size:var(--fs-lg)}
+.clock{text-align:center}.clock .dirt{font-size:var(--fs-display);line-height:.85;color:#ff4436}.clock small{display:block;font-weight:700;opacity:.7}
+.meta{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:14px;font-size:var(--fs-sm);font-weight:700}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:2px solid rgba(239,230,212,.25)}
+.chip.yt{border-color:#ff4436;color:#ff4436}
+/* פריסה */
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:26px;margin-top:24px;align-items:start}
+@media(max-width:62rem){.grid{grid-template-columns:1fr}}
+.panel{border-top:2px solid #efe6d4;padding-top:10px}.panel h2{margin:0 0 10px;font:400 var(--fs-2xl) 'Rubik Dirt'}
+/* במה */
+.stage{position:relative;aspect-ratio:16/9;border:3px solid #ff4436;background:#0b0a0a;box-shadow:8px 8px 0 rgba(255,68,54,.25);overflow:hidden}
+.stage .tag{position:absolute;z-index:3;top:12px;right:12px;padding:3px 12px;background:#ff4436;color:#110f0f;font:400 var(--fs-md) 'Rubik Dirt'}
+.stage .lower{position:absolute;z-index:3;bottom:12px;right:12px;left:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.stage .lower .who{padding:4px 12px;background:#efe6d4;color:#110f0f;font:400 var(--fs-md) 'Rubik Dirt'}
+.stage .lower .ears{padding:4px 10px;background:rgba(0,0,0,.7);font-size:var(--fs-xs);font-weight:700}
+.stage .back{position:absolute;z-index:3;top:12px;left:12px;padding:6px 12px;border:2px solid #d7ff3a;background:rgba(0,0,0,.6);color:#d7ff3a;font:700 var(--fs-sm) 'Frank Ruhl Libre',serif;cursor:pointer}
+.prog{position:absolute;inset:0;display:grid;gap:4px;padding:4px}
+.prog.all{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.prog.one{grid-template-columns:1fr}
+.prog.duo{grid-template-columns:3fr 1fr}
+.feedv{position:relative;background:#16140f;overflow:hidden}
+.feedv canvas{width:100%;height:100%;object-fit:cover;display:block}
+.feedv .lab{position:absolute;bottom:6px;right:6px;padding:2px 8px;background:rgba(0,0,0,.7);font-size:var(--fs-xs);font-weight:700}
+.feedv.lock{display:grid;place-items:center;background:repeating-linear-gradient(135deg,rgba(239,230,212,.05) 0 12px,transparent 12px 24px)}
+.lockc{text-align:center}.lockc .dirt{font-size:var(--fs-2xl);color:#ff4436}
+.voices{display:flex;flex-direction:column;gap:6px;padding:10px;background:#16140f}
+.voice{display:flex;align-items:center;gap:8px;padding:8px;border:2px solid rgba(239,230,212,.15)}.voice .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#ff4436;color:#110f0f;font:400 18px 'Rubik Dirt'}
+.voice.talk{border-color:#d7ff3a}
+/* פינות */
+.corners{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+@media(max-width:40rem){.corners{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.corner{position:relative;aspect-ratio:16/10;border:2px solid rgba(239,230,212,.2);background:#16140f;cursor:pointer;padding:0;color:inherit;font:inherit;overflow:hidden}
+.corner:hover{border-color:#efe6d4}.corner.on{border-color:#d7ff3a;box-shadow:0 0 0 2px #d7ff3a}.corner.staged{border-color:#ff4436}
+.corner canvas{width:100%;height:100%;display:block}
+.corner .cn{position:absolute;bottom:0;right:0;left:0;display:flex;justify-content:space-between;gap:6px;padding:4px 8px;background:linear-gradient(transparent,rgba(0,0,0,.85));font-size:var(--fs-xs);font-weight:700}
+.corner .flag{position:absolute;top:6px;right:6px;padding:1px 8px;font:400 var(--fs-sm) 'Rubik Dirt';background:#d7ff3a;color:#0d100c}
+.corner .flag.red{background:#ff4436}
+.corner.lock canvas{filter:blur(14px) brightness(.5)}
+.corner .lk{position:absolute;inset:0;display:grid;place-items:center;font:400 var(--fs-lg) 'Rubik Dirt';color:#ff4436}
+/* צד */
+.side{display:flex;flex-direction:column;gap:26px}
+.feed div{padding:6px 0;font-size:var(--fs-sm);border-bottom:1px dashed rgba(239,230,212,.12)}.feed b{color:#ff4436;font-family:'Rubik Dirt';font-weight:400;margin-inline-end:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 22px;border:0;background:#ff4436;color:#110f0f;font:400 var(--fs-lg) 'Rubik Dirt';cursor:pointer}
+.btn.lime{background:#d7ff3a;color:#0d100c}.btn.gh{background:none;border:3px solid rgba(239,230,212,.35);color:#efe6d4}.btn.gold{background:none;border:3px solid #e9b949;color:#e9b949}
+.btn.sm{padding:8px 14px;font-size:var(--fs-sm)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.box{padding:14px 16px;border:2px solid rgba(239,230,212,.18);background:rgba(0,0,0,.25)}
+.me{position:relative;aspect-ratio:16/9;border:3px solid #d7ff3a;background:#16140f;overflow:hidden}.me canvas{width:100%;height:100%;display:block}
+.me .tag{position:absolute;top:10px;right:10px;padding:3px 12px;background:#d7ff3a;color:#0d100c;font:400 var(--fs-md) 'Rubik Dirt'}
+.me .ring{position:absolute;bottom:12px;left:12px;padding:5px 12px;border:3px solid #ff4436;color:#ff4436;font:400 var(--fs-lg) 'Rubik Dirt';transform:rotate(-3deg);background:rgba(0,0,0,.5)}
+.dock{display:flex;gap:8px;margin-top:10px}.dock span{width:42px;height:42px;display:grid;place-items:center;border:2px solid rgba(239,230,212,.25)}.dock span.on{border-color:#d7ff3a;color:#d7ff3a}
+.mini{position:relative;aspect-ratio:16/9;border:2px solid #ff4436;background:#0b0a0a;overflow:hidden}
+.hands div{display:flex;justify-content:space-between;padding:8px 10px;border:2px solid #d7ff3a;margin-bottom:6px;font-weight:700}
+.ctrl{display:grid;gap:8px}.ctrl .seg button{flex:1}
+.note{font-size:var(--fs-xs);opacity:.65;margin-top:6px}
+.poster{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;padding:clamp(18px,3vw,34px);border:2px solid rgba(239,230,212,.2);background:#1a1716}
+@media(max-width:40rem){.poster{grid-template-columns:1fr}}
+.big{font:400 clamp(44px,8vw,96px)/0.9 'Rubik Dirt'}
+.res li{display:flex;justify-content:space-between;padding:10px 12px;border-bottom:1px dashed rgba(239,230,212,.15);font-weight:700}.res{list-style:none;margin:0;padding:0}.res li:first-child{background:rgba(217,169,63,.18)}
+.lobby{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.lobby div{padding:12px;border:2px solid rgba(239,230,212,.18)}.lobby div.ok{border-color:#d7ff3a}
+.ytbox{position:relative;aspect-ratio:16/9;border:2px solid rgba(239,230,212,.2);display:grid;place-items:center;background:repeating-linear-gradient(135deg,rgba(255,68,54,.06) 0 14px,transparent 14px 28px)}
+
+/* מסכי הסבר לפי תפקיד: נייר כהה כמו פתקי האתר */
+.gwrap{margin:26px 0 4px}
+.gcard{position:relative;box-sizing:border-box;padding:clamp(18px,3vw,30px);background:#1c1917;color:#efe6d4;border:2px solid rgba(239,230,212,.28);transform:rotate(-.4deg);box-shadow:8px 10px 0 rgba(0,0,0,.5)}
+.gtape{position:absolute;top:-12px;right:calc(50% - 45px);width:90px;height:22px;background:#ff4436;opacity:.6;transform:rotate(-4deg)}
+.glbl{font-weight:700;color:#ff4436;font-size:var(--fs-sm)}
+.gh{font-size:var(--fs-2xl);line-height:1.1;margin-top:4px;padding-inline-end:44px}
+.gsteps{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:18px 14px}
+.gsteps li{position:relative;display:flex;flex-direction:column;gap:6px;padding:16px 14px;border:2px solid rgba(239,230,212,.18);background:rgba(0,0,0,.25)}
+.gsteps li b{font-size:var(--fs-lg);line-height:1.1}.gsteps li span:last-child{font-size:var(--fs-sm);line-height:1.45;color:rgba(239,230,212,.75)}
+.gno{position:absolute;top:-13px;left:-8px;width:30px;height:30px;display:grid;place-items:center;background:#ff4436;color:#110f0f;font-size:var(--fs-lg);transform:rotate(-6deg)}
+.gic{width:40px;height:36px;color:#e9b949}
+.gover{position:fixed;inset:0;z-index:20;display:flex;justify-content:center;align-items:flex-start;overflow:auto;padding:40px 16px;background:rgba(0,0,0,.78);box-sizing:border-box}
+.gover>div{position:relative;width:min(980px,100%);margin:auto 0}
+.gover .gcard{transform:none;width:100%}
+.gx{position:absolute;z-index:3;top:12px;left:12px;width:38px;height:38px;border:2px solid rgba(239,230,212,.4);background:none;font-size:20px;cursor:pointer;color:#efe6d4}
+.howbtn{padding:6px 14px;border:2px solid #efe6d4;background:none;color:#efe6d4;font:700 var(--fs-sm) 'Frank Ruhl Libre',serif;cursor:pointer}
+[hidden]{display:none!important}
+/* שורת המפתח: רק למי שהגיש משחק */
+.dv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 28px;align-items:center;margin-bottom:24px;padding:16px clamp(16px,2.4vw,24px);border:2px solid #d9a93f;background:linear-gradient(90deg,rgba(217,169,63,.12),transparent 70%),#1a1716}
+@media(max-width:40rem){.dv{grid-template-columns:1fr}}
+.dv-k{font-size:var(--fs-xs);font-weight:700;color:#d9a93f}
+.dv-n{font:400 var(--fs-2xl)/1.05 'Rubik Dirt';margin-top:2px}
+.dv-s{font-size:var(--fs-sm);margin-top:4px;opacity:.8}
+.dv-nums{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:8px;font-size:var(--fs-sm);font-weight:700}
+.dv-nums b{font:400 var(--fs-xl) 'Rubik Dirt';margin-inline-end:4px}.dv-nums .hot b{color:#ff4436}
+.dv-go{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+/* הפינה הפתוחה */
+.op{margin-top:26px}
+.op-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 20px;border-top:2px solid #efe6d4;padding-top:10px;margin-bottom:12px}
+.op-h h2{margin:0;font:400 var(--fs-2xl) 'Rubik Dirt'}.op-h span{font-size:var(--fs-sm);opacity:.75}
+.orow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px 22px;align-items:center;padding:14px 16px;border:2px solid rgba(239,230,212,.16);background:#1a1716;margin-bottom:8px}
+@media(max-width:40rem){.orow{grid-template-columns:minmax(0,1fr) auto}.orow .og-act{grid-column:1/-1}}
+.orow.mine{border-color:#d7ff3a}.orow.done{opacity:.6}
+.orow .k{font-size:var(--fs-xs);font-weight:700;color:#d7ff3a}.orow.done .k{color:inherit}
+.orow .n{font:400 var(--fs-xl)/1.1 'Rubik Dirt'}.orow .m{font-size:var(--fs-xs);opacity:.7;font-weight:700}
+.orow .seat{font-size:var(--fs-xs);font-weight:700;opacity:.75;white-space:nowrap}.orow .seat b{font:400 var(--fs-lg) 'Rubik Dirt'}
+.og-act{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end}
+.og-stamp{display:inline-block;padding:3px 10px;border:2px dashed currentColor;font-weight:700;font-size:var(--fs-sm);transform:rotate(-2deg)}
+.og-pts{font:400 var(--fs-2xl)/1 'Rubik Dirt';color:#d9a93f}
+.og-lnk{font-weight:700;font-size:var(--fs-sm);border-bottom:2px solid currentColor}
+.op-f{font-size:var(--fs-sm);margin-top:10px;opacity:.8}.op-f a{color:#d9a93f;font-weight:700;border-bottom:2px solid currentColor}
+.og-empty{padding:18px;border:2px dashed rgba(239,230,212,.3);font-size:var(--fs-sm)}
 
 </style>
-<link rel="stylesheet" href="ptc-layout.css">
-<link rel="stylesheet" href="ptc-pages.css">
-<script src="ptc-test.js" defer></script>
-<script src="dc-lite.js" defer></script>
-<script src="ptc-demo.js" defer></script><script src="ptc-store.js" defer></script>
-<script src="ptc-notify.js" defer></script>
 </head>
 <body>
-<div id="dc-root"></div>
-
-<!-- ===== PAGE MARKUP: edit sizes/styles here. {{ name }} = value from the script below ===== -->
-<template id="dc-template">
-<div dir="rtl" style="position: relative; min-height: 100vh; overflow: hidden; background: #110f0f; color: #efe6d4; font-family: 'Frank Ruhl Libre', Georgia, serif; font-size: var(--fs-base)">
-  <div aria-hidden="true" style="position: absolute; inset: 0; background-image: repeating-linear-gradient(0deg, transparent 0 35px, rgba(239,230,212,.06) 35px 36px); pointer-events: none"></div>
-  <div aria-hidden="true" style="position: absolute; top: 0; bottom: 0; right: 40px; width: 1px; background: #ff4436; opacity: .35; pointer-events: none"></div>
-  <div aria-hidden="true" style="position: absolute; inset: 0; background-image: radial-gradient(rgba(239,230,212,.07) 1px, transparent 1.3px); background-size: 4px 4px; pointer-events: none"></div>
-  <div aria-hidden="true" style="position: absolute; inset: 0; background: radial-gradient(80% 60% at 50% 0%, rgba(0,0,0,0), rgba(0,0,0,.35)); pointer-events: none"></div>
-
-  <div class="t-splice" aria-hidden="true" style="position: fixed; inset: 0; z-index: 9; background: linear-gradient(rgba(0,0,0,.6), rgba(0,0,0,.6)), #110f0f; display: {{ splashDisp }}; justify-items: center; align-content: start; gap: 16px; padding: clamp(140px, 30vh, 360px) 24px 0; text-align: center; pointer-events: none">
-    <button type="button" aria-label="לדלג" onClick="{{ skipSplash }}" style="position: absolute; inset: 0; width: 100%; height: 100%; background: none; border: 0; padding: 0; cursor: pointer; pointer-events: auto"></button>
-    <div style="font-size: var(--fs-base); font-weight: 700; color: #ff4436">חוק {{ ruleNo }}</div>
-    <div class="dirt" style="font-size: var(--fs-6xl); line-height: 1.05; color: #ff4436; max-width: 16ch">{{ ruleText }}</div>
-  </div>
-
-  <button type="button" aria-label="גלילה" tabindex="-1" onPointerDown="{{ snakeDown }}" style="position: fixed; z-index: 8; left: 6px; top: 14px; bottom: 14px; width: 24px; display: {{ snakeDisp }}; padding: 0; background: none; border: 0; cursor: grab; touch-action: none">
-    <span aria-hidden="true" style="position: absolute; left: 11px; top: 0; bottom: 0; width: 2px; background: repeating-linear-gradient(180deg, rgba(239,230,212,.18) 0 4px, transparent 4px 9px)"></span>
-    <sc-for list="{{ pellets }}" as="pl" hint-placeholder-count="20">
-      <span class="t-pel" aria-hidden="true" style="position: absolute; left: 9px; top: {{ pl.top }}; width: 6px; height: 6px; background: #efe6d4; opacity: {{ pl.op }}; transform: {{ pl.tf }}"></span>
-    </sc-for>
-    <span aria-hidden="true" style="position: absolute; left: 6px; width: 12px; top: {{ bodyTop }}; height: {{ bodyH }}; border-radius: 6px; background: repeating-linear-gradient(180deg, #ff4436 0 7px, rgba(0,0,0,.35) 7px 9px); box-shadow: 0 0 0 1px rgba(0,0,0,.4)"></span>
-    <span aria-hidden="true" style="position: absolute; left: 1px; top: {{ headTop }}; width: 22px; height: 22px">
-      <span style="position: absolute; inset: 0; border-radius: 50%; --c: #ff4436; background: {{ mouthBg }}; filter: drop-shadow(0 2px 0 rgba(0,0,0,.45))"></span>
-      <span style="position: absolute; top: 5px; left: 5px; width: 4px; height: 4px; border-radius: 50%; background: #111"></span>
-      <span style="position: absolute; top: 5px; right: 5px; width: 4px; height: 4px; border-radius: 50%; background: #111"></span>
-    </span>
-  </button>
-
+<div class="bg" aria-hidden="true"></div>
   <nav class="ptc-nav" aria-label="ניווט ראשי">
     <a class="ptc-logo" href="V3Hub.html" style="color: #efe6d4; text-decoration: none">מועדון הפלייטסט</a>
     <div class="ptc-nav-links">
@@ -105,8 +146,8 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
     <a class="ptc-nav-arena" href="V3Arena.html" style="color: #efe6d4; text-decoration: none; border-bottom: 2px solid #ff4436"><span class="t-pulse" style="width: 10px; height: 10px; border-radius: 50%; background: #ff4436"></span>הזירה</a>
     <a class="ptc-nav-icon" href="V3Settings.html" aria-label="הגדרות" style="color: #efe6d4; border-bottom: 2px solid transparent"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg></a>
     <a class="ptc-nav-me" href="V3Profile.html" aria-label="הפרופיל שלי" style="color: #efe6d4; text-decoration: none">
-      <span class="ptc-nav-who" style="text-align: left; line-height: 1.25"><span style="display: block; font-size: var(--fs-base); font-weight: 700">{{ meName }}</span><span style="display: block; font-size: var(--fs-xs); font-weight: 700; color: {{ m2 }}">{{ rankName }}</span></span>
-      <span class="ptc-nav-ring" style="border-radius: 50%; background: {{ navRing }}; display: grid; place-items: center"><span style="width: 41px; height: 41px; border-radius: 50%; background: #110f0f; display: grid; place-items: center; font-family: 'Rubik Dirt', serif; font-size: var(--fs-lg); color: {{ m2 }}">{{ meLetter }}</span></span>
+      <span class="ptc-nav-who" style="text-align: left; line-height: 1.25"><span style="display: block; font-size: var(--fs-base); font-weight: 700">שאול</span><span style="display: block; font-size: var(--fs-xs); font-weight: 700; color: #9aa3ae">רוקי</span></span>
+      <span class="ptc-nav-ring" style="border-radius: 50%; background: conic-gradient(#9aa3ae 0 40%, rgba(239,230,212,.15) 0); display: grid; place-items: center"><span style="width: 41px; height: 41px; border-radius: 50%; background: #110f0f; display: grid; place-items: center; font-family: 'Rubik Dirt', serif; font-size: var(--fs-lg); color: #9aa3ae">ש</span></span>
     </a>
     <div class="ptc-menu">
       <input type="checkbox" id="ptc-menu-toggle" class="ptc-menu-cb" aria-hidden="true" tabindex="-1">
@@ -119,162 +160,146 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
       <a class="ptc-banner" href="V3Table.html" style="--b: #e8553e"><span class="ptc-banner-t">הטבלה</span><span class="ptc-banner-s">מי לפנייך ואיך עוקפים</span></a>
       <a class="ptc-banner" href="V3Chat.html" style="--b: #8fd3c4"><span class="ptc-banner-t">צ'אט</span><span class="ptc-banner-s">המועדון מדבר</span></a>
       <a class="ptc-banner" href="V3Submit.html" style="--b: #ff8a3d"><span class="ptc-banner-t">הגשת משחק</span><span class="ptc-banner-s">שולחים בילד, מקבלים דוח</span></a>
-      <a class="ptc-banner" href="V3Arena.html" style="--b: #ff4436"><span class="ptc-banner-live">חי</span><span class="ptc-banner-t">הזירה</span><span class="ptc-banner-s">הקרב החי</span></a>
+      <a class="ptc-banner" href="V3Arena.html" style="--b: #ff4436"><span class="ptc-banner-live">חי</span><span class="ptc-banner-t">הזירה</span><span class="ptc-banner-s">משחקים פתוחים והקרב החי</span></a>
       <div class="ptc-drawer-foot"><a href="V3Profile.html">הפרופיל שלי</a><a href="V3Settings.html">הגדרות</a></div>
       </div>
     </div>
   </nav>
 
-  <main class="ptc-main ptc-feed ptc-pg-arena" style="position: relative; margin: 0 auto; display: flex; flex-direction: column">
-    <section class="t-rise" style="display: flex; flex-wrap: wrap; gap: var(--sp-6); justify-content: space-between; align-items: flex-end">
-      <div>
-        <div style="display: flex; align-items: center; gap: 10px; font-size: var(--fs-base); font-weight: 700" class="acc"><span class="t-pulse" style="width: 12px; height: 12px; border-radius: 50%; background: #ff4436"></span>בשידור · ג'אב וורס #3</div>
-        <h1 class="h1" style="margin-top: 10px">{{ roundName }}</h1>
-        <p style="margin: 14px 0 0; font-size: var(--fs-lg); font-weight: 500">{{ roundHint }}</p>
-      </div>
-      <div style="text-align: center">
-        <div class="dirt acc" style="font-size: var(--fs-display); line-height: .85">{{ clock }}</div>
-        <button type="button" data-tool class="t-ghost" onClick="{{ nextRound }}" style="margin-top: 10px; padding: 8px 14px; background: none; border: 1px dashed rgba(239,230,212,.4); color: #efe6d4; font: 500 15px 'Frank Ruhl Libre', serif">הדגמה: לסיבוב הבא</button>
-      </div>
-    </section>
+<main class="am">
+  <div class="mock" data-tool aria-label="בדיקות: מצב הזירה, תפקיד והמשחק שלי">
+    <b>בדיקות · הקרב החי</b><span class="seg" id="segS"><button data-s="none">אין אירוע</button><button data-s="lobby">לפני</button><button data-s="live" aria-pressed="true">לייב</button><button data-s="after">אחרי</button></span>
+    <b>אני</b><span class="seg" id="segR"><button data-r="viewer" aria-pressed="true">צופה (חבר)</button><button data-r="tester">בודק</button><button data-r="dev">מפתח</button><button data-r="host">מנחה</button></span>
+    <b>המשחק שלי</b><span class="seg" id="segD"><button data-d="none" aria-pressed="true">אין</button><button data-d="pending">הוגש</button><button data-d="sched">משובץ לקרב</button><button data-d="open">בשבוע פתוח</button></span><button class="howbtn" id="howBtn">? איך זה עובד</button><span id="segM" class="seg" data-host-only><b style="margin-inline-end:6px">במה</b><button data-m="all" aria-pressed="true">כל הפינות</button><button data-m="one">פוקוס</button><button data-m="duo">מפתח על הבמה</button></span>
+  </div>
+  <div id="ogDev"></div>
 
-    <div class="t-rise" style="animation-delay: .15s; display: flex; flex-wrap: wrap; gap: var(--sp-7); align-items: flex-start">
-      <section style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 18px">
-        <div style="position: relative; aspect-ratio: 16 / 9; border: 2px solid #efe6d4; background: repeating-linear-gradient(135deg, rgba(239,230,212,.04) 0 14px, transparent 14px 28px); display: grid; place-items: center">
-          <span style="font-size: var(--fs-md); font-weight: 500" class="mut">המסך שלך משודר · חדר וידאו מוטמע</span>
-          <span class="dirt" style="position: absolute; top: 14px; right: 14px; padding: 4px 12px; background: #ff4436; color: #110f0f; font-size: var(--fs-md)">פינה 2</span>
-          <sc-if value="{{ devHere }}" hint-placeholder-val="{{ true }}">
-            <span class="t-stamp dirt" style="position: absolute; bottom: 18px; left: 18px; padding: 6px 14px; border: 3px solid #ff4436; color: #ff4436; font-size: var(--fs-xl)">המפתח צופה בך</span>
-          </sc-if>
+  <!-- אין אירוע -->
+  <section data-s="none" hidden>
+    <div class="poster">
+      <div><div class="live" style="color:#d7ff3a">הקרב הבא</div><div class="big">ג'אב וורס #2</div><div class="hint">יום רביעי 9.12 · 20:00 · 4 פינות · HELL O</div>
+        <div class="row" style="margin-top:18px"><a class="btn lime" href="V3Fights.html">לבקש מקום בזירה</a><span class="chip">🔔 הזירה נפתחת 30 דקות לפני</span></div></div>
+      <div class="clock"><small>עוד</small><span class="dirt">3:04:12</span><small>ימים · שעות · דקות</small></div>
+    </div>
+    <div class="op" id="open"><div class="op-h"><h2>הפינה הפתוחה · שבוע פתוח</h2><span>משחקים מתי שבא לך. הנקודות מהטופס.</span></div><div id="ogList"></div>
+      <p class="op-f" id="ogFoot"></p></div>
+    <div class="grid">
+      <div><div class="panel"><h2>הקרב האחרון</h2></div>
+        <div class="ytbox"><div style="text-align:center"><div class="dirt" style="font-size:var(--fs-2xl)">▶ השידור המלא ביוטיוב</div><div class="note">הקלטה של הבמה, כמו שיצאה לאוויר</div></div></div></div>
+      <aside class="side"><div class="panel"><h2>תוצאות · ג'אב וורס #1</h2><ol class="res"><li><span>1. רומי <i class="cr-ic"></i></span><span class="dirt acc">+31</span></li><li><span>2. שאול</span><span class="dirt">+25</span></li><li><span>3. נועה</span><span class="dirt">+19</span></li></ol><a class="note" href="V3Table.html">לטבלה המלאה ←</a></div></aside>
+    </div>
+  </section>
+
+  <!-- לפני -->
+  <section data-s="lobby" hidden>
+    <div class="head"><div><div class="live" style="color:#d7ff3a"><i style="background:#d7ff3a" class="pulse"></i>הזירה פתוחה · ג'אב וורס #2</div><h1 class="h1">חדר ההמתנה</h1><p class="hint" id="lobHint">מתחילים ב־20:00. בודקים מסדרים סאונד.</p></div>
+      <div class="clock"><small>מתחילים בעוד</small><span class="dirt">17:40</span></div></div>
+    <div class="gwrap" id="lobGuide"></div>
+    <div class="grid">
+      <div>
+        <div class="panel"><h2>מי בפנים</h2></div>
+        <div class="lobby"><div class="ok"><b>פינה 1 · רומי</b><div class="note">✓ מסך ✓ סאונד המשחק</div></div><div class="ok"><b>פינה 2 · שאול</b><div class="note">✓ מסך ✓ סאונד המשחק</div></div><div><b>פינה 3 · נועה</b><div class="note">✓ מסך ✗ סאונד המשחק</div></div><div><b>פינה 4 · עוד לא הגיע</b><div class="note">—</div></div><div class="ok"><b>המפתח · נדי</b><div class="note">✓ מיקרופון</div></div><div class="ok"><b>המנחה · ים</b><div class="note">✓ שידור ביוטיוב מוכן</div></div></div>
+        <div class="box" style="margin-top:18px" data-only="tester"><div class="dirt" style="font-size:var(--fs-xl)">בדיקת סאונד</div><div class="row" style="margin-top:10px"><button class="btn lime">לשתף מסך עם המשחק</button><span>המפתח לא שומע את המשחק? משתפים שוב ומסמנים "שיתוף אודיו של המערכת".</span></div></div>
+      </div>
+      <aside class="side"><div class="panel"><h2>צופים מחכים</h2><div class="dirt" style="font-size:var(--fs-4xl)">12</div><div class="note">חברי מועדון בחדר. ביוטיוב: השידור מתחיל ב־20:00.</div></div></aside>
+    </div>
+  </section>
+
+  <!-- לייב -->
+  <section data-s="live">
+    <div class="head">
+      <div><div class="live"><i class="pulse"></i>לייב · ג'אב וורס #2</div><h1 class="h1" id="roundName">סיבוב 2: שוברים</h1><p class="hint" id="roleHint"></p>
+        <div class="meta"><span class="chip">👁 23 צופים בחדר</span><span class="chip yt">▶ ביוטיוב: 140</span><span class="chip">🥊 11 ג'אבים הערב</span></div></div>
+      <div class="clock"><small id="clockL">עד סוף הסיבוב</small><span class="dirt">06:12</span></div>
+    </div>
+    <div class="grid">
+      <div id="mainCol">
+        <!-- בודק: המסך שלי -->
+        <div data-only="tester">
+          <div class="me"><canvas data-feed="2"></canvas><span class="tag">פינה 2 · אתה</span><span class="ring">ברינג עם המפתח</span></div>
+          <div class="row" style="margin-top:12px;justify-content:space-between"><div class="dock"><span class="on" title="משתף">⧉</span><span class="on" title="מיקרופון">🎙</span><span title="לשמוע את הזירה">🎧</span><span class="on" title="מסכים לשידור">📡</span></div><button class="btn">✋ להרים יד לקורנר</button></div>
+          <p class="note">את המסכים של אחרים לא מורידים אצלך, כדי שהמשחק לא ייתקע.</p>
         </div>
-        <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center">
-          <sc-if value="{{ handFree }}" hint-placeholder-val="{{ true }}">
-            <button type="button" class="t-btn dirt" onClick="{{ raise }}" style="padding: 14px 28px; background: #ff4436; color: #110f0f; border: 0; font-size: var(--fs-xl)">להרים יד לקורנר</button>
-            <span style="font-size: var(--fs-base); font-weight: 500">פעם אחת בקרב.</span>
-          </sc-if>
-          <sc-if value="{{ handUp }}" hint-placeholder-val="{{ false }}">
-            <span class="dirt acc" style="font-size: var(--fs-2xl)">היד למעלה. המפתח בדרך.</span>
-          </sc-if>
-          <span style="margin-inline-start: auto; font-size: var(--fs-base); font-weight: 500">מיקרופון פתוח. חושבים בקול.</span>
+        <!-- כולם חוץ מבודק: הבמה -->
+        <div data-not="tester">
+          <div class="stage" id="stage"><span class="tag" id="stageTag">הבמה</span><button class="back" id="backBtn" hidden>חזרה לבמה ↩</button><div class="prog all" id="prog"></div><div class="lower" id="lower"></div></div>
+          <div class="corners" id="corners"></div>
+          <p class="note" id="cornerNote"></p>
         </div>
-        <div style="border-top: 2px solid #efe6d4; padding-top: 14px"><span class="lbl">מפת מקשים</span><div style="font-size: var(--fs-md); margin-top: 6px">WASD תנועה · רווח קפיצה · E פעולה · Esc תפריט</div></div>
-      </section>
-      <aside style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 34px">
-        <div><div class="hd" style="margin-bottom: 8px"><h2>הפינות</h2></div>
-          <div style="display: flex; gap: 14px; align-items: center; padding: 12px 10px; border-bottom: 1px solid rgba(239,230,212,.15)"><span class="dirt" style="font-size: var(--fs-2xl); width: 30px">1</span><span style="flex: 1; font-size: var(--fs-md)">רז</span><span style="font-size: var(--fs-base)">Night Shift</span></div>
-          <div style="display: flex; gap: 14px; align-items: center; padding: 12px 10px; background: #ff4436; color: #110f0f; font-weight: 700"><span class="dirt" style="font-size: var(--fs-2xl); width: 30px">2</span><span style="flex: 1; font-size: var(--fs-md)">את</span><span style="font-size: var(--fs-base)">Night Shift</span></div>
-          <div style="display: flex; gap: 14px; align-items: center; padding: 12px 10px; border-bottom: 1px solid rgba(239,230,212,.15)"><span class="dirt" style="font-size: var(--fs-2xl); width: 30px">3</span><span style="flex: 1; font-size: var(--fs-md)">שקד</span><span style="font-size: var(--fs-base)">משחק 1</span></div>
-          <div style="display: flex; gap: 14px; align-items: center; padding: 12px 10px; border-bottom: 1px solid rgba(239,230,212,.15)"><span class="dirt" style="font-size: var(--fs-2xl); width: 30px">4</span><span style="flex: 1; font-size: var(--fs-md)">איתי</span><span style="font-size: var(--fs-base)">משחק 1</span></div>
-        </div>
-        <div><div class="hd" style="margin-bottom: 8px"><h2>השופט</h2></div>
-          <div style="font-size: var(--fs-base); padding: 8px 0"><b class="dirt acc">20:40</b> סיבוב 1. משחקים רגיל.</div>
-          <div style="font-size: var(--fs-base); padding: 8px 0"><b class="dirt acc">20:52</b> סיבוב פתוח. שוברים הכול.</div>
-        </div>
-        <aside class="t-rule" aria-label="חוק 4" style="--r: -3deg; position: relative; max-width: 300px; box-sizing: border-box; padding: 18px 20px 16px; border: 2px solid #ff4436; background: rgba(0,0,0,.3); box-shadow: 6px 8px 0 rgba(0,0,0,.35); margin: 8px 0">
-      <span aria-hidden="true" style="position: absolute; top: -11px; right: 34%; width: 64px; height: 20px; background: #ff4436; opacity: .6; transform: rotate(-6deg)"></span>
-      <div style="font-size: var(--fs-xs); font-weight: 700; color: #ff4436">חוק 4</div>
-      <div class="dirt" style="font-size: var(--fs-xl); line-height: 1.1; margin-top: 4px">שוברים את המשחק, לא את המפתח.</div><div style="font-size: var(--fs-base); font-weight: 500; margin-top: 6px; line-height: 1.4">קופצים מחוץ למפה, מנצלים כל מכניקה. ומדווחים בכבוד.</div>
-    </aside>
-        <a class="t-btn" href="V3Profile.html#forms" style="display: flex; gap: 16px; align-items: center; padding: 18px 20px; background: #ff4436; color: #110f0f; text-decoration: none">
-          <svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"></rect><path d="M9 4V3h6v1"></path><path d="M9 11l2 2 4-4"></path><path d="M9 17h6"></path></svg>
-          <span style="flex: 1"><span class="dirt" style="display: block; font-size: var(--fs-xl); line-height: 1">טופס אחרי הקרב</span><span style="display: block; font-size: var(--fs-base); font-weight: 700; margin-top: 4px">5 דקות. ככה הג'אבים שלך נספרים.</span></span>
-          <span aria-hidden="true" class="dirt" style="font-size: var(--fs-2xl)">←</span>
-        </a>
+      </div>
+      <aside class="side" id="sideCol">
+        <!-- בודק: הבמה קטנה -->
+        <div data-only="tester"><div class="panel"><h2>על הבמה עכשיו</h2></div><div class="mini"><span class="tag" style="position:absolute;top:6px;right:6px;padding:1px 8px;background:#ff4436;color:#110f0f;font:400 var(--fs-sm) 'Rubik Dirt'">הבמה</span><div class="lockc" style="position:absolute;inset:0;display:grid;place-items:center"><div><div class="dirt">פינה 1 · רומי</div><div class="note">שם בלבד, בלי וידאו</div></div></div></div></div>
+        <!-- מפתח -->
+        <div data-only="dev"><div class="panel"><h2>ידיים</h2></div><div class="hands"><div><span>✋ פינה 3 · נועה</span><span class="mut">לפני 40 שנ'</span></div></div>
+          <div class="box"><div class="dirt" style="font-size:var(--fs-xl)">ברינג עם פינה 2</div><div class="row" style="margin-top:10px"><button class="btn lime sm">✔ ג'אב</button><button class="btn sm">💥 נוקאאוט</button><button class="btn gh sm">חלק מהמשחק</button></div><p class="note">נוקאאוט: אחרי שהבודק שחזר מולך.</p></div>
+          <button class="btn gh sm" style="margin-top:12px">🎙 לבקש לעלות לבמה</button></div>
+        <!-- מנחה -->
+        <div data-only="host"><div class="panel"><h2>שולחן המנחה</h2></div>
+          <div class="ctrl box"><div class="row"><button class="btn sm">▶ סיבוב 2</button><button class="btn gh sm">🔔 פעמון</button><button class="btn gh sm">☕ הפסקה 3:00</button></div>
+            <div class="row"><span class="chip yt">▶ יוטיוב חי</span><button class="btn gh sm">להעתיק קישור ל־OBS</button></div>
+            <div class="row"><span class="chip">🎮 המשחק מאושר לשידור</span></div>
+            <div class="hands" style="margin-top:4px"><div><span>🎙 נדי מבקש לעלות לבמה</span><span><button class="btn lime sm">לאשר</button></span></div></div>
+            <p class="note">לחיצה על פינה מעלה אותה לבמה. לחיצה ארוכה: השתקה, הורדת יד, הוצאה משידור.</p></div></div>
+        <!-- צופה -->
+        <div data-only="viewer"><div class="panel"><h2>אתה צופה</h2><p style="margin:0">רוצה להיות בפינה בקרב הבא?</p><a class="btn lime sm" href="V3Fights.html" style="margin-top:10px">לבקש מקום בזירה</a></div></div>
+        <div class="panel feed"><h2>השופט</h2><div><b>21:14</b>🥊 ג'אב לשאול · נדי אישר</div><div><b>21:12</b>✋ נועה מרימה יד</div><div><b>21:10</b>🎬 על הבמה: פינה 1</div><div><b>21:05</b>🔔 סיבוב 2: שוברים</div></div>
       </aside>
     </div>
-  </main>
-</div>
-</template>
+  </section>
 
-<!-- ===== PAGE LOGIC (state, sample data, handlers) ===== -->
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1450}}'>
-class Component extends DCLogic {
-pageVals() {
-const s = this.state || {};
-const r = s.round || 0;
-const rounds = [
-{ n: 'סיבוב 1', h: 'משחקים כמו שחקן רגיל. בלי לצוד.', c: '08:42' },
-{ n: 'סיבוב פתוח', h: 'מתירים את החגורה. שוברים כל מה שאפשר.', c: '14:05' },
-{ n: 'טפסים', h: '5 דקות למלא את "אחרי הקרב".', c: '04:30' }
-];
-const cur = rounds[r % 3];
-return { roundName: cur.n, roundHint: cur.h, clock: cur.c,
-handUp: !!s.hand, handFree: !s.hand, devHere: r % 3 === 1,
-raise: () => this.setState({ hand: true }), nextRound: () => this.setState({ round: r + 1 }) };
-}
-renderVals() {
-if (this._r === undefined) this._r = Math.floor(Math.random() * 7);
-const RULES = ["לא עוזרים לשחקן.", "לא עוזרים לשחקן.", "מה שקורה בפלייטסט, נשאר בפלייטסט.", "שוברים את המשחק, לא את המפתח.", "מספרים מה קרה, לא איך לתקן.", "זה לא משחק. זה פלייטסט.", "אם זה הערב הראשון שלך במועדון, אתה משחק."];
-const RANKS = [{"n": "רוקי", "min": 0, "next": 150, "m": ["#f3f5f8", "#9aa3ae", "#30353c"], "wings": [1, 0, 0], "crown": 0, "bg": "radial-gradient(70% 55% at 50% 30%, rgba(154,163,174,.22), transparent 70%), repeating-linear-gradient(135deg, rgba(255,255,255,.03) 0 2px, transparent 2px 10px), #141619"}, {"n": "בראולר", "min": 150, "next": 400, "m": ["#fff0bf", "#d9a93f", "#5a3b0a"], "wings": [1, 1, 0], "crown": 0, "bg": "radial-gradient(55% 45% at 50% 30%, rgba(217,169,63,.32), transparent 70%), repeating-conic-gradient(from 0deg at 50% 30%, rgba(217,169,63,.08) 0 5deg, transparent 5deg 15deg), #16120c"}, {"n": "קונטנדר", "min": 400, "next": 800, "m": ["#ffd2c6", "#e8553e", "#55140a"], "wings": [1, 1, 1], "crown": 0, "bg": "radial-gradient(40% 70% at 50% 0%, rgba(232,85,62,.5), transparent 75%), radial-gradient(90% 50% at 50% 100%, rgba(85,20,10,.7), transparent), #120908"}, {"n": "צ'מפ", "min": 800, "next": null, "m": ["#ffffff", "#b9a2ff", "#2c1f63"], "wings": [1, 1, 1], "crown": 1, "bg": "radial-gradient(55% 45% at 50% 30%, rgba(185,162,255,.4), transparent 70%), repeating-conic-gradient(from 0deg at 50% 30%, rgba(255,255,255,.07) 0 3deg, transparent 3deg 12deg), #0d0a19"}];
-const NAMES = ["נועה ב.", "רז מ.", "שקד ה.", "איתי ל.", "מאיה ש.", "עומר ק.", "ליה ד.", "תום ג."];
-const DEF = { name: 'נועה ב.', rank: 1, pts: 312, t: [2, 3, 3, 1], ap: 4, jb: 23, pw: '4.2', up: 1 };
-let me = DEF;
-try { const s = localStorage.getItem('ptc_me'); if (s) me = JSON.parse(s); } catch (e) {}
-// חבר אמיתי (קישור אישי או "הפרופיל שלו באתר"): השם והנקודות מהנתונים שפורסמו
-if (window.PTC && PTC.me() && !(window.PTCT && PTCT.empty('me')) && !me.rand) { const bd = (PTC.myRow && PTC.myRow()) || {}, sc = bd.s || 0;
-  me = { name: PTC.me().name, rank: sc >= 800 ? 3 : sc >= 400 ? 2 : sc >= 150 ? 1 : 0, pts: sc, t: [1, 1, 1, 1], ap: bd.e || 0, jb: bd.b || 0, pw: bd.w ? String(bd.w) : '0', up: bd.g || 0 }; }
-let noSplash = false;
-try { noSplash = localStorage.getItem('ptc_nosplash') === '1'; } catch (e) {}
-const R = RANKS[me.rank] || RANKS[1];
-const nx = RANKS[me.rank + 1];
-const pct = R.next ? Math.max(4, Math.min(100, Math.round((me.pts - R.min) / (R.next - R.min) * 100))) : 100;
-const save = (k, val) => { try { if (val === null) localStorage.removeItem(k); else localStorage.setItem(k, val); } catch (e) {} this.setState({ tick: Date.now() }); };
-const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
-const v = {
-ruleNo: this._r + 1, ruleText: RULES[this._r],
-meName: me.name, meFirst: me.name.split(' ')[0], meLetter: me.name.charAt(0),
-rankName: R.n, pts: me.pts, nextName: nx ? nx.n : 'הפסגה', nextPts: R.next || me.pts, pctW: pct + '%',
-navRing: 'conic-gradient(' + R.m[1] + ' 0 ' + pct + '%, rgba(239,230,212,.15) ' + pct + '% 100%)',
-m1: R.m[0], m2: R.m[1], m3: R.m[2], rankBg: R.bg,
-discBg: 'radial-gradient(circle at 35% 28%, ' + R.m[0] + ', ' + R.m[1] + ' 52%, ' + R.m[2] + ')',
-w1: R.wings[0], w2: R.wings[1], w3: R.wings[2], crown: R.crown,
-ap: me.ap, jb: me.jb, pw: me.pw, up: me.up,
-splashDisp: (noSplash || (this.state && this.state.skip)) ? 'none' : 'grid',
-skipSplash: () => this.setState({ skip: true }), splashState: noSplash ? 'כבוי' : 'פועל', splashPressed: noSplash ? 'false' : 'true',
-splashKnob: noSplash ? '0' : '26px', splashTrack: noSplash ? 'rgba(239,230,212,.2)' : R.m[1],
-toggleSplash: () => save('ptc_nosplash', noSplash ? null : '1'),
-resetMe: () => save('ptc_me', null),
-randomizeMe: () => {
-  const r = rnd(0, 3), lo = RANKS[r].min, hi = RANKS[r].next ? RANKS[r].next - 1 : 1200;
-  const ap = rnd(1, 4 + r * 5);
-  save('ptc_me', JSON.stringify({ name: NAMES[rnd(0, NAMES.length - 1)], rank: r, pts: rnd(lo, hi),
-    t: [rnd(1, 4), rnd(1, 4), rnd(1, 4), rnd(1, 4)], ap: ap, jb: rnd(ap, ap * 6), pw: (1 + Math.random() * 4).toFixed(1), up: rnd(0, ap), rand: 1 }));
-}
-};
-
-const ss = this.state || {}, sp = ss.sp || 0;
-const T = ss.th || 600, HD = 22, S = (T - HD) / 20, ht = sp * (T - HD), bite = ht + HD - 4;
-v.snakeDisp = ss.sv ? 'block' : 'none';
-v.headTop = ht + 'px';
-v.bodyTop = '0px';
-v.bodyH = (ht + 11) + 'px';
-let gap = 1e9;
-v.pellets = Array.from({ length: 20 }, (_, i) => { const y = HD + (i + .5) * S, eaten = y <= bite;
-  if (!eaten && gap === 1e9) gap = y - bite;
-  return { top: (y - 3) + 'px', op: eaten ? 0 : 1, tf: eaten ? 'scale(0)' : 'scale(1) rotate(45deg)' }; });
-const mo = Math.max(0, Math.min(1, (S / 2 - gap) / (S / 2))), ma = Math.round(mo * 50);
-v.mouthBg = ma < 2 ? 'var(--c)' : 'conic-gradient(from ' + (180 - ma / 2) + 'deg, transparent 0 ' + ma + 'deg, var(--c) ' + ma + 'deg)';
-v.snakeDown = (e) => { const r = e.currentTarget.getBoundingClientRect(); this._drag = { top: r.top, h: r.height }; this._move && this._move(e); };
-
-['ap', 'jb', 'pw', 'up'].forEach((k, i) => { const t = (me.t || DEF.t)[i]; v['b' + k + '2'] = t >= 2 ? 1 : 0; v['b' + k + '3'] = t >= 3 ? 1 : 0; v['b' + k + '4'] = t >= 4 ? 1 : 0; });
-return Object.assign(v, this.pageVals());
-}
-componentDidMount() {
-const el = () => document.scrollingElement || document.documentElement;
-this._snake = () => { if (this._raf) return; this._raf = requestAnimationFrame(() => { this._raf = 0;
-  const max = el().scrollHeight - window.innerHeight; const p = max > 4 ? Math.min(1, el().scrollTop / max) : 0;
-  const s = this.state || {}, th = window.innerHeight - 28; if (Math.abs(p - (s.sp || 0)) > .0005 || (max > 4) !== !!s.sv || th !== s.th) { this.setState({ sp: p, sv: max > 4, th: th, moving: true }); clearTimeout(this._still); this._still = setTimeout(() => this.setState({ moving: false }), 220); } }); };
-this._move = (e) => { if (!this._drag) return; const d = this._drag; const p = Math.max(0, Math.min(1, (e.clientY - d.top) / d.h)); window.scrollTo(0, p * (el().scrollHeight - window.innerHeight)); };
-this._up = () => { this._drag = null; };
-window.addEventListener('scroll', this._snake, { passive: true }); window.addEventListener('resize', this._snake);
-window.addEventListener('pointermove', this._move); window.addEventListener('pointerup', this._up);
-this._snake();
-}
-componentWillUnmount() {
-window.removeEventListener('scroll', this._snake); window.removeEventListener('resize', this._snake);
-window.removeEventListener('pointermove', this._move); window.removeEventListener('pointerup', this._up);
-}
-}
+  <!-- אחרי -->
+  <section data-s="after" hidden>
+    <div class="poster"><div><div class="live" style="color:#d9a93f">הקרב נגמר · ג'אב וורס #2</div><div class="big">11 ג'אבים. נוקאאוט אחד.</div><div class="hint" id="afterHint"></div>
+      <div class="row" style="margin-top:18px" id="afterCta"></div></div>
+      <div class="clock"><small>הטופס נסגר בעוד</small><span class="dirt">47:59</span></div></div>
+    <div class="grid"><div><div class="panel"><h2>השידור המלא</h2></div><div class="ytbox"><div class="dirt" style="font-size:var(--fs-2xl)">▶ ההקלטה ביוטיוב</div></div></div>
+      <aside class="side"><div class="panel"><h2>מה עכשיו</h2><p style="margin:0">הנקודות נכנסות לטבלה בדרך כלל 4 עד 5 ימים אחרי הקרב. הופעת הערב מוכרזת יחד איתן.</p></div></aside></div>
+  </section>
+</main>
+<div class="gover" id="gover" hidden><div style="position:relative;width:100%;max-width:980px"><button class="gx" id="gx" aria-label="סגירה">✕</button><div id="gslot"></div></div></div>
+<div id="gpool" hidden><div class="gcard" data-g="viewer" hidden><div class="gtape"></div><div class="glbl">איך זה עובד · צופה</div><div class="gh dirt">אתה בחדר המועדון. רואים, שומעים, לא נשמעים.</div><ol class="gsteps"><li><span class="gno dirt">1</span><svg viewBox="0 0 48 44" class="gic" aria-hidden="true"><rect x="4" y="8" width="40" height="26" fill="none" stroke="currentColor" stroke-width="3"/><path d="M4 30h40" stroke="currentColor" stroke-width="3"/><circle cx="24" cy="20" r="5" fill="currentColor"/></svg><b class="dirt">הבמה</b><span>מה שהמנחה בוחר להראות. זה גם מה שיוצא ליוטיוב.</span></li><li><span class="gno dirt">2</span><svg viewBox="0 0 48 44" class="gic" aria-hidden="true"><rect x="4" y="6" width="18" height="13" fill="none" stroke="currentColor" stroke-width="3"/><rect x="26" y="6" width="18" height="13" fill="currentColor"/><rect x="4" y="23" width="18" height="13" fill="none" stroke="currentColor" stroke-width="3"/><rect x="26" y="23" width="18" height="13" fill="none" stroke="currentColor" stroke-width="3"/></svg><b class="dirt">לחיצה על פינה</b><span>פותחת אותה רק אצלך, עם המשחק והקול. "חזרה לבמה" מחזיר.</span></li><li><span class="gno dirt">3</span><svg viewBox="0 0 48 44" class="gic" aria-hidden="true"><rect x="10" y="20" width="28" height="18" fill="currentColor"/><path d="M16 20v-6a8 8 0 0 1 16 0v6" fill="none" stroke="currentColor" stroke-width="3"/></svg><b class="dirt">פינה נעולה</b><span>המשחק לא אושר לשידור. מה שקורה בפלייטסט נשאר בפלייטסט.</span></li><li><span class="gno dirt">4</span><svg viewBox="0 0 48 44" class="gic" aria-hidden="true"><path d="M6 10h36v8a4 4 0 0 0 0 8v8H6v-8a4 4 0 0 0 0-8z" fill="none" stroke="currentColor" stroke-width="3"/><path d="M20 12v20" stroke="currentColor" stroke-width="3" stroke-dasharray="3 3"/></svg><b class="dirt">רוצה להיות בפנים?</b><span>מבקשים מקום בזירה בלוח הקרבות. הערב הראשון שלך: אתה משחק.</span></li></ol></div><div class="gcard" data-g="tester" hidden><div class="gtape"></div><div class="glbl">איך זה עובד · בודק</div><div class="gh dirt">אתה בפינה. משחקים, חושבים בקול, שוברים.</div><ol class="gsteps"><li><span class="gno dirt">1</span><svg viewBox="0 0 48 44" class="gic" aria-hidden="true"><rect x="6" y="7" width="36" height="22" fill="none" stroke="currentColor" stroke-width="3"/><path d="M18 37h12M24 29v8" stroke="currentColor" stroke-width="3"/><path d="M12 15c4-4 8 4 12 0s8 4 12 0" fill="none" stroke="currentColor" stroke-width="2.5"/></svg><b class="dirt">מחשב ואוזניות</b><span>Chrome או Edge. בלי אוזניות הסאונד חוזר למיקרופון.</span></li><li><span class="gno dirt">2</span><svg viewBox="0 0 48 44" class="gic" aria-hidden="true"><rect x="5" y="7" width="38" height="24" fill="none" stroke="currentColor" stroke-width="3"/><path d="M24 26V13m-6 6 6-6 6 6" fill="none" stroke="currentColor" stroke-width="3"/><path d="M34 36l3-3 3 3" stroke="currentColor" stroke-width="2.5" fill="none"/></svg><b class="dirt">משתפים את כל המסך</b><span>ומסמנים "שיתוף אודיו של המערכת". בלי זה המפתח לא שומע את המשחק.</span></li><li><span class="gno dirt">3</span><svg viewBox="0 0 48 44" class="gic" aria-hidden="true"><path d="M16 38V18a3 3 0 0 1 6 0v-6a3 3 0 0 1 6 0v6a3 3 0 0 1 6 0v4a3 3 0 0 1 5 2v6c0 5-4 8-9 8z" fill="currentColor"/></svg><b class="dirt">באג? יד לקורנר</b><span>משחקים כמו שחקן רגיל. משהו נשבר: מרימים יד.</span></li><li><span class="gno dirt">4</span><svg viewBox="0 0 48 44" class="gic" aria-hidden="true"><rect x="5" y="5" width="38" height="30" fill="none" stroke="currentColor" stroke-width="3"/><path d="M5 15h38M5 25h38" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="20" r="4" fill="currentColor"/><circle cx="31" cy="20" r="4" fill="currentColor"/></svg><b class="dirt">המפתח בא לרינג</b><span>מספרים מה קרה, לא איך לתקן. קריסה: משחזרים מולו, וזה נוקאאוט.</span></li><li><span class="gno dirt">5</span><svg viewBox="0 0 48 44" class="gic" aria-hidden="true"><rect x="10" y="5" width="28" height="34" fill="none" stroke="currentColor" stroke-width="3"/><path d="M16 15h16M16 22h16M16 29h10" stroke="currentColor" stroke-width="3"/></svg><b class="dirt">אחרי: הטופס</b><span>עד 48 שעות. רק דרכו נצברות נקודות.</span></li></ol></div><div class="gcard" data-g="dev" hidden><div class="gtape"></div><div class="glbl">איך זה עובד · מפתח</div><div class="gh dirt">אתה רואה הכול. נכנס לפינה רק כשמרימים יד.</div><ol class="gsteps"><li><span class="gno dirt">1</span><svg viewBox="0 0 48 44" class="gic" aria-hidden="true"><rect x="18" y="5" width="12" height="20" rx="6" fill="currentColor"/><path d="M12 21a12 12 0 0 0 24 0M24 33v6" fill="none" stroke="currentColor" stroke-width="3"/></svg><b class="dirt">רק מיקרופון</b><span>בלי מסך ובלי מצלמה. שומעים את המנחה, ואת מי שאיתך ברינג.</span></li><li><span class="gno dirt">2</span><svg viewBox="0 0 48 44" class="gic" aria-hidden="true"><path d="M16 38V18a3 3 0 0 1 6 0v-6a3 3 0 0 1 6 0v6a3 3 0 0 1 6 0v4a3 3 0 0 1 5 2v6c0 5-4 8-9 8z" fill="currentColor"/></svg><b class="dirt">יד למעלה</b><span>הבקשה מופיעה בתור הידיים. לחיצה על הפינה: אתם ברינג.</span></li><li><span class="gno dirt">3</span><svg viewBox="0 0 48 44" class="gic" aria-hidden="true"><path d="M20 8l12 12-6 6-12-12z" fill="currentColor"/><path d="M26 20l14 14" stroke="currentColor" stroke-width="4"/><path d="M6 40h20" stroke="currentColor" stroke-width="3"/></svg><b class="dirt">פוסקים</b><span>ג'אב, נוקאאוט (אחרי שחזור מולך) או "חלק מהמשחק".</span></li><li><span class="gno dirt">4</span><svg viewBox="0 0 48 44" class="gic" aria-hidden="true"><circle cx="24" cy="21" r="15" fill="none" stroke="currentColor" stroke-width="3"/><path d="M13 32L35 10" stroke="currentColor" stroke-width="3"/></svg><b class="dirt">לא עוזרים</b><span>רק כשבאמת חמור. "אולי תנסה ימינה" הורג את הבדיקה.</span></li><li><span class="gno dirt">5</span><svg viewBox="0 0 48 44" class="gic" aria-hidden="true"><path d="M24 5l5 12 13 1-10 8 3 13-11-7-11 7 3-13-10-8 13-1z" fill="currentColor"/></svg><b class="dirt">אחרי: מדרגים</b><span>כל דוח מקבל שני ציונים, באגים ותובנות. עד 48 שעות.</span></li></ol></div><div class="gcard" data-g="host" hidden><div class="gtape"></div><div class="glbl">איך זה עובד · מנחה</div><div class="gh dirt">אתה בוחר מה על הבמה. הבמה היא השידור.</div><ol class="gsteps"><li><span class="gno dirt">1</span><svg viewBox="0 0 48 44" class="gic" aria-hidden="true"><rect x="4" y="9" width="40" height="26" rx="6" fill="currentColor"/><path d="M20 16v12l10-6z" fill="#110f0f"/></svg><b class="dirt">לפני: שידור</b><span>OBS ויוטיוב מוכנים, המשחק מאושר לשידור, כולם עם ✓ סאונד.</span></li><li><span class="gno dirt">2</span><svg viewBox="0 0 48 44" class="gic" aria-hidden="true"><circle cx="24" cy="22" r="15" fill="none" stroke="currentColor" stroke-width="3"/><path d="M24 13v10l7 4" stroke="currentColor" stroke-width="3" fill="none"/><path d="M20 3h8" stroke="currentColor" stroke-width="3"/></svg><b class="dirt">סיבובים</b><span>10 דקות היכרות, 3 הפסקה, 10 שוברים. הפעמון פותח את הרמקולים.</span></li><li><span class="gno dirt">3</span><svg viewBox="0 0 48 44" class="gic" aria-hidden="true"><rect x="4" y="8" width="40" height="26" fill="none" stroke="currentColor" stroke-width="3"/><path d="M4 30h40" stroke="currentColor" stroke-width="3"/><circle cx="24" cy="20" r="5" fill="currentColor"/></svg><b class="dirt">הבמה</b><span>כל הפינות, פוקוס על פינה, או מפתח על הבמה איתך.</span></li><li><span class="gno dirt">4</span><svg viewBox="0 0 48 44" class="gic" aria-hidden="true"><path d="M6 34L8 12l9 9 7-14 7 14 9-9 2 22z" fill="currentColor"/></svg><b class="dirt">בסוף</b><span>בוחרים הופעת הערב. הג'אבים עוברים לכלי הבקרה.</span></li></ol></div></div>
+<script src="ptc-test.js" defer></script>
+<script src="ptc-demo.js" defer></script><script src="ptc-store.js" defer></script>
+<script src="ptc-notify.js" defer></script>
+<script src="arena-open.js" defer></script>
+<script>
+const S={s:'none',r:'viewer',m:'all',focus:1,peek:null};
+const C=[{n:'רומי',h:150},{n:'שאול',h:28},{n:'נועה',h:290,hand:true},{n:'אורי',h:200,lock:true}];
+const HINT={viewer:'אתה בחדר המועדון. הבמה היא מה שהמנחה בוחר. לחיצה על פינה: רק אצלך.',tester:'משחקים כמו שחקן רגיל, חושבים בקול. בבאג: יד לקורנר.',dev:'הבמה וכל הפינות. לחיצה על פינה: רינג עם הבודק.',host:'אתה בוחר מה על הבמה. מה שעל הבמה יוצא ליוטיוב.'};
+function draw(c,hue,label){const g=c.getContext('2d');c.width=480;c.height=270;let t=Math.random()*500;(function f(){t++;g.fillStyle='hsl('+hue+',35%,12%)';g.fillRect(0,0,480,270);for(let i=0;i<5;i++){g.fillStyle='hsl('+hue+',55%,'+(30+i*7)+'%)';g.fillRect(((t*1.6+i*110)%600)-60,170-i*18,34,34)}g.fillStyle='#efe6d4';g.font='bold 22px sans-serif';g.textAlign='center';g.fillText(label,240,70);if(c.isConnected)requestAnimationFrame(f)})()}
+function feedEl(i){const d=document.createElement('div');d.className='feedv'+(C[i].lock?' lock':'');if(C[i].lock){d.innerHTML='<div class="lockc"><div class="dirt">🔒 פינה '+(i+1)+'</div><div class="note">המשחק לא אושר לשידור · חוק 3</div></div>'}else{const c=document.createElement('canvas');d.appendChild(c);draw(c,C[i].h,'המשחק של '+C[i].n)}const l=document.createElement('span');l.className='lab';l.textContent='פינה '+(i+1)+' · '+C[i].n;d.appendChild(l);return d}
+function stage(){const p=document.getElementById('prog');p.innerHTML='';const peek=S.peek!=null&&S.r!=='host';const mode=peek?'one':S.m;p.className='prog '+mode;
+ const low=document.getElementById('lower');let ears=[];
+ if(peek){p.appendChild(feedEl(S.peek));ears=['המשחק והקול של '+C[S.peek].n];document.getElementById('stageTag').textContent='פינה '+(S.peek+1)+' · רק אצלך'}
+ else if(mode==='all'){C.forEach((_,i)=>p.appendChild(feedEl(i)));ears=['המנחה'];document.getElementById('stageTag').textContent='הבמה'}
+ else if(mode==='one'){p.appendChild(feedEl(S.focus));ears=['המנחה','המשחק והקול של '+C[S.focus].n];document.getElementById('stageTag').textContent='הבמה'}
+ else{p.appendChild(feedEl(S.focus));const v=document.createElement('div');v.className='voices';v.innerHTML='<div class="voice talk"><span class="av">י</span><b>ים · מנחה</b></div><div class="voice"><span class="av" style="background:#b9a2ff">נ</span><b>נדי · מפתח</b></div>';p.appendChild(v);ears=['המנחה','המפתח','המשחק של '+C[S.focus].n];document.getElementById('stageTag').textContent='הבמה'}
+ low.innerHTML=(peek?'':'<span class="who">'+(mode==='all'?'כל הפינות':'פינה '+(S.focus+1)+' · '+C[S.focus].n)+'</span>')+'<span class="ears">🔊 שומעים: '+ears.join(' · ')+'</span>';
+ document.getElementById('backBtn').hidden=!peek;
+ const cs=document.getElementById('corners');cs.innerHTML='';C.forEach((x,i)=>{const b=document.createElement('button');b.className='corner'+(x.lock?' lock':'')+((S.r==='host'||!peek)&&S.m!=='all'&&S.focus===i?' staged':'')+(peek&&S.peek===i?' on':'');const c=document.createElement('canvas');b.appendChild(c);draw(c,x.h,'');b.insertAdjacentHTML('beforeend',(x.hand?'<span class="flag">✋ יד</span>':'')+(S.m!=='all'&&S.focus===i&&!peek?'<span class="flag red">על הבמה</span>':'')+(x.lock?'<span class="lk">🔒 חוק 3</span>':'')+'<span class="cn"><span>פינה '+(i+1)+' · '+x.n+'</span><span>'+(i===1?'🥊 4':i===0?'🥊 3':'')+'</span></span>');
+  b.onclick=()=>{if(x.lock&&S.r==='viewer')return;if(S.r==='host'){S.focus=i;if(S.m==='all')S.m='one';sync()}else if(S.r==='dev'){S.peek=i;stage()}else{S.peek=S.peek===i?null:i;stage()}};cs.appendChild(b)});
+ document.getElementById('cornerNote').textContent=S.r==='host'?'לחיצה על פינה מעלה אותה לבמה. מה שעל הבמה יוצא ליוטיוב.':S.r==='dev'?'לחיצה על פינה: אתה ברינג עם הבודק ושומעים זה את זה. השאר לא שומעים אתכם.':'לחיצה על פינה פותחת אותה רק אצלך, עם המשחק והקול. פינה נעולה: המשחק לא אושר לשידור.'}
+function sync(){document.querySelectorAll('#segS button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===S.s));document.querySelectorAll('#segR button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===S.r));document.querySelectorAll('#segM button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.m));
+ document.querySelectorAll('main > section[data-s]').forEach(s=>s.hidden=s.dataset.s!==S.s);
+ document.querySelectorAll('[data-only]').forEach(e=>e.hidden=e.dataset.only!==S.r);document.querySelectorAll('[data-not]').forEach(e=>e.hidden=e.dataset.not===S.r);
+ document.getElementById('segM').hidden=S.s!=='live';
+ document.getElementById('roleHint').textContent=HINT[S.r];
+ document.getElementById('afterHint').textContent=S.r==='tester'?'שלח את הטופס עד 48 שעות. רק דרכו נצברות נקודות.':S.r==='dev'?'הדוחות של הבודקים מגיעים אליך לדירוג. עד 48 שעות.':S.r==='host'?'בוחרים הופעת הערב ומעבירים את הג\'אבים לכלי הבקרה.':'תודה שצפית. הקרב הבא כבר בלוח.';
+ document.getElementById('afterCta').innerHTML=S.r==='tester'?'<a class="btn lime" href="V3Profile.html#forms">לטופס אחרי הקרב</a>':S.r==='dev'?'<a class="btn lime" href="#">לטופס הדירוג</a>':S.r==='host'?'<a class="btn lime" href="#">לכלי הבקרה</a>':'<a class="btn lime" href="V3Fights.html">לקרב הבא</a>';
+ S.peek=null;if(S.s==='live')stage();
+ const lg=document.getElementById('lobGuide');lg.innerHTML='';const c=document.querySelector('#gpool [data-g="'+S.r+'"]').cloneNode(true);c.hidden=false;lg.appendChild(c)}
+function openGuide(role){const sl=document.getElementById('gslot');sl.innerHTML='';const c=document.querySelector('#gpool [data-g="'+role+'"]').cloneNode(true);c.hidden=false;sl.appendChild(c);document.getElementById('gover').hidden=false}
+document.getElementById('howBtn').onclick=()=>openGuide(S.r);
+document.getElementById('gx').onclick=()=>document.getElementById('gover').hidden=true;
+document.getElementById('gover').onclick=e=>{if(e.target.id==='gover')e.target.hidden=true};
+{const q=new URLSearchParams(location.search),g=q.get('guide');if(g&&document.querySelector('#gpool [data-g="'+g+'"]')){S.r=g;S.s='lobby';}}
+document.getElementById('segS').onclick=e=>{const b=e.target.closest('button');if(b){S.s=b.dataset.s;sync()}};
+document.getElementById('segR').onclick=e=>{const b=e.target.closest('button');if(b){S.r=b.dataset.r;sync()}};
+document.getElementById('segM').onclick=e=>{const b=e.target.closest('button');if(b){S.m=b.dataset.m;sync()}};
+document.getElementById('backBtn').onclick=()=>{S.peek=null;stage()};
+document.querySelectorAll('canvas[data-feed]').forEach(c=>draw(c,C[+c.dataset.feed-1].h,'המשחק שלך'));
+sync();
+{const g=new URLSearchParams(location.search).get('guide');if(g&&document.querySelector('#gpool [data-g="'+g+'"]'))openGuide(g)}
 </script>
-</body>
-</html>
+</body></html>
