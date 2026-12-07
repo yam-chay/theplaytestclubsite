@@ -146,12 +146,20 @@ main.am{position:relative;max-width:1240px;margin:0 auto;padding:24px clamp(14px
 /* לוח הגיר: המסגרת הראשונה (לוח ירקרק, מסגרת חומה פשוטה) */
 .chalkb{position:relative}
 .cb-in{position:relative;padding:16px 18px 14px;background:radial-gradient(ellipse at 40% 30%,#2b3b33,#1b2621 80%);border:8px solid #5a3b22;box-shadow:inset 0 0 30px rgba(0,0,0,.5),6px 6px 0 rgba(0,0,0,.45);color:#e9efe4}
+.cb-in[class*="cb-t-"]{--acc:#5a3b22}.cb-t-jab{border-color:#d7ff3a}.cb-t-pis{border-color:#ff4f8b;border-style:double;border-width:9px}.cb-t-tag{border-color:#b9a2ff;box-shadow:inset 0 0 30px rgba(0,0,0,.5),10px 10px 0 -2px #10140f,10px 10px 0 0 rgba(185,162,255,.75)}.cb-t-open{border-color:#5fd3c4;border-style:dashed}
+.cb-orn{position:absolute;pointer-events:none;z-index:2}
+.cb-t-jab .cb-orn{top:-16px;left:-16px;width:64px;height:64px}.cb-t-jab .cb-orn::before,.cb-t-jab .cb-orn::after{content:"";position:absolute;top:26px;left:-4px;width:72px;height:13px;background:rgba(215,255,58,.85);transform:rotate(42deg);box-shadow:1px 2px 0 rgba(0,0,0,.35)}.cb-t-jab .cb-orn::after{transform:rotate(-42deg)}
+.cb-t-pis .cb-orn{top:-44px;left:20px;font:400 110px/1 'Rubik Dirt';color:#ff4f8b;text-shadow:3px 3px 0 rgba(0,0,0,.45);transform:rotate(-8deg)}.cb-t-pis .cb-orn::before{content:"\201D"}
+.cb-t-tag .cb-orn{bottom:-14px;left:-18px;direction:ltr;font:400 var(--fs-3xl)/1 'Rubik Dirt';color:#b9a2ff;transform:rotate(-10deg);text-shadow:2px 2px 0 rgba(0,0,0,.5)}.cb-t-tag .cb-orn::before{content:"×2"}
+.cb-t-open .cb-orn{top:-14px;left:24px;padding:2px 10px;border:2px solid #5fd3c4;background:#1b2621;color:#5fd3c4;font:700 var(--fs-xs) 'Frank Ruhl Libre',serif;transform:rotate(5deg)}.cb-t-open .cb-orn::before{content:"7 ימים"}
 .cb-h{margin:0 0 4px;font:400 var(--fs-xl) 'Rubik Dirt';color:#e9efe4}
-.cb-g{display:grid;grid-template-columns:minmax(0,1fr) 72px 72px;gap:0 6px;align-items:end;margin-top:18px;padding-bottom:8px;border-bottom:2px solid rgba(233,239,228,.55)}
+.cb-g{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,64px);gap:0 6px;align-items:end;margin-top:18px;padding-bottom:8px;border-bottom:2px solid rgba(233,239,228,.55)}
 .cb-g b{font:400 var(--fs-xl)/1 'Rubik Dirt';color:#f4f6ee;letter-spacing:.02em}
 .cb-g span{font-size:var(--fs-xs);font-weight:700;opacity:.7;text-align:center}
-.cb-row{display:grid;grid-template-columns:minmax(0,1fr) 72px 72px;gap:0 6px;align-items:center;padding:11px 0;border-bottom:2px dashed rgba(233,239,228,.18)}
-.cb-row span:first-child{font-weight:700;font-size:var(--fs-base);display:flex;align-items:center;gap:10px}
+.cb-row{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,64px);gap:0 6px;align-items:center;padding:11px 0;border-bottom:2px dashed rgba(233,239,228,.18)}
+.cb-row span:first-child{display:flex;align-items:center;gap:10px;min-width:0}.cb-row span:first-child b{font:400 var(--fs-lg)/1.1 'Rubik Dirt';font-weight:400}
+.cb-row .pts{color:#f1d27a}
+@media(max-width:40rem){.cb-g,.cb-row{grid-template-columns:minmax(0,1fr) repeat(4,44px)}.cb-g span{font-size:10px}.cb-row span:not(:first-child){font-size:var(--fs-lg)}}
 .cb-row span:not(:first-child){font:400 var(--fs-2xl)/1 'Rubik Dirt';text-align:center}
 .cb-row.me{background:linear-gradient(90deg,transparent,rgba(255,68,54,.22))}
 .cb-lead{display:inline-block;white-space:nowrap;padding:2px 9px;font:400 13px 'Rubik Dirt';background:#d9a93f;color:#1f1b16;transform:rotate(-3deg)}
@@ -373,23 +381,26 @@ function stage(){const p=document.getElementById('prog');p.innerHTML='';const pe
 function lineup(){const el=document.getElementById('lineupNone');if(!el)return;el.innerHTML='<div class="h"><span>🎙 הבמה · המנחה</span><small>ביוטיוב</small></div>'+C.map((x,i)=>'<div><span>פינה '+(i+1)+' · '+x.n+'</span><small>'+x.g+'</small></div>').join('')}
 function cons(){const R=[['ים · מנחה',1,1,0,'כולם'],['נדי · מפתח',1,1,0,'מנחה, פינה 3'],['גל · מפתח',0,1,0,'מנחה'],['רומי · פינה 1',1,0,1,'מנחה'],['שאול · פינה 2',1,1,1,'מנחה'],['נועה · פינה 3',1,1,1,'מנחה, נדי (רינג)'],['אורי · פינה 4',0,1,1,'מנחה']];
  const st=['על הבמה','ברינג','','','','✋ יד',''];document.getElementById('consRows').innerHTML=R.map((r,i)=>'<tr><td>'+r[0]+'</td><td class="'+(r[1]?'on':'off')+'">'+(r[1]?'פתוח':'סגור')+'</td><td class="'+(r[2]?'on':'off')+'">'+(r[2]?'פתוח':'סגור')+'</td><td>'+(r[3]?'<span class="mtr"><i style="animation-delay:-'+(i*.3)+'s"></i></span>':'—')+'</td><td>'+r[4]+'</td><td>'+st[i]+'</td></tr>').join('')}
-const BOARD_LIVE={t:"ג'אב וורס #2",games:[{g:'HELL O',c:'פינות 1 ו־2',ps:[['רומי',4,1],['שאול',3,0]]},{g:'SPACE ACTIONS',c:'פינות 3 ו־4',ps:[['נועה',3,0],['אורי',1,0]]}]};
-const BOARD_PAST=[{t:"טאג טים #1",d:'25.11',crown:'שאול',games:[{g:'GIGAMASK',c:'4 פינות',ps:[['שאול',3,1],['מני',2,0],['תום',1,0],['ליה',0,0]]}]},
- {t:"פיספול מוד #1",d:'18.11',crown:'נועה',games:[{g:'SOLORIS',c:'4 פינות',ps:[['נועה',2,1],['רומי',3,0],['דנה',1,0],['שאול',2,0]]}]},
- {t:"ג'אב וורס #1",d:'11.11',crown:'רומי',games:[{g:'HELL O',c:'4 פינות',ps:[['רומי',4,0],['שאול',3,1],['נועה',2,0],['יורי',1,0]]}]}];
+// שורה: [שם, ג'אבים, נוקאאוטים, אפרקאטים, נקודות]. בלייב: אפרקאט עוד לא ידוע, הנקודות זמניות (הופעה 5 + ג'אב 2 + נוקאאוט 10)
+const lv=(n,b,k)=>[n,b,k,'—',5+2*b+10*k];
+const BOARD_LIVE={t:"ג'אב וורס #2",type:'jab',live:true,games:[{g:'HELL O',ps:[lv('רומי',4,1),lv('שאול',3,0)]},{g:'SPACE ACTIONS',ps:[lv('נועה',3,0),lv('אורי',1,0)]}]};
+// הלוחות של קרבות קודמים: אותם נתונים כמו פוסטרי התוצאות בלוח הקרבות (הדמה המלא של האתר). בנתונים אמיתיים: מהתוצאות שכלי הבקרה מפרסם
+const TNM={jab:"ג'אב וורס",pis:'פיספול מוד',tag:'טאג טים',open:'ספארינג'};
+let BOARD_PAST=[];const loadPast=()=>{try{const D=window.PTC_DEMO&&PTC_DEMO();return D.club.events.filter(e=>e.res).sort((a,b)=>a.date<b.date?1:-1).map(e=>{const cw=(e.top.find(x=>x.p===e.cw)||{}).n;const d=e.date.split('-');
+ return {t:e.name,type:e.type||'jab',d:(+d[2])+'.'+(+d[1]),time:e.time||'20:00',crown:cw,games:[{g:e.games[0],ps:e.top.map(x=>[x.n,x.b||0,x.k||0,x.g||0,x.s||0])}]}})}catch(_){return []}};
 let pastI=0,pastDir=0,miniOpen=false;
-const score=p=>p[1]*2+p[2]*10;
+const score=p=>p[4];
 function boardHTML(B,opts){opts=opts||{};const all=B.games.flatMap(g=>g.ps);const lead=all.slice().sort((a,b)=>score(b)-score(a))[0];
  const tag=opts.crown?'<span class="cb-lead">👑 הופעת הערב</span>':'<span class="cb-lead">מוביל</span>';
- return '<div class="cb-in"><h3 class="cb-h">'+(opts.title||'לוח הערב')+(opts.noT?'':' · '+B.t)+'</h3>'+
- B.games.map(g=>'<div class="cb-g"><b>'+g.g+'</b><span>ג׳אבים</span><span>נוקאאוטים</span></div>'+g.ps.slice().sort((a,b)=>score(b)-score(a)).map(p=>'<div class="cb-row'+(opts.me===p[0]?' me':'')+'"><span>'+p[0]+((opts.crown?opts.crown===p[0]:p===lead)?' '+tag:'')+'</span><span>'+p[1]+'</span><span>'+p[2]+'</span></div>').join('')).join('')+
- '<div class="cb-note">'+(opts.note||'ספירה לייב, לפי פסיקות המפתחים. אפרקאטים נספרים אחר כך, מהטפסים.')+'</div></div>'}
-function boards(){document.querySelectorAll('.chalkb').forEach(el=>{const k=el.dataset.board;
+ return '<div class="cb-in cb-t-'+(B.type||'jab')+'"><span class="cb-orn" aria-hidden="true"></span><h3 class="cb-h">'+(opts.title||'לוח הערב')+(opts.noT?'':' · '+B.t)+'</h3>'+
+ B.games.map(g=>'<div class="cb-g"><b>'+g.g+'</b><span>ג׳אבים</span><span>נוקאאוטים</span><span>אפרקאטים</span><span>נקודות</span></div>'+g.ps.slice().sort((a,b)=>score(b)-score(a)).map(p=>'<div class="cb-row'+(opts.me===p[0]?' me':'')+'"><span><b>'+p[0]+'</b>'+((opts.crown?opts.crown===p[0]:p===lead)?' '+tag:'')+'</span><span>'+p[1]+'</span><span>'+p[2]+'</span><span>'+p[3]+'</span><span class="pts" dir="ltr">'+(B.live?'~':'+')+p[4]+'</span></div>').join('')).join('')+
+ '<div class="cb-note">'+(opts.note||'ספירה לייב, לפי פסיקות המפתחים. הנקודות זמניות: אפרקאטים וכוח פגיעה נכנסים אחר כך, מהטפסים.')+'</div></div>'}
+function boards(){if(!BOARD_PAST.length)BOARD_PAST=loadPast();document.querySelectorAll('.chalkb').forEach(el=>{const k=el.dataset.board;
  if(k==='live'&&S.r==='tester'&&!miniOpen){const all=BOARD_LIVE.games.flatMap(g=>g.ps).sort((a,b)=>score(b)-score(a));const i=all.findIndex(p=>p[0]==='שאול'),me=all[i];
   el.innerHTML='<div class="cb-in"><h3 class="cb-h">לוח הערב</h3><div class="cb-mini"><span>אתה: '+me[1]+' ג׳אבים · מקום '+(i+1)+' מתוך '+all.length+'</span><button type="button" data-mini>הלוח המלא ▾</button></div></div>';return}
  if(k==='live')el.innerHTML=boardHTML(BOARD_LIVE,{me:S.r==='tester'?'שאול':null})+(S.r==='tester'?'<button type="button" class="cb-open" data-mini style="margin-top:10px">לסגור ▴</button>':'');
  else if(k==='after')el.innerHTML=boardHTML(BOARD_LIVE,{title:'התוצאות',note:'הנקודות לכל מתחרה נכנסות לטבלה אחרי שהמפתחים מדרגים את הטפסים, בדרך כלל 4–5 ימים. הופעת הערב מוכרזת איתן.'});
- else if(k==='past'){const B=BOARD_PAST[pastI];el.innerHTML='<div class="cb-flip"><button type="button" data-pi="-1" aria-label="קרב חדש יותר"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button><div class="t"><b>'+B.t+'</b><span>'+B.d+' · 20:00<i dir="ltr">'+(pastI+1)+' / '+BOARD_PAST.length+'</i></span></div><button type="button" data-pi="1" aria-label="קרב ישן יותר"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button></div><div class="cb-anim" style="--dx:'+(pastDir*24)+'px">'+boardHTML(B,{title:'הלוח הסופי',noT:true,crown:B.crown,note:'הלוח הסופי של הערב. הופעת הערב: '+B.crown+'.'})+'</div>'}});}
+ else if(k==='past'){if(!BOARD_PAST.length){el.innerHTML='<div class="og-empty">עוד אין קרבות קודמים.</div>';return}const B=BOARD_PAST[pastI];el.innerHTML='<div class="cb-flip"><button type="button" data-pi="-1" aria-label="קרב חדש יותר"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button><div class="t"><b>'+B.t+'</b><span>'+TNM[B.type]+' · '+B.d+' · '+B.time+'<i dir="ltr">'+(pastI+1)+' / '+BOARD_PAST.length+'</i></span></div><button type="button" data-pi="1" aria-label="קרב ישן יותר"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button></div><div class="cb-anim" style="--dx:'+(pastDir*24)+'px">'+boardHTML(B,{title:'הלוח הסופי',noT:true,crown:B.crown,note:'הלוח הסופי, מהתוצאות שבלוח הקרבות. הופעת הערב: '+(B.crown||'—')+'.'})+'</div>'}});}
 document.addEventListener('click',e=>{const m=e.target.closest('[data-mini]');if(m){miniOpen=!miniOpen;boards();return}const f=e.target.closest('[data-pi]');if(f){pastDir=+f.dataset.pi>0?-1:1;pastI=(pastI+(+f.dataset.pi)+BOARD_PAST.length)%BOARD_PAST.length;boards()}
  const mv=e.target.closest('[data-mv]');if(mv){const side=document.getElementById('sideCol'),b=mv.closest('.sb');const sib=mv.dataset.mv==='up'?b.previousElementSibling:b.nextElementSibling;if(sib&&sib.classList.contains('sb')){if(mv.dataset.mv==='up')side.insertBefore(b,sib);else side.insertBefore(sib,b);try{localStorage.setItem('ptc_host_order',JSON.stringify([...side.querySelectorAll(':scope>.sb')].map(x=>x.id)))}catch(_){}}}});
 const SIDE={viewer:['sbCorners','sbViewer','sbChalk','sbFeed'],tester:['sbTester','sbChalk','sbFeed'],dev:['sbDev','sbCorners','sbChalk','sbFeed'],host:['sbHost','sbCorners','sbChalk','sbFeed']};
@@ -397,6 +408,7 @@ function sideOrder(){const side=document.getElementById('sideCol');let o=SIDE[S.
  const rest=[...side.querySelectorAll(':scope>.sb')].map(x=>x.id).filter(id=>o.indexOf(id)<0);o.concat(rest).forEach(id=>{const el=document.getElementById(id);if(el)side.appendChild(el)});
  document.body.classList.toggle('host-mode',S.r==='host')}
 document.querySelectorAll('#sideCol>.sb:not(.chalkb)').forEach(b=>b.insertAdjacentHTML('afterbegin','<span class="mv"><button type="button" data-mv="up" title="למעלה">▲</button><button type="button" data-mv="down" title="למטה">▼</button></span>'));
+document.addEventListener('DOMContentLoaded',()=>boards());
 function past(btn,list){btn.onclick=()=>{const o=btn.getAttribute('aria-expanded')!=='true';btn.setAttribute('aria-expanded',o);list.hidden=!o;btn.lastElementChild.textContent=o?'▴':'▾'}}
 function sync(){document.querySelectorAll('#segS button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===S.s));document.querySelectorAll('#segR button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===S.r));document.querySelectorAll('#segM button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.m));
  document.querySelectorAll('main > section[data-s]').forEach(s=>s.hidden=s.dataset.s!==S.s);
