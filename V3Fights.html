@@ -1143,9 +1143,11 @@ const view = (e) => { const start = new Date(e.date + 'T' + (e.time || '20:00'))
       const ow = isOW && window.PTC ? PTC.formsFor().find((f) => f.type === 'open' && f.event === e.name) : null;
       const seats = +e.seats || 0, n = e.n != null ? +e.n : null, full = !!seats && n != null && n >= seats && !ow, canPlay = isOW && (!inv || !!ow) && !full;
       const demoOnly = (ev) => { if (ev && ev.preventDefault) ev.preventDefault(); };
-      return { ...OFF, tk: e.type || 'jab', owBuild: canPlay && gen, owFormOk: canPlay && gen && !!ow, owNoBuild: canPlay && !gen, owReq: isOW && inv && !ow && !full, owFull: isOW && full,
+      // דמה: בקשת מקום נשמרת בדף בלבד, כדי לראות את המצב "ביקשת"
+      const DR = (window.__demoSpar = window.__demoSpar || {}), dst = DR[e.id] || '', redraw = () => this.setState({ sparT: Date.now() });
+      return { ...OFF, tk: e.type || 'jab', owBuild: canPlay && gen, owFormOk: canPlay && gen && !!ow, owNoBuild: canPlay && !gen, owReq: isOW && inv && !ow && !full && !dst, owReqd: isOW && inv && dst === 'requested', owFull: isOW && full,
         owForm: ow ? ow.url : '#', owHasSeats: isOW && !!seats, owSeats: (n || 0) + '/' + seats, owAcc: inv ? 'בהזמנה' : 'פתוח לכל החברים',
-        owPlay: demoOnly, owFormGo: (ev) => { if (!ow) demoOnly(ev); }, owTakeGo: demoOnly, owReqGo: (ev) => { demoOnly(ev); location.href = 'V3Arena.html#open'; }, owCancel: demoOnly }; })(),
+        owPlay: demoOnly, owFormGo: (ev) => { if (!ow) demoOnly(ev); }, owTakeGo: demoOnly, owReqGo: (ev) => { demoOnly(ev); DR[e.id] = 'requested'; redraw(); }, owCancel: (ev) => { demoOnly(ev); delete DR[e.id]; redraw(); } }; })(),
     closeLbl: open ? 'ההרשמה נסגרת בעוד' : 'ההרשמה', closeIn: leftTxt, closed: !open && !my, reqDev: my === 'dev',
     reqOpen: open && !my, reqDone: open && my === 'pending', reqOk: my === 'approved', reqNo: my === 'declined', noSub: window.PTC && PTC.hasPriority && PTC.hasPriority() ? 'העדיפות שלך עוברת לקרב הבא שתבקש.' : 'כרטיס העדיפות כבר נוצל בקרב מאוחר יותר.',
     devTxt: 'בילד מוכן עם מסמך מקשים, מגיעים לזירה לצפות ולפסוק כשבודק מרים יד, ומדרגים את הדוחות עד 48 שעות אחרי הקרב.',
