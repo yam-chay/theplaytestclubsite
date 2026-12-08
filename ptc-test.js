@@ -50,7 +50,14 @@
   try { var tq = new URL(location.href).searchParams.get('tools'); if (tq === '1') localStorage.setItem('ptc_tools', '1'); if (tq === '0') localStorage.removeItem('ptc_tools');
     // תצוגת "הפרופיל שלו באתר" (?as=) מראה בדיוק מה שהחבר רואה, בלי כלי בדיקות. כלי הבדיקות רק עם ?tools=1
     TOOLS = localStorage.getItem('ptc_tools') === '1'; } catch (e) {}
-  if (!TOOLS) { try { localStorage.removeItem(KEY); localStorage.removeItem('ptc_demo'); } catch (e) {} }
+  if (!TOOLS) { try { localStorage.removeItem(KEY); localStorage.removeItem('ptc_demo'); localStorage.removeItem('ptc_draft'); } catch (e) {} }
+  var DRAFT = false; try { DRAFT = TOOLS && localStorage.getItem('ptc_draft') === '1'; } catch (e) {}
+  function setDraft(on) { try { if (on) localStorage.setItem('ptc_draft', '1'); else localStorage.removeItem('ptc_draft'); } catch (e) {} if (on) setDoms(ALL, false); location.reload(); }
+  // פס קבוע בטיוטה, כדי שלא יתבלבל עם האתר החי
+  function draftBar() { if (!DRAFT || document.getElementById('ptc-draft-bar')) return; var b = document.createElement('div'); b.id = 'ptc-draft-bar';
+    b.style.cssText = 'position:fixed;right:14px;bottom:14px;z-index:96;display:flex;gap:10px;align-items:center;padding:7px 12px;background:#e9b949;color:#1a1408;font:700 14px "Frank Ruhl Libre",serif;box-shadow:3px 3px 0 rgba(0,0,0,.5);direction:rtl';
+    b.innerHTML = '<span>טיוטה · לא באוויר</span>'; var x = document.createElement('button'); x.type = 'button'; x.textContent = 'לאתר החי'; x.style.cssText = 'background:none;border:2px solid #1a1408;color:#1a1408;font:inherit;padding:2px 8px;cursor:pointer'; x.onclick = function () { setDraft(false); }; b.appendChild(x); document.body.appendChild(b); }
+  if (document.body) draftBar(); else document.addEventListener('DOMContentLoaded', draftBar);
   document.documentElement.classList.toggle('ptc-tools', TOOLS);
   // כותרת הלשונית: "מועדון הפלייטסט - הטבלה", ובסוגריים כשזה לא מה שחבר רגיל רואה
   try { var tg = [], qs = new URLSearchParams(location.search);
@@ -87,7 +94,7 @@
   var DOM_LBL = { fights: 'קרבות', board: 'טבלה', chat: "צ'אט", me: 'פרופיל', open: 'משחקים פתוחים' };
   function state() {
     if (!P.doms.length) return 'בדף הזה אין נתונים לניקוי';
-    var L = { empty: 'נקי', real: 'מכלי הבקרה', demo: 'דמה' };
+    var L = { empty: 'נקי', real: DRAFT ? 'מהטיוטה' : 'מכלי הבקרה', demo: 'דמה' };
     return P.doms.map(function (d) { return DOM_LBL[d] + ': ' + L[mode(d)]; }).join(' · ');
   }
   function vals() { return window.DCVals || {}; }
@@ -118,6 +125,12 @@
       r2.appendChild(btn('דמה בכל האתר', function () { setDoms(ALL, 'demo'); location.reload(); }));
       if (hasReal()) r2.appendChild(btn('מה שפורסם', function () { setDoms(ALL, false); location.reload(); }));
       p.appendChild(r2);
+      p.appendChild(document.createElement('hr'));
+      var h3 = document.createElement('div'); h3.className = 'st'; h3.textContent = 'מקור הנתונים · ' + (DRAFT ? 'טיוטה מכלי הבקרה. פעולות לא נשלחות לשרת' : 'האתר החי'); p.appendChild(h3);
+      var r3 = document.createElement('div'); r3.className = 'row';
+      var b1 = btn('האתר החי', function () { setDraft(false); }, '', !DRAFT); b1.setAttribute('aria-pressed', !DRAFT); r3.appendChild(b1);
+      var b2 = btn('טיוטה', function () { setDraft(true); }, '', DRAFT, 'מה ששמרת ב"טיוטה" בכלי הבקרה. האתר החי לא משתנה'); b2.setAttribute('aria-pressed', DRAFT); r3.appendChild(b2);
+      p.appendChild(r3);
       var sm = document.createElement('small'); sm.textContent = 'רק בדפדפן הזה. לא מוחק כלום בכלי הבקרה או ב־Supabase. "מה שפורסם" = מה ששלחת ב"פרסום לאתר".'; p.appendChild(sm);
     }
     t.onclick = function () { var o = p.hidden; p.hidden = !o; t.setAttribute('aria-expanded', o ? 'true' : 'false'); if (o) draw(); };

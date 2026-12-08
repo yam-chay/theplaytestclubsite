@@ -26,7 +26,7 @@
 
   function tryStart() {
     if (R.on || !window.PTC) return;
-    if (!window.ARENA_FAKE && ((PTC.isDemo && PTC.isDemo()) || (PTC.isGen && PTC.isGen()))) return;
+    if (!window.ARENA_FAKE && ((PTC.isDemo && PTC.isDemo()) || (PTC.isGen && PTC.isGen()) || (PTC.isDraft && PTC.isDraft()))) return;
     var e = pickEvent(); if (!e) return;
     R.on = true; R.ev = e;
     if (window.LivekitClient || window.ARENA_FAKE) return start();

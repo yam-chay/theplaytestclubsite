@@ -4,6 +4,9 @@
    כל עוד אין club.json, האתר מציג נתוני דמה. בבנייה האמיתית מחליפים את זה ב־Supabase וכניסה עם גוגל. */
 (function () {
   var LS = { club: 'ptc_club_cache', tok: 'ptc_tok', mid: 'ptc_mid', sent: 'ptc_sent' };
+  // טיוטה (8.12): רק עם כלי הבדיקות. קורא את site_draft במקום האתר החי, ולא שולח שום פעולה לשרת
+  var DRAFT = false; try { DRAFT = localStorage.getItem('ptc_tools') === '1' && localStorage.getItem('ptc_draft') === '1'; } catch (e) {}
+  if (DRAFT) LS.club = 'ptc_club_draft';
   var DEMO_URL = 'https://docs.google.com/forms/';
   var DEMO = {
     v: 1, demo: true,
@@ -35,7 +38,7 @@
   var GEN = null;
   try { var dq = new URLSearchParams(location.search).get('demo'); if (dq === '1') ssSet('ptc_gen', '1'); if (dq === '0') ssSet('ptc_gen', null);
     if (window.PTC_DEMO && (ssGet('ptc_gen') === '1' || (JSON.parse(lsGet('ptc_demo') || '[]') || []).length)) GEN = window.PTC_DEMO(); } catch (e) {}
-  if (GEN) club = GEN.club;
+  if (GEN) { club = GEN.club; DRAFT = false; }
   var myId = GEN ? GEN.me : club.demo ? 'm1' : (ssGet('ptc_as') ? null : lsGet(LS.mid));
   var sent = {}; try { sent = JSON.parse(lsGet(LS.sent) || '{}') || {}; } catch (e) {}
 
@@ -55,7 +58,12 @@
     if (t || as) history.replaceState(null, '', u.pathname + (u.search || '') + u.hash);
   } catch (e) {}
   // מקור הנתונים: Supabase (כלי הבקרה כותב לשם ב"פרסום לאתר"). אם אין שם עדיין כלום, club.json הישן.
-  var SB = 'https://aohjdtrrwshvlsnvevtz.supabase.co/rest/v1/site_snapshot?id=eq.1&select=data';
+  var SB = 'https://aohjdtrrwshvlsnvevtz.supabase.co/rest/v1/' + (DRAFT ? 'site_draft' : 'site_snapshot') + '?id=eq.1&select=data';
+  var WRITES = ['arena_rule', 'arena_unrule', 'chat_act', 'chat_post', 'chat_invite', 'crown_set', 'request_spot', 'set_my_prefs', 'sparring_cancel', 'sparring_claim', 'sparring_open', 'submit_game'];
+  function draftBlocked() {
+    try { var n = document.getElementById('ptc-draft-msg'); if (!n) { n = document.createElement('div'); n.id = 'ptc-draft-msg'; n.setAttribute('role', 'status'); n.style.cssText = 'position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:120;max-width:min(420px,calc(100vw - 28px));padding:10px 14px;background:#e9b949;color:#1a1408;font:700 15px/1.4 "Frank Ruhl Libre",serif;box-shadow:4px 5px 0 rgba(0,0,0,.5);direction:rtl;text-align:center'; document.body.appendChild(n); }
+      n.textContent = 'בטיוטה פעולות לא נשלחות לשרת. בודקים אותן באתר החי.'; n.hidden = false; clearTimeout(n._t); n._t = setTimeout(function () { n.hidden = true; }, 3500); } catch (e) {}
+  }
   var SB_KEY = 'sb_publishable_bL9cdNrqbsicHggkfDEoeg_FDGOYQ0j'; // מפתח ציבורי: קורא רק מה שהמסד מתיר לכולם
   function fromSupabase() {
     return fetch(SB, { cache: 'no-store', headers: { apikey: SB_KEY } }).then(function (r) { return r.ok ? r.json() : null; })
@@ -63,6 +71,7 @@
   }
   // בקשות מקום: החבר מזוהה לפי הקוד מהקישור האישי. השרת בודק אותו מול הטביעה שפורסמה.
   function rpc(fn, body) {
+    if (DRAFT && WRITES.indexOf(fn) >= 0) { draftBlocked(); return Promise.resolve({ error: 'draft' }); }
     if (GEN) return Promise.resolve(GEN.rpc(fn, body)).then(function (d) { return d == null ? null : JSON.parse(JSON.stringify(d)); });
     return fetch(SB.split('/rest/')[0] + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
@@ -263,8 +272,9 @@
     me: function () { var m = club.members.find(function (x) { return x.p === myId; }); return m ? { id: m.p, name: m.n } : null; },
     hasToken: function () { return !!GEN || !!lsGet(LS.tok); },
     isGen: function () { return !!GEN; },
+    isDraft: function () { return DRAFT; },
     // הזירה החיה: כרטיס כניסה לפי הקוד האישי, פסיקות, ונקודות הלייב של קרב אחד
-    arenaTicket: function (e) { var tok = myTok(); if (!tok || GEN) return Promise.resolve({ error: 'not_member' });
+    arenaTicket: function (e) { var tok = myTok(); if (DRAFT) { draftBlocked(); return Promise.resolve({ error: 'draft' }); } if (!tok || GEN) return Promise.resolve({ error: 'not_member' });
       return fetch('/api/arena', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tok: tok, e: e }) })
         .then(function (r) { return r.json().catch(function () { return { error: 'network' }; }); }).catch(function () { return { error: 'network' }; }); },
     arenaBuilds: function (e) { var tok = myTok(); return tok && !GEN ? rpc('arena_builds', { p_tok: tok, p_event: e }).then(function (d) { return d || { error: 'network' }; }) : Promise.resolve({ error: 'not_member' }); },
