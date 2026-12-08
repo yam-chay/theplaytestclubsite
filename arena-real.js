@@ -74,6 +74,7 @@
       banner('');
       S.r = R.role; R.phase = timePhase(); S.s = R.phase; pushMd();
       wire(); feed('🥊 נכנסת לזירה כ' + ROLE_HE[R.role] + '.');
+      loadBuilds();
       window.sync(); render();
       if (window.PTC) PTC.refreshLive().then(function () { renderBoard(); });
     } catch (e) {
@@ -142,6 +143,23 @@
   };
 
   // ---------- חדר ההמתנה ----------
+  // הבילד בחדר ההמתנה (8.12): לבודק משובץ, למפתח ולמנחה. לא בפוסטר
+  function loadBuilds() {
+    if (R.role === 'viewer' || !PTC.arenaBuilds || window.ARENA_FAKE && !window.ARENA_FAKE.builds) return;
+    var p = window.ARENA_FAKE ? Promise.resolve(window.ARENA_FAKE.builds) : PTC.arenaBuilds(R.ev.id);
+    p.then(function (d) { R.builds = d; renderBuild(); if (d && d.error === 'too_early') setTimeout(loadBuilds, 60000); });
+  }
+  function renderBuild() {
+    var host = document.querySelector('section[data-s="lobby"]'); if (!host || !R.builds) return;
+    var el = $('#arBuild'); if (!el) { el = document.createElement('div'); el.id = 'arBuild'; el.className = 'box'; el.style.cssText = 'margin:0 0 18px;border-color:#d7ff3a'; var h = host.querySelector('.head'); if (h) h.after(el); else host.prepend(el); }
+    var d = R.builds;
+    if (d.error) { el.innerHTML = '<div class="note">' + (d.error === 'too_early' ? 'הבילד נפתח כאן שעה לפני הקרב.' : 'הבילד לא זמין כרגע. השופט יעזור בחדר ההמתנה.') + '</div>'; return; }
+    var L = d.builds || [];
+    el.innerHTML = '<div class="dirt" style="font-size:var(--fs-xl)">' + (R.role === 'tester' ? 'הבילד שלך' : 'הבילד לבודקים') + '</div>' + (L.length ? L.map(function (b) {
+      var k = String(b.keys || ''), kl = /^https:\/\//.test(k);
+      return '<div class="row" style="margin-top:10px;align-items:center;gap:10px;flex-wrap:wrap"><a class="btn lime sm" href="' + esc(b.build) + '" target="_blank" rel="noopener">לפתוח את ' + esc(b.game) + ' ↗</a>' + (k ? (kl ? '<a class="btn gh sm" href="' + esc(k) + '" target="_blank" rel="noopener">מקשים והדרכה ↗</a>' : '<span class="note" style="white-space:pre-line">' + esc(k) + '</span>') : '') + '</div>'; }).join('') + '<p class="note" style="margin-top:10px">פותחים, מגיעים למסך הפתיחה של המשחק ועוצרים שם. משתפים מסך עם סאונד, ומחכים לשופט. נתקעתם? מרימים יד, עוד לא בשידור.</p>'
+      : '<div class="note">השופט עוד לא הוסיף לינק לבילד.</div>');
+  }
   function renderLobby(A) {
     var el = document.querySelector('section[data-s="lobby"] .lobby'); if (!el) return;
     var rows = R.testers.map(function (p, i) { var sv = !!track(p, SRC.screen), sa = !!track(p, SRC.screenAudio);

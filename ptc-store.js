@@ -112,6 +112,18 @@
     });
   }
   setInterval(function () { if (!document.hidden) loadSpar(); }, 60000);
+  // פסילה (8.12): מי שהקוד האישי שלו נחסם רואה מסך חסימה במקום האתר
+  function checkBan() {
+    var tok = myTok(); if (GEN || !tok || tok === 'demo_token_0000') return Promise.resolve();
+    return rpc('am_i_banned', { p_tok: tok }).then(function (b) {
+      if (b !== true) return; window.PTC_BANNED = true;
+      var show = function () { if (document.getElementById('ptc-banned')) return; var d = document.createElement('div'); d.id = 'ptc-banned';
+        d.style.cssText = 'position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#110f0f;color:#efe6d4;padding:24px;text-align:center';
+        d.innerHTML = '<div style="max-width:520px"><div style="display:inline-block;padding:14px 26px;background:#ff4436;color:#110f0f;transform:rotate(-3deg);font-family:\'Rubik Dirt\',sans-serif;font-size:clamp(34px,7vw,56px);line-height:1">פסילה</div><p style="font-family:\'Frank Ruhl Libre\',serif;font-size:20px;margin-top:22px">הגישה שלך למועדון נחסמה.</p><p style="font-family:\'Frank Ruhl Libre\',serif;font-size:16px;opacity:.75">חושב שזו טעות? אפשר לפנות לשופט.</p></div>';
+        document.body.appendChild(d); };
+      if (document.body) show(); else document.addEventListener('DOMContentLoaded', show);
+    });
+  }
   function loadLive() {
     if (GEN || !pub) return Promise.resolve();
     return rpc('arena_live', {}).then(function (rows) {
@@ -129,7 +141,7 @@
         // פרסום חדש מכלי הבקרה מבטל מצבי בדיקה ("נקי"/"דמה") שנשארו בדפדפן, כדי שתראו מיד את מה שפרסמתם
         var stamp = d.updated || JSON.stringify(d).length + ''; if (lsGet('ptc_seen_pub') !== stamp) { lsSet('ptc_seen_pub', stamp); lsSet('ptc_demo', null); lsSet('ptc_empty', null); } }
       return resolveMe();
-    }).catch(function () { return resolveMe(); }).then(fire).then(loadLive).then(loadSpar);
+    }).catch(function () { return resolveMe(); }).then(fire).then(loadLive).then(loadSpar).then(checkBan);
   }
 
   var DAY = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
@@ -255,6 +267,7 @@
     arenaTicket: function (e) { var tok = myTok(); if (!tok || GEN) return Promise.resolve({ error: 'not_member' });
       return fetch('/api/arena', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tok: tok, e: e }) })
         .then(function (r) { return r.json().catch(function () { return { error: 'network' }; }); }).catch(function () { return { error: 'network' }; }); },
+    arenaBuilds: function (e) { var tok = myTok(); return tok && !GEN ? rpc('arena_builds', { p_tok: tok, p_event: e }).then(function (d) { return d || { error: 'network' }; }) : Promise.resolve({ error: 'not_member' }); },
     rule: function (e, pid, kind) { var tok = myTok(); return tok ? rpc('arena_rule', { p_tok: tok, p_event: e, p_pid: pid, p_kind: kind }).then(function (d) { loadLive(); return d || { error: 'network' }; }) : Promise.resolve({ error: 'not_member' }); },
     unrule: function (id) { var tok = myTok(); return tok ? rpc('arena_unrule', { p_tok: tok, p_id: id }).then(function (d) { loadLive(); return d || { error: 'network' }; }) : Promise.resolve({ error: 'not_member' }); },
     rulings: function (e) { return fetch(SB.split('/rest/')[0] + '/rest/v1/arena_rulings?select=id,pid,kind,by_pid,at,void&order=id&event_id=eq.' + encodeURIComponent(e), { cache: 'no-store', headers: { apikey: SB_KEY } })
