@@ -1,7 +1,7 @@
 /* מועדון הפלייטסט · הזירה: הפינה הפתוחה (ספארינג) ושורת המפתח.
    מוקאפ. לפי כלי הבדיקות (תחום "משחקים פתוחים"):
    דמה = משחקים מדומים בכל המצבים, לחיצות שעובדות בדפדפן בלבד.
-   מה שפורסם = רק מה שכלי הבקרה כבר מפרסם (ספארינג, הטופס שלי). בלי קישורי בילד.
+   מה שפורסם = ספארינג אמיתי: מקומות ומצב מ־Supabase, והבילד והטופס רק דרך הקוד האישי (8.12).
    נקי = אין משחקים פתוחים.
    שורת המפתח מופיעה רק למי שהגיש משחק. אין בחירת תפקיד: מי שאין לו משחק לא רואה אותה.
    קישורי בילד לעולם לא עוברים בנתונים הציבוריים (site_snapshot). בבנייה: רק דרך הקוד האישי. */
@@ -69,22 +69,51 @@
     return '<div class="dv"><div>' + head + body + '</div><div class="dv-go">' + go + '</div></div>';
   }
 
+  // אמיתי (8.12): ספארינג פתוח שבוע מיום הפתיחה. המצב והמקומות מ־Supabase, הלינקים רק דרך הקוד האישי
+  function sparOpen(e) { var d = new Date(e.date + 'T00:00:00'), t = new Date(); t.setHours(0, 0, 0, 0); return (e.type || 'jab') === 'open' && d <= t && t - d < 7 * 864e5; }
+  function closeOf(e) { var d = new Date(e.date + 'T23:59:00'); d.setDate(d.getDate() + 6); return d; }
   function realRows() {
     if (!window.PTC || !PTC.events()) return '';
     var forms = PTC.formsFor().filter(function (f) { return f.type === 'open'; }), h = '';
-    PTC.events().filter(function (e) { return e.open && !PTC.hasRes(e); }).forEach(function (e) {
+    PTC.events().filter(sparOpen).forEach(function (e) {
+      var sp = PTC.spar(e.id), cl = closeOf(e);
       (e.games || []).forEach(function (gm) {
-        var f = forms.find(function (x) { return x.event === e.name; }), act;
-        if (f && f.dlv) act = '<span class="og-pts" dir="ltr">+' + f.pts + '</span>';
-        else if (f && f.sent) act = '<span class="og-stamp" style="color:#d7ff3a">שלחת ✓</span>';
-        else if (f) act = '<a class="btn lime sm" href="' + esc(f.url) + '" target="_blank" rel="noopener">לטופס</a>';
-        else act = '<span class="m">בקשת מקום נפתחת בקרוב</span>';
-        h += '<div class="orow' + (f ? ' mine' : '') + '"><div><div class="k">' + esc(e.name) + '</div><div class="n">' + esc(gm) + '</div></div><div></div><div class="og-act">' + act + '</div></div>';
+        var g = sp && sp.games.find(function (x) { return x.game === gm; }), f = forms.find(function (x) { return x.event === e.name && (!x.game || x.game === gm); });
+        var k = (g && g.access === 'invite' ? 'בהזמנה · ' : '') + 'פתוח עד ' + fmt(cl) + ' · ' + left(cl), act, seat = '', mine = false, done = false;
+        var a = ' data-e="' + esc(e.id) + '" data-g="' + esc(gm) + '"';
+        if (!g) act = '<span class="m">השופט עוד פותח את המשחק הזה</span>';
+        else {
+          var st = g.status, ok = st === 'taken' || st === 'approved', full = g.taken >= g.cap;
+          mine = ok;
+          if (ok && f && f.dlv) { act = '<span class="og-pts" dir="ltr">+' + f.pts + '</span>'; done = true; seat = 'השתתפת'; }
+          else if (ok && f && f.sent) act = '<span class="og-stamp" style="color:#d7ff3a">שלחת ✓</span><span class="m">המפתח מדרג</span>';
+          else if (ok && g.formOpen) act = '<button class="btn lime sm" data-sp="form"' + a + '>לטופס</button><button class="btn gh sm" data-sp="build"' + a + '>לבילד</button><span class="m">הטופס פתוח עד ' + fmt(new Date(g.formUntil)) + '</span>';
+          else if (ok && g.mine && g.mine.opened_at) act = '<span class="m">48 השעות לטופס עברו</span><button class="btn gh sm" data-sp="build"' + a + '>לבילד</button>';
+          else if (ok) act = '<button class="btn lime sm" data-sp="build"' + a + '>לשחק</button><span class="m">הטופס נפתח לך ל־48 שעות מהרגע הזה</span>';
+          else if (st === 'requested') act = '<span class="og-stamp" style="color:#d7ff3a">ביקשת מקום</span><button class="btn gh sm" data-sp="cancel"' + a + '>לבטל</button>';
+          else if (st === 'declined') { act = '<span class="og-stamp" style="color:rgba(239,230,212,.6)">לא הפעם</span>'; done = true; }
+          else if (full) { act = '<span class="og-stamp" style="color:rgba(239,230,212,.6)">מלא</span>'; done = true; seat = 'נסגר'; }
+          else if (g.access === 'invite') act = '<button class="btn lime sm" data-sp="req"' + a + '>לבקש מקום</button>';
+          else act = '<button class="btn lime sm" data-sp="take"' + a + '>לקחת מקום ולשחק</button>';
+          if (!seat) seat = g.cap - g.taken > 0 ? '<b>' + (g.cap - g.taken) + '</b> מקומות נשארו' : 'אין מקומות';
+        }
+        h += '<div class="orow' + (mine && !done ? ' mine' : '') + (done ? ' done' : '') + '"><div><div class="k">' + k + '</div><div class="n">' + esc(gm) + '</div><div class="m">' + esc(e.name) + '</div></div><div class="seat">' + seat + '</div><div class="og-act">' + act + '</div></div>';
       });
     });
     return h;
   }
-
+  // שורת המפתח האמיתית: רק למי שהמשחק שלו בספארינג פתוח. האזהרות שלו בלבד, מהשרת
+  var myW = null;
+  function realDevRow() {
+    if (!window.PTC || !PTC.myDevEvents) return '';
+    var e = PTC.myDevEvents().find(sparOpen); if (!e) return '';
+    if (myW === null) { myW = {}; PTC.myWarnings().then(function (w) { myW = w || {}; render(); }); }
+    var sp = PTC.spar(e.id), cap = sp ? sp.cap : 0, taken = sp ? sp.taken : 0;
+    return '<div class="dv"><div><div class="dv-k">המשחק שלך</div><div class="dv-n">' + esc((e.games || []).join(' · ')) + '</div>' +
+      '<div class="dv-s">בספארינג עד ' + fmt(closeOf(e)) + '. כל טופס צריך דירוג. איחור משמעותי בדירוג = אזהרה. שתי אזהרות = פסילה.</div>' +
+      '<div class="dv-nums"><span><b>' + taken + '/' + cap + '</b>שחקנים</span><span class="' + (myW && myW.warns ? 'hot' : '') + '"><b>' + ((myW && myW.warns) || 0) + '/2</b>אזהרות</span></div></div>' +
+      '<div class="dv-go"><span class="m">את הטפסים לדירוג שולח השופט</span></div></div>';
+  }
   function render() {
     var list = document.getElementById('ogList'); if (!list) return;
     var m = mode(), empty = '<div class="og-empty">אין כרגע משחקים פתוחים. כשהשופט פותח ספארינג, הם מופיעים כאן.</div>';
@@ -92,12 +121,21 @@
     else if (m === 'real') list.innerHTML = realRows() || empty;
     else list.innerHTML = DEMO.slice().sort(function (a, b) { return ORDER[a.st] - ORDER[b.st]; }).map(row).join('');
     document.getElementById('ogFoot').innerHTML = 'הבילד נמצא בפוסטר שבלוח הקרבות. חוק 3 חל גם כאן.' + (devSt === 'none' ? ' · יש לך משחק בפיתוח? <a href="V3Submit.html">להגיש לבדיקה</a>' : '');
-    document.getElementById('ogDev').innerHTML = m === 'demo' ? devRow() : '';
+    document.getElementById('ogDev').innerHTML = m === 'demo' ? devRow() : m === 'real' ? realDevRow() : '';
     var n = m === 'demo' ? DEMO.filter(function (g) { return g.st !== 'rated' && g.st !== 'full'; }).length : m === 'real' ? document.querySelectorAll('#ogList .orow').length : 0;
     var on = document.getElementById('opN'); if (on) on.textContent = n;
   }
 
   document.addEventListener('click', function (e) {
+    var sb = e.target.closest('[data-sp]');
+    if (sb && window.PTC && mode() === 'real') {
+      e.preventDefault(); var ev = sb.getAttribute('data-e'), g = sb.getAttribute('data-g'), a = sb.getAttribute('data-sp'), done = function (d) { if (d && d.error) alert({ full: 'המקומות נגמרו רגע לפניך.', closed: 'הספארינג כבר נסגר.', own_game: 'זה המשחק שלך.', not_member: 'פתחו פעם אחת את הקישור האישי מהמועדון.' }[d.error] || 'משהו השתבש. נסו שוב.'); render(); };
+      if (a === 'take') PTC.sparTake(ev, g).then(done);
+      else if (a === 'req') PTC.sparClaim(ev, g).then(done);
+      else if (a === 'cancel') PTC.sparCancel(ev, g).then(done);
+      else PTC.sparGo(ev, g, a === 'form' ? 'form' : 'build').then(done);
+      return;
+    }
     var gd = e.target.closest('[data-guide]'); if (gd && window.openGuide) { openGuide(gd.getAttribute('data-guide')); return; }
     var t = e.target.closest('[data-req],[data-cancel],[data-send],[data-demo-link]'); if (!t || mode() !== 'demo') return;
     e.preventDefault();

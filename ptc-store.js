@@ -102,6 +102,16 @@
     (d.events || []).forEach(function (e) { if (e.top) e.top.sort(function (a, b) { return (b.s || 0) - (a.s || 0); }); });
     return d;
   }
+  // ספארינג (8.12): מקומות ומצב אישי מ־Supabase. הלינקים עצמם רק דרך sparring_open, למי שלקח מקום.
+  var spar = { board: [], mine: [], k: '' };
+  function loadSpar() {
+    if (GEN) return Promise.resolve(); var tok = myTok();
+    return Promise.all([rpc('sparring_board', {}), tok ? rpc('sparring_mine', { p_tok: tok }) : Promise.resolve([])]).then(function (r) {
+      var k = JSON.stringify(r); if (k === spar.k) return; spar.k = k;
+      spar.board = Array.isArray(r[0]) ? r[0] : []; spar.mine = Array.isArray(r[1]) ? r[1] : []; fire();
+    });
+  }
+  setInterval(function () { if (!document.hidden) loadSpar(); }, 60000);
   function loadLive() {
     if (GEN || !pub) return Promise.resolve();
     return rpc('arena_live', {}).then(function (rows) {
@@ -119,7 +129,7 @@
         // פרסום חדש מכלי הבקרה מבטל מצבי בדיקה ("נקי"/"דמה") שנשארו בדפדפן, כדי שתראו מיד את מה שפרסמתם
         var stamp = d.updated || JSON.stringify(d).length + ''; if (lsGet('ptc_seen_pub') !== stamp) { lsSet('ptc_seen_pub', stamp); lsSet('ptc_demo', null); lsSet('ptc_empty', null); } }
       return resolveMe();
-    }).catch(function () { return resolveMe(); }).then(fire).then(loadLive);
+    }).catch(function () { return resolveMe(); }).then(fire).then(loadLive).then(loadSpar);
   }
 
   var DAY = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
@@ -249,6 +259,30 @@
     unrule: function (id) { var tok = myTok(); return tok ? rpc('arena_unrule', { p_tok: tok, p_id: id }).then(function (d) { loadLive(); return d || { error: 'network' }; }) : Promise.resolve({ error: 'not_member' }); },
     rulings: function (e) { return fetch(SB.split('/rest/')[0] + '/rest/v1/arena_rulings?select=id,pid,kind,by_pid,at,void&order=id&event_id=eq.' + encodeURIComponent(e), { cache: 'no-store', headers: { apikey: SB_KEY } })
         .then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; }); },
+    // ספארינג: מצב לכל משחק (מכסה, נתפסו, גישה) והמצב שלי. null אם השופט עוד לא הגדיר
+    spar: function (e) { var G = spar.board.filter(function (r) { return r.event_id === e; }); if (!G.length) return null;
+      var games = G.map(function (r) { var m = spar.mine.find(function (x) { return x.event_id === e && x.game === r.game; }) || null;
+        var fo = !!(m && m.opened_at && Date.now() < new Date(m.form_until).getTime());
+        return { game: r.game, access: r.access, cap: r.cap, taken: r.taken, requested: r.requested, mine: m, status: m ? m.status : '', formOpen: fo, formUntil: m && m.form_until }; });
+      return { games: games, cap: games.reduce(function (a, g) { return a + g.cap; }, 0), taken: games.reduce(function (a, g) { return a + g.taken; }, 0),
+        access: games.every(function (g) { return g.access === 'invite'; }) ? 'invite' : games.every(function (g) { return g.access === 'open'; }) ? 'open' : 'mixed' }; },
+    sparClaim: function (e, g) { var tok = myTok(); if (!tok) return Promise.resolve({ error: 'not_member' });
+      return rpc('sparring_claim', { p_tok: tok, p_event: e, p_game: g }).then(function (d) { spar.k = ''; return loadSpar().then(function () { return d || { error: 'network' }; }); }); },
+    sparCancel: function (e, g) { var tok = myTok(); if (!tok) return Promise.resolve({ error: 'not_member' });
+      return rpc('sparring_cancel', { p_tok: tok, p_event: e, p_game: g }).then(function (d) { spar.k = ''; return loadSpar().then(function () { return d || { error: 'network' }; }); }); },
+    // פותח את הבילד או את הטופס בלשונית חדשה. החלון נפתח מיד, כדי שהדפדפן לא יחסום אותו
+    // לקחת מקום ולפתוח את הבילד באותה לחיצה. בהזמנה: נשאר בבקשה
+    sparTake: function (e, g) { var w = null; try { w = window.open('', '_blank'); } catch (x) {}
+      return PTC.sparClaim(e, g).then(function (d) { if (d && d.ok && d.status === 'taken') return PTC.sparGo(e, g, 'build', w); if (w) w.close(); return d; }); },
+    sparGo: function (e, g, what, pre) { var tok = myTok(); if (!tok) return Promise.resolve({ error: 'not_member' });
+      var w = pre || null; if (!w) try { w = window.open('', '_blank'); } catch (x) {}
+      return rpc('sparring_open', { p_tok: tok, p_event: e, p_game: g }).then(function (d) {
+        var u = d && d.ok ? (what === 'form' ? d.form : d.build) : null;
+        if (u && what === 'form' && d.name) u = String(u).replace(/(entry\.\d+=)(NAME|%D7%A9%D7%9D|שם)(?=&|#|$)/i, '$1' + encodeURIComponent(d.name));
+        if (u) { if (w) w.location.href = u; else location.href = u; } else if (w) w.close();
+        spar.k = ''; loadSpar(); return d || { error: 'network' }; }); },
+    myDevEvents: function () { if (club.demo || !myId) return []; return (club.parts || []).filter(function (x) { return x.m === myId && x.as === 'dev'; }).map(function (x) { return club.events.find(function (e) { return e.id === x.e; }); }).filter(Boolean); },
+    myWarnings: function () { var tok = myTok(); return tok && !GEN ? rpc('my_warnings', { p_tok: tok }) : Promise.resolve(null); },
     liveFor: function (e) { return liveRows.filter(function (r) { return r.event_id === e; }); },
     refreshLive: function () { return loadLive(); },
     memberName: function (p) { var m = club.members.find(function (x) { return x.p === p; }); return m ? m.n : null; },
@@ -258,12 +292,13 @@
       if (!myId || (window.PTCT && PTCT.empty('me'))) return [];
       var now = nowIso();
       var today = now.slice(0, 10);
-      return club.forms.filter(function (f) { var e = ev(f.e); if (audience(f).indexOf(myId) < 0) return false; if (club.demo || !e) return true; return f.when === 'before' ? e.date >= today : e.date <= today; }).map(function (f) {
+      var isSp = function (e) { return !!e && (!!e.open || (e.type || 'jab') === 'open'); };
+      return club.forms.filter(function (f) { var e = ev(f.e); if (!club.demo && !GEN && isSp(e)) return spar.mine.some(function (m) { return m.event_id === f.e && (m.status === 'taken' || m.status === 'approved'); }); if (audience(f).indexOf(myId) < 0) return false; if (club.demo || !e) return true; return f.when === 'before' ? e.date >= today : e.date <= today; }).map(function (f) {
         var e = ev(f.e) || {}; var s = (spots.sent || []).indexOf(f.id) >= 0; // רק מה שהגיע בפועל לגיליון התשובות
         var dl = (spots.dlv || []).find(function (x) { return x.f === f.id; });
         var closed = !!(f.closes && f.closes < now);
-        return { id: f.id, when: f.when || 'after', url: withCode(f.url), label: f.label, event: e.name, game: (e.games || []).join(', '), type: e.open ? 'open' : 'fight',
-          date: e.open && !closed ? 'עכשיו' : short(e.date), closes: f.closes ? DAY[new Date(f.closes).getDay()] + ' ' + short(f.closes) + ' · ' + f.closes.slice(11, 16) : '',
+        return { id: f.id, when: f.when || 'after', url: f.url ? withCode(f.url) : 'V3Arena.html#open', label: f.label, event: e.name, game: (e.games || []).join(', '), type: isSp(e) ? 'open' : 'fight',
+          date: isSp(e) && !closed ? 'עכשיו' : short(e.date), closes: f.closes ? DAY[new Date(f.closes).getDay()] + ' ' + short(f.closes) + ' · ' + f.closes.slice(11, 16) : '',
           sent: !!s || !!dl, dlv: !!dl, pts: dl ? dl.pts : 0, closed: closed, sortKey: (s ? '1' : '0') + (f.closes || '9999') };
       }).sort(function (a, b) { return a.sortKey < b.sortKey ? -1 : 1; });
     },

@@ -32,7 +32,7 @@
     if (d === 'open' && window.PTC && PTC.isGen && PTC.isGen()) return 'demo';
     // הפרופיל שלי: אמיתי כשיש חבר מזוהה (קישור אישי או תצוגת שופט), אחרת דמה
     if (d === 'me' && hasReal() && PTC.me() && getD().indexOf('me') < 0) return 'real';
-    if (LIVE.indexOf(d) >= 0 && hasReal() && getD().indexOf(d) < 0) { if (d === 'fights' && !PTC.events().length) return 'empty'; if (d === 'board' && !(PTC.board() || []).length) return 'empty'; if (d === 'open' && !PTC.events().some(function (e) { return e.open && !PTC.hasRes(e); })) return 'empty'; return 'real'; }
+    if (LIVE.indexOf(d) >= 0 && hasReal() && getD().indexOf(d) < 0) { if (d === 'fights' && !PTC.events().length) return 'empty'; if (d === 'board' && !(PTC.board() || []).length) return 'empty'; if (d === 'open' && !PTC.events().some(function (e) { var t = new Date(); t.setHours(0, 0, 0, 0); var x = new Date(e.date + 'T00:00:00'); return (e.open || (e.type || 'jab') === 'open') && x <= t && t - x < 7 * 864e5; })) return 'empty'; return 'real'; }
     return 'demo';
   }
   var ZERO = { name: 'נועה ב.', rank: 0, pts: 0, t: [1, 1, 1, 1], ap: 0, jb: 0, pw: '0', up: 0 };
