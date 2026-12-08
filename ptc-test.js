@@ -116,14 +116,14 @@
       if (P.form) r1.appendChild(btn('ניקוי הטופס', function () { document.querySelectorAll('main form').forEach(function (f) { f.reset(); }); document.querySelectorAll('main input:not([type=checkbox]):not([type=radio]), main textarea').forEach(function (i) { i.value = ''; }); }));
       else r1.appendChild(btn('ניקוי הדף', function () { setDoms(P.doms, true); location.reload(); }, 'red', !P.doms.length));
       r1.appendChild(btn('דמה', function () { setDoms(P.doms, 'demo'); location.reload(); }, '', !P.doms.length));
-      if (hasReal() && P.doms.some(function (d) { return LIVE.indexOf(d) >= 0; })) r1.appendChild(btn('מה שפורסם', function () { setDoms(P.doms, false); location.reload(); }, '', false, 'הנתונים שפרסמת מכלי הבקרה'));
+      if (hasReal() && P.doms.some(function (d) { return LIVE.indexOf(d) >= 0; })) r1.appendChild(btn(DRAFT ? 'מהטיוטה' : 'מהאתר החי', function () { setDoms(P.doms, false); location.reload(); }, '', false, DRAFT ? 'מה ששמרת בטיוטה' : 'מה שפרסמת לאתר החי'));
       p.appendChild(r1);
       p.appendChild(document.createElement('hr'));
       var h2 = document.createElement('div'); h2.className = 'st'; h2.textContent = 'כל האתר' + (hasReal() ? ' · יש נתונים מכלי הבקרה (קרבות, טבלה, צ׳אט וספארינג)' : ' · עוד לא פורסם כלום מכלי הבקרה'); p.appendChild(h2);
       var r2 = document.createElement('div'); r2.className = 'row';
       r2.appendChild(btn('לנקות הכל', function () { setDoms(ALL, true); location.reload(); }, 'red'));
       r2.appendChild(btn('דמה בכל האתר', function () { setDoms(ALL, 'demo'); location.reload(); }));
-      if (hasReal()) r2.appendChild(btn('מה שפורסם', function () { setDoms(ALL, false); location.reload(); }));
+      if (hasReal()) r2.appendChild(btn(DRAFT ? 'מהטיוטה' : 'מהאתר החי', function () { setDoms(ALL, false); location.reload(); }));
       p.appendChild(r2);
       p.appendChild(document.createElement('hr'));
       var h3 = document.createElement('div'); h3.className = 'st'; h3.textContent = 'מקור הנתונים · ' + (DRAFT ? 'טיוטה מכלי הבקרה. פעולות לא נשלחות לשרת' : 'האתר החי'); p.appendChild(h3);
@@ -131,7 +131,7 @@
       var b1 = btn('האתר החי', function () { setDraft(false); }, '', !DRAFT); b1.setAttribute('aria-pressed', !DRAFT); r3.appendChild(b1);
       var b2 = btn('טיוטה', function () { setDraft(true); }, '', DRAFT, 'מה ששמרת ב"טיוטה" בכלי הבקרה. האתר החי לא משתנה'); b2.setAttribute('aria-pressed', DRAFT); r3.appendChild(b2);
       p.appendChild(r3);
-      var sm = document.createElement('small'); sm.textContent = 'רק בדפדפן הזה. לא מוחק כלום בכלי הבקרה או ב־Supabase. "מה שפורסם" = מה ששלחת ב"פרסום לאתר".'; p.appendChild(sm);
+      var sm = document.createElement('small'); sm.textContent = 'רק בדפדפן הזה. לא מוחק כלום בכלי הבקרה או ב־Supabase. "מהאתר החי" / "מהטיוטה" = הנתונים שלך, לפי מקור הנתונים למטה.'; p.appendChild(sm);
     }
     t.onclick = function () { var o = p.hidden; p.hidden = !o; t.setAttribute('aria-expanded', o ? 'true' : 'false'); if (o) draw(); };
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !p.hidden) { p.hidden = true; t.setAttribute('aria-expanded', 'false'); } });
