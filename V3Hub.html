@@ -519,7 +519,7 @@ const dm = (iso) => { const p = (iso || '').split('-'); return p.length === 3 ? 
 // ספארינג שנפתח כבר ועדיין רץ (7 ימים מהפתיחה) נחשב "עכשיו", גם אם התאריך שלו עבר
 const plus7 = (iso) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + 7); return d.toISOString().slice(0, 10); };
 const spOpen = (e) => (e.type || 'jab') === 'open' && !!e.date && e.date <= tdy && tdy < plus7(e.date);
-const up = evs.filter((e) => (e.date >= tdy || spOpen(e)) && !PTC.hasRes(e)); // ערב עם תוצאות כבר היה
+const up = evs.filter((e) => spOpen(e) || (e.date >= tdy && !PTC.hasRes(e))); // ערב עם תוצאות כבר היה. ספארינג פתוח נשאר גם כשכבר יש לו תוצאות, כי הוא רץ שבוע
 const ne = up.find((e) => (e.type || 'jab') !== 'open'); // ספארינג לא נכנס ל"הקרב הבא": אין בו בקשת מקום
 // הכפתור משקף את המצב שלי מול הקרב (אותה פונקציה כמו בדף הקרבות ובפרופיל)
 const CTA = { open: ['לבקש מקום', '#d9a93f'], pending: ['ביקשת מקום ✓', '#efe6d4'], selected: ['שובצת ✓', '#9bd27a'], live: ['לזירה ←', '#e8553e'], declined: ['לא הפעם · ★ עדיפות', '#efe6d4'], closed: ['ההרשמה נסגרה', 'rgba(239,230,212,.55)'], dev: ['המשחק שלך בקרב', '#b9a2ff'], past: ['הסתיים', 'rgba(239,230,212,.55)'] };
