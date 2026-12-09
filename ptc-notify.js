@@ -61,6 +61,12 @@
       if (b.textContent !== String(N)) { b.textContent = N; b.setAttribute('aria-label', N + ' דברים חדשים ומשימות פתוחות'); }
     });
   }
-  window.addEventListener('ptc-store', function () { ensure(); });
+  // עדכון נחשב "נראה" גם כשנכנסים לדף שהוא מוביל אליו (למשל טופס שהגיע למפתח, כשנכנסים לפרופיל). לא רק דרך התיבה
+  var here = (location.pathname.split('/').pop() || 'V3Hub.html'), seenT = null;
+  function seenHere() { clearTimeout(seenT); seenT = setTimeout(function () {
+    if (!window.PTC || !PTC.markNewsSeen || document.hidden) return;
+    PTC.markNewsSeen(function (n) { return String(n.href || '').split('#')[0] === here; }); }, 2500); }
+  window.addEventListener('ptc-store', function () { ensure(); seenHere(); });
+  document.addEventListener('visibilitychange', seenHere);
   setInterval(ensure, 400); document.addEventListener('DOMContentLoaded', ensure);
 })();

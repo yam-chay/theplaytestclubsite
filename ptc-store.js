@@ -335,7 +335,7 @@
       return out.reverse();
     },
     newsUnseen: function () { return PTC.news().filter(function (n) { return n.unseen; }).length; },
-    markNewsSeen: function () { if (!myId) return; var ks = PTC.news().map(function (n) { return n.key; }); var old = []; try { old = JSON.parse(lsGet('ptc_seen_' + myId) || '[]') || []; } catch (e) {}
+    markNewsSeen: function (only) { if (!myId) return; var ks = PTC.news().filter(function (n) { return n.unseen && (!only || only(n)); }).map(function (n) { return n.key; }); if (!ks.length) return; var old = []; try { old = JSON.parse(lsGet('ptc_seen_' + myId) || '[]') || []; } catch (e) {}
       var all = old.concat(ks.filter(function (k) { return old.indexOf(k) < 0; })).slice(-400); lsSet('ptc_seen_' + myId, JSON.stringify(all)); fire(); },
     devForms: function () { return devF.list || []; },
     devWaiting: function () { return (devF.list || []).filter(function (f) { return !f.r; }).length; },
