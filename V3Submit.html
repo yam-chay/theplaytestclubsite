@@ -164,7 +164,11 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
       <fieldset style="border: 0; padding: 0; margin: 0">
         <legend class="lbl" style="margin-bottom: 10px">{{ whenTitle }}</legend>
         <div style="display: {{ whenDisp }}; flex-wrap: wrap; gap: 20px; align-items: flex-end">
-          <div style="flex: 1 1 200px"><label for="pd" style="display: block; margin-bottom: 8px; font-size: var(--fs-base); font-weight: 600">{{ dateLbl }}</label><input id="pd" type="date" class="fld" min="{{ minDate }}" dir="ltr"></div>
+          <div style="flex: 1 1 200px"><label for="pd" style="display: block; margin-bottom: 8px; font-size: var(--fs-base); font-weight: 600">{{ dateLbl }}</label><input id="pd" type="date" class="fld" min="{{ minDate }}" dir="ltr" onInput="{{ dChange }}"></div>
+          <div role="radiogroup" aria-label="כמה זמן" style="flex: 1 1 220px; display: {{ wkDisp }}; gap: 10px">
+            <button type="button" class="t-ghost dirt" aria-pressed="{{ wk1 }}" onClick="{{ pickW1 }}" style="flex: 1; min-height: 52px; font-size: var(--fs-xl); background: none; color: inherit; border: 2px solid {{ wkB1 }}; cursor: pointer">שבוע</button>
+            <button type="button" class="t-ghost dirt" aria-pressed="{{ wk2 }}" onClick="{{ pickW2 }}" style="flex: 1; min-height: 52px; font-size: var(--fs-xl); background: none; color: inherit; border: 2px solid {{ wkB2 }}; cursor: pointer">שבועיים</button>
+          </div>
           <div style="flex: 1 1 160px; display: {{ timeDisp }}"><label for="pt" style="display: block; margin-bottom: 8px; font-size: var(--fs-base); font-weight: 600">שעה</label><input id="pt" type="time" class="fld" value="20:00" dir="ltr"></div>
         </div>
         <label style="display: flex; gap: 14px; align-items: center; font-size: var(--fs-md); font-weight: 500; cursor: pointer; margin-top: 14px"><input id="fx" type="checkbox" onClick="{{ toggleFlex }}" style="width: 22px; height: 22px; accent-color: #ff8a3d"><span>גמיש. תציעו לי מועד</span></label>
@@ -203,25 +207,28 @@ pageVals() {
 const s = this.state || {};
 // הגשה אמיתית: נשמרת בשרת ומופיעה בכלי הבקרה. בלי קישור אישי אי אפשר להגיש
 if (!this._mineLoaded && window.PTC && PTC.mySubmissions) { this._mineLoaded = true; PTC.mySubmissions().then((m) => this.setState({ mine: m })); window.addEventListener('ptc-store', () => { if (!(this.state || {}).mine || !(this.state || {}).mine.length) PTC.mySubmissions().then((m) => this.setState({ mine: m })); }); }
-const ERR = { not_member: 'כדי להגיש צריך לפתוח פעם אחת את הקישור האישי מהמועדון.', no_title: 'חסר שם למשחק.', bad_build: 'הקישור לבילד צריך להתחיל ב־https://', bad_video: 'הקישור לסרטון צריך להתחיל ב־https://', no_keys: 'חסרה מפת מקשים.', no_date: 'חסר תאריך. אפשר גם לסמן "גמיש".', date_soon: 'התאריך קרוב מדי. קרב חי: לפחות 7 ימים קדימה. ספארינג: לפחות 3.', bad_time: 'חסרה שעה.', date_far: 'התאריך רחוק מדי. עד שנה קדימה.', too_many: 'הגשת כבר 5 משחקים היום. נסה שוב מחר.', network: 'ההגשה לא נשלחה. בדוק את החיבור ונסה שוב.' };
+const ERR = { not_member: 'כדי להגיש צריך לפתוח פעם אחת את הקישור האישי מהמועדון.', no_title: 'חסר שם למשחק.', bad_build: 'הקישור לבילד צריך להתחיל ב־https://', bad_video: 'הקישור לסרטון צריך להתחיל ב־https://', no_keys: 'חסרה מפת מקשים.', no_date: 'חסר תאריך. אפשר גם לסמן "גמיש".', date_soon: 'התאריך קרוב מדי. לפחות 3 ימים קדימה.', bad_time: 'חסרה שעה.', date_far: 'התאריך רחוק מדי. עד שנה קדימה.', too_many: 'הגשת כבר 5 משחקים היום. נסה שוב מחר.', network: 'ההגשה לא נשלחה. בדוק את החיבור ונסה שוב.' };
 const FN = { jab: "ג'אב וורס", pis: 'פיספול מוד', tag: 'טאג טים', open: 'ספארינג' }, ST = { new: ['ממתין לשופט', '#d9a93f'], added: ['נכנס למשחקים', '#9bd27a'], declined: ['לא הפעם', 'rgba(239,230,212,.6)'] };
 const val = (id) => { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
 const FK = ['jab', 'pis', 'tag', 'open'], fk = FK[s.f == null ? 0 : s.f], spar = fk === 'open';
 const dIso = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const wks = s.wks === 2 ? 2 : 1;
+const addD = (x, n) => { const d = new Date(String(x).slice(0, 10) + 'T12:00'); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const dHe = (x) => { const p = String(x || '').slice(0, 10).split('-'); return p.length === 3 ? (+p[2]) + '.' + (+p[1]) : ''; };
-const v = { whenTitle: spar ? 'מתי הבילד מוכן' : 'מתי נוח לך לקרב', whenDisp: s.flex ? 'none' : 'flex', timeDisp: spar ? 'none' : 'block', dateLbl: spar ? 'מתאריך' : 'תאריך', minDate: dIso(spar ? 3 : 7),
-  whenHint: s.flex ? 'השופט יציע לך מועד לפני שהוא קובע.' : (spar ? 'הספארינג רץ שבוע מהתאריך הזה. לפחות 3 ימים קדימה.' : 'לפחות 7 ימים קדימה, כדי שיהיה זמן לבדוק את הבילד ולפתוח הרשמה. השופט קובע בסוף, ויוודא איתך קודם.'),
+const v = { whenTitle: spar ? 'מתי הספארינג' : 'מתי נוח לך לקרב', wkDisp: spar ? 'flex' : 'none', wk1: String(wks === 1), wk2: String(wks === 2), wkB1: wks === 1 ? '#ff8a3d' : 'rgba(239,230,212,.3)', wkB2: wks === 2 ? '#ff8a3d' : 'rgba(239,230,212,.3)',
+  pickW1: () => this.setState({ wks: 1 }), pickW2: () => this.setState({ wks: 2 }), dChange: () => this.setState({ pdv: val('pd') }), whenDisp: s.flex ? 'none' : 'flex', timeDisp: spar ? 'none' : 'block', dateLbl: spar ? 'מתחיל ב־' : 'תאריך', minDate: dIso(3),
+  whenHint: s.flex ? 'השופט יציע לך מועד לפני שהוא קובע.' : (spar ? (s.pdv ? 'הספארינג: ' + dHe(s.pdv) + '–' + dHe(addD(s.pdv, wks * 7 - 1)) + '. ' : '') + 'לפחות 3 ימים קדימה. השופט קובע בסוף, ויוודא איתך קודם.' : 'לפחות 3 ימים קדימה, כי ההרשמה לקרב נסגרת 72 שעות לפני. השופט קובע בסוף, ויוודא איתך קודם.'),
   toggleFlex: () => this.setState({ flex: !!(document.getElementById('fx') || {}).checked }),
   sendLabel: s.busy ? 'שולח…' : 'לשלוח לבדיקה', msg: s.msg || '', msgColor: s.ok ? '#9bd27a' : '#ff8f7a',
-  mine: (s.mine || []).map((x) => ({ title: x.title, fight: FN[x.fight] || '', at: new Date(x.at).getDate() + '.' + (new Date(x.at).getMonth() + 1), st: (ST[x.status] || ST.new)[0], c: (ST[x.status] || ST.new)[1], when: x.flex ? 'מועד: גמיש' : x.date ? (x.fight === 'open' ? 'מוכן מ־' + dHe(x.date) : 'ביקשת: ' + dHe(x.date) + (x.time ? ' · ' + x.time : '')) : '' })), hasMine: !!(s.mine || []).length,
+  mine: (s.mine || []).map((x) => ({ title: x.title, fight: FN[x.fight] || '', at: new Date(x.at).getDate() + '.' + (new Date(x.at).getMonth() + 1), st: (ST[x.status] || ST.new)[0], c: (ST[x.status] || ST.new)[1], when: x.flex ? 'מועד: גמיש' : x.date ? (x.fight === 'open' ? 'ביקשת: ' + dHe(x.date) + '–' + dHe(addD(x.date, (x.weeks === 2 ? 14 : 7) - 1)) : 'ביקשת: ' + dHe(x.date) + (x.time ? ' · ' + x.time : '')) : '' })), hasMine: !!(s.mine || []).length,
   send: () => { if (s.busy) return; if (!window.PTC || !PTC.submitGame) return this.setState({ msg: ERR.network, ok: false });
     const flex = !!(document.getElementById('fx') || {}).checked;
-    const p = { title: val('g'), fight: fk, flex: flex, date: flex ? '' : val('pd'), time: flex || spar ? '' : val('pt'), build: val('b'), video: val('v'), keys: val('k'), question: val('q'), show: !!(document.getElementById('sh') || {}).checked };
+    const p = { title: val('g'), fight: fk, flex: flex, date: flex ? '' : val('pd'), time: flex || spar ? '' : val('pt'), weeks: spar ? wks : null, build: val('b'), video: val('v'), keys: val('k'), question: val('q'), show: !!(document.getElementById('sh') || {}).checked };
     if (!p.title) return this.setState({ msg: ERR.no_title, ok: false }); if (!/^https:\/\//i.test(p.build)) return this.setState({ msg: ERR.bad_build, ok: false }); if (!p.keys) return this.setState({ msg: ERR.no_keys, ok: false });
-    if (!flex) { if (!p.date) return this.setState({ msg: ERR.no_date, ok: false }); if (p.date < dIso(spar ? 3 : 7)) return this.setState({ msg: ERR.date_soon, ok: false }); if (!spar && !/^\d{2}:\d{2}$/.test(p.time)) return this.setState({ msg: ERR.bad_time, ok: false }); }
+    if (!flex) { if (!p.date) return this.setState({ msg: ERR.no_date, ok: false }); if (p.date < dIso(3)) return this.setState({ msg: ERR.date_soon, ok: false }); if (!spar && !/^\d{2}:\d{2}$/.test(p.time)) return this.setState({ msg: ERR.bad_time, ok: false }); }
     this.setState({ busy: true, msg: '' });
     PTC.submitGame(p).then((d) => { if (!d.ok) return this.setState({ busy: false, msg: ERR[d.err] || ERR.network, ok: false });
-      ['g', 'b', 'v', 'k', 'q', 'pd'].forEach((id) => { const el = document.getElementById(id); if (el) el.value = ''; });
+      ['g', 'b', 'v', 'k', 'q', 'pd'].forEach((id) => { const el = document.getElementById(id); if (el) el.value = ''; }); this.setState({ pdv: '' });
       PTC.mySubmissions().then((m) => this.setState({ mine: m }));
       this.setState({ busy: false, ok: true, msg: 'ההגשה הגיעה לשופט. הסטטוס שלה מופיע כאן למטה.' }); }); } };
 [0, 1, 2, 3].forEach(i => { v['b' + i] = s.f === i ? '#ff8a3d' : 'rgba(239,230,212,.3)'; v['pick' + i] = () => this.setState({ f: i }); });
