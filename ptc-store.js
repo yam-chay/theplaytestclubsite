@@ -314,6 +314,29 @@
         if (u) { if (w) w.location.href = u; else location.href = u; } else if (w) w.close();
         spar.k = ''; loadSpar(); return d || { error: 'network' }; }); },
     myDevEvents: function () { if (club.demo || !myId) return []; return (club.parts || []).filter(function (x) { return x.m === myId && x.as === 'dev'; }).map(function (x) { return club.events.find(function (e) { return e.id === x.e; }); }).filter(Boolean); },
+    // חדשות (10.12): דברים שקרו לי ועוד לא ראיתי. "נראה" נשמר בדפדפן, לכל חבר בנפרד, ומתאפס רק כשנפתחת תיבת המשימות או רשימת "מה חדש"
+    news: function () {
+      if (!myId) return [];
+      var seen = {}; try { (JSON.parse(lsGet('ptc_seen_' + myId) || '[]') || []).forEach(function (k) { seen[k] = 1; }); } catch (e) {}
+      var out = [], add = function (key, k, t, sub, href) { out.push({ key: key, k: k, t: t, s: sub, href: href, unseen: !seen[key] }); };
+      PTC.formsFor().forEach(function (f) {
+        if (f.dlv) add('dlv|' + f.id + '|' + f.pts, 'דוח', 'הדוח שלך הגיע למפתח' + (f.pts ? ' · +' + f.pts + ' נק׳' : ''), f.event + (f.game ? ' · ' + f.game : ''), 'V3Profile.html#forms');
+        else if (f.sent) add('sent|' + f.id, 'טופס', 'הטופס שלך התקבל', f.event + (f.game ? ' · ' + f.game : '') + ' · המפתח מדרג', 'V3Profile.html#forms');
+      });
+      (PTC.myUpcoming ? PTC.myUpcoming() : []).forEach(function (x) { var k = x.s.k, e = x.e;
+        if (k === 'selected') add('req|' + e.id + '|selected', 'שיבוץ', 'שובצת לקרב', e.name, 'V3Fights.html#ev-' + e.id);
+        else if (k === 'live') add('req|' + e.id + '|live', 'זירה', 'הקרב שלך התחיל', e.name, 'V3Arena.html');
+        else if (k === 'declined') add('req|' + e.id + '|declined', 'בקשה', 'לא הפעם · קיבלת כרטיס עדיפות', e.name, 'V3Fights.html#ev-' + e.id);
+        else if (k === 'dev') add('req|' + e.id + '|dev', 'משחק', 'המשחק שלך בלוח הקרבות', e.name + (e.games && e.games.length ? ' · ' + e.games.join(', ') : ''), 'V3Fights.html#ev-' + e.id); });
+      (spar.mine || []).forEach(function (c) { var e = club.events.find(function (x) { return x.id === c.event_id; }) || {};
+        if (c.status === 'approved') add('spar|' + c.event_id + '|' + c.game + '|approved', 'ספארינג', 'קיבלת מקום ב־' + c.game, e.name || 'ספארינג', 'V3Fights.html#ev-' + c.event_id);
+        else if (c.status === 'declined') add('spar|' + c.event_id + '|' + c.game + '|declined', 'ספארינג', 'הפעם לא נמצא מקום ב־' + c.game, e.name || 'ספארינג', 'V3Fights.html#ev-' + c.event_id); });
+      // טפסים שמחכים לדירוג שלי מופיעים כמשימה (tasksFor), לא כחדשה, כדי לא להופיע פעמיים
+      return out.reverse();
+    },
+    newsUnseen: function () { return PTC.news().filter(function (n) { return n.unseen; }).length; },
+    markNewsSeen: function () { if (!myId) return; var ks = PTC.news().map(function (n) { return n.key; }); var old = []; try { old = JSON.parse(lsGet('ptc_seen_' + myId) || '[]') || []; } catch (e) {}
+      var all = old.concat(ks.filter(function (k) { return old.indexOf(k) < 0; })).slice(-400); lsSet('ptc_seen_' + myId, JSON.stringify(all)); fire(); },
     devForms: function () { return devF.list || []; },
     devWaiting: function () { return (devF.list || []).filter(function (f) { return !f.r; }).length; },
     devRate: function (id, h1, h2) { var tok = myTok(); if (!tok || GEN) return Promise.resolve({ error: 'not_member' });

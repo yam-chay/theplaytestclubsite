@@ -1,6 +1,8 @@
-/* מועדון הפלייטסט · התראות על הפרופיל בניווט (מוקאפ: נתוני דמה, בלי שרת) */
+/* מועדון הפלייטסט · התראות על הפרופיל בניווט: משימות פתוחות + חדשות שעוד לא נראו */
 (function () {
   function TASKS_NOW() { return (window.PTC && PTC.tasksFor) ? PTC.tasksFor() : []; }
+  function NEWS_NOW() { return (window.PTC && PTC.news) ? PTC.news() : []; }
+  function COUNT() { return TASKS_NOW().length + NEWS_NOW().filter(function (n) { return n.unseen; }).length; }
   var TASKS = [];
   var css = '' +
     '.ptc-bell{position:absolute;top:-6px;left:-8px;z-index:3;min-width:22px;height:22px;padding:0 5px;box-sizing:border-box;border-radius:11px;border:2px solid #14110f;background:#e8553e;color:#14110f;font:700 13px/18px "Frank Ruhl Libre",serif;text-align:center;cursor:pointer;animation:ptcBell 2.4s ease-in-out infinite}' +
@@ -17,17 +19,24 @@
     '.ptc-inbox a:hover{background:rgba(239,230,212,.05)}' +
     '.ptc-inbox i{grid-row:span 2;align-self:start;margin-top:2px;padding:1px 8px;border:1.5px solid rgba(239,230,212,.5);font:700 12px "Frank Ruhl Libre",serif;font-style:normal;transform:rotate(-3deg)}' +
     '.ptc-inbox a.hot i{background:#e8553e;border-color:#e8553e;color:#14110f}' +
+    '.ptc-inbox h4{margin:10px 4px 2px;font:700 12px "Frank Ruhl Libre",serif;color:rgba(239,230,212,.55)}' +
+    '.ptc-inbox a.new{background:rgba(217,169,63,.1)}.ptc-inbox a.new i{border-color:#d9a93f;color:#d9a93f}.ptc-inbox a.new b::before{content:"";display:inline-block;width:8px;height:8px;margin-inline-end:6px;border-radius:50%;background:#d9a93f;vertical-align:middle}' +
     '.ptc-inbox b{font-size:15px}.ptc-inbox span{font-size:13px;color:rgba(239,230,212,.65)}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   var box = null;
   function close() { if (box) { box.remove(); box = null; } }
   function open(bell) {
-    close(); TASKS = TASKS_NOW();
-    box = document.createElement('div'); box.className = 'ptc-inbox'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'משימות פתוחות');
-    var h = '<h3>משימות פתוחות <small>' + TASKS.length + '</small></h3>';
-    if (!TASKS.length) h += '<p style="margin:8px 4px 10px;color:rgba(239,230,212,.65)">אין כרגע משימות פתוחות.</p>';
-    TASKS.forEach(function (x) { h += '<a href="' + x.href + '"' + (x.hot ? ' class="hot"' : '') + '><i>' + x.k + '</i><b>' + x.t + '</b><span>' + x.s + '</span></a>'; });
+    close(); TASKS = TASKS_NOW(); var NEWS = NEWS_NOW(), nNew = NEWS.filter(function (n) { return n.unseen; }).length;
+    box = document.createElement('div'); box.className = 'ptc-inbox'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'מה חדש ומשימות');
+    var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    var row = function (x, cls) { return '<a href="' + esc(x.href) + '"' + (cls ? ' class="' + cls + '"' : '') + '><i>' + esc(x.k) + '</i><b>' + esc(x.t) + '</b><span>' + esc(x.s) + '</span></a>'; };
+    var h = '<h3>' + (nNew ? 'חדש אצלך' : 'מה חדש') + ' <small>' + (nNew ? nNew + ' חדשים · ' : '') + TASKS.length + ' משימות</small></h3>';
+    if (TASKS.length) { h += '<h4>משימות פתוחות</h4>'; TASKS.forEach(function (x) { h += row(x, x.hot ? 'hot' : ''); }); }
+    var shown = NEWS.filter(function (n) { return n.unseen; }).concat(NEWS.filter(function (n) { return !n.unseen; })).slice(0, 6);
+    if (shown.length) { h += '<h4>' + (nNew ? 'עוד לא ראית' : 'עדכונים אחרונים') + '</h4>'; shown.forEach(function (x) { h += row(x, x.unseen ? 'new' : ''); }); }
+    if (!TASKS.length && !shown.length) h += '<p style="margin:8px 4px 10px;color:rgba(239,230,212,.65)">אין כרגע משימות או עדכונים.</p>';
     box.innerHTML = h; document.body.appendChild(box);
+    if (nNew && window.PTC && PTC.markNewsSeen) setTimeout(function () { PTC.markNewsSeen(); }, 600);
     var r = bell.getBoundingClientRect();
     box.style.top = (r.bottom + 12) + 'px';
     box.style.left = Math.max(12, Math.min(r.left - 8, innerWidth - box.offsetWidth - 12)) + 'px';
@@ -40,18 +49,18 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
   addEventListener('scroll', close, { passive: true }); addEventListener('resize', close);
   function ensure() {
-    TASKS = TASKS_NOW();
+    var N = COUNT();
     document.querySelectorAll('.ptc-nav-me').forEach(function (me) {
       var b = me.querySelector('.ptc-bell');
-      if (!TASKS.length) { if (b) b.remove(); return; }
+      if (!N) { if (b) b.remove(); return; }
       if (!b) {
         b = document.createElement('span'); b.className = 'ptc-bell'; b.setAttribute('role', 'button'); b.tabIndex = 0;
         b.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (box) close(); else open(b); } });
         me.appendChild(b);
       }
-      if (b.textContent !== String(TASKS.length)) { b.textContent = TASKS.length; b.setAttribute('aria-label', TASKS.length + ' משימות פתוחות'); }
+      if (b.textContent !== String(N)) { b.textContent = N; b.setAttribute('aria-label', N + ' דברים חדשים ומשימות פתוחות'); }
     });
   }
-  window.addEventListener('ptc-store', function () { ensure(); if (box) close(); });
+  window.addEventListener('ptc-store', function () { ensure(); });
   setInterval(ensure, 400); document.addEventListener('DOMContentLoaded', ensure);
 })();

@@ -39,6 +39,28 @@ a:hover{color:#e0b552}
 .hd h2{margin:0;font-family:'Rubik Dirt';font-weight:400;font-size:var(--fs-5xl);line-height:1}
 html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}.t-medal{transition:transform .6s cubic-bezier(.3,1.5,.5,1)}.t-mwrap{transition:transform .2s cubic-bezier(.3,1.6,.5,1), filter .2s}.t-mbtn:hover .t-mwrap,.t-mbtn:focus-visible .t-mwrap{transform:scale(1.14) rotate(-4deg);filter:drop-shadow(0 0 10px rgba(255,255,255,.35))}.t-mbtn:active .t-mwrap{transform:scale(.94)}.t-pel{transition:transform .35s cubic-bezier(.3,1.8,.5,1)}
 .ptc-hub-s1{position:relative;z-index:6}
+.hub-top{display:grid!important;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:var(--sp-8);align-items:start}
+.hub-greet{margin:0;font-size:clamp(2.5rem,1.2rem + 4vw,5.25rem);line-height:.9;overflow-wrap:anywhere}
+.hub-me{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-top:18px;color:#efe6d4;text-decoration:none;font-size:var(--fs-2xl);line-height:1}
+.hub-me small{font-size:var(--fs-xs)}
+.hub-me .hub-me-go{font:700 var(--fs-xs) 'Frank Ruhl Libre',serif;opacity:.65;border-bottom:1px solid currentColor;line-height:1.4}
+.hub-me:hover .hub-me-go,.hub-me:focus-visible .hub-me-go{opacity:1;color:#d9a93f}
+.hub-news{box-sizing:border-box;padding:16px 18px;border:2px solid rgba(239,230,212,.22);background:rgba(0,0,0,.22)}
+.hub-news.hot{border-color:#d9a93f;box-shadow:6px 8px 0 rgba(0,0,0,.35)}
+.hub-news-h{display:flex;flex-direction:column;gap:4px}
+.hub-news-h .dirt{font-size:var(--fs-2xl);line-height:1}
+.hub-news.hot .hub-news-h .dirt{color:#d9a93f}
+.hub-news-s{font-size:var(--fs-xs);color:rgba(239,230,212,.65)}
+.hub-news-l{display:grid;margin-top:10px}
+.hub-n{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;padding:10px 4px;border-top:1px dashed rgba(239,230,212,.2);color:inherit;text-decoration:none}
+.hub-n:hover{background:rgba(239,230,212,.05)}
+.hub-n i{grid-row:span 2;align-self:start;margin-top:2px;padding:1px 8px;border:1.5px solid rgba(239,230,212,.5);font:700 var(--fs-xs) 'Frank Ruhl Libre',serif;font-style:normal;transform:rotate(-3deg)}
+.hub-n b{font-size:var(--fs-base)}.hub-n span{font-size:var(--fs-xs);color:rgba(239,230,212,.65)}
+.hub-n.task i{background:#e8553e;border-color:#e8553e;color:#14110f}
+.hub-n.new i{border-color:#d9a93f;color:#d9a93f}
+.hub-n.new b::before{content:"";display:inline-block;width:8px;height:8px;margin-inline-end:6px;border-radius:50%;background:#d9a93f;vertical-align:middle}
+@media (max-width:820px){.hub-top{grid-template-columns:minmax(0,1fr)}}
+
 .lad{position:relative;flex:0 1 400px;box-sizing:border-box;color:#efe6d4;padding:12px 6px 14px}
 .lad-go{font-size:var(--fs-xs);font-weight:700;color:#efe6d4;opacity:.65;border-bottom:1px solid currentColor}
 .lad-go:hover,.lad-go:focus-visible{opacity:1;color:#d9a93f;outline:none}
@@ -201,26 +223,16 @@ html.ptc-gain .lad-fill,html.ptc-gain .lad-me{animation:none!important;opacity:1
 
   <main class="ptc-main ptc-feed ptc-pg-hub" style="position: relative; margin: 0 auto; display: flex; flex-direction: column">
 
-    <!-- 1 · אני: ברכה + סולם דרגות -->
-    <section class="t-rise ptc-hub-s1" style="display: flex; flex-wrap: wrap; gap: var(--sp-8); align-items: center; justify-content: space-between">
-      <h1 class="dirt" style="margin: 0; font-size: var(--fs-greet); line-height: .85; overflow-wrap: anywhere">{{ greet }},<br>{{ meName }}</h1>
-      <div class="lad">
-        <div style="display: flex; justify-content: space-between; align-items: baseline"><span class="lbl">הסולם</span><a class="lad-go" href="V3Profile.html">לפרופיל שלי ←</a></div>
-        <div class="lad-now"><span class="dirt lad-rk" style="color: {{ m2 }}">{{ rankName }}</span><span class="dirt lad-pts"><span data-gain-num>{{ pts }}</span><small> נק'</small></span></div>
-        <div class="lad-track">
-          <span class="lad-rail" aria-hidden="true"></span>
-          <span class="lad-fill" aria-hidden="true" data-gain-from="{{ ladFrom }}" data-gain-prop="--w" style="--w: {{ ladFill }}; background: linear-gradient(270deg, {{ m2 }}, {{ m1 }})"></span>
-          <sc-for list="{{ ladStops }}" as="k" hint-placeholder-count="4"><button type="button" class="lad-stop {{ k.cls }}" onClick="{{ k.pick }}" aria-pressed="{{ k.on }}" aria-label="{{ k.n }}, מ־{{ k.min }} נקודות" style="right: {{ k.x }}; --c: {{ k.c }}; animation-delay: {{ k.d }}"><i class="dirt">{{ k.i }}</i><b class="dirt">{{ k.n }}</b><em class="dirt">{{ k.min }}</em></button></sc-for>
-          <span class="lad-me" aria-hidden="true" data-gain-from="{{ ladFrom }}" data-gain-prop="right" style="right: {{ ladFill }}; --c: {{ m2 }}"><span class="dirt">{{ meLetter }}</span></span>
-        </div>
-        <div class="lad-next">{{ ladNext }}</div>
-        <sc-if value="{{ rkCard }}"><div class="lad-card" role="region" aria-label="{{ rkCard.n }}" style="--c: {{ rkCard.c }}">
-          <span class="lad-tape" aria-hidden="true"></span>
-          <button type="button" class="lad-x" onClick="{{ rkClose }}" aria-label="סגירה">✕</button>
-          <div class="dirt" style="font-size: var(--fs-2xl); line-height: 1; color: {{ rkCard.c }}">{{ rkCard.n }}</div>
-          <div class="lad-meta">{{ rkCard.where }}</div>
-          <ul class="lad-perks"><sc-for list="{{ rkCard.perks }}" as="pk" hint-placeholder-count="2"><li>{{ pk }}</li></sc-for></ul>
-          <div class="lad-pop"><span class="dirt">{{ rkCard.count }}</span> חברים בדרגה הזו עכשיו</div>
+    <!-- 1 · אני: ברכה, דרגה בקטן, ומה חדש אצלי (10.12: הסולם המלא עבר לפרופיל) -->
+    <section class="t-rise ptc-hub-s1 hub-top">
+      <div class="hub-hi">
+        <h1 class="dirt hub-greet">{{ greet }},<br>{{ meName }}</h1>
+        <a class="hub-me" href="V3Profile.html"><span class="dirt" style="color: {{ m2 }}">{{ rankName }}</span><span class="dirt"><span data-gain-num>{{ pts }}</span><small> נק׳</small></span><span class="hub-me-go">{{ ladNext }} · לפרופיל ←</span></a>
+      </div>
+      <div class="hub-news {{ hwCls }}" role="region" aria-label="מה חדש אצלך">
+        <div class="hub-news-h"><span class="dirt">{{ hwHead }}</span><span class="hub-news-s">{{ hwSub }}</span></div>
+        <sc-if value="{{ hwAny }}"><div class="hub-news-l">
+          <sc-for list="{{ hwList }}" as="n" hint-placeholder-count="2"><a class="hub-n {{ n.cls }}" href="{{ n.href }}" onClick="{{ n.go }}"><i>{{ n.k }}</i><b>{{ n.t }}</b><span>{{ n.s }}</span></a></sc-for>
         </div></sc-if>
       </div>
     </section>
@@ -232,7 +244,7 @@ html.ptc-gain .lad-fill,html.ptc-gain .lad-me{animation:none!important;opacity:1
         <div class="dirt" style="font-size: var(--fs-2xl); margin-top: 12px">{{ hn.mon }}</div>
       </div>
       <div style="flex: 1 1 420px; position: relative">
-        <div class="lbl">הקרב הבא</div>
+        <div class="lbl">{{ hn.lbl }}</div>
         <h2 class="dirt" style="margin: 6px 0 0; font-size: var(--fs-5xl); line-height: .95">{{ hn.name }}</h2>
         <p style="margin: 14px 0 0; font-size: var(--fs-lg); font-weight: 500">{{ hn.sub }}</p>
         <div style="display: flex; flex-wrap: wrap; gap: var(--sp-6); align-items: center; margin-top: 28px">
@@ -248,7 +260,7 @@ html.ptc-gain .lad-fill,html.ptc-gain .lad-me{animation:none!important;opacity:1
         </aside>
       </div>
     </section></sc-if>
-    <sc-if value="{{ hubNoNext }}" hint-placeholder-val="{{ false }}"><section data-real="fights" class="t-rise" style="animation-delay: .15s"><div class="ptc-empty" style="border-color: rgba(217,169,63,.5)"><b>אין קרב קרוב בלוח</b>הקרבות שפורסמו כבר עברו. <a class="t-more" href="V3Fights.html">ללוח הקרבות</a></div></section></sc-if>
+    <sc-if value="{{ hubNoNext }}" hint-placeholder-val="{{ false }}"><section data-real="fights" class="t-rise" style="animation-delay: .15s"><div class="ptc-empty" style="border-color: rgba(217,169,63,.5)"><b>אין קרב קרוב בלוח</b>אין כרגע קרב חי או ספארינג פתוח. <a class="t-more" href="V3Fights.html">ללוח הקרבות</a></div></section></sc-if>
     <section data-empty="fights" class="t-rise ptc-hub-s2" style="animation-delay: .15s; display: flex; flex-wrap: wrap; gap: var(--sp-8); align-items: flex-start">
       <div style="flex: 0 0 auto; text-align: center; opacity: .45">
         <div class="dirt gold" style="font-size: var(--fs-hero); line-height: .8">?</div>
@@ -504,17 +516,41 @@ const evs = PTC.events();
 const tdy = (() => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); })();
 const MON = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
 const dm = (iso) => { const p = (iso || '').split('-'); return p.length === 3 ? (+p[2]) + '.' + (+p[1]) : 'ייקבע'; };
-const up = evs.filter((e) => e.date >= tdy && !PTC.hasRes(e)); // ערב עם תוצאות כבר היה
+// ספארינג שנפתח כבר ועדיין רץ (7 ימים מהפתיחה) נחשב "עכשיו", גם אם התאריך שלו עבר
+const plus7 = (iso) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + 7); return d.toISOString().slice(0, 10); };
+const spOpen = (e) => (e.type || 'jab') === 'open' && !!e.date && e.date <= tdy && tdy < plus7(e.date);
+const up = evs.filter((e) => (e.date >= tdy || spOpen(e)) && !PTC.hasRes(e)); // ערב עם תוצאות כבר היה
 const ne = up.find((e) => (e.type || 'jab') !== 'open'); // ספארינג לא נכנס ל"הקרב הבא": אין בו בקשת מקום
 // הכפתור משקף את המצב שלי מול הקרב (אותה פונקציה כמו בדף הקרבות ובפרופיל)
 const CTA = { open: ['לבקש מקום', '#d9a93f'], pending: ['ביקשת מקום ✓', '#efe6d4'], selected: ['שובצת ✓', '#9bd27a'], live: ['לזירה ←', '#e8553e'], declined: ['לא הפעם · ★ עדיפות', '#efe6d4'], closed: ['ההרשמה נסגרה', 'rgba(239,230,212,.55)'], dev: ['המשחק שלך בקרב', '#b9a2ff'], past: ['הסתיים', 'rgba(239,230,212,.55)'] };
 const myS = (e) => (PTC.me() && PTC.myEvent ? PTC.myEvent(e.id) : null);
 const neS = ne ? myS(ne) : null, neC = neS && neS.k === 'declined' && !(PTC.hasPriority && PTC.hasPriority()) ? ['לא הפעם', '#efe6d4'] : CTA[neS ? neS.k : 'open'] || CTA.open;
 const hnBtn = !neS || neS.k === 'open' || neS.k === 'live';
-const hn = ne ? { isBtn: hnBtn, isStamp: !hnBtn, cta: neS && neS.k === 'pending' && neS.prio ? 'ביקשת מקום ★' : neC[0], ctaBg: neC[1], reqHref: (neS && neS.k === 'live' ? 'V3Arena.html' : 'V3Fights.html#ev-' + ne.id), typeHref: 'V3Fights.html#types-' + (ne.type || 'jab'), day: ne.date ? +ne.date.slice(8, 10) : '?', mon: ne.date ? MON[+ne.date.slice(5, 7) - 1] : 'ייקבע', name: ne.name,
-  sub: (ne.games || []).length ? 'במה נלחמים: ' + ne.games.join(', ') : 'המשחקים ייחשפו בקרוב.' } : {};
+const hn = ne ? { lbl: 'הקרב הבא', isBtn: hnBtn, isStamp: !hnBtn, cta: neS && neS.k === 'pending' && neS.prio ? 'ביקשת מקום ★' : neC[0], ctaBg: neC[1], reqHref: (neS && neS.k === 'live' ? 'V3Arena.html' : 'V3Fights.html#ev-' + ne.id), typeHref: 'V3Fights.html#types-' + (ne.type || 'jab'), day: ne.date ? +ne.date.slice(8, 10) : '?', mon: ne.date ? MON[+ne.date.slice(5, 7) - 1] : 'ייקבע', name: ne.name,
+  sub: (ne.games || []).length ? 'במה נלחמים: ' + ne.games.join(', ') : 'המשחקים ייחשפו בקרוב.' } : (() => {
+  // אין קרב חי קרוב, אבל יש ספארינג פתוח: מראים אותו במקום "אין קרב קרוב"
+  const sp = up.find(spOpen); if (!sp) return null;
+  const mineDev = (PTC.myDevEvents ? PTC.myDevEvents() : []).some((x) => x.id === sp.id), so = PTC.spar ? PTC.spar(sp.id) : null, g1 = so && so.games.length === 1 ? so.games[0] : null, took = g1 && (g1.status === 'taken' || g1.status === 'approved');
+  const endD = new Date(plus7(sp.date) + 'T12:00:00'); endD.setDate(endD.getDate() - 1);
+  return { lbl: 'ספארינג · פתוח עכשיו, עד ' + endD.getDate() + '.' + (endD.getMonth() + 1), isBtn: !mineDev, isStamp: mineDev, cta: mineDev ? 'המשחק שלך בספארינג' : took ? 'לשחק עכשיו ←' : 'לקחת מקום ←', ctaBg: mineDev ? '#b9a2ff' : '#5fd3c4', reqHref: mineDev ? 'V3Profile.html#rate' : 'V3Fights.html#ev-' + sp.id, typeHref: 'V3Fights.html#types-open',
+    day: endD.getDate(), mon: MON[endD.getMonth()], name: sp.name, sub: ((sp.games || []).length ? 'משחקים: ' + sp.games.join(', ') + ' · ' : '') + 'משחקים מתי שנוח, והנקודות מגיעות מהטופס.' };
+})() || {};
 const hubCards = up.slice(0, 3).map((e, i) => ({ href: 'V3Fights.html#ev-' + e.id, d: e.date === tdy ? 'היום' : dm(e.date), n: e.name, s: (e.games || []).join(', ') || 'המשחקים ייחשפו בקרוב.', meta: ({ jab: "ג'אב וורס", pis: 'פיספול מוד', open: 'ספארינג', tag: 'טאג טים' }[e.type || 'jab']) + (e.time ? ' · ' + e.time : '') + ' · אונליין', cta: (() => { const s = myS(e); if (!s || s.k === 'open' || s.k === 'open-week') return i === 0 ? 'לבקש מקום ←' : 'פרטים ←'; return s.label + ' ←'; })() }));
-return Object.assign({ hubNext: !!ne, hubNoNext: !ne, hn: hn, hubCards: hubCards }, hb);
+return Object.assign({ hubNext: !!hn.name, hubNoNext: !hn.name, hn: hn, hubCards: hubCards }, hb);
+}
+// מה חדש אצלי (10.12): משימות פתוחות ודברים שעוד לא ראיתי. אותו מקור כמו הנקודה על הפרופיל בניווט
+hubNews() {
+const P = window.PTC;
+if (!P || !P.news || !P.me()) return { hwAny: false, hwList: [], hwHead: 'הכל מעודכן', hwSub: 'כשמשהו יקרה, הוא יופיע כאן ובנקודה על הפרופיל.', hwCls: '' };
+const T = P.tasksFor ? P.tasksFor() : [], N = P.news(), U = N.filter((n) => n.unseen);
+const seen = () => { if (P.markNewsSeen) P.markNewsSeen(); };
+const list = T.map((x) => ({ k: x.k, t: x.t, s: x.s, href: x.href, cls: 'task', go: null }))
+  .concat(U.map((x) => ({ k: x.k, t: x.t, s: x.s, href: x.href, cls: 'new', go: seen })))
+  .concat(!T.length && !U.length ? N.slice(0, 2).map((x) => ({ k: x.k, t: x.t, s: x.s, href: x.href, cls: '', go: null })) : []).slice(0, 4);
+const nT = T.length, nU = U.length;
+const head = nT && nU ? 'יש לך ' + (nT + nU) + ' דברים שמחכים' : nT ? (nT === 1 ? 'משימה אחת מחכה לך' : nT + ' משימות מחכות לך') : nU ? (nU === 1 ? 'פספסת עדכון אחד' : 'פספסת ' + nU + ' עדכונים') : 'הכל מעודכן';
+const sub = nT || nU ? (nU ? 'עדכון מסומן כנקרא כשפותחים אותו.' : 'לחיצה פותחת את המקום הנכון.') : N.length ? 'אין משימות פתוחות. העדכונים האחרונים:' : 'עוד אין עדכונים. כשתבקש מקום, תשלח טופס או תגיש משחק, זה יופיע כאן.';
+return { hwAny: list.length > 0, hwList: list, hwHead: head, hwSub: sub, hwCls: nT || nU ? 'hot' : '' };
 }
 renderVals() {
 if (this._r === undefined) this._r = Math.floor(Math.random() * 7);
@@ -540,7 +576,7 @@ const save = (k, val) => { try { if (val === null) localStorage.removeItem(k); e
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const v = { seasonTbd: !(window.PTC && PTC.seasonOpen && PTC.seasonOpen()), seasonLeft: window.PTC && PTC.seasonLeft ? PTC.seasonLeft() : 'נשארו 3 קרבות',
 ruleNo: this._r + 1, ruleText: RULES[this._r],
-meName: me.name, meFirst: me.name.split(' ')[0], greet: (() => { const h = new Date().getHours(); return h >= 5 && h < 12 ? 'בוקר טוב' : h < 17 && h >= 12 ? 'צהריים טובים' : h >= 17 && h < 22 ? 'ערב טוב' : 'לילה טוב'; })(), meLetter: me.name.charAt(0),
+...this.hubNews(), meName: me.name, meFirst: me.name.split(' ')[0], greet: (() => { const h = new Date().getHours(); return h >= 5 && h < 12 ? 'בוקר טוב' : h < 17 && h >= 12 ? 'צהריים טובים' : h >= 17 && h < 22 ? 'ערב טוב' : 'לילה טוב'; })(), meLetter: me.name.charAt(0),
 ladStops: RANKS.map((k, i) => ({ n: k.n, min: k.min, x: (i * 100 / 3) + '%', c: k.m[1], d: (0.25 + i * 0.12) + 's', i: ['I', 'II', 'III', 'IV'][i], on: (this.state && this.state.rk === i) ? 'true' : 'false',
   cls: (i < me.rank ? 'done' : i === me.rank ? 'cur' : '') + ((this.state && this.state.rk === i) ? ' sel' : ''), pick: () => this.setState({ rk: this.state && this.state.rk === i ? null : i }) })),
 rkClose: () => this.setState({ rk: null }),
