@@ -392,7 +392,8 @@ html.ptc-gain .t-line{animation:none!important}
         <div class="tix-t {{ f.cls }}" style="--c: {{ m2 }}">
           <span class="tix-stub"><span class="dirt tix-d">{{ f.date }}</span><span class="tix-k">{{ f.kind }}</span></span>
           <span class="tix-body"><b>{{ f.event }}</b><span>{{ f.sub }}</span><sc-if value="{{ f.showClock }}"><span class="tix-clock">⏱ נסגר {{ f.closes }}</span></sc-if></span>
-          <sc-if value="{{ f.open }}"><span class="tix-acts"><a class="tix-go dirt" href="{{ f.url }}" target="_blank" rel="noopener">למלא ←</a><span class="tix-note">{{ f.note }}</span></span></sc-if>
+          <sc-if value="{{ f.open }}"><span class="tix-acts"><a class="tix-go dirt" href="{{ f.url }}" target="_blank" rel="noopener" onClick="{{ f.go }}">למלא ←</a><span class="tix-note">{{ f.note }}</span></span></sc-if>
+          <sc-if value="{{ f.wait }}"><span class="tix-acts"><span class="tix-stamp dirt" style="opacity: .75">בקליטה</span><span class="tix-note">{{ f.waitNote }}</span><a class="tix-note" href="{{ f.url }}" target="_blank" rel="noopener" onClick="{{ f.go }}" style="text-decoration: underline">לפתוח שוב</a></span></sc-if>
           <sc-if value="{{ f.sentOnly }}"><span class="tix-acts"><span class="tix-stamp dirt">נשלח</span><span class="tix-note">השופט עובר על זה</span></span></sc-if>
           <sc-if value="{{ f.dlv }}"><span class="tix-acts"><span class="tix-pts dirt">+{{ f.pts }}</span><span class="tix-stamp tix-dlv dirt">הגיע למפתח</span></span></sc-if>
           <sc-if value="{{ f.closed }}"><span class="tix-acts"><span class="tix-stamp dirt" style="opacity: .6">נסגר</span></span></sc-if>
@@ -481,8 +482,9 @@ pageVals() {
 if (!this._ptcOn) { this._ptcOn = true; window.addEventListener('ptc-store', () => this.setState({ st: Date.now() })); }
 const P = window.PTC; if (!P) return { hasDevF: false, devF: [], hasPrio: true, hasForms: false, myReqs: [], noReqs: true, myRec: [], noRec: true, demoBio: true, placeTxt: ' · מקום 7', myForms: [], noForms: true, noFormsText: '' };
 const list = P.formsFor().map((f) => ({
-  date: f.date, kind: f.type === 'open' ? 'ספארינג' : (f.when === 'before' ? 'לפני הקרב' : 'קרב'), event: f.event, sub: (f.game ? f.game + ' · ' : '') + f.label, url: f.url, closes: f.closes, note: f.when === 'before' ? 'נסגר לבד ביום הקרב' : 'מתעדכן לבד אחרי השליחה',
-  showClock: !f.sent && !f.closed && !!f.closes, open: !f.sent && !f.closed, sent: f.sent, sentOnly: f.sent && !f.dlv, dlv: !!f.dlv, pts: f.pts || 0, closed: f.closed && !f.sent,
+  date: f.date, kind: f.type === 'open' ? 'ספארינג' : (f.when === 'before' ? 'לפני הקרב' : 'קרב'), event: f.event, sub: (f.game ? f.game + ' · ' : '') + f.label, url: f.url, closes: f.closes, note: f.when === 'before' ? 'נסגר לבד ביום הקרב' : (f.type === 'open' ? 'נפתח עם השם שלך' : 'מסומן כנשלח כשהשופט קולט את הטפסים'),
+  showClock: !f.sent && !f.closed && !f.opened && !!f.closes, open: !f.sent && !f.closed && !f.opened, wait: !f.sent && !f.closed && f.opened, waitNote: 'פתחת את הטופס. אם שלחת, הוא יסומן כאן כשהשופט קולט את הטפסים',
+  go: (ev) => { if (f.type === 'open' && P.sparGo) { if (ev && ev.preventDefault) ev.preventDefault(); P.sparGo(f.e, f.g, 'form').then((d) => { if (d && d.error) alert(d.error === 'no_seat' ? 'אין לך מקום במשחק הזה.' : 'הטופס לא נפתח. נסו מדף הקרבות.'); else P.markSent(f.id, null, true); }); } else P.markSent(f.id, null, true); }, sent: f.sent, sentOnly: f.sent && !f.dlv, dlv: !!f.dlv, pts: f.pts || 0, closed: f.closed && !f.sent,
   cls: f.sent || f.closed ? 'tix-done' : 'tix-hot',
   }));
 let hot = false; list.forEach((x) => { if (x.cls === 'tix-hot') { if (hot) x.cls = 'tix-open'; hot = true; } });

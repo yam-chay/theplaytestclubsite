@@ -356,7 +356,8 @@
         var e = ev(f.e) || {}; var s = (spots.sent || []).indexOf(f.id) >= 0; // רק מה שהגיע בפועל לגיליון התשובות
         var dl = (spots.dlv || []).find(function (x) { return x.f === f.id; });
         var closed = !!(f.closes && f.closes < now);
-        return { id: f.id, when: f.when || 'after', url: f.url ? withCode(f.url) : 'V3Arena.html#open', label: f.label, event: e.name, game: (e.games || []).join(', '), type: isSp(e) ? 'open' : 'fight',
+        var gOne = (e.games || []).length === 1 ? e.games[0] : (f.label.split(' · ')[1] || ''), opened = !s && !dl && !!sent[f.id];
+        return { id: f.id, e: f.e, g: gOne, opened: opened, openedAt: opened ? sent[f.id] : '', when: f.when || 'after', url: f.url ? withCode(f.url) : 'V3Arena.html#open', label: f.label, event: e.name, game: (e.games || []).join(', '), type: isSp(e) ? 'open' : 'fight',
           date: isSp(e) && !closed ? 'עכשיו' : short(e.date), closes: f.closes ? DAY[new Date(f.closes).getDay()] + ' ' + short(f.closes) + ' · ' + f.closes.slice(11, 16) : '',
           sent: !!s || !!dl, dlv: !!dl, pts: dl ? dl.pts : 0, closed: closed, sortKey: (s ? '1' : '0') + (f.closes || '9999') };
       }).sort(function (a, b) { return a.sortKey < b.sortKey ? -1 : 1; });
