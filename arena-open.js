@@ -81,7 +81,9 @@
         var g = sp && sp.games.find(function (x) { return x.game === gm; }), f = forms.find(function (x) { return x.event === e.name && (!x.game || x.game === gm); });
         var k = (g && g.access === 'invite' ? 'בהזמנה · ' : '') + 'פתוח עד ' + fmt(cl) + ' · ' + left(cl), act, seat = '', mine = false, done = false;
         var a = ' data-e="' + esc(e.id) + '" data-g="' + esc(gm) + '"';
-        if (!g) act = '<span class="m">השופט עוד פותח את המשחק הזה</span>';
+        var own = (PTC.myDevEvents ? PTC.myDevEvents() : []).some(function (x) { return x.id === e.id; });
+        if (own) act = '<span class="og-stamp" style="color:#b9a2ff">המשחק שלך</span><span class="m">מפתחים לא בודקים את עצמם</span>';
+        else if (!g) act = '<span class="m">השופט עוד פותח את המשחק הזה</span>';
         else {
           var st = g.status, ok = st === 'taken' || st === 'approved', full = g.taken >= g.cap;
           mine = ok;
@@ -109,10 +111,11 @@
     var e = PTC.myDevEvents().find(sparOpen); if (!e) return '';
     if (myW === null) { myW = {}; PTC.myWarnings().then(function (w) { myW = w || {}; render(); }); }
     var sp = PTC.spar(e.id), cap = sp ? sp.cap : 0, taken = sp ? sp.taken : 0;
+    var dF = (PTC.devForms ? PTC.devForms() : []).filter(function (f) { return f.e === e.id; }), nF = dF.length, wait = dF.filter(function (f) { return !f.r; }).length;
     return '<div class="dv"><div><div class="dv-k">המשחק שלך</div><div class="dv-n">' + esc((e.games || []).join(' · ')) + '</div>' +
       '<div class="dv-s">בספארינג עד ' + fmt(closeOf(e)) + '. כל טופס צריך דירוג. איחור משמעותי בדירוג = אזהרה. שתי אזהרות = פסילה.</div>' +
-      '<div class="dv-nums"><span><b>' + taken + '/' + cap + '</b>שחקנים</span><span class="' + (myW && myW.warns ? 'hot' : '') + '"><b>' + ((myW && myW.warns) || 0) + '/2</b>אזהרות</span></div></div>' +
-      '<div class="dv-go"><span class="m">את הטפסים לדירוג שולח השופט</span></div></div>';
+      '<div class="dv-nums"><span><b>' + taken + '/' + cap + '</b>שחקנים</span><span><b>' + nF + '</b>טפסים</span><span class="' + (wait ? 'hot' : '') + '"><b>' + wait + '</b>מחכים לדירוג</span><span class="' + (myW && myW.warns ? 'hot' : '') + '"><b>' + ((myW && myW.warns) || 0) + '/2</b>אזהרות</span></div></div>' +
+      '<div class="dv-go">' + (nF ? '<a class="btn lime sm" href="V3Profile.html#rate">' + (wait ? 'לדרג טפסים' : 'לטפסים שדירגת') + '</a>' : '<span class="m">הטפסים יופיעו כאן כשבודקים ישלחו</span>') + '</div></div>';
   }
   function render() {
     var list = document.getElementById('ogList'); if (!list) return;

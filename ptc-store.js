@@ -59,7 +59,7 @@
   } catch (e) {}
   // מקור הנתונים: Supabase (כלי הבקרה כותב לשם ב"פרסום לאתר"). אם אין שם עדיין כלום, club.json הישן.
   var SB = 'https://aohjdtrrwshvlsnvevtz.supabase.co/rest/v1/' + (DRAFT ? 'site_draft' : 'site_snapshot') + '?id=eq.1&select=data';
-  var WRITES = ['arena_rule', 'arena_unrule', 'chat_act', 'chat_post', 'chat_invite', 'crown_set', 'request_spot', 'set_my_prefs', 'sparring_cancel', 'sparring_claim', 'sparring_open', 'submit_game'];
+  var WRITES = ['arena_rule', 'arena_unrule', 'chat_act', 'chat_post', 'chat_invite', 'crown_set', 'request_spot', 'set_my_prefs', 'sparring_cancel', 'sparring_claim', 'sparring_open', 'submit_game', 'dev_rate'];
   function draftBlocked() {
     try { var n = document.getElementById('ptc-draft-msg'); if (!n) { n = document.createElement('div'); n.id = 'ptc-draft-msg'; n.setAttribute('role', 'status'); n.style.cssText = 'position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:120;max-width:min(420px,calc(100vw - 28px));padding:10px 14px;background:#e9b949;color:#1a1408;font:700 15px/1.4 "Frank Ruhl Libre",serif;box-shadow:4px 5px 0 rgba(0,0,0,.5);direction:rtl;text-align:center'; document.body.appendChild(n); }
       n.textContent = 'בטיוטה פעולות לא נשלחות לשרת. בודקים אותן באתר החי.'; n.hidden = false; clearTimeout(n._t); n._t = setTimeout(function () { n.hidden = true; }, 3500); } catch (e) {}
@@ -121,6 +121,15 @@
     });
   }
   setInterval(function () { if (!document.hidden) loadSpar(); }, 60000);
+  // דירוג המפתח (10.12): הטפסים על המשחק שלי, בלי שם הבודק. כלי הבקרה מכניס לשם טפסים ולוקח משם דירוגים
+  var devF = { list: null, k: '' };
+  function loadDevF() {
+    var tok = myTok(); if (GEN || !tok) return Promise.resolve();
+    return rpc('dev_forms_mine', { p_tok: tok }).then(function (d) {
+      if (!Array.isArray(d)) return; var k = JSON.stringify(d); if (k === devF.k) return; devF.k = k; devF.list = d; fire();
+    });
+  }
+  setInterval(function () { if (!document.hidden) loadDevF(); }, 60000);
   // פסילה (8.12): מי שהקוד האישי שלו נחסם רואה מסך חסימה במקום האתר
   function checkBan() {
     var tok = myTok(); if (GEN || !tok || tok === 'demo_token_0000') return Promise.resolve();
@@ -305,6 +314,10 @@
         if (u) { if (w) w.location.href = u; else location.href = u; } else if (w) w.close();
         spar.k = ''; loadSpar(); return d || { error: 'network' }; }); },
     myDevEvents: function () { if (club.demo || !myId) return []; return (club.parts || []).filter(function (x) { return x.m === myId && x.as === 'dev'; }).map(function (x) { return club.events.find(function (e) { return e.id === x.e; }); }).filter(Boolean); },
+    devForms: function () { return devF.list || []; },
+    devWaiting: function () { return (devF.list || []).filter(function (f) { return !f.r; }).length; },
+    devRate: function (id, h1, h2) { var tok = myTok(); if (!tok || GEN) return Promise.resolve({ error: 'not_member' });
+      return rpc('dev_rate', { p_tok: tok, p_id: id, p_help: h1, p_help2: h2 }).then(function (d) { devF.k = ''; return loadDevF().then(function () { return d || { error: 'network' }; }); }); },
     myWarnings: function () { var tok = myTok(); return tok && !GEN ? rpc('my_warnings', { p_tok: tok }) : Promise.resolve(null); },
     liveFor: function (e) { return liveRows.filter(function (r) { return r.event_id === e; }); },
     refreshLive: function () { return loadLive(); },
@@ -326,9 +339,10 @@
       }).sort(function (a, b) { return a.sortKey < b.sortKey ? -1 : 1; });
     },
     tasksFor: function () {
-      return PTC.formsFor().filter(function (f) { return !f.sent && !f.closed; }).map(function (f, i) {
-        return { k: 'טופס', t: f.event + (f.game ? ' · ' + f.game : ''), s: f.label + (f.closes ? ' · נסגר ' + f.closes : ''), href: 'V3Profile.html#forms', hot: i === 0 && !!f.closes };
-      });
+      var w = PTC.devWaiting(), dv = w ? [{ k: 'דירוג', t: w === 1 ? 'טופס אחד מחכה לדירוג שלך' : w + ' טפסים מחכים לדירוג שלך', s: 'על המשחק שלך · עד 48 שעות', href: 'V3Profile.html#rate', hot: true }] : [];
+      return dv.concat(PTC.formsFor().filter(function (f) { return !f.sent && !f.closed; }).map(function (f, i) {
+        return { k: 'טופס', t: f.event + (f.game ? ' · ' + f.game : ''), s: f.label + (f.closes ? ' · נסגר ' + f.closes : ''), href: 'V3Profile.html#forms', hot: !w && i === 0 && !!f.closes };
+      }));
     },
     // "שלחתי" נשמר רק בדפדפן של החבר. מי שלח באמת, כלי הבקרה יודע מגיליון התשובות.
     markSent: function (formId, _m, on) { if (on) sent[formId] = nowIso(); else delete sent[formId]; lsSet(LS.sent, JSON.stringify(sent)); fire(); },
@@ -479,7 +493,7 @@
     if (myId) return gate(false);
     gate(true, lsGet(LS.tok) ? 'bad' : '');
   }
-  resolveMe().then(fire); load().then(decide).then(loadSpots).then(runGain);
+  resolveMe().then(fire); load().then(decide).then(loadSpots).then(runGain).then(loadDevF);
   // מספר הנרשמים מתעדכן לבד: כל 30 שניות כשהדף פתוח, ומיד כשחוזרים אליו
   setInterval(function () { if (!document.hidden) loadSpots(); }, 30000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) loadSpots(); });

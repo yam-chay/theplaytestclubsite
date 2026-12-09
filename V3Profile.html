@@ -56,6 +56,29 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 .fld:focus{outline:none;border-color:#d9a93f}
 
 .pf-sub{font-size:var(--fs-base);font-weight:500;color:rgba(239,230,212,.7)}
+/* דירוג המפתח (10.12) */
+.dvf-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:16px}
+.dvf{display:flex;flex-direction:column;gap:12px;padding:16px 18px;background:#1c1915;border:2px solid rgba(239,230,212,.18);color:#efe6d4}
+.dvf.dvf-hot{border-color:#b9a2ff}
+.dvf-top{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.dvf-g{font-size:var(--fs-xl);line-height:1}
+.dvf-m{font-size:var(--fs-sm);color:rgba(239,230,212,.6)}
+.dvf-ok{margin-inline-start:auto;color:#9bd27a;font-size:var(--fs-md)}
+.dvf-a{margin:0;display:grid;gap:8px}
+.dvf-a>div{display:grid;grid-template-columns:minmax(90px,max-content) 1fr;gap:10px;align-items:baseline}
+.dvf-a dt{font-size:var(--fs-xs);font-weight:700;color:rgba(239,230,212,.6)}
+.dvf-a dd{margin:0;font-size:var(--fs-base);line-height:1.45;overflow-wrap:anywhere}
+.dvf-rate{display:grid;gap:10px;padding-top:12px;border-top:1px dashed rgba(239,230,212,.25)}
+.dvf-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.dvf-q{font-size:var(--fs-base);font-weight:700}
+.dvf-sc{display:flex;gap:6px}
+.dvf-sc button{width:44px;height:44px;border:2px solid rgba(239,230,212,.35);background:none;color:#efe6d4;font:400 var(--fs-lg) 'Rubik Dirt',sans-serif;cursor:pointer}
+.dvf-sc button.on{background:#b9a2ff;border-color:#b9a2ff;color:#110f0f}
+.dvf-save{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.dvf-btn{padding:10px 18px;border:0;background:#b9a2ff;color:#110f0f;font-size:var(--fs-lg);cursor:pointer}
+.dvf-btn[disabled]{opacity:.4;cursor:default}
+.dvf-note{font-size:var(--fs-sm);color:rgba(239,230,212,.6)}
+@media (max-width:520px){.dvf-a>div{grid-template-columns:1fr;gap:2px}.dvf-sc button{width:40px;height:40px}}
 .tix{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:16px}
 .tix-t{position:relative;display:flex;align-items:stretch;min-height:104px;background:#1c1915;border:2px solid rgba(239,230,212,.18);color:#efe6d4;text-decoration:none;transition:transform .18s cubic-bezier(.3,1.4,.5,1),box-shadow .18s}
 .tix-stub{flex:none;width:104px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;border-left:2px dashed rgba(239,230,212,.28);position:relative}
@@ -379,6 +402,25 @@ html.ptc-gain .t-line{animation:none!important}
       <sc-if value="{{ noForms }}"><p class="tix-empty">{{ noFormsText }}</p></sc-if>
     </section>
 
+    <sc-if value="{{ hasDevF }}"><section id="rate" class="t-rise" style="animation-delay: .28s">
+      <div class="hd"><h2>הטפסים על המשחק שלך</h2><span class="pf-sub">{{ devSub }}</span></div>
+      <div class="dvf-list">
+        <sc-for list="{{ devF }}" as="f" hint-placeholder-count="2">
+        <article class="dvf {{ f.cls }}">
+          <div class="dvf-top"><span class="dirt dvf-g">{{ f.game }}</span><span class="dvf-m">{{ f.meta }}</span><sc-if value="{{ f.rated }}"><span class="dvf-ok dirt">דורג ✓</span></sc-if></div>
+          <dl class="dvf-a">
+            <sc-for list="{{ f.ans }}" as="q"><div><dt>{{ q.k }}</dt><dd>{{ q.v }}</dd></div></sc-for>
+          </dl>
+          <div class="dvf-rate">
+            <div class="dvf-row"><span class="dvf-q">כמה עזר לך דיווח הבאגים?</span><span class="dvf-sc"><sc-for list="{{ f.r1 }}" as="b"><button type="button" class="{{ b.cls }}" aria-pressed="{{ b.on }}" onClick="{{ b.go }}">{{ b.v }}</button></sc-for></span></div>
+            <div class="dvf-row"><span class="dvf-q">כמה עזרו התובנות על החוויה?</span><span class="dvf-sc"><sc-for list="{{ f.r2 }}" as="b"><button type="button" class="{{ b.cls }}" aria-pressed="{{ b.on }}" onClick="{{ b.go }}">{{ b.v }}</button></sc-for></span></div>
+            <div class="dvf-save"><button type="button" class="dvf-btn dirt" disabled="{{ f.cantSave }}" onClick="{{ f.save }}">{{ f.saveTxt }}</button><span class="dvf-note">{{ f.note }}</span></div>
+          </div>
+        </article>
+        </sc-for>
+      </div>
+    </section></sc-if>
+
     <div class="t-rise pf-split" style="animation-delay: .3s">
       <section style="flex: 1 1 420px">
         <div class="hd"><h2>הבקשות שלי</h2></div>
@@ -437,7 +479,7 @@ html.ptc-gain .t-line{animation:none!important}
 class Component extends DCLogic {
 pageVals() {
 if (!this._ptcOn) { this._ptcOn = true; window.addEventListener('ptc-store', () => this.setState({ st: Date.now() })); }
-const P = window.PTC; if (!P) return { hasPrio: true, hasForms: false, myReqs: [], noReqs: true, myRec: [], noRec: true, demoBio: true, placeTxt: ' · מקום 7', myForms: [], noForms: true, noFormsText: '' };
+const P = window.PTC; if (!P) return { hasDevF: false, devF: [], hasPrio: true, hasForms: false, myReqs: [], noReqs: true, myRec: [], noRec: true, demoBio: true, placeTxt: ' · מקום 7', myForms: [], noForms: true, noFormsText: '' };
 const list = P.formsFor().map((f) => ({
   date: f.date, kind: f.type === 'open' ? 'ספארינג' : (f.when === 'before' ? 'לפני הקרב' : 'קרב'), event: f.event, sub: (f.game ? f.game + ' · ' : '') + f.label, url: f.url, closes: f.closes, note: f.when === 'before' ? 'נסגר לבד ביום הקרב' : 'מתעדכן לבד אחרי השליחה',
   showClock: !f.sent && !f.closed && !!f.closes, open: !f.sent && !f.closed, sent: f.sent, sentOnly: f.sent && !f.dlv, dlv: !!f.dlv, pts: f.pts || 0, closed: f.closed && !f.sent,
@@ -463,7 +505,24 @@ const myRec = (P.myRecord ? P.myRecord() : []).map((r) => { if (r.isAdj) return 
   return { cls: r.pts >= 50 ? 'rec-big' : '', k: (+p[2]) + '.' + (+p[1]) + ' · ' + (TN[r.type] || 'קרב') + (dev ? ' · כמפתח' : ''), name: r.name,
     sub: dev ? 'הצגת: ' + (r.games.join(', ') || 'משחק') : [r.place ? 'מקום ' + r.place + ' בערב' : '', r.b ? r.b + (r.b === 1 ? " ג'אב" : " ג'אבים") : '', r.g ? (r.g > 1 ? r.g + ' ' : '') + 'אפרקאט' : '', r.k ? (r.k > 1 ? r.k + ' ' : '') + 'נוקאאוט' : '', r.w ? 'כוח פגיעה ' + r.w : '', r.a ? 'כולל תיקון של השופט ' + (r.a > 0 ? '+' : '') + r.a : '', r.rated ? '' : 'המפתח עוד לא דירג'].filter(Boolean).join(' · ') || (r.games.join(', ') || 'הופעה'),
     hasPts: hasPts, pv: (r.pts >= 0 ? '+' : '') + r.pts, wait: wait, waitTxt: 'בבדיקה' }; });
-return { hasCrown: realMe && !!(P.crowns && P.crowns() > 0), crownTxt: P.crownFree && P.crownFree() ? 'כתר · נקודות כפולות מחכות לך' : 'כתר · כבר נוצל העונה', hasPrio: realMe ? !!(P.hasPriority && P.hasPriority()) : true, hasForms: !!list.length, myReqs: myReqs, noReqs: !myReqs.length, myRec: myRec, noRec: !myRec.length, demoBio: !realMe, placeTxt: placeTxt, myForms: list, noForms: !list.length, noFormsText: (!P.me() && !P.isDemo()) ? 'כדי לראות את הטפסים שלך, פתחו פעם אחת את הקישור האישי שקיבלתם מהמועדון.' : 'אין כרגע טפסים בשבילך. הם מופיעים כאן אחרי שהשתתפת בקרב או בספארינג.' };
+// דירוג המפתח: טפסים על המשחק שלי, בלי שם הבודק. שני ציונים 1–5. המפתח לא רואה נקודות
+const DP = (this.state.dvPick = this.state.dvPick || {}), dvBusy = this.state.dvBusy || {};
+const evName = (id) => { const e = (P.events ? P.events() : []).find((x) => x.id === id); return e ? e.name : ''; };
+const ansTxt = (a) => [['כמה נהנה', a.fun ? a.fun + '/5' : ''], ['כמה באגים דיווח', a.bugs != null ? String(a.bugs) : ''], ['איפה נתקע', a.stuck], ['במשפט אחד', a.quote], ['לשחק בגרסה הבאה', a.again]].filter((x) => x[1] !== '' && x[1] != null).map((x) => ({ k: x[0], v: x[1] }));
+const devRaw = P.devForms ? P.devForms() : [];
+const devF = devRaw.slice().sort((a, b) => (!!a.r - !!b.r) || a.id - b.id).map((f) => {
+  const pk = DP[f.id] || {}, h1 = pk.h1 || f.h1 || 0, h2 = pk.h2 || f.h2 || 0, changed = (pk.h1 && pk.h1 !== f.h1) || (pk.h2 && pk.h2 !== f.h2), busy = !!dvBusy[f.id];
+  const sc = (key, cur) => [1, 2, 3, 4, 5].map((v) => ({ v: v, on: v === cur ? 'true' : 'false', cls: v === cur ? 'on' : '', go: () => { this.setState({ dvPick: { ...DP, [f.id]: { ...(DP[f.id] || {}), [key]: v } } }); } }));
+  const d = String(f.at || '').match(/(\d{1,2})[./](\d{1,2})/);
+  return { game: f.g, meta: [evName(f.e), d ? 'נשלח ' + (+d[1]) + '.' + (+d[2]) : ''].filter(Boolean).join(' · '), rated: !!f.r, cls: f.r ? '' : 'dvf-hot', ans: ansTxt(f.a || {}),
+    r1: sc('h1', h1), r2: sc('h2', h2), cantSave: busy || !h1 || !h2 || (!!f.r && !changed) ? 'true' : null,
+    saveTxt: busy ? 'שומר…' : f.r ? 'לעדכן דירוג' : 'לשמור דירוג', note: f.r ? (changed ? 'הדירוג החדש יחליף את הקודם' : 'אפשר לשנות כל עוד הספארינג פתוח') : (!h1 || !h2 ? 'בוחרים ציון בשתי השורות' : ''),
+    save: () => { if (!h1 || !h2 || busy) return; this.setState({ dvBusy: { ...dvBusy, [f.id]: true } });
+      P.devRate(f.id, h1, h2).then((r) => { const b = { ...(this.state.dvBusy || {}) }; delete b[f.id]; const pkk = { ...(this.state.dvPick || {}) }; if (r && r.ok) delete pkk[f.id]; this.setState({ dvBusy: b, dvPick: pkk }); if (!r || !r.ok) alert(r && r.error === 'not_yours' ? 'הטופס הזה לא שייך למשחק שלך.' : 'הדירוג לא נשמר. נסו שוב.'); }); } };
+});
+const devWait = devRaw.filter((f) => !f.r).length;
+if (devF.length && location.hash === '#rate' && !this._rateGo) { this._rateGo = true; setTimeout(() => { const el = document.getElementById('rate'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 350); }
+return { hasDevF: devF.length > 0, devF: devF, devSub: devWait ? (devWait === 1 ? 'טופס אחד מחכה לדירוג שלך.' : devWait + ' טפסים מחכים לדירוג שלך.') + ' השם של הבודק לא מוצג. עד 48 שעות מרגע שהטופס הגיע.' : 'דירגת הכל. השם של הבודק לא מוצג.', hasCrown: realMe && !!(P.crowns && P.crowns() > 0), crownTxt: P.crownFree && P.crownFree() ? 'כתר · נקודות כפולות מחכות לך' : 'כתר · כבר נוצל העונה', hasPrio: realMe ? !!(P.hasPriority && P.hasPriority()) : true, hasForms: !!list.length, myReqs: myReqs, noReqs: !myReqs.length, myRec: myRec, noRec: !myRec.length, demoBio: !realMe, placeTxt: placeTxt, myForms: list, noForms: !list.length, noFormsText: (!P.me() && !P.isDemo()) ? 'כדי לראות את הטפסים שלך, פתחו פעם אחת את הקישור האישי שקיבלתם מהמועדון.' : 'אין כרגע טפסים בשבילך. הם מופיעים כאן אחרי שהשתתפת בקרב או בספארינג.' };
 }
 renderVals() {
 if (this._r === undefined) this._r = Math.floor(Math.random() * 7);
