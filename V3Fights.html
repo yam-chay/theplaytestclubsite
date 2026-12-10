@@ -1169,7 +1169,7 @@ const view = (e) => { const start = new Date(e.date + 'T' + (e.time || '20:00'))
         closeLbl: 'הקרב', closeIn: 'הסתיים', waitL: 'השתתפו', wait: e.ppl != null ? e.ppl : (e.top || []).length, closed: false, reqOpen: false, reqDone: false, reqOk: false, reqNo: false, reqDev: false, card: false, canAddCard: false,
         resSt: inTop >= 0 ? 'מקום ' + (inTop + 1) + '.' : was ? 'הופעת.' : mk === 'dev' ? 'המשחק שלך.' : 'הקרב הסתיים.', resC: inTop === 0 ? '#d9a93f' : was ? '#d7ff3a' : mk === 'dev' ? '#b9a2ff' : 'rgba(239,230,216,.6)',
         resGo: was ? 'הנקודות כבר בטבלה. פירוט מלא ברקורד שבפרופיל.' : mk === 'dev' ? 'הדוחות של הבודקים מחכים לך בטופס הדירוג.' : 'הנקודות של הערב כבר בטבלה.',
-        resNote: (Date.now() < new Date(e.date + 'T' + (e.time || '20:00')).getTime() ? 'תצוגת שופט: חברים יראו את התוצאות רק אחרי שהקרב יתחיל. ' : '') + (rows.length ? 'ג\'אב 2 · כוח פגיעה 1–4 · אפרקאט 10 · נוקאאוט 10 · הופעה 5' : 'התוצאות יופיעו כאן אחרי שהשופט יזין אותן.') }; })(),
+        resNote: (Date.now() < new Date(e.date + 'T' + (e.time || '20:00')).getTime() ? 'תצוגת שופט: חברים יראו את התוצאות רק אחרי שהקרב יתחיל. ' : '') + (rows.length ? 'ג\'אב 2 · כוח פגיעה 2–8 · אפרקאט 10 · נוקאאוט 10 · הופעה 5' : 'התוצאות יופיעו כאן אחרי שהשופט יזין אותן.') }; })(),
     ...(() => { const cf = !!(window.PTC && PTC.cardFree && PTC.cardFree()), pr = !!(ms && ms.prio);
       const cz = !!(window.PTC && PTC.crownFree && PTC.crownFree()), cm = !!(window.PTC && PTC.crownOn && PTC.crownOn(e.id)), tg = TG[e.id] || {}, pre = Date.now() < start.getTime();
       return { card: cf && !st.busy, prio: pr, canAddCard: cf && !pr && !st.busy, reqCard: () => spotGo(e.id, true, true), addCard: () => spotGo(e.id, true, true),
