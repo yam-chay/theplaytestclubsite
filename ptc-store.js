@@ -519,6 +519,7 @@
   }
   resolveMe().then(fire); load().then(decide).then(loadSpots).then(runGain).then(loadDevF);
   // מספר הנרשמים מתעדכן לבד: כל 30 שניות כשהדף פתוח, ומיד כשחוזרים אליו
-  setInterval(function () { if (!document.hidden) loadSpots(); }, 30000);
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) loadSpots(); });
+  setInterval(function () { if (!document.hidden) loadSpots(); }, 15000);
+  // חוזרים ללשונית (למשל אחרי שליחת טופס בלשונית אחרת): מרעננים הכל מיד, בלי לחכות לסבב הבא
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { loadSpots(); loadSpar(); loadDevF(); } });
 })();
