@@ -192,7 +192,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 .types-foot a{color:#c2185b;font-weight:700}
 .openc{animation:v-rise .7s cubic-bezier(.2,.8,.2,1) both;display:grid;grid-template-columns:minmax(0,1.3fr) auto minmax(0,1fr);gap:20px 36px;align-items:center;padding:clamp(18px,2.6vw,28px) clamp(20px,3vw,34px);background:#1a2019;border:3px solid #d7ff3a;box-shadow:7px 7px 0 #d7ff3a;position:relative}
 .openc::before{content:"היום";position:absolute;top:-15px;right:22px;padding:2px 12px;background:#d7ff3a;color:#0d100c;font:400 var(--fs-lg) 'Rubik Dirt';transform:rotate(-3deg)}.openc.later{border:2px solid rgba(239,230,216,.22);box-shadow:none}.openc.later::before{content:attr(data-when);background:rgba(239,230,216,.85)}.openc.later .openc-tag{color:#8fb8a0}.openc.later .openc-stats .dirt{direction:rtl}.openc.later .dirt,.openc.later h2{font-family:'Rubik Dirt';font-weight:400}.openc.later .openc-btn{font:400 var(--fs-xl) 'Rubik Dirt';border:0;cursor:pointer}.openc.later .openc-go span:not(.dirt),.openc.later .openc-go button:not(.openc-btn){font-family:'Frank Ruhl Libre',serif}
-.openc-tag{font:700 var(--fs-2xs) 'Frank Ruhl Libre',serif;color:#d7ff3a}
+.openc-tag{font:700 var(--fs-2xs) 'Frank Ruhl Libre',serif;color:#d7ff3a}[data-fit]{white-space:nowrap;max-width:100%}[data-fit].fit-wrap{white-space:normal}.openc-main:has(.oc-cap){display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:18px;align-items:center}.openc-main:has(.oc-cap)>:not(.oc-cap){grid-column:2}.oc-cap{grid-row:1/span 3;width:clamp(120px,14vw,184px);aspect-ratio:460/215;object-fit:cover;border:2px solid color-mix(in srgb,var(--acc,#5fd3c4) 60%,transparent);box-shadow:4px 4px 0 rgba(0,0,0,.45);transform:rotate(-1.5deg)}.fs-cap{width:76px;aspect-ratio:460/215;object-fit:cover;border:1px solid color-mix(in srgb,var(--acc,#5fd3c4) 55%,transparent)}@media (max-width:40rem){.oc-cap{width:112px}.fs-cap{display:none}}
 .openc h2{margin:6px 0 0;font-weight:400;font-size:var(--fs-5xl);line-height:.95}
 .openc-meta{margin-top:8px;font:var(--fs-xs) 'Frank Ruhl Libre',serif;color:rgba(239,230,216,.7)}
 .openc-stats{display:flex;gap:28px}
@@ -788,7 +788,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
       <div class="ftype dirt" aria-hidden="true">{{ rn.type }}</div>
       <div>
         <div class="fp-tag">{{ rn.tag }}</div>
-        <h2 class="fp-name">{{ rn.name }}</h2>
+        <h2 class="fp-name" data-fit>{{ rn.name }}</h2>
         <div class="fp-when">{{ rn.when }}</div>
       </div>
       <div class="fp-stats">
@@ -834,7 +834,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
       <div class="ftype ftype-sm dirt" aria-hidden="true">{{ rn.type }}</div>
       <div class="openc-main">
         <div class="openc-tag">{{ rn.tag }}</div>
-        <h2 class="dirt">{{ rn.name }}</h2>
+        <h2 class="dirt" data-fit>{{ rn.name }}</h2>
         <div class="openc-meta">{{ rn.meta }}</div>
       </div>
       <div class="openc-stats"><div><span class="dirt">{{ rn.wait }}</span>נרשמו</div><div><span class="dirt">{{ rn.closeIn }}</span>עד סגירת ההרשמה</div></div>
@@ -856,16 +856,16 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
     <section data-real="fights" id="ev-{{ bn.id }}" class="openc later fp-t-{{ bn.tk }}" data-when="{{ bn.inDays }}" aria-label="{{ bn.name }}"><span class="fp-orn" aria-hidden="true"></span>
       <button type="button" class="fold-a" onClick="{{ bn.fold }}" aria-label="לקפל" title="לקפל"><svg viewBox="0 0 30 16" aria-hidden="true"><path d="M4 12.5 L15.2 4 L26 12"/></svg></button>
       <div class="ftype ftype-sm dirt" aria-hidden="true">{{ bn.type }}</div>
-      <div class="openc-main">
+      <div class="openc-main"><sc-if value="{{ bn.hasCap1 }}" hint-placeholder-val="{{ false }}"><img class="oc-cap" src="{{ bn.cap1 }}" alt="" loading="lazy" referrerpolicy="no-referrer"></sc-if>
         <div class="openc-tag">{{ bn.tag }}</div>
-        <h2 class="dirt">{{ bn.name }}</h2>
+        <h2 class="dirt" data-fit>{{ bn.name }}</h2>
         <div class="openc-meta">{{ bn.meta }}</div>
       </div>
       <div class="openc-stats"><div><span class="dirt">{{ bn.dayShort }}</span>נפתח</div><sc-if value="{{ bn.owHasSeats }}"><div><span class="dirt"><bdi dir="ltr">{{ bn.owSeats }}</bdi></span>מקומות נתפסו</div></sc-if></div>
       <div class="openc-go"><sc-if value="{{ bn.owBuild }}"><span class="openc-row"><a class="openc-btn dirt" href="#" onClick="{{ bn.owPlay }}">לשחק ב־itch</a><sc-if value="{{ bn.owFormOk }}"><a class="ow-sec" href="{{ bn.owForm }}" target="_blank" rel="noopener" onClick="{{ bn.owFormGo }}">לטופס</a></sc-if><sc-if value="{{ bn.owSent }}"><span class="ow-sec ow-done dirt">נשלח ✓</span></sc-if></span><span>{{ bn.owAcc }}. הטופס נפתח לך 48 שעות מהרגע שפתחת את הבילד.</span></sc-if><sc-if value="{{ bn.owTake }}"><span class="openc-row"><a class="openc-btn dirt" href="#" onClick="{{ bn.owTakeGo }}">לקחת מקום ולשחק</a></span><span>{{ bn.owAcc }}. מקום אחד לכל חבר, וההרשמה נסגרת כשהמקומות נגמרים.</span></sc-if><sc-if value="{{ bn.owReqd }}"><span class="openc-row"><span class="dirt" style="font-size: var(--fs-xl); color: var(--acc, #d7ff3a)">ביקשת מקום.</span><a class="ow-sec" href="#" onClick="{{ bn.owCancel }}">לבטל</a></span><span>השופט מאשר לפי המקומות שהמפתח יכול לקבל.</span></sc-if><sc-if value="{{ bn.owNo }}"><span class="dirt" style="font-size: var(--fs-xl); color: rgba(239,230,216,.6)">לא הפעם.</span><span>הספארינג הבא בלוח.</span></sc-if><sc-if value="{{ bn.owMany }}"><span class="openc-row"><a class="openc-btn dirt" href="V3Arena.html#open">לבחור משחק</a></span><span>{{ bn.owAcc }}. כמה משחקים בספארינג הזה, ומקום נפרד לכל אחד.</span></sc-if><sc-if value="{{ bn.owNoBuild }}"><span class="dirt" style="font-size: var(--fs-xl); color: var(--acc, #d7ff3a)">{{ bn.owAcc }}.</span><span>השופט עוד פותח את המשחקים בספארינג הזה.</span></sc-if><sc-if value="{{ bn.owReq }}"><span class="openc-row"><a class="openc-btn dirt" href="#" onClick="{{ bn.owReqGo }}">לבקש מקום</a></span><span>הספארינג הזה בהזמנה. השופט מאשר לפי המקומות שהמפתח יכול לקבל.</span></sc-if><sc-if value="{{ bn.owFull }}"><span class="dirt" style="font-size: var(--fs-xl); color: rgba(239,230,216,.6)">מלא.</span><span>כל המקומות נתפסו. הספארינג הבא בלוח.</span></sc-if></div>
     </section>
     </sc-if>
-    <sc-if value="{{ bn.mini }}"><div class="fstrip fp-t-{{ bn.tk }}" id="ev-{{ bn.id }}" data-real="fights"><button type="button" class="fold-a dn" onClick="{{ bn.unfold }}" aria-label="לפתוח" title="לפתוח"><svg viewBox="0 0 30 16" aria-hidden="true"><path d="M4 12.5 L15.2 4 L26 12"/></svg></button><span class="fs-type" aria-hidden="true">{{ bn.type }}</span><span class="fs-name">{{ bn.name }}</span><span class="fs-meta">{{ bn.inDays }} · {{ bn.meta }}</span><sc-if value="{{ bn.owHasSeats }}"><span class="fs-seat"><bdi dir="ltr">{{ bn.owSeats }}</bdi></span></sc-if><sc-if value="{{ bn.owBuild }}"><a class="fs-go" href="#" onClick="{{ bn.owPlay }}">לשחק ב־itch</a></sc-if><sc-if value="{{ bn.owTake }}"><a class="fs-go" href="#" onClick="{{ bn.owTakeGo }}">לקחת מקום</a></sc-if><sc-if value="{{ bn.owReq }}"><a class="fs-go fs-go-gh" href="#" onClick="{{ bn.owReqGo }}">לבקש מקום</a></sc-if><sc-if value="{{ bn.owMany }}"><a class="fs-go fs-go-gh" href="V3Arena.html#open">לבחור משחק</a></sc-if></div></sc-if>
+    <sc-if value="{{ bn.mini }}"><div class="fstrip fp-t-{{ bn.tk }}" id="ev-{{ bn.id }}" data-real="fights"><button type="button" class="fold-a dn" onClick="{{ bn.unfold }}" aria-label="לפתוח" title="לפתוח"><svg viewBox="0 0 30 16" aria-hidden="true"><path d="M4 12.5 L15.2 4 L26 12"/></svg></button><span class="fs-type" aria-hidden="true">{{ bn.type }}</span><sc-if value="{{ bn.hasCap1 }}" hint-placeholder-val="{{ false }}"><img class="fs-cap" src="{{ bn.cap1 }}" alt="" loading="lazy" referrerpolicy="no-referrer"></sc-if><span class="fs-name">{{ bn.name }}</span><span class="fs-meta">{{ bn.inDays }} · {{ bn.meta }}</span><sc-if value="{{ bn.owHasSeats }}"><span class="fs-seat"><bdi dir="ltr">{{ bn.owSeats }}</bdi></span></sc-if><sc-if value="{{ bn.owBuild }}"><a class="fs-go" href="#" onClick="{{ bn.owPlay }}">לשחק ב־itch</a></sc-if><sc-if value="{{ bn.owTake }}"><a class="fs-go" href="#" onClick="{{ bn.owTakeGo }}">לקחת מקום</a></sc-if><sc-if value="{{ bn.owReq }}"><a class="fs-go fs-go-gh" href="#" onClick="{{ bn.owReqGo }}">לבקש מקום</a></sc-if><sc-if value="{{ bn.owMany }}"><a class="fs-go fs-go-gh" href="V3Arena.html#open">לבחור משחק</a></sc-if></div></sc-if>
     </sc-for>
     </sc-for>
     <sc-if value="{{ showJab }}" hint-placeholder-val="{{ true }}">
@@ -1124,6 +1124,7 @@ const view = (e) => { const start = new Date(e.date + 'T' + (e.time || '20:00'))
       return { hasFit: false, fitNote: true, devPrep: false, s1C: '#d7ff3a', fitTxt: '—', s1V: '—', ckG: [], ckP: [], ckGnone: false, ckPnone: false, ckPrio: '', ckPrioCls: '', fitNoteTxt: f && f.inc ? 'חסרים לנו הז׳אנרים והפלטפורמות שלך. ספרו לשופט, והוא יעדכן.' : hasTok ? 'ההתאמה בדרך. רעננו את הדף בעוד רגע.' : 'פתחו פעם אחת את הקישור האישי מהמועדון כדי לראות את ההתאמה שלכם.' }; })(),
     dayShort: dm(e.date), inDays: inD < 0 ? 'פתוח עכשיו' : inD === 0 ? 'היום' : inD === 1 ? 'מחר' : 'בעוד ' + inD + ' ימים', type: TN[e.type || 'jab'], tag: inD > 7 ? 'בהמשך' : 'השבוע',
     caps: (e.games || []).map((g, i) => { const u = (e.caps || [])[i] || ''; const ok = /^https:\/\//.test(u); return { t: g, src: ok ? u : '', img: ok, none: !ok }; }),
+    cap1: (() => { const u = (e.caps || [])[0] || ''; return /^https:\/\//.test(u) ? u : ''; })(), hasCap1: /^https:\/\//.test((e.caps || [])[0] || ''),
     games: (e.games || []).map((g, i, L) => ({ i: L.length > 1 ? i + 1 : '', t: g })), noGames: !(e.games || []).length,
     ...(() => { const isOW = !!e.open || (e.type || 'jab') === 'open', gen = !!(window.PTC && PTC.isGen && PTC.isGen());
       const OFF = { owTake: false, owReqd: false, owNo: false, owMany: false, owFormOk: false, owSent: false, owNoBuild: false, owBuild: false, owReq: false, owFull: false, owHasSeats: false };
@@ -1295,6 +1296,25 @@ window.removeEventListener('scroll', this._snake); window.removeEventListener('r
 window.removeEventListener('pointermove', this._move); window.removeEventListener('pointerup', this._up);
 }
 }
+
+</script>
+<script>
+/* כותרות שמתאימות את עצמן למקום (13.12): הגופן מחושב לפי החלון, אבל המקום של כותרת תלוי במה שלידה (קפסולה, עמודות).
+   כותרת עם data-fit נשארת בשורה אחת ומוקטנת בדיוק לרוחב שיש לה. מתחת ל־55% מהגודל המקורי היא כן נשברת לשתי שורות */
+(function () {
+  var raf = 0;
+  function fitAll() { raf = 0; document.querySelectorAll('[data-fit]').forEach(function (el) {
+    el.style.fontSize = ''; el.classList.remove('fit-wrap'); if (!el.clientWidth) return;
+    var over = el.scrollWidth / el.clientWidth; if (over <= 1.01) return;
+    var base = parseFloat(getComputedStyle(el).fontSize), k = 1 / over;
+    if (k < .55) { el.style.fontSize = (base * .55) + 'px'; el.classList.add('fit-wrap'); return; }
+    el.style.fontSize = Math.floor(base * k * .98) + 'px'; }); }
+  function soon() { if (!raf) raf = requestAnimationFrame(fitAll); }
+  var mo = new MutationObserver(function (L) { for (var i = 0; i < L.length; i++) if (L[i].type !== 'attributes') { soon(); return; } });
+  function start() { mo.observe(document.body, { childList: true, subtree: true, characterData: true }); soon(); }
+  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+  addEventListener('resize', soon); if (document.fonts) document.fonts.ready.then(soon);
+})();
 </script>
 </body>
 </html>
