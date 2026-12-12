@@ -185,14 +185,14 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
             <sc-if value="{{ hasCap }}"><img src="{{ capSrc }}" alt="הקפסולה" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"></sc-if>
             <sc-if value="{{ noCap }}"><span class="dirt" style="font-size: var(--fs-xl); text-align: center; padding: 10px">{{ capCta }}</span></sc-if>
           </label>
-          <div style="flex: 1 1 220px; font-size: var(--fs-base); line-height: 1.45">כמו הקפסולה הקטנה ב־Steam: <bdi dir="ltr">460×215</bdi>. מה שמחוץ ליחס נחתך במרכז, ומה שרואים כאן הוא מה שיופיע בפוסטר. מוצגת רק אם מותר להציג את שם המשחק.<sc-if value="{{ hasCap }}"><span style="display: block; margin-top: 8px"><button type="button" class="t-ghost" onClick="{{ capClear }}" style="background: none; color: inherit; border: 0; border-bottom: 1px solid currentColor; padding: 4px 0; min-height: 32px; font: inherit; cursor: pointer">להסיר</button></span></sc-if>
+          <div style="flex: 1 1 220px; font-size: var(--fs-base); line-height: 1.45">מוצגת בפוסטר רק אם מותר להציג את שם המשחק.<sc-if value="{{ hasCap }}"><span style="display: block; margin-top: 8px"><button type="button" class="t-ghost" onClick="{{ capClear }}" style="background: none; color: inherit; border: 0; border-bottom: 1px solid currentColor; padding: 4px 0; min-height: 32px; font: inherit; cursor: pointer">להסיר</button></span></sc-if>
             <span role="status" aria-live="polite" style="display: block; margin-top: 6px; font-weight: 600; color: {{ capMsgC }}">{{ capMsg }}</span></div>
         </div>
       </div>
-      <div><div class="lbl" style="margin-bottom: 8px">ז'אנרים · עד 3</div><ptc-genres id="gg" max="3" color="#ff8a3d"></ptc-genres><div style="margin-top: 8px; font-size: var(--fs-base)">לפי זה המועדון מתאים לך בודקים, ומראה להם למה המשחק מתאים להם.</div></div>
+      <div><div class="lbl" style="margin-bottom: 8px">ז'אנרים · עד 3</div><ptc-genres id="gg" max="3" color="#ff8a3d"></ptc-genres></div>
       <fieldset style="border: 0; padding: 0; margin: 0"><legend class="lbl" style="margin-bottom: 10px">על מה המשחק רץ</legend>
         <div style="display: flex; flex-wrap: wrap; gap: 10px 22px"><sc-for list="{{ platList }}" as="pl" hint-placeholder-count="4"><label style="display: flex; gap: 10px; align-items: center; min-height: 44px; font-size: var(--fs-md); font-weight: 500; cursor: pointer"><input type="checkbox" name="sP" value="{{ pl }}" style="width: 22px; height: 22px; accent-color: #ff8a3d"><span>{{ pl }}</span></label></sc-for></div></fieldset>
-      <div><label for="k" class="lbl" style="display: block; margin-bottom: 8px">מפת מקשים · חובה</label><textarea id="k" class="fld" rows="3" placeholder="WASD תנועה · רווח קפיצה"></textarea><div style="margin-top: 8px; font-size: var(--fs-base)">רק מקשים. הסבר איך משחקים אסור, לפי חוק 1.</div></div>
+      <div><label for="k" class="lbl" style="display: block; margin-bottom: 8px">מפת מקשים · חובה</label><textarea id="k" class="fld" rows="3" placeholder="WASD תנועה · רווח קפיצה"></textarea></div>
       <div><label for="q" class="lbl" style="display: block; margin-bottom: 8px">שאלה אחת שהקרב צריך לענות עליה</label><input id="q" class="fld"></div>
       <label style="display: flex; gap: 14px; align-items: center; font-size: var(--fs-md); font-weight: 500; cursor: pointer"><input id="sh" type="checkbox" style="width: 22px; height: 22px; accent-color: #ff8a3d"><span>מותר להציג את שם המשחק בדף הקרב</span></label>
       <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: center">
@@ -231,7 +231,7 @@ const addD = (x, n) => { const d = new Date(String(x).slice(0, 10) + 'T12:00'); 
 const dHe = (x) => { const p = String(x || '').slice(0, 10).split('-'); return p.length === 3 ? (+p[2]) + '.' + (+p[1]) : ''; };
 const v = { whenTitle: spar ? 'מתי הספארינג' : 'מתי נוח לך לקרב', wkDisp: spar ? 'flex' : 'none', wk1: String(wks === 1), wk2: String(wks === 2), wkB1: wks === 1 ? '#ff8a3d' : 'rgba(239,230,212,.3)', wkB2: wks === 2 ? '#ff8a3d' : 'rgba(239,230,212,.3)',
   pickW1: () => this.setState({ wks: 1 }), pickW2: () => this.setState({ wks: 2 }), dChange: () => this.setState({ pdv: val('pd') }), whenDisp: s.flex ? 'none' : 'flex', timeDisp: spar ? 'none' : 'block', dateLbl: spar ? 'מתחיל ב־' : 'תאריך', minDate: dIso(3),
-  whenHint: s.flex ? 'השופט יציע לך מועד לפני שהוא קובע.' : (spar ? (s.pdv ? 'הספארינג: ' + dHe(s.pdv) + '–' + dHe(addD(s.pdv, wks * 7 - 1)) + '. ' : '') + 'לפחות 3 ימים קדימה. השופט קובע בסוף, ויוודא איתך קודם.' : 'לפחות 3 ימים קדימה, כי ההרשמה לקרב נסגרת 72 שעות לפני. השופט קובע בסוף, ויוודא איתך קודם.'),
+  whenHint: s.flex ? 'השופט יציע לך מועד לפני שהוא קובע.' : (spar ? (s.pdv ? 'הספארינג: ' + dHe(s.pdv) + '–' + dHe(addD(s.pdv, wks * 7 - 1)) + '. ' : '') + '' : ''),
   toggleFlex: () => this.setState({ flex: !!(document.getElementById('fx') || {}).checked }),
   hasCap: !!s.capSrc, noCap: !s.capSrc, capSrc: s.capSrc || '', capBorder: s.capSrc ? 'solid' : 'dashed', capCta: s.capBusy ? 'מעלה…' : '+ להעלות קפסולה',
   capMsg: s.capMsg || '', capMsgC: s.capOk ? '#9bd27a' : '#ff8f7a',

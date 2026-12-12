@@ -40,7 +40,11 @@
   // חיפוש מתחילת מילה, כדי ש"דק" ימצא "דקבילדר" ולא "פוינט אנד קליק"
   var nz = function (s) { return ' ' + String(s || '').toLowerCase().replace(/['׳"״`’]/g, '').replace(/[\-־]/g, ' ').replace(/\s+/g, ' ').trim(); };
   function parentsOf(g) { var x = BY[g]; return x ? x.p : [g]; }
-  function search(q) { q = nz(q); return q.trim() ? LIST.filter(function (x) { return nz(x.t).indexOf(q) >= 0 || nz(x.k).indexOf(q) >= 0 || nz(x.t).replace(/ /g, '').indexOf(q.replace(/ /g, '')) === 0; }) : LIST.slice(); }
+  // בלי חיפוש מוצגים 10 הז'אנרים הנפוצים באינדי. עם חיפוש: קודם מה שמתחיל באותיות האלה, אחר כך מילה בפנים, ואז באנגלית
+  var TOP = [PL, RL, 'מטרואידווניה', PZ, H, A, 'קוזי', ST, HO, 'דקבילדר'];
+  function search(q) { q = nz(q); if (!q.trim()) return TOP.map(function (t) { return BY[t]; });
+    var rank = function (x) { var t = nz(x.t); if (t.indexOf(q) === 0 || t.replace(/ /g, '').indexOf(' ' + q.replace(/ /g, '')) === 0) return 0; if (t.indexOf(q) >= 0) return 1; if (nz(x.k).indexOf(q) >= 0) return 2; return 9; };
+    return LIST.map(function (x) { return [rank(x), x]; }).filter(function (a) { return a[0] < 9; }).sort(function (a, b) { return a[0] - b[0]; }).map(function (a) { return a[1]; }); }
   // ציון לז'אנר של משחק מול הז'אנרים של חבר: זהה 1, קטגוריית אב משותפת 0.6, אחרת 0
   function hit(g, mine) { if (mine.indexOf(g) >= 0) return 1; var p = parentsOf(g); for (var i = 0; i < mine.length; i++) { var q = parentsOf(mine[i]); for (var j = 0; j < q.length; j++) if (p.indexOf(q[j]) >= 0) return .6; } return 0; }
   var PLATS = ['PC', 'Playstation', 'Xbox', 'Nintendo Switch/Switch 2'];
@@ -51,7 +55,7 @@
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var CSS = ':host{display:block;--c:#ff8a3d}.sel{display:flex;flex-wrap:wrap;gap:8px;min-height:0}.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 6px 6px 12px;background:var(--c);color:#1d1b22;font:700 var(--fs-base,16px) "Frank Ruhl Libre",serif;border:0;cursor:pointer;min-height:40px}.chip span{font:700 18px/1 Cousine,monospace;padding:0 6px}' +
     '.q{display:block;width:100%;box-sizing:border-box;margin-top:10px;min-height:48px;padding:10px 14px;font:500 var(--fs-md,17px) "Frank Ruhl Libre",serif;color:#efe6d4;background:#141416;border:2px solid rgba(239,230,212,.3);outline:0}.q:focus{border-color:var(--c)}' +
-    '.res{display:flex;flex-wrap:wrap;gap:8px;max-height:236px;overflow:auto;margin-top:10px;padding:2px}.opt{display:inline-flex;align-items:baseline;gap:6px;min-height:40px;padding:6px 12px;background:none;color:#efe6d4;border:2px solid rgba(239,230,212,.25);font:600 var(--fs-base,16px) "Frank Ruhl Libre",serif;cursor:pointer}.opt small{font:400 12px Cousine,monospace;opacity:.55;direction:ltr}.opt:hover:not(:disabled){border-color:var(--c)}.opt[aria-pressed=true]{border-color:var(--c);color:var(--c)}.opt:disabled{opacity:.35;cursor:not-allowed}.opt:focus-visible,.chip:focus-visible{outline:3px solid var(--c);outline-offset:2px}' +
+    '.res{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding:2px}.opt.more{min-width:48px;justify-content:center;border-style:dashed;letter-spacing:.1em}.opt{display:inline-flex;align-items:baseline;gap:6px;min-height:40px;padding:6px 12px;background:none;color:#efe6d4;border:2px solid rgba(239,230,212,.25);font:600 var(--fs-base,16px) "Frank Ruhl Libre",serif;cursor:pointer}.opt small{font:400 12px Cousine,monospace;opacity:.55;direction:ltr}.opt:hover:not(:disabled){border-color:var(--c)}.opt[aria-pressed=true]{border-color:var(--c);color:var(--c)}.opt:disabled{opacity:.35;cursor:not-allowed}.opt:focus-visible,.chip:focus-visible{outline:3px solid var(--c);outline-offset:2px}' +
     '.meta{display:flex;justify-content:space-between;gap:10px;margin-top:8px;font:500 var(--fs-sm,15px) "Frank Ruhl Libre",serif;opacity:.75}.none{font:500 var(--fs-base,16px) "Frank Ruhl Libre",serif;opacity:.7;padding:6px 0}' +
     '@media (prefers-reduced-motion:reduce){*{transition:none!important}}';
   customElements.define('ptc-genres', class extends HTMLElement {
@@ -60,7 +64,7 @@
     constructor() { super(); this._v = []; this._q = ''; this._dirty = false; var r = this.attachShadow({ mode: 'open' });
       r.innerHTML = '<style>' + CSS + '</style><div class="sel" aria-live="polite"></div><input class="q" type="search" autocomplete="off" placeholder="חיפוש ז׳אנר, גם באנגלית" aria-label="חיפוש ז׳אנר"><div class="res" role="group" aria-label="ז׳אנרים"></div><div class="meta"><span class="cnt"></span><span class="hint"></span></div>';
       var self = this; r.querySelector('.q').addEventListener('input', function (e) { self._q = e.target.value; self._draw(true); });
-      r.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b || b.disabled || self._off()) return; self._toggle(b.dataset.g); }); }
+      r.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b || b.disabled || self._off()) return; if (b.dataset.more) { r.querySelector('.q').focus(); return; } self._toggle(b.dataset.g); }); }
     get max() { return +this.getAttribute('max') || 3; }
     get value() { return this._v.slice(); }
     set value(v) { this._v = Array.isArray(v) ? v.slice(0, 50) : []; this._draw(); }
@@ -71,8 +75,8 @@
     _draw(keep) { var r = this.shadowRoot; if (!r) return; var v = this._v, full = v.length >= this.max, off = this._off();
       r.querySelector('.sel').innerHTML = v.map(function (g) { return '<button type="button" class="chip" data-g="' + esc(g) + '" aria-label="הסרת ' + esc(g) + '"' + (off ? ' disabled' : '') + '>' + esc(g) + '<span aria-hidden="true">×</span></button>'; }).join('');
       var q = r.querySelector('.q'); q.disabled = off;
-      var L = search(this._q), on = L.filter(function (x) { return v.indexOf(x.t) >= 0; }), rest = L.filter(function (x) { return v.indexOf(x.t) < 0; });
-      r.querySelector('.res').innerHTML = on.concat(rest).map(function (x) { var s = v.indexOf(x.t) >= 0; return '<button type="button" class="opt" data-g="' + esc(x.t) + '" aria-pressed="' + s + '"' + ((!s && full) || off ? ' disabled' : '') + '>' + esc(x.t) + '</button>'; }).join('') || '<div class="none">אין ז׳אנר כזה. נסה מילה אחרת, או באנגלית.</div>';
+      var L = search(this._q).filter(function (x) { return v.indexOf(x.t) < 0; }), more = this._q.trim() ? L.length > 10 : true;
+      r.querySelector('.res').innerHTML = L.slice(0, 10).map(function (x) { return '<button type="button" class="opt" data-g="' + esc(x.t) + '" aria-pressed="false"' + (full || off ? ' disabled' : '') + '>' + esc(x.t) + '</button>'; }).join('') + (L.length && more ? '<button type="button" class="opt more" data-more="1" aria-label="עוד ז׳אנרים: חיפוש">…</button>' : '') || '<div class="none">אין ז׳אנר כזה. נסה מילה אחרת, או באנגלית.</div>';
       r.querySelector('.cnt').textContent = v.length + '/' + this.max;
       r.querySelector('.hint').textContent = full ? 'הגעת למקסימום. אפשר להסיר ולבחור אחר.' : ''; }
   });
