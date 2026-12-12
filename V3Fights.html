@@ -192,7 +192,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 .types-foot a{color:#c2185b;font-weight:700}
 .openc{animation:v-rise .7s cubic-bezier(.2,.8,.2,1) both;display:grid;grid-template-columns:minmax(0,1.3fr) auto minmax(0,1fr);gap:20px 36px;align-items:center;padding:clamp(18px,2.6vw,28px) clamp(20px,3vw,34px);background:#1a2019;border:3px solid #d7ff3a;box-shadow:7px 7px 0 #d7ff3a;position:relative}
 .openc::before{content:"היום";position:absolute;top:-15px;right:22px;padding:2px 12px;background:#d7ff3a;color:#0d100c;font:400 var(--fs-lg) 'Rubik Dirt';transform:rotate(-3deg)}.openc.later{border:2px solid rgba(239,230,216,.22);box-shadow:none}.openc.later::before{content:attr(data-when);background:rgba(239,230,216,.85)}.openc.later .openc-tag{color:#8fb8a0}.openc.later .openc-stats .dirt{direction:rtl}.openc.later .dirt,.openc.later h2{font-family:'Rubik Dirt';font-weight:400}.openc.later .openc-btn{font:400 var(--fs-xl) 'Rubik Dirt';border:0;cursor:pointer}.openc.later .openc-go span:not(.dirt),.openc.later .openc-go button:not(.openc-btn){font-family:'Frank Ruhl Libre',serif}
-.openc-tag{font:700 var(--fs-2xs) 'Frank Ruhl Libre',serif;color:#d7ff3a}[data-fit]{white-space:nowrap;max-width:100%}[data-fit].fit-wrap{white-space:normal}.openc-main:has(.oc-cap){display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:18px;align-items:center}.openc-main:has(.oc-cap)>:not(.oc-cap){grid-column:2}.oc-cap{grid-row:1/span 3;width:clamp(120px,14vw,184px);aspect-ratio:460/215;object-fit:cover;border:2px solid color-mix(in srgb,var(--acc,#5fd3c4) 60%,transparent);box-shadow:4px 4px 0 rgba(0,0,0,.45);transform:rotate(-1.5deg)}.fs-cap{width:76px;aspect-ratio:460/215;object-fit:cover;border:1px solid color-mix(in srgb,var(--acc,#5fd3c4) 55%,transparent)}@media (max-width:40rem){.oc-cap{width:112px}.fs-cap{display:none}}
+.openc-tag{font:700 var(--fs-2xs) 'Frank Ruhl Libre',serif;color:#d7ff3a}[data-fit]{white-space:nowrap;max-width:100%;min-width:0;overflow:clip;overflow-clip-margin:8px}[data-fit].fit-wrap{white-space:normal}.openc-main:has(.oc-cap){display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:18px;align-items:center}.openc-main:has(.oc-cap)>:not(.oc-cap){grid-column:2}.oc-cap{grid-row:1/span 3;width:clamp(120px,14vw,184px);aspect-ratio:460/215;object-fit:cover;border:2px solid color-mix(in srgb,var(--acc,#5fd3c4) 60%,transparent);box-shadow:4px 4px 0 rgba(0,0,0,.45);transform:rotate(-1.5deg)}.fs-cap{width:76px;aspect-ratio:460/215;object-fit:cover;border:1px solid color-mix(in srgb,var(--acc,#5fd3c4) 55%,transparent)}@media (max-width:40rem){.oc-cap{width:112px}.fs-cap{display:none}}
 .openc h2{margin:6px 0 0;font-weight:400;font-size:var(--fs-5xl);line-height:.95}
 .openc-meta{margin-top:8px;font:var(--fs-xs) 'Frank Ruhl Libre',serif;color:rgba(239,230,216,.7)}
 .openc-stats{display:flex;gap:28px}
@@ -202,7 +202,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 .openc-go span{font-size:var(--fs-sm,14px);color:rgba(239,230,216,.65)}
 .openc-btn{display:inline-flex;align-items:center;padding:14px 26px;background:#d7ff3a;color:#0d100c;font-size:var(--fs-xl);text-decoration:none;transition:transform .12s}
 .openc-btn:hover{transform:translate(-2px,-2px)}
-@media (max-width:760px){.openc{grid-template-columns:1fr;gap:16px}}
+@media (min-width:761px) and (max-width:1100px){.openc{grid-template-columns:auto minmax(0,1fr)}.openc>.openc-main{grid-column:1/-1}}@media (max-width:760px){.openc{grid-template-columns:1fr;gap:16px}}
 
 /* --- דף שחור (1.12): נייר כהה במקום לבן --- */
 .types{background-color:#121611!important;color:#efe6d4!important;border:2px solid rgba(239,230,212,.7);
@@ -1309,11 +1309,16 @@ window.removeEventListener('pointermove', this._move); window.removeEventListene
     var base = parseFloat(getComputedStyle(el).fontSize), k = 1 / over;
     if (k < .55) { el.style.fontSize = (base * .55) + 'px'; el.classList.add('fit-wrap'); return; }
     el.style.fontSize = Math.floor(base * k * .98) + 'px'; }); }
-  function soon() { if (!raf) raf = requestAnimationFrame(fitAll); }
+  function soon() { if (!raf) raf = requestAnimationFrame(function () { fitAll(); }); }
   var mo = new MutationObserver(function (L) { for (var i = 0; i < L.length; i++) if (L[i].type !== 'attributes') { soon(); return; } });
+  // בודקים שוב כשהמקום של כותרת משתנה (פריסה, תמונה, קיפול), רק לפי רוחב, כדי ששינוי הגופן עצמו לא יפעיל לולאה
+  var seen = new WeakSet(), lastW = new WeakMap(), ro = window.ResizeObserver ? new ResizeObserver(function (L) { var ch = false; L.forEach(function (x) { var w = Math.round(x.contentRect.width); if (lastW.get(x.target) !== w) { lastW.set(x.target, w); ch = true; } }); if (ch) soon(); }) : null;
+  function watch() { if (!ro) return; document.querySelectorAll('[data-fit]').forEach(function (el) { var p = el.parentElement; if (p && !seen.has(p)) { seen.add(p); ro.observe(p); } }); }
+  var fitAll0 = fitAll; fitAll = function () { watch(); fitAll0(); };
   function start() { mo.observe(document.body, { childList: true, subtree: true, characterData: true }); soon(); }
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
-  addEventListener('resize', soon); if (document.fonts) document.fonts.ready.then(soon);
+  addEventListener('resize', soon); addEventListener('load', soon);
+  if (document.fonts) { document.fonts.ready.then(soon); document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', soon); }
 })();
 </script>
 </body>
