@@ -48,7 +48,7 @@
 /* ---------- Table: full leaderboard ----------
    phone: tighter columns so all 7 fit; the box still scrolls if a name is long. */
 @media (max-width: 39.99rem) {
-  .ptc-lb { --cols: 1.5rem minmax(3rem, 1.3fr) minmax(3rem, 1fr) minmax(2.25rem, .8fr) minmax(2.25rem, .8fr) minmax(3.75rem, .9fr) minmax(2.25rem, .8fr) !important; }
+  .ptc-lb { --cols: 1.5rem minmax(3rem, 2fr) minmax(2.5rem, .8fr) minmax(2.25rem, .7fr) minmax(2.25rem, .7fr) minmax(3.75rem, .9fr) minmax(2.25rem, .7fr) !important; } /* 12.12: more room for the name; long names also shrink (V3Table) */
   .ptc-lb > div, .ptc-lb button { padding-inline: 4px !important; column-gap: 4px; }
   .ptc-lb button { font-size: var(--fs-xs) !important; }
   .ptc-lb > * { min-width: 0 !important; }
