@@ -803,7 +803,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
           <sc-for list="{{ rn.games }}" as="g" hint-placeholder-count="2"><span class="fp-g"><b>{{ g.i }}</b>{{ g.t }}</span></sc-for>
           <sc-if value="{{ rn.noGames }}"><span class="fp-g fp-g-tbd">המשחקים ייחשפו בקרוב</span></sc-if>
         </div>
-        <div class="fp-caps"><sc-for list="{{ rn.caps }}" as="c" hint-placeholder-count="1"><figure class="fp-cap"><sc-if value="{{ c.img }}"><img src="{{ c.src }}" alt="{{ c.t }}" loading="lazy" referrerpolicy="no-referrer"></sc-if><sc-if value="{{ c.none }}"><span class="fp-cap-ph"><b>{{ c.t }}</b><small>קפסול ארט בקרוב</small></span></sc-if></figure></sc-for></div>
+        <div class="fp-caps"><sc-for list="{{ rn.caps }}" as="c" hint-placeholder-count="1"><figure class="fp-cap"><sc-if value="{{ c.img }}"><img src="{{ c.src }}" alt="{{ c.t }}" loading="lazy" referrerpolicy="no-referrer"></sc-if><sc-if value="{{ c.none }}"><span class="fp-cap-ph"><b>{{ c.t }}</b><small>קפסול ארט</small></span></sc-if></figure></sc-for></div>
         <div class="fp-why">
           <sc-if value="{{ rn.res }}"><h3>תוצאות הערב</h3><ol class="fr-list"><sc-for list="{{ rn.resRows }}" as="x" hint-placeholder-count="3"><li class="fr-row {{ x.cls }}"><span class="fr-pl">{{ x.pl }}</span><span class="fr-n"><span>{{ x.n }}<sc-if value="{{ x.cw }}" hint-placeholder-val="{{ false }}"><i class="cr-ic" title="הופעת הערב"></i></sc-if></span><small>{{ x.sub }}</small></span><span class="fr-s">+{{ x.s }}</span></li></sc-for></ol><p>{{ rn.resNote }}</p></sc-if>
           <sc-if value="{{ rn.hasFit }}"><h3>למה {{ rn.fitTxt }}</h3>
