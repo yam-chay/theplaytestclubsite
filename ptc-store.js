@@ -344,6 +344,9 @@
     myWarnings: function () { var tok = myTok(); return tok && !GEN ? rpc('my_warnings', { p_tok: tok }) : Promise.resolve(null); },
     liveFor: function (e) { return liveRows.filter(function (r) { return r.event_id === e; }); },
     refreshLive: function () { return loadLive(); },
+    // הפינות בקרב: רק מי ששובץ. שם רק למי שמופיע בטבלה הציבורית, אחרת "חבר המועדון"
+    lineup: function (eid) { if (club.demo) return []; var pub = {}; ((club.board && club.board.players) || []).forEach(function (x) { if (x.p) pub[x.p] = x.n; });
+      return (club.parts || []).filter(function (p) { return p.e === eid && (p.st === 'selected' || p.st === 'played'); }).map(function (p) { return { as: p.as, n: pub[p.m] || 'חבר המועדון' }; }); },
     memberName: function (p) { var m = club.members.find(function (x) { return x.p === p; }); return m ? m.n : null; },
     demoFeed: function () { return GEN ? GEN.rpc('chat_feed') : null; },
     short: short,

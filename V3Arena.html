@@ -230,8 +230,8 @@ main.am{position:relative;max-width:1240px;margin:0 auto;padding:24px clamp(14px
     <a class="ptc-nav-arena" href="V3Arena.html" style="color: #efe6d4; text-decoration: none; border-bottom: 2px solid #ff4436"><span class="t-pulse" style="width: 10px; height: 10px; border-radius: 50%; background: #ff4436"></span>הזירה</a>
     <a class="ptc-nav-icon" href="V3Settings.html" aria-label="הגדרות" style="color: #efe6d4; border-bottom: 2px solid transparent"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg></a>
     <a class="ptc-nav-me" href="V3Profile.html" aria-label="הפרופיל שלי" style="color: #efe6d4; text-decoration: none">
-      <span class="ptc-nav-who" style="text-align: left; line-height: 1.25"><span style="display: block; font-size: var(--fs-base); font-weight: 700">שאול</span><span style="display: block; font-size: var(--fs-xs); font-weight: 700; color: #9aa3ae">רוקי</span></span>
-      <span class="ptc-nav-ring" style="border-radius: 50%; background: conic-gradient(#9aa3ae 0 40%, rgba(239,230,212,.15) 0); display: grid; place-items: center"><span style="width: 41px; height: 41px; border-radius: 50%; background: #110f0f; display: grid; place-items: center; font-family: 'Rubik Dirt', serif; font-size: var(--fs-lg); color: #9aa3ae">ש</span></span>
+      <span class="ptc-nav-who" style="text-align: left; line-height: 1.25"><span id="navName" style="display: block; font-size: var(--fs-base); font-weight: 700">שאול</span><span id="navRank" style="display: block; font-size: var(--fs-xs); font-weight: 700; color: #9aa3ae">רוקי</span></span>
+      <span class="ptc-nav-ring" id="navRing" style="border-radius: 50%; background: conic-gradient(#9aa3ae 0 40%, rgba(239,230,212,.15) 0); display: grid; place-items: center"><span id="navLetter" style="width: 41px; height: 41px; border-radius: 50%; background: #110f0f; display: grid; place-items: center; font-family: 'Rubik Dirt', serif; font-size: var(--fs-lg); color: #9aa3ae">ש</span></span>
     </a>
     <div class="ptc-menu">
       <input type="checkbox" id="ptc-menu-toggle" class="ptc-menu-cb" aria-hidden="true" tabindex="-1">
@@ -261,9 +261,9 @@ main.am{position:relative;max-width:1240px;margin:0 auto;padding:24px clamp(14px
   <!-- אין אירוע -->
   <section data-s="none" hidden>
     <div class="poster">
-      <div><div class="live" style="color:#d7ff3a">הקרב הבא</div><div class="big">ג'אב וורס #2</div><div class="hint">יום רביעי 9.12 · 20:00 · 4 פינות · HELL O</div>
-        <div class="row" style="margin-top:18px"><a class="btn lime" href="V3Fights.html">לבקש מקום בזירה</a><span class="chip">🔔 הזירה נפתחת 30 דקות לפני</span></div></div>
-      <div class="clock"><small>עוד</small><span class="dirt">3:04:12</span><small>ימים · שעות · דקות</small></div>
+      <div><div class="live" style="color:#d7ff3a" id="nfLive">הקרב הבא</div><div class="big" id="nfName">ג'אב וורס #2</div><div class="hint" id="nfHint">יום רביעי 9.12 · 20:00 · 4 פינות · HELL O</div>
+        <div class="row" style="margin-top:18px" id="nfRow"><a class="btn lime" href="V3Fights.html" id="nfBtn">לבקש מקום בזירה</a><span class="chip" id="nfChip">🔔 הזירה נפתחת 60 דקות לפני</span></div></div>
+      <div class="clock" id="nfClock"><small>עוד</small><span class="dirt" id="nfCd">3:04:12</span><small id="nfCdL">ימים · שעות · דקות</small></div>
     </div>
     <div class="op" id="open"><div class="op-hd"><div><h2 class="dirt">ספארינג <span class="cnt-o" id="opN"></span></h2><div class="op-sub">משחקים מתי שבא לך, בין הקרבות. הנקודות מהטופס.</div></div>
       <button type="button" class="fold-btn" id="opTgl" aria-expanded="true" aria-controls="opBody"><span id="opLbl">לסגור</span> <i aria-hidden="true">▾</i></button></div>
@@ -379,7 +379,7 @@ function stage(){const p=document.getElementById('prog');p.innerHTML='';const pe
   b.insertAdjacentHTML('beforeend','<span class="ci"><b>פינה '+(i+1)+' · '+x.n+'</b><small>'+x.g+'</small><span class="fl">'+(x.hand?'<i>✋ יד</i>':'')+(S.m!=='all'&&S.focus===i&&!peek?'<i class="red">על הבמה</i>':'')+(x.lock?'<i class="red">חוק 3</i>':'')+'</span></span>');
   b.onclick=()=>{if(x.lock&&S.r==='viewer')return;if(S.r==='host'){S.focus=i;if(S.m==='all')S.m='one';sync()}else if(S.r==='dev'){S.peek=i;stage()}else{S.peek=S.peek===i?null:i;stage()}};cs.appendChild(b)});
  document.getElementById('cornerNote').textContent=S.r==='host'?'לחיצה על פינה מעלה אותה לבמה. מה שעל הבמה יוצא ליוטיוב.':S.r==='dev'?'לחיצה על פינה: אתה ברינג עם הבודק ושומעים זה את זה. השאר לא שומעים אתכם.':'לחיצה על פינה פותחת אותה רק אצלך, עם המשחק והקול. פינה נעולה: המשחק לא אושר לשידור.'}
-function lineup(){const el=document.getElementById('lineupNone');if(!el)return;el.innerHTML='<div class="h"><span>🎙 הבמה · המנחה</span><small>ביוטיוב</small></div>'+C.map((x,i)=>'<div><span>פינה '+(i+1)+' · '+x.n+'</span><small>'+x.g+'</small></div>').join('')}
+function lineup(){const el=document.getElementById('lineupNone');if(!el)return;if(typeof realNext==='function'&&realNext())return;el.innerHTML='<div class="h"><span>🎙 הבמה · המנחה</span><small>ביוטיוב</small></div>'+C.map((x,i)=>'<div><span>פינה '+(i+1)+' · '+x.n+'</span><small>'+x.g+'</small></div>').join('')}
 function cons(){const R=[['ים · מנחה',1,1,0,'כולם'],['נדי · מפתח',1,1,0,'מנחה, פינה 3'],['גל · מפתח',0,1,0,'מנחה'],['רומי · פינה 1',1,0,1,'מנחה'],['שאול · פינה 2',1,1,1,'מנחה'],['נועה · פינה 3',1,1,1,'מנחה, נדי (רינג)'],['אורי · פינה 4',0,1,1,'מנחה']];
  const st=['על הבמה','ברינג','','','','✋ יד',''];document.getElementById('consRows').innerHTML=R.map((r,i)=>'<tr><td>'+r[0]+'</td><td class="'+(r[1]?'on':'off')+'">'+(r[1]?'פתוח':'סגור')+'</td><td class="'+(r[2]?'on':'off')+'">'+(r[2]?'פתוח':'סגור')+'</td><td>'+(r[3]?'<span class="mtr"><i style="animation-delay:-'+(i*.3)+'s"></i></span>':'—')+'</td><td>'+r[4]+'</td><td>'+st[i]+'</td></tr>').join('')}
 // שורה: [שם, ג'אבים, נוקאאוטים, אפרקאטים, נקודות]. בלייב: אפרקאט עוד לא ידוע, הנקודות זמניות (הופעה 5 + ג'אב 2 + נוקאאוט 10)
@@ -412,6 +412,31 @@ document.querySelectorAll('#sideCol>.sb:not(.chalkb)').forEach(b=>b.insertAdjace
 document.addEventListener('DOMContentLoaded',()=>boards());
 // הלוחות של קרבות קודמים: מהנתונים האמיתיים כשהם נטענים (בדמה: מהמועדון המדומה)
 window.addEventListener('ptc-store',()=>{BOARD_PAST=[];pastI=0;boards()});
+/* "אין אירוע" לחברים אמיתיים (13.12): הקרב הבא מהנתונים שפורסמו, לא המוקאפ. המוקאפ נשאר רק בדמה ובכלי הבדיקות */
+var NF={t:0};
+function realNext(){const P=window.PTC;if(!P||!P.events||P.isDemo()||(P.isGen&&P.isGen())||(P.isDraft&&P.isDraft()))return false;const L=P.events();if(!L)return false;
+ const now=Date.now(),start=e=>new Date(e.date+'T'+(e.time||'20:00')).getTime();
+ const e=L.filter(x=>(x.type||'jab')!=='open'&&x.date&&start(x)>now-3*36e5&&!P.hasRes(x)).sort((a,b)=>start(a)-start(b))[0];
+ const $=id=>document.getElementById(id),TN={jab:"ג'אב וורס",pis:'פיספול מוד',tag:'טאג טים'},DOW=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+ clearInterval(NF.t);
+ if(!e){$('nfLive').textContent='הזירה';$('nfName').textContent='אין קרב מתוכנן';$('nfHint').textContent='כשייקבע קרב, הוא יופיע כאן עם ספירה לאחור.';$('nfRow').hidden=true;$('nfClock').hidden=true;
+  $('lineupNone').innerHTML='<div class="h"><span>🎙 הבמה · המנחה</span><small>ביוטיוב</small></div><div><span>הפינות ייקבעו כשיהיה קרב</span></div>';return true}
+ const d=new Date(e.date+'T12:00'),games=(e.games||[]),lu=(P.lineup&&P.lineup(e.id))||[],tst=lu.filter(x=>x.as==='tester'),ms=P.myEvent?P.myEvent(e.id):null,mk=ms?ms.k:'open';
+ $('nfLive').textContent='הקרב הבא · '+(TN[e.type||'jab']||'');$('nfName').textContent=e.name;
+ $('nfHint').textContent='יום '+DOW[d.getDay()]+' '+d.getDate()+'.'+(d.getMonth()+1)+(e.time?' · '+e.time:'')+(tst.length?' · '+tst.length+(tst.length===1?' פינה':' פינות'):'')+(games.length?' · '+games.join(', '):'');
+ $('nfRow').hidden=false;$('nfClock').hidden=false;const b=$('nfBtn');b.href='V3Fights.html#ev-'+encodeURIComponent(e.id);
+ b.textContent=mk==='dev'?'המשחק שלך בקרב הזה':['selected','live','played'].includes(mk)?'שובצת ✓ לפוסטר':mk==='pending'?'ביקשת מקום ✓':'לבקש מקום בזירה';
+ const tick=()=>{const ms2=start(e)-Date.now();if(ms2<=0){$('nfCd').textContent='עכשיו';$('nfCdL').textContent='';return}const m=Math.floor(ms2/6e4),dd=Math.floor(m/1440),hh=Math.floor(m/60)%24,mm=m%60,p=n=>String(n).padStart(2,'0');
+  $('nfCd').textContent=dd?dd+':'+p(hh)+':'+p(mm):p(hh)+':'+p(mm);$('nfCdL').textContent=dd?'ימים · שעות · דקות':'שעות · דקות'};tick();NF.t=setInterval(tick,3e4);
+ $('lineupNone').innerHTML='<div class="h"><span>🎙 הבמה · המנחה</span><small>ביוטיוב</small></div>'+(tst.length?tst.map((x,i)=>'<div><span>פינה '+(i+1)+' · '+esc(x.n)+'</span><small>'+esc(games.length===1?games[0]:'')+'</small></div>').join(''):'<div><span>עוד אין משובצים. השיבוץ נסגר 72 שעות לפני הקרב.</span></div>');
+ const yt=document.querySelector('section[data-s="none"] .ytbox .note');if(yt)yt.textContent='ההקלטות של הבמה יעלו לכאן אחרי כל קרב';
+ return true}
+function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+/* הניווט: השם והדרגה של החבר המחובר, כמו בשאר הדפים (לא "שאול" מהמוקאפ) */
+function navMe(){const P=window.PTC;if(!P||!P.me||!P.me()||P.isDemo())return;const me=P.me(),sc=((P.myRow&&P.myRow())||{}).s||0;
+ const R=sc>=800?['צ\'מפ','#e8c76b',800,1e9]:sc>=400?['קונטנדר','#e8553e',400,800]:sc>=150?['בראולר','#d9a93f',150,400]:['רוקי','#9aa3ae',0,150];const pct=R[3]>1e8?100:Math.max(4,Math.min(100,Math.round((sc-R[2])/(R[3]-R[2])*100)));
+ const $=id=>document.getElementById(id);$('navName').textContent=me.name;$('navRank').textContent=R[0];$('navRank').style.color=R[1];$('navLetter').textContent=me.name.charAt(0);$('navLetter').style.color=R[1];$('navRing').style.background='conic-gradient('+R[1]+' 0 '+pct+'%, rgba(239,230,212,.15) '+pct+'% 100%)'}
+window.addEventListener('ptc-store',()=>{navMe();if(S.s==='none')realNext()});setTimeout(navMe,0);setTimeout(()=>{if(S.s==='none')realNext()},0);
 function past(btn,list){btn.onclick=()=>{const o=btn.getAttribute('aria-expanded')!=='true';btn.setAttribute('aria-expanded',o);list.hidden=!o;btn.lastElementChild.textContent=o?'▴':'▾'}}
 function sync(){document.querySelectorAll('#segS button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===S.s));document.querySelectorAll('#segR button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===S.r));document.querySelectorAll('#segM button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.m));
  document.querySelectorAll('main > section[data-s]').forEach(s=>s.hidden=s.dataset.s!==S.s);
