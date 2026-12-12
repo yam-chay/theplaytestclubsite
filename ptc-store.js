@@ -437,6 +437,17 @@
     setPrefs: function (p) { var tok = myTok(); return tok ? rpc('set_my_prefs', { p_tok: tok, p: p }).then(function (d) { return d || { ok: false, err: 'network' }; }) : Promise.resolve({ ok: false, err: 'not_member' }); },
     // הגשת משחק: נשמרת בשרת ומגיעה לכלי הבקרה. רק חבר מזוהה
     submitGame: function (p) { var tok = myTok(); if (!tok) return Promise.resolve({ ok: false, err: 'not_member' }); return rpc('submit_game', { p_tok: tok, p: p }).then(function (d) { return d || { ok: false, err: 'network' }; }); },
+    // קפסולה לפוסטר: חותכים ל־460:215 במרכז (כמו המסגרת בפוסטר), מקטינים ל־WebP, ומעלים עם כרטיס חד־פעמי מהשרת
+    uploadCap: function (file) { var tok = myTok(); if (!tok) return Promise.resolve({ ok: false, err: 'not_member' });
+      if (!file || !/^image\/(png|jpe?g|webp)$/i.test(file.type)) return Promise.resolve({ ok: false, err: 'cap_type' });
+      return new Promise(function (ok) { var u = URL.createObjectURL(file), im = new Image(); im.onerror = function () { ok({ ok: false, err: 'cap_type' }); };
+        im.onload = function () { var W = 920, H = 430, r = W / H, sw = im.naturalWidth, sh = im.naturalHeight, cw = sw, ch = sw / r; if (ch > sh) { ch = sh; cw = sh * r; }
+          var c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(im, (sw - cw) / 2, (sh - ch) / 2, cw, ch, 0, 0, W, H); URL.revokeObjectURL(u);
+          c.toBlob(function (b) { if (!b) return ok({ ok: false, err: 'cap_type' });
+            rpc('cap_ticket', { p_tok: tok }).then(function (t) { if (!t || !t.ok) return ok({ ok: false, err: (t && t.err) || 'network' });
+              fetch(SB.split('/rest/')[0] + '/storage/v1/object/caps/' + t.path, { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'image/webp' }, body: b })
+                .then(function (r) { ok(r.ok ? { ok: true, path: t.path, preview: c.toDataURL('image/webp', .85), small: sw < 460 } : { ok: false, err: 'network' }); }).catch(function () { ok({ ok: false, err: 'network' }); }); }); }, 'image/webp', .86); };
+        im.src = u; }); },
     mySubmissions: function () { var tok = myTok(); return tok ? rpc('my_submissions', { p_tok: tok }).then(function (d) { return Array.isArray(d) ? d : []; }) : Promise.resolve([]); },
     // הצ'אט על השרת: החבר מזוהה לפי הקוד מהקישור האישי. השרת בודק כל פעולה
     chat: {
