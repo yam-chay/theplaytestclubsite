@@ -425,7 +425,7 @@ function realNext(){const P=window.PTC;if(!P||!P.events||P.isDemo()||(P.isGen&&P
  $('nfLive').textContent='הקרב הבא · '+(TN[e.type||'jab']||'');$('nfName').textContent=e.name;
  $('nfHint').textContent='יום '+DOW[d.getDay()]+' '+d.getDate()+'.'+(d.getMonth()+1)+(e.time?' · '+e.time:'')+(tst.length?' · '+tst.length+(tst.length===1?' פינה':' פינות'):'')+(games.length?' · '+games.join(', '):'');
  $('nfRow').hidden=false;$('nfClock').hidden=false;const b=$('nfBtn');b.href='V3Fights.html#ev-'+encodeURIComponent(e.id);
- b.textContent=mk==='dev'?'המשחק שלך בקרב הזה':['selected','live','played'].includes(mk)?'שובצת ✓ לפוסטר':mk==='pending'?'ביקשת מקום ✓':'לבקש מקום בזירה';
+ b.textContent=mk==='dev'?'המשחק שלך בקרב הזה':['selected','live','played'].includes(mk)?'שובצת ✓':mk==='pending'?'ביקשת מקום ✓':'לבקש מקום בזירה';
  const tick=()=>{const ms2=start(e)-Date.now();if(ms2<=0){$('nfCd').textContent='עכשיו';$('nfCdL').textContent='';return}const m=Math.floor(ms2/6e4),dd=Math.floor(m/1440),hh=Math.floor(m/60)%24,mm=m%60,p=n=>String(n).padStart(2,'0');
   $('nfCd').textContent=dd?dd+':'+p(hh)+':'+p(mm):p(hh)+':'+p(mm);$('nfCdL').textContent=dd?'ימים · שעות · דקות':'שעות · דקות'};tick();NF.t=setInterval(tick,3e4);
  $('lineupNone').innerHTML='<div class="h"><span>🎙 הבמה · המנחה</span><small>ביוטיוב</small></div>'+(tst.length?tst.map((x,i)=>'<div><span>פינה '+(i+1)+' · '+esc(x.n)+'</span><small>'+esc(games.length===1?games[0]:'')+'</small></div>').join(''):'<div><span>עוד אין משובצים. השיבוץ נסגר 72 שעות לפני הקרב.</span></div>');
