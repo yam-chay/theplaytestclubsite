@@ -77,7 +77,8 @@
     var forms = PTC.formsFor().filter(function (f) { return f.type === 'open'; }), h = '';
     PTC.events().filter(sparOpen).forEach(function (e) {
       var sp = PTC.spar(e.id), cl = closeOf(e);
-      (e.games || []).forEach(function (gm) {
+      (e.games || []).forEach(function (gm, gi) {
+        var cap = (e.caps || [])[gi] || ''; if (!/^https:\/\//.test(cap)) cap = '';
         var g = sp && sp.games.find(function (x) { return x.game === gm; }), f = forms.find(function (x) { return x.event === e.name && (!x.game || x.game === gm); });
         var k = (g && g.access === 'invite' ? 'בהזמנה · ' : '') + 'פתוח עד ' + fmt(cl) + ' · ' + left(cl), act, seat = '', mine = false, done = false;
         var a = ' data-e="' + esc(e.id) + '" data-g="' + esc(gm) + '"';
@@ -99,7 +100,7 @@
           else act = '<button class="btn lime sm" data-sp="take"' + a + '>לקחת מקום ולשחק</button>';
           if (!seat) seat = g.cap - g.taken > 0 ? '<b>' + (g.cap - g.taken) + '</b> מקומות נשארו' : 'אין מקומות';
         }
-        h += '<div class="orow' + (mine && !done ? ' mine' : '') + (done ? ' done' : '') + '"><div><div class="k">' + k + '</div><div class="n">' + esc(gm) + '</div><div class="m">' + esc(e.name) + '</div></div><div class="seat">' + seat + '</div><div class="og-act">' + act + '</div></div>';
+        h += '<div class="orow' + (mine && !done ? ' mine' : '') + (done ? ' done' : '') + '"><div class="og-id">' + (cap ? '<img class="og-cap" src="' + esc(cap) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '') + '<div><div class="k">' + k + '</div><div class="n">' + esc(gm) + '</div><div class="m">' + esc(e.name) + '</div></div></div><div class="seat">' + seat + '</div><div class="og-act">' + act + '</div></div>';
       });
     });
     return h;
