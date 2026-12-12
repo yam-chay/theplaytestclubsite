@@ -79,7 +79,10 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 .board-tag:active{transform:rotate(-2deg) translate(1px,2px);box-shadow:1px 1px 0 rgba(0,0,0,.4)}
 .lbrows.lbscroll{max-height:min(70vh,640px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(238,240,234,.3) transparent;
  -webkit-mask-image:linear-gradient(transparent 0,#000 18px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(transparent 0,#000 18px,#000 calc(100% - 22px),transparent)}
-.lb-nmt{font-size:inherit}.lb-nm{display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb-nmt{font-size:inherit;display:inline-block;white-space:nowrap}
+/* 12.12: עמודות המספרים ממורכזות מתחת לכותרת, ויותר אוויר בין השם לדרגה */
+.ptc-lb div.chalk-hd>:nth-child(n+3),#lbrows .t-tr>:nth-child(n+3){text-align:center!important;justify-self:stretch}
+.ptc-lb div.chalk-hd,#lbrows .t-tr{column-gap:12px!important}.lb-nm{display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lbrows::-webkit-scrollbar{width:5px}.lbrows::-webkit-scrollbar-thumb{background:rgba(238,240,234,.3);border-radius:3px}
 @keyframes rinA{0%{opacity:0;transform:translateY(-14px) rotateX(55deg)}100%{opacity:1;transform:none}}
 @keyframes rinB{0%{opacity:0;transform:translateY(-14px) rotateX(55deg)}100%{opacity:1;transform:none}}
@@ -178,17 +181,23 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 <script src="ptc-demo.js" defer></script><script src="ptc-store.js" defer></script>
 <script src="ptc-notify.js" defer></script>
 <script>
-/* שם ארוך בטבלה (12.12): במקום לשבור לשתי שורות, הגופן קטן עד שהשם נכנס בשורה אחת. מתחת ל־50% מהגודל, נחתך עם … */
+/* שם ארוך בטבלה (12.12): במקום לשבור לשתי שורות, הגופן קטן עד שהשם נכנס בשורה אחת. מתחת ל־50% מהגודל, נחתך עם …
+   מחשבים את הגודל מהרוחב הטבעי של השם, בלי לאפס קודם, כדי שלא יהיה הבהוב. מגיבים רק לשינויים בתוך הטבלה ולשינוי רוחב */
 (function(){
   function fit(){document.querySelectorAll('#lbrows .lb-nm').forEach(function(box){
-    var el=box.querySelector('.lb-nmt');if(!el)return;el.style.fontSize='';
-    var base=parseFloat(getComputedStyle(box).fontSize)||18,f=base,min=base*0.5;
-    while(box.scrollWidth>box.clientWidth+1&&f>min){f-=0.5;el.style.fontSize=f+'px';}
+    var el=box.querySelector('.lb-nmt');if(!el)return;
+    var base=parseFloat(getComputedStyle(box).fontSize)||18,cur=parseFloat(getComputedStyle(el).fontSize)||base;
+    var natural=el.getBoundingClientRect().width*base/cur,room=box.clientWidth-1;
+    var f=natural>room?Math.max(base*0.5,Math.floor(base*room/natural*4)/4):base;
+    if(Math.abs(f-cur)>0.2)el.style.fontSize=f>=base?'':f+'px';
   });}
   var t=0;function soon(){clearTimeout(t);t=setTimeout(fit,30);}
   window.addEventListener('resize',soon);
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(soon);
-  new MutationObserver(function(){if(document.getElementById('lbrows'))soon();}).observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['style','class']});
+  var obs=null;
+  new MutationObserver(function(){var box=document.getElementById('lbrows');if(box&&!box._fitObs){box._fitObs=1;
+    obs=new MutationObserver(soon);obs.observe(box,{childList:true,subtree:true,characterData:true});soon();}})
+    .observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
 </head>
