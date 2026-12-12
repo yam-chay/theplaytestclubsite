@@ -79,6 +79,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 .board-tag:active{transform:rotate(-2deg) translate(1px,2px);box-shadow:1px 1px 0 rgba(0,0,0,.4)}
 .lbrows.lbscroll{max-height:min(70vh,640px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(238,240,234,.3) transparent;
  -webkit-mask-image:linear-gradient(transparent 0,#000 18px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(transparent 0,#000 18px,#000 calc(100% - 22px),transparent)}
+.lb-nmt{font-size:inherit}.lb-nm{display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lbrows::-webkit-scrollbar{width:5px}.lbrows::-webkit-scrollbar-thumb{background:rgba(238,240,234,.3);border-radius:3px}
 @keyframes rinA{0%{opacity:0;transform:translateY(-14px) rotateX(55deg)}100%{opacity:1;transform:none}}
 @keyframes rinB{0%{opacity:0;transform:translateY(-14px) rotateX(55deg)}100%{opacity:1;transform:none}}
@@ -298,7 +299,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
             <div class="ptc-empty" data-empty="board" style="margin: 14px 0; border-color: rgba(238,240,234,.3)">הלוח ריק. עוד לא היה קרב בעונה הזו. הנקודות הראשונות נכנסות כמה ימים אחרי הקרב הראשון.</div>
           <sc-for list="{{ rows }}" as="r" hint-placeholder-count="8">
             <button type="button" class="t-tr rin{{ rowsKey }}" data-me="{{ r.isMe }}" onClick="{{ r.open }}" aria-label="{{ r.name }}, מקום {{ r.place }}" style="display: grid; grid-template-columns: var(--cols); align-items: baseline; width: 100%; padding: 14px 12px; border: 0; border-top: 2px dashed rgba(233,236,230,.16); text-align: right; cursor: pointer; font: inherit; background: {{ r.rowBg }}; background-repeat: no-repeat; background-origin: border-box; animation-delay: {{ r.delay }}; color: {{ r.rowInk }}; font-weight: {{ r.fw }}">
-              <span class="dirt" style="font-size: var(--fs-2xl)">{{ r.place }}</span><span style="font-size: var(--fs-lg); font-weight: 700">{{ r.label }}<sc-if value="{{ r.cr }}" hint-placeholder-val="{{ false }}"><i class="cr-ic" title="מחזיק בכתר של הופעת הערב"></i></sc-if></span><span style="font-weight: 700; color: {{ r.rankInk }}">{{ r.rank }}</span><span class="dirt" style="font-size: var(--fs-lg)">{{ r.ap }}</span><span class="dirt" style="font-size: var(--fs-lg)">{{ r.jb }}</span><span class="dirt" style="font-size: var(--fs-lg)">{{ r.up }}</span><span class="dirt" style="font-size: var(--fs-2xl)">{{ r.pts }}</span>
+              <span class="dirt" style="font-size: var(--fs-2xl)">{{ r.place }}</span><span class="lb-nm" style="font-size: var(--fs-lg); font-weight: 700"><span class="lb-nmt">{{ r.label }}</span><sc-if value="{{ r.cr }}" hint-placeholder-val="{{ false }}"><i class="cr-ic" title="מחזיק בכתר של הופעת הערב"></i></sc-if></span><span style="font-weight: 700; color: {{ r.rankInk }}">{{ r.rank }}</span><span class="dirt" style="font-size: var(--fs-lg)">{{ r.ap }}</span><span class="dirt" style="font-size: var(--fs-lg)">{{ r.jb }}</span><span class="dirt" style="font-size: var(--fs-lg)">{{ r.up }}</span><span class="dirt" style="font-size: var(--fs-2xl)">{{ r.pts }}</span>
             </button>
           </sc-for>
           </div>
@@ -651,6 +652,20 @@ window.removeEventListener('scroll', this._snake); window.removeEventListener('r
 window.removeEventListener('pointermove', this._move); window.removeEventListener('pointerup', this._up);
 }
 }
+</script>
+<script>
+/* שם ארוך בטבלה (12.12): במקום לשבור לשתי שורות, הגופן קטן עד שהשם נכנס בשורה אחת. מתחת ל־60% מהגודל, נחתך עם … */
+(function(){
+  function fit(){document.querySelectorAll('#lbrows .lb-nm').forEach(function(box){
+    var el=box.querySelector('.lb-nmt');if(!el)return;el.style.fontSize='';
+    var base=parseFloat(getComputedStyle(box).fontSize)||18,f=base,min=base*0.6;
+    while(box.scrollWidth>box.clientWidth+1&&f>min){f-=0.5;el.style.fontSize=f+'px';}
+  });}
+  var t=0;function soon(){cancelAnimationFrame(t);t=requestAnimationFrame(fit);}
+  window.addEventListener('resize',soon);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(soon);
+  new MutationObserver(function(){if(document.getElementById('lbrows'))soon();}).observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['style','class']});
+})();
 </script>
 </body>
 </html>
