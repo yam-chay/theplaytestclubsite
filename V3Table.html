@@ -193,6 +193,8 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
   });}
   var t=0;function soon(){clearTimeout(t);t=setTimeout(fit,30);}
   window.addEventListener('resize',soon);
+  // גיבוי: הטבלה מתרנדרת מחדש כשמגיעים נתונים, לא תמיד בדרך שהמשקיף תופס. בדיקה כל שנייה, בלי לשנות כלום אם הגודל כבר נכון
+  window.addEventListener('ptc-store',soon);setInterval(function(){if(!document.hidden)fit();},1000);
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(soon);
   var obs=null;
   new MutationObserver(function(){var box=document.getElementById('lbrows');if(box&&!box._fitObs){box._fitObs=1;
