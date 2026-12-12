@@ -59,7 +59,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 <link rel="stylesheet" href="ptc-layout.css">
 <link rel="stylesheet" href="ptc-pages.css">
 <script src="ptc-test.js" defer></script>
-<script src="dc-lite.js" defer></script>
+<script src="ptc-genres.js" defer></script><script src="dc-lite.js" defer></script>
 <script src="ptc-demo.js" defer></script><script src="ptc-store.js" defer></script>
 <script src="ptc-notify.js" defer></script>
 </head>
@@ -189,6 +189,9 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
             <span role="status" aria-live="polite" style="display: block; margin-top: 6px; font-weight: 600; color: {{ capMsgC }}">{{ capMsg }}</span></div>
         </div>
       </div>
+      <div><div class="lbl" style="margin-bottom: 8px">ז'אנרים · עד 3</div><ptc-genres id="gg" max="3" color="#ff8a3d"></ptc-genres><div style="margin-top: 8px; font-size: var(--fs-base)">לפי זה המועדון מתאים לך בודקים, ומראה להם למה המשחק מתאים להם.</div></div>
+      <fieldset style="border: 0; padding: 0; margin: 0"><legend class="lbl" style="margin-bottom: 10px">על מה המשחק רץ</legend>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px 22px"><sc-for list="{{ platList }}" as="pl" hint-placeholder-count="4"><label style="display: flex; gap: 10px; align-items: center; min-height: 44px; font-size: var(--fs-md); font-weight: 500; cursor: pointer"><input type="checkbox" name="sP" value="{{ pl }}" style="width: 22px; height: 22px; accent-color: #ff8a3d"><span>{{ pl }}</span></label></sc-for></div></fieldset>
       <div><label for="k" class="lbl" style="display: block; margin-bottom: 8px">מפת מקשים · חובה</label><textarea id="k" class="fld" rows="3" placeholder="WASD תנועה · רווח קפיצה"></textarea><div style="margin-top: 8px; font-size: var(--fs-base)">רק מקשים. הסבר איך משחקים אסור, לפי חוק 1.</div></div>
       <div><label for="q" class="lbl" style="display: block; margin-bottom: 8px">שאלה אחת שהקרב צריך לענות עליה</label><input id="q" class="fld"></div>
       <label style="display: flex; gap: 14px; align-items: center; font-size: var(--fs-md); font-weight: 500; cursor: pointer"><input id="sh" type="checkbox" style="width: 22px; height: 22px; accent-color: #ff8a3d"><span>מותר להציג את שם המשחק בדף הקרב</span></label>
@@ -218,7 +221,7 @@ pageVals() {
 const s = this.state || {};
 // הגשה אמיתית: נשמרת בשרת ומופיעה בכלי הבקרה. בלי קישור אישי אי אפשר להגיש
 if (!this._mineLoaded && window.PTC && PTC.mySubmissions) { this._mineLoaded = true; PTC.mySubmissions().then((m) => this.setState({ mine: m })); window.addEventListener('ptc-store', () => { if (!(this.state || {}).mine || !(this.state || {}).mine.length) PTC.mySubmissions().then((m) => this.setState({ mine: m })); }); }
-const ERR = { not_member: 'כדי להגיש צריך לפתוח פעם אחת את הקישור האישי מהמועדון.', no_title: 'חסר שם למשחק.', bad_build: 'הקישור לבילד צריך להתחיל ב־https://', bad_video: 'הקישור לסרטון צריך להתחיל ב־https://', no_keys: 'חסרה מפת מקשים.', no_date: 'חסר תאריך. אפשר גם לסמן "גמיש".', date_soon: 'התאריך קרוב מדי. לפחות 3 ימים קדימה.', bad_time: 'חסרה שעה.', date_far: 'התאריך רחוק מדי. עד שנה קדימה.', too_many: 'הגשת כבר 5 משחקים היום. נסה שוב מחר.', bad_cap: 'הקפסולה לא נשמרה. העלה אותה שוב.', cap_type: 'הקפסולה צריכה להיות PNG, JPG או WebP.', cap_many: 'העלית הרבה תמונות היום. נסה שוב מחר.', cap_up: 'הקפסולה עוד עולה. רגע.', network: 'ההגשה לא נשלחה. בדוק את החיבור ונסה שוב.' };
+const ERR = { not_member: 'כדי להגיש צריך לפתוח פעם אחת את הקישור האישי מהמועדון.', no_title: 'חסר שם למשחק.', bad_build: 'הקישור לבילד צריך להתחיל ב־https://', bad_video: 'הקישור לסרטון צריך להתחיל ב־https://', no_keys: 'חסרה מפת מקשים.', no_date: 'חסר תאריך. אפשר גם לסמן "גמיש".', date_soon: 'התאריך קרוב מדי. לפחות 3 ימים קדימה.', bad_time: 'חסרה שעה.', date_far: 'התאריך רחוק מדי. עד שנה קדימה.', too_many: 'הגשת כבר 5 משחקים היום. נסה שוב מחר.', no_genres: "בחר לפחות ז'אנר אחד.", too_many_genres: "עד 3 ז'אנרים.", no_plats: 'סמן על מה המשחק רץ.', bad_cap: 'הקפסולה לא נשמרה. העלה אותה שוב.', cap_type: 'הקפסולה צריכה להיות PNG, JPG או WebP.', cap_many: 'העלית הרבה תמונות היום. נסה שוב מחר.', cap_up: 'הקפסולה עוד עולה. רגע.', network: 'ההגשה לא נשלחה. בדוק את החיבור ונסה שוב.' };
 const FN = { jab: "ג'אב וורס", pis: 'פיספול מוד', tag: 'טאג טים', open: 'ספארינג' }, ST = { new: ['ממתין לשופט', '#d9a93f'], added: ['נכנס למשחקים', '#9bd27a'], declined: ['לא הפעם', 'rgba(239,230,212,.6)'] };
 const val = (id) => { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
 const FK = ['jab', 'pis', 'tag', 'open'], fk = FK[s.f == null ? 0 : s.f], spar = fk === 'open';
@@ -237,16 +240,17 @@ const v = { whenTitle: spar ? 'מתי הספארינג' : 'מתי נוח לך ל
     PTC.uploadCap(f).then((r) => { if (ev.target) ev.target.value = ''; if (!r.ok) return this.setState({ capBusy: false, capMsg: ERR[r.err] || ERR.network, capOk: false });
       this.setState({ capBusy: false, capPath: r.path, capSrc: r.preview, capThumb: r.thumb || '', capOk: !r.small, capMsg: r.small ? 'התמונה קטנה מ־460 פיקסלים ברוחב, אז היא תיראה מטושטשת.' : 'עלתה ✓' }); }); },
   capClear: () => this.setState({ capPath: '', capSrc: '', capThumb: '', capMsg: '' }),
+  platList: (window.PTC_GENRES && PTC_GENRES.plats) || ['PC', 'Playstation', 'Xbox', 'Nintendo Switch/Switch 2'],
   sendLabel: s.busy ? 'שולח…' : 'לשלוח לבדיקה', msg: s.msg || '', msgColor: s.ok ? '#9bd27a' : '#ff8f7a',
   mine: (s.mine || []).map((x) => ({ cap: /^https:\/\//.test(x.cap || '') ? x.cap : '', title: x.title, fight: FN[x.fight] || '', at: new Date(x.at).getDate() + '.' + (new Date(x.at).getMonth() + 1), st: (ST[x.status] || ST.new)[0], c: (ST[x.status] || ST.new)[1], when: x.flex ? 'מועד: גמיש' : x.date ? (x.fight === 'open' ? 'ביקשת: ' + dHe(x.date) + '–' + dHe(addD(x.date, (x.weeks === 2 ? 14 : 7) - 1)) : 'ביקשת: ' + dHe(x.date) + (x.time ? ' · ' + x.time : '')) : '' })), hasMine: !!(s.mine || []).length,
   send: () => { if (s.busy) return; if (s.capBusy) return this.setState({ msg: ERR.cap_up, ok: false }); if (!window.PTC || !PTC.submitGame) return this.setState({ msg: ERR.network, ok: false });
     const flex = !!(document.getElementById('fx') || {}).checked;
-    const p = { title: val('g'), fight: fk, flex: flex, date: flex ? '' : val('pd'), time: flex || spar ? '' : val('pt'), weeks: spar ? wks : null, build: val('b'), video: val('v'), keys: val('k'), question: val('q'), show: !!(document.getElementById('sh') || {}).checked, cap: s.capPath || '', thumb: s.capPath ? (s.capThumb || '') : '' };
-    if (!p.title) return this.setState({ msg: ERR.no_title, ok: false }); if (!/^https:\/\//i.test(p.build)) return this.setState({ msg: ERR.bad_build, ok: false }); if (!p.keys) return this.setState({ msg: ERR.no_keys, ok: false });
+    const p = { title: val('g'), fight: fk, flex: flex, date: flex ? '' : val('pd'), time: flex || spar ? '' : val('pt'), weeks: spar ? wks : null, build: val('b'), video: val('v'), keys: val('k'), question: val('q'), show: !!(document.getElementById('sh') || {}).checked, genres: ((document.getElementById('gg') || {}).value || []), platforms: [...document.querySelectorAll('input[name="sP"]:checked')].map((i) => i.value), cap: s.capPath || '', thumb: s.capPath ? (s.capThumb || '') : '' };
+    if (!p.title) return this.setState({ msg: ERR.no_title, ok: false }); if (!/^https:\/\//i.test(p.build)) return this.setState({ msg: ERR.bad_build, ok: false }); if (!p.genres.length) return this.setState({ msg: ERR.no_genres, ok: false }); if (!p.platforms.length) return this.setState({ msg: ERR.no_plats, ok: false }); if (!p.keys) return this.setState({ msg: ERR.no_keys, ok: false });
     if (!flex) { if (!p.date) return this.setState({ msg: ERR.no_date, ok: false }); if (p.date < dIso(3)) return this.setState({ msg: ERR.date_soon, ok: false }); if (!spar && !/^\d{2}:\d{2}$/.test(p.time)) return this.setState({ msg: ERR.bad_time, ok: false }); }
     this.setState({ busy: true, msg: '' });
     PTC.submitGame(p).then((d) => { if (!d.ok) return this.setState({ busy: false, msg: ERR[d.err] || ERR.network, ok: false });
-      ['g', 'b', 'v', 'k', 'q', 'pd'].forEach((id) => { const el = document.getElementById(id); if (el) el.value = ''; }); this.setState({ pdv: '', capPath: '', capSrc: '', capThumb: '', capMsg: '' });
+      ['g', 'b', 'v', 'k', 'q', 'pd'].forEach((id) => { const el = document.getElementById(id); if (el) el.value = ''; }); { const gg = document.getElementById('gg'); if (gg && gg.reset) gg.reset([]); document.querySelectorAll('input[name="sP"]').forEach((i) => { i.checked = false; }); } this.setState({ pdv: '', capPath: '', capSrc: '', capThumb: '', capMsg: '' });
       PTC.mySubmissions().then((m) => this.setState({ mine: m }));
       this.setState({ busy: false, ok: true, msg: 'ההגשה הגיעה לשופט. הסטטוס שלה מופיע כאן למטה.' }); }); } };
 [0, 1, 2, 3].forEach(i => { v['b' + i] = s.f === i ? '#ff8a3d' : 'rgba(239,230,212,.3)'; v['pick' + i] = () => this.setState({ f: i }); });
