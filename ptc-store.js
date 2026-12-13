@@ -505,7 +505,7 @@
         + '<div class="in"><div class="k">חוק 3</div><h1>מה שקורה בפלייטסט, נשאר בפלייטסט.</h1>'
         + '<p class="sub">המועדון פרטי. המשחקים כאן עוד לא יצאו, ורק חברים שנרשמו נכנסים.</p>'
         + '<form novalidate><label for="ptc-gate-in">כבר במועדון?</label><div class="row"><input id="ptc-gate-in" autocomplete="off" spellcheck="false" placeholder="הדביקו את הקישור האישי שקיבלתם"><button type="submit">כניסה</button></div>'
-        + '<div class="err" aria-live="polite"></div><div class="hint">הקישור האישי הגיע מהשופט אחרי ההרשמה. פותחים אותו פעם אחת בכל מכשיר. בקרוב: כניסה עם Google.</div></form>'
+        + '<div class="err" aria-live="polite"></div><div class="hint">נרשמתם ועוד אין קישור? השופט מאשר כל הרשמה בעצמו, תוך 24 שעות. הקישור יגיע במייל או בוואטסאפ. פותחים אותו פעם אחת בכל מכשיר.</div></form>'
         + '<p class="out">עוד לא במועדון? <a href="https://theplaytestclub.vercel.app/">להרשמה</a></p></div>';
       document.body.appendChild(g);
       g.querySelector('form').addEventListener('submit', function (ev) {
