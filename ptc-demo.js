@@ -116,7 +116,7 @@
       if (fn === 'spot_status') return spots;
       if (fn === 'my_fit') return fits;
       if (fn === 'my_prefs') return prefs;
-      if (fn === 'set_my_prefs') { Object.assign(prefs, b.p || {}); return { ok: true }; }
+      if (fn === 'set_my_prefs') { var np = b.p || {}; if (np.genres && JSON.stringify(np.genres) !== JSON.stringify(prefs.genres)) prefs.genres_next = new Date(Date.now() + 7 * 864e5).toISOString(); Object.assign(prefs, np); return { ok: true }; }
       if (fn === 'my_submissions') return subs;
       if (fn === 'submit_game') { subs.unshift({ id: subs.length + 8, title: (b.p && b.p.title) || 'משחק', fight: (b.p && b.p.fight) || 'jab', status: 'pending', at: new Date().toISOString() }); return { ok: true }; }
       if (fn === 'request_spot') {

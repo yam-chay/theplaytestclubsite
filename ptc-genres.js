@@ -56,7 +56,7 @@
   var CSS = ':host{display:block;--c:#ff8a3d}.sel{display:flex;flex-wrap:wrap;gap:8px;min-height:0}.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 6px 6px 12px;background:var(--c);color:#1d1b22;font:700 var(--fs-base,16px) "Frank Ruhl Libre",serif;border:0;cursor:pointer;min-height:40px}.chip span{font:700 18px/1 Cousine,monospace;padding:0 6px}' +
     '.q{display:block;width:100%;box-sizing:border-box;margin-top:10px;min-height:48px;padding:10px 14px;font:500 var(--fs-md,17px) "Frank Ruhl Libre",serif;color:#efe6d4;background:#141416;border:2px solid rgba(239,230,212,.3);outline:0}.q:focus{border-color:var(--c)}' +
     '.res{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding:2px}.opt.more{min-width:48px;justify-content:center;border-style:dashed;letter-spacing:.1em}.opt{display:inline-flex;align-items:baseline;gap:6px;min-height:40px;padding:6px 12px;background:none;color:#efe6d4;border:2px solid rgba(239,230,212,.25);font:600 var(--fs-base,16px) "Frank Ruhl Libre",serif;cursor:pointer}.opt small{font:400 12px Cousine,monospace;opacity:.55;direction:ltr}.opt:hover:not(:disabled){border-color:var(--c)}.opt[aria-pressed=true]{border-color:var(--c);color:var(--c)}.opt:disabled{opacity:.35;cursor:not-allowed}.opt:focus-visible,.chip:focus-visible{outline:3px solid var(--c);outline-offset:2px}' +
-    '.meta{display:flex;justify-content:space-between;gap:10px;margin-top:8px;font:500 var(--fs-sm,15px) "Frank Ruhl Libre",serif;opacity:.75}.none{font:500 var(--fs-base,16px) "Frank Ruhl Libre",serif;opacity:.7;padding:6px 0}' +
+    '.meta{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;min-height:1.6em;margin-top:8px;font:500 var(--fs-sm,15px)/1.6 "Frank Ruhl Libre",serif;opacity:.75}.cnt{font:700 var(--fs-sm,15px)/1.6 Cousine,monospace}.hint:empty{display:none}.none{font:500 var(--fs-base,16px) "Frank Ruhl Libre",serif;opacity:.7;padding:6px 0}' +
     '@media (prefers-reduced-motion:reduce){*{transition:none!important}}';
   customElements.define('ptc-genres', class extends HTMLElement {
     static get observedAttributes() { return ['value', 'locked', 'max', 'color']; }
@@ -78,6 +78,23 @@
       var L = search(this._q).filter(function (x) { return v.indexOf(x.t) < 0; }), more = this._q.trim() ? L.length > 10 : true;
       r.querySelector('.res').innerHTML = L.slice(0, 10).map(function (x) { return '<button type="button" class="opt" data-g="' + esc(x.t) + '" aria-pressed="false"' + (full || off ? ' disabled' : '') + '>' + esc(x.t) + '</button>'; }).join('') + (L.length && more ? '<button type="button" class="opt more" data-more="1" aria-label="עוד ז׳אנרים: חיפוש">…</button>' : '') || '<div class="none">אין ז׳אנר כזה. נסה מילה אחרת, או באנגלית.</div>';
       r.querySelector('.cnt').textContent = v.length + '/' + this.max;
-      r.querySelector('.hint').textContent = full ? 'הגעת למקסימום. אפשר להסיר ולבחור אחר.' : ''; }
+      r.querySelector('.hint').textContent = full && !off ? 'הגעת למקסימום. אפשר להסיר ולבחור אחר.' : ''; }
+  });
+  // ספירה לאחור עד שהז'אנרים נפתחים: <ptc-countdown until="ISO" color="#d9a93f">. מתעדכן כל שנייה בתוך shadow root, ומודיע לחלון כשהגיע לאפס
+  if (!customElements.get('ptc-countdown')) customElements.define('ptc-countdown', class extends HTMLElement {
+    static get observedAttributes() { return ['until', 'color']; }
+    constructor() { super(); var r = this.attachShadow({ mode: 'open' });
+      r.innerHTML = '<style>:host{display:inline-block;--c:#d9a93f}.t{font:400 var(--fs-xl,22px)/1 "Rubik Dirt",system-ui;color:var(--c);white-space:nowrap}.t bdi{display:inline-block}</style><span class="t" role="timer" aria-live="off"></span>'; }
+    connectedCallback() { var self = this; this._tick(); clearInterval(this._iv); this._iv = setInterval(function () { self._tick(); }, 1000); }
+    disconnectedCallback() { clearInterval(this._iv); }
+    attributeChangedCallback(n, o, v) { if (n === 'color' && v) this.style.setProperty('--c', v); this._done = false; this._tick(); }
+    _tick() { var el = this.shadowRoot && this.shadowRoot.querySelector('.t'); if (!el) return;
+      var u = Date.parse(this.getAttribute('until') || ''); if (isNaN(u)) { el.textContent = ''; return; }
+      var ms = Math.max(0, u - Date.now()), t = Math.floor(ms / 1000), d = Math.floor(t / 86400), p = function (x) { return (x < 10 ? '0' : '') + x; };
+      var hms = p(Math.floor(t % 86400 / 3600)) + ':' + p(Math.floor(t % 3600 / 60)) + ':' + p(t % 60);
+      var days = d === 0 ? '' : d === 1 ? 'יום · ' : d === 2 ? 'יומיים · ' : d + ' ימים · ';
+      el.innerHTML = esc(days) + '<bdi dir="ltr">' + hms + '</bdi>';
+      el.setAttribute('aria-label', (days ? days.replace(' · ', ' ו־') : '') + hms);
+      if (ms === 0 && !this._done) { this._done = true; clearInterval(this._iv); window.dispatchEvent(new Event('ptc-genres-open')); } }
   });
 })();
