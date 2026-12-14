@@ -656,7 +656,7 @@ v.hasArchive = arch.length > 0; v.archiveCount = arch.length; v.archiveArrow = S
 v.toggleArchive = () => commit({ showArch: !S.showArch });
 v.archRooms = S.showArch || cur.archived ? arch.map(roomRow) : [];
 v.chanName = cur.name; v.chanIcon = cur.archived ? '🗄 ' : cur.locked ? '🔒 ' : '';
-v.chanNote = [lifeNote(cur), (cur.type === 'me' ? 'רק אתה רואה את הערוץ הזה. הודעות אישיות מהשופט, בלי תגובות' + (window.PTC && PTC.inboxAsView && PTC.inboxAsView() ? ' · תצוגה דרך כלי הבקרה: לא מסומן כנקרא' : '') : cur.type === 'dm' ? 'רק אתה רואה את הערוץ הזה. מה שתכתוב יגיע לערוץ האישי של ' + cur.dmName + ', והוא לא יכול לענות' : cur.archived ? 'ארכיון: לקריאה בלבד' : cur.type === 'ann' ? 'רק השופט כותב כאן' : cur.locked ? (imMod ? (SRV ? 'נעול · חברים בלי גישה לא מקבלים את ההודעות' : 'נעול · מטושטש לחברים בלי גישה') : 'הערוץ נעול') : (cur.topic || (cur.type === 'fight' ? 'ערוץ הקרב · פתוח לכל החברים' : '')))].filter(Boolean).join(' · ');
+v.chanNote = [lifeNote(cur), (cur.type === 'me' ? 'רק אתה רואה את הערוץ הזה. הודעות אישיות מהשופט' : cur.type === 'dm' ? 'רק אתה רואה את הערוץ הזה. מה שתכתוב יגיע לערוץ האישי של ' + cur.dmName + ', והוא לא יכול לענות' : cur.archived ? 'ארכיון: לקריאה בלבד' : cur.type === 'ann' ? 'רק השופט כותב כאן' : cur.locked ? (imMod ? (SRV ? 'נעול · חברים בלי גישה לא מקבלים את ההודעות' : 'נעול · מטושטש לחברים בלי גישה') : 'הערוץ נעול') : (cur.topic || (cur.type === 'fight' ? 'ערוץ הקרב · פתוח לכל החברים' : '')))].filter(Boolean).join(' · ');
 v.chanTopic = cur.topic || ''; v.canEditCh = imJudge && !cur.archived && !cur.priv;
 v.editing = !!S.edit && S.edit === cur.id; v.notEditing = !v.editing;
 v.editStart = () => commit({ edit: cur.id, menu: null });

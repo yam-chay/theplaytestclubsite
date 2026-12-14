@@ -136,7 +136,10 @@
     var tok = myTok(); if (!tok || club.demo) return Promise.resolve();
     return rpc('inbox_mine', { p_tok: tok }).then(function (d) {
       if (!d || !d.ok) return; var k = JSON.stringify(d); if (k === inbox.k) return;
-      inbox.k = k; inbox.on = true; inbox.msgs = d.msgs || []; inbox.unread = d.unread || 0; fire();
+      inbox.k = k; inbox.on = true; inbox.msgs = d.msgs || []; inbox.unread = d.unread || 0;
+      // תצוגה דרך כלי הבקרה: מה שנפתח כאן מסומן כנקרא רק בלשונית הזו, לא בשרת (החבר עצמו עוד לא קרא)
+      if (asView()) { var ls = +(ssGet('ptc_inbox_as') || 0); if (ls) { inbox.msgs.forEach(function (m) { if (m.id <= ls) m.read = true; }); inbox.unread = inbox.msgs.filter(function (m) { return !m.read; }).length; } }
+      fire();
     });
   }
   setInterval(function () { if (!document.hidden) loadInbox(); }, 45000);
@@ -348,9 +351,10 @@
     inbox: function () { return inbox; },
     // מסמן כנקרא כשהחבר פותח את הערוץ. בתצוגה דרך כלי הבקרה (?as=) לא מסמנים, כדי שהשופט לא "יקרא" במקום החבר
     inboxSeen: function () {
-      var tok = myTok(); if (!tok || !inbox.unread || asView()) return Promise.resolve();
+      var tok = myTok(); if (!tok || !inbox.unread) return Promise.resolve();
       var top = inbox.msgs.reduce(function (a, m) { return Math.max(a, m.id); }, 0);
-      inbox.msgs.forEach(function (m) { m.read = true; }); inbox.unread = 0; inbox.k = ''; fire();
+      inbox.msgs.forEach(function (m) { m.read = true; }); inbox.unread = 0; fire();
+      if (asView()) { ssSet('ptc_inbox_as', String(top)); return Promise.resolve(); }
       return rpc('inbox_seen', { p_tok: tok, p_upto: top });
     },
     inboxAsView: function () { return asView(); },
