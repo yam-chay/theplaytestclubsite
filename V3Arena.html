@@ -421,14 +421,16 @@ function realNext(){const P=window.PTC;if(!P||!P.events||P.isDemo()||(P.isGen&&P
  clearInterval(NF.t);
  if(!e){$('nfLive').textContent='הזירה';$('nfName').textContent='אין קרב מתוכנן';$('nfHint').textContent='כשייקבע קרב, הוא יופיע כאן עם ספירה לאחור.';$('nfRow').hidden=true;$('nfClock').hidden=true;
   $('lineupNone').innerHTML='<div class="h"><span>🎙 הבמה · המנחה</span><small>ביוטיוב</small></div><div><span>הפינות ייקבעו כשיהיה קרב</span></div>';return true}
- const d=new Date(e.date+'T12:00'),games=(e.games||[]),lu=(P.lineup&&P.lineup(e.id))||[],tst=lu.filter(x=>x.as==='tester'),ms=P.myEvent?P.myEvent(e.id):null,mk=ms?ms.k:'open';
+ const d=new Date(e.date+'T12:00'),games=(e.games||[]),lu=(P.lineup&&P.lineup(e.id))||[],tst=lu.filter(x=>x.as==='tester'),
+  /* 14.12: כל הפינות שפורסמו בתוכנית, גם ריקות, לפי מספר הפינה מהשיבוץ */ byC={},free=[],nC=Math.max((e.pl&&+e.pl.n)||0,tst.length,...tst.map(x=>x.c||0)),slots=[],ms=P.myEvent?P.myEvent(e.id):null,mk=ms?ms.k:'open';
+ tst.forEach(x=>{if(x.c&&!byC[x.c])byC[x.c]=x;else free.push(x)});for(let k=1;k<=nC;k++)slots.push(byC[k]||free.shift()||null);
  $('nfLive').textContent='הקרב הבא · '+(TN[e.type||'jab']||'');$('nfName').textContent=e.name;
- $('nfHint').textContent='יום '+DOW[d.getDay()]+' '+d.getDate()+'.'+(d.getMonth()+1)+(e.time?' · '+e.time:'')+(tst.length?' · '+tst.length+(tst.length===1?' פינה':' פינות'):'')+(games.length?' · '+games.join(', '):'');
+ $('nfHint').textContent='יום '+DOW[d.getDay()]+' '+d.getDate()+'.'+(d.getMonth()+1)+(e.time?' · '+e.time:'')+(nC?' · '+nC+(nC===1?' פינה':' פינות'):'')+(games.length?' · '+games.join(', '):'');
  $('nfRow').hidden=false;$('nfClock').hidden=false;const b=$('nfBtn');b.href='V3Fights.html#ev-'+encodeURIComponent(e.id);
  b.textContent=mk==='dev'?'המשחק שלך בקרב הזה':['selected','live','played'].includes(mk)?'שובצת ✓':mk==='pending'?'ביקשת מקום ✓':'לבקש מקום בזירה';
  const tick=()=>{const ms2=start(e)-Date.now();if(ms2<=0){$('nfCd').textContent='עכשיו';$('nfCdL').textContent='';return}const m=Math.floor(ms2/6e4),dd=Math.floor(m/1440),hh=Math.floor(m/60)%24,mm=m%60,p=n=>String(n).padStart(2,'0');
   $('nfCd').textContent=dd?dd+':'+p(hh)+':'+p(mm):p(hh)+':'+p(mm);$('nfCdL').textContent=dd?'ימים · שעות · דקות':'שעות · דקות'};tick();NF.t=setInterval(tick,3e4);
- $('lineupNone').innerHTML='<div class="h"><span>🎙 הבמה · המנחה</span><small>ביוטיוב</small></div>'+(tst.length?tst.map((x,i)=>'<div><span>פינה '+(i+1)+' · '+esc(x.n)+'</span><small>'+esc(games.length===1?games[0]:'')+'</small></div>').join(''):'<div><span>עוד אין משובצים. השיבוץ נסגר 72 שעות לפני הקרב.</span></div>');
+ $('lineupNone').innerHTML='<div class="h"><span>🎙 הבמה · המנחה</span><small>ביוטיוב</small></div>'+(nC?slots.map((x,i)=>x?'<div><span>פינה '+(i+1)+' · '+esc(x.n)+'</span><small>'+esc(games.length===1?games[0]:'')+'</small></div>':'<div style="border-style:dashed;opacity:.6"><span>פינה '+(i+1)+' · פנויה</span><small></small></div>').join(''):'<div><span>עוד אין משובצים. השיבוץ נסגר 72 שעות לפני הקרב.</span></div>');
  const yt=document.querySelector('section[data-s="none"] .ytbox .note');if(yt)yt.textContent='ההקלטות של הבמה יעלו לכאן אחרי כל קרב';
  return true}
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
