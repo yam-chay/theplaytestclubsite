@@ -59,7 +59,7 @@
   } catch (e) {}
   // מקור הנתונים: Supabase (כלי הבקרה כותב לשם ב"פרסום לאתר"). אם אין שם עדיין כלום, club.json הישן.
   var SB = 'https://aohjdtrrwshvlsnvevtz.supabase.co/rest/v1/' + (DRAFT ? 'site_draft' : 'site_snapshot') + '?id=eq.1&select=data';
-  var WRITES = ['arena_rule', 'arena_unrule', 'chat_act', 'chat_post', 'chat_invite', 'crown_set', 'request_spot', 'set_my_prefs', 'sparring_cancel', 'sparring_claim', 'sparring_open', 'submit_game', 'dev_rate'];
+  var WRITES = ['arena_rule', 'arena_unrule', 'chat_act', 'chat_post', 'chat_invite', 'crown_set', 'request_spot', 'set_my_prefs', 'sparring_cancel', 'sparring_claim', 'sparring_open', 'submit_game', 'dev_rate', 'inbox_seen'];
   function draftBlocked() {
     try { var n = document.getElementById('ptc-draft-msg'); if (!n) { n = document.createElement('div'); n.id = 'ptc-draft-msg'; n.setAttribute('role', 'status'); n.style.cssText = 'position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:120;max-width:min(420px,calc(100vw - 28px));padding:10px 14px;background:#e9b949;color:#1a1408;font:700 15px/1.4 "Frank Ruhl Libre",serif;box-shadow:4px 5px 0 rgba(0,0,0,.5);direction:rtl;text-align:center'; document.body.appendChild(n); }
       n.textContent = 'בטיוטה פעולות לא נשלחות לשרת. בודקים אותן באתר החי.'; n.hidden = false; clearTimeout(n._t); n._t = setTimeout(function () { n.hidden = true; }, 3500); } catch (e) {}
@@ -130,6 +130,16 @@
     });
   }
   setInterval(function () { if (!document.hidden) loadDevF(); }, 60000);
+  // ערוץ אישי (14.12): הודעות מהשופט לחבר הזה בלבד. חד־כיווני. נקרא לפי הקוד האישי (inbox_mine)
+  var inbox = { on: false, msgs: [], unread: 0, k: '' };
+  function loadInbox() {
+    var tok = myTok(); if (!tok || club.demo) return Promise.resolve();
+    return rpc('inbox_mine', { p_tok: tok }).then(function (d) {
+      if (!d || !d.ok) return; var k = JSON.stringify(d); if (k === inbox.k) return;
+      inbox.k = k; inbox.on = true; inbox.msgs = d.msgs || []; inbox.unread = d.unread || 0; fire();
+    });
+  }
+  setInterval(function () { if (!document.hidden) loadInbox(); }, 45000);
   // פסילה (8.12): מי שהקוד האישי שלו נחסם רואה מסך חסימה במקום האתר
   function checkBan() {
     var tok = myTok(); if (GEN || !tok || tok === 'demo_token_0000') return Promise.resolve();
@@ -331,8 +341,17 @@
       (spar.mine || []).forEach(function (c) { var e = club.events.find(function (x) { return x.id === c.event_id; }) || {};
         if (c.status === 'approved') add('spar|' + c.event_id + '|' + c.game + '|approved', 'ספארינג', 'קיבלת מקום ב־' + c.game, e.name || 'ספארינג', 'V3Fights.html#ev-' + c.event_id);
         else if (c.status === 'declined') add('spar|' + c.event_id + '|' + c.game + '|declined', 'ספארינג', 'הפעם לא נמצא מקום ב־' + c.game, e.name || 'ספארינג', 'V3Fights.html#ev-' + c.event_id); });
+      if (inbox.unread) out.push({ key: 'inbox|' + inbox.msgs.reduce(function (a, m) { return Math.max(a, m.id); }, 0), k: 'שופט', t: inbox.unread === 1 ? 'הודעה חדשה מהשופט' : inbox.unread + ' הודעות חדשות מהשופט', s: 'בערוץ האישי שלך בצ׳אט', href: 'V3Chat.html#me', unseen: true });
       // טפסים שמחכים לדירוג שלי מופיעים כמשימה (tasksFor), לא כחדשה, כדי לא להופיע פעמיים
       return out.reverse();
+    },
+    inbox: function () { return inbox; },
+    // מסמן כנקרא כשהחבר פותח את הערוץ. בתצוגה דרך כלי הבקרה (?as=) לא מסמנים, כדי שהשופט לא "יקרא" במקום החבר
+    inboxSeen: function () {
+      var tok = myTok(); if (!tok || !inbox.unread || asView()) return Promise.resolve();
+      var top = inbox.msgs.reduce(function (a, m) { return Math.max(a, m.id); }, 0);
+      inbox.msgs.forEach(function (m) { m.read = true; }); inbox.unread = 0; inbox.k = ''; fire();
+      return rpc('inbox_seen', { p_tok: tok, p_upto: top });
     },
     newsUnseen: function () { return PTC.news().filter(function (n) { return n.unseen; }).length; },
     markNewsSeen: function (only) { if (!myId) return; var ks = PTC.news().filter(function (n) { return n.unseen && (!only || only(n)); }).map(function (n) { return n.key; }); if (!ks.length) return; var old = []; try { old = JSON.parse(lsGet('ptc_seen_' + myId) || '[]') || []; } catch (e) {}
@@ -531,9 +550,9 @@
     if (myId) return gate(false);
     gate(true, lsGet(LS.tok) ? 'bad' : '');
   }
-  resolveMe().then(fire); load().then(decide).then(loadSpots).then(runGain).then(loadDevF);
+  resolveMe().then(fire); load().then(decide).then(loadSpots).then(runGain).then(loadDevF).then(loadInbox);
   // מספר הנרשמים מתעדכן לבד: כל 30 שניות כשהדף פתוח, ומיד כשחוזרים אליו
   setInterval(function () { if (!document.hidden) loadSpots(); }, 15000);
   // חוזרים ללשונית (למשל אחרי שליחת טופס בלשונית אחרת): מרעננים הכל מיד, בלי לחכות לסבב הבא
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) { loadSpots(); loadSpar(); loadDevF(); } });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { loadSpots(); loadSpar(); loadDevF(); loadInbox(); } });
 })();

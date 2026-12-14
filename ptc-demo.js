@@ -111,6 +111,11 @@
         channels: channels, msgs: msgs, log: null, mine_reported: [] };
     }
     function startOf(e) { return new Date(e.date + 'T' + (e.time || '20:00')).getTime(); }
+    // ערוץ אישי בדמה: הזמנה לקרב והודעה מהשופט
+    var inbox = [
+      { id: 1, k: 'note', text: 'ברוך הבא למועדון. כאן יגיעו אליך הודעות אישיות מהשופט: הזמנות, שיבוצים ותזכורות. רק אתה רואה את הערוץ הזה.', e: null, at: new Date(Date.now() - 3 * 864e5).toISOString(), read: true },
+      { id: 2, k: 'invite', text: 'שובצת לקרב ✓\nאתה בפינה 3. ביום הקרב נכנסים לזירה מהאתר, עם הקישור האישי שלך. כדאי להגיע 10 דקות לפני לבדיקת מסך וסאונד.', e: null, at: new Date(Date.now() - 2 * 36e5).toISOString(), read: false }
+    ];
     function rpc(fn, b) {
       b = b || {};
       if (fn === 'spot_status') return spots;
@@ -133,6 +138,8 @@
         if (!spots.crownFree) return { ok: false, err: 'crown_used' };
         spots.crowned.push(b.p_event); spots.crownFree = false; return { ok: true };
       }
+      if (fn === 'inbox_mine') return { ok: true, unread: inbox.filter(function (m) { return !m.read; }).length, msgs: inbox };
+      if (fn === 'inbox_seen') { inbox.forEach(function (m) { if (m.id <= b.p_upto) m.read = true; }); return { ok: true }; }
       if (fn === 'chat_feed') return feed();
       if (fn === 'chat_post') { msgs.push({ id: ++mId, ch: b.p_ch, p: ME, k: 'm', tone: '', at: new Date().toISOString(), del: null, dismissed: false, to: null, rc: 0, text: b.p_text }); return { ok: true }; }
       if (fn === 'chat_invite' || fn === 'chat_act' || fn === 'chat_set_life') return { ok: true };
