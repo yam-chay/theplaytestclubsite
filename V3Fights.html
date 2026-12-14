@@ -213,6 +213,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 .types-tape{background:rgba(215,255,58,.55)!important}
 .dirt{font-family:'Rubik Dirt',sans-serif;font-weight:400}
 
+@media (pointer:coarse),(max-width:40rem){button[aria-label="גלילה"]{display:none!important}}
 /* 14.12, ביצועים: הגרעון היה שכבת SVG עם feTurbulence בגובה כל הדף (פי 1.2), שזזה 8 פעמים בשנייה. עכשיו בגודל המסך בלבד, ובמובייל בלי תנועה */
 .v-grain{position:fixed!important;inset:-10%!important;width:120vw!important;height:120vh!important}
 @media(max-width:40rem){.v-grain{animation:none}.fold-a svg,.ck-v-mark{filter:none}}
@@ -1316,11 +1317,12 @@ componentDidMount() {
       glide(to, Math.min(1400, 600 + Math.abs(to - window.scrollY) * .35)); setTimeout(() => el.classList.remove('ev-arrive'), 2600); } else if (n++ < 20) setTimeout(go, 250); };
   setTimeout(go, 700); } }
 const el = () => document.scrollingElement || document.documentElement;
-this._snake = () => { if (this._raf) return; this._raf = requestAnimationFrame(() => { this._raf = 0;
+this._snake = () => { if (this._raf || this._coarse) return; this._raf = requestAnimationFrame(() => { this._raf = 0;
   const max = el().scrollHeight - window.innerHeight; const p = max > 4 ? Math.min(1, el().scrollTop / max) : 0;
   const s = this.state || {}, th = window.innerHeight - 28; if (Math.abs(p - (s.sp || 0)) > .0005 || (max > 4) !== !!s.sv || th !== s.th) { this.setState({ sp: p, sv: max > 4, th: th, moving: true }); clearTimeout(this._still); this._still = setTimeout(() => this.setState({ moving: false }), 220); } }); };
 this._move = (e) => { if (!this._drag) return; const d = this._drag; const p = Math.max(0, Math.min(1, (e.clientY - d.top) / d.h)); window.scrollTo(0, p * (el().scrollHeight - window.innerHeight)); };
 this._up = () => { this._drag = null; };
+/* 14.12: בטלפון אין פס הנחש. הוא עשה setState (רינדור של כל הדף) בכל פריים של גלילה, וזה מה שגרם לקפיצות */ this._coarse = matchMedia('(pointer: coarse), (max-width: 40rem)').matches;
 window.addEventListener('scroll', this._snake, { passive: true }); window.addEventListener('resize', this._snake);
 window.addEventListener('pointermove', this._move); window.addEventListener('pointerup', this._up);
 this._snake();
@@ -1351,7 +1353,7 @@ window.removeEventListener('pointermove', this._move); window.removeEventListene
   var fitAll0 = fitAll; fitAll = function () { watch(); fitAll0(); };
   function start() { mo.observe(document.body, { childList: true, subtree: true, characterData: true }); soon(); }
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
-  addEventListener('resize', soon); addEventListener('load', soon);
+  var lastIW = innerWidth; addEventListener('resize', function () { if (innerWidth !== lastIW) { lastIW = innerWidth; soon(); } }); addEventListener('load', soon);
   if (document.fonts) { document.fonts.ready.then(soon); document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', soon); }
 })();
 </script>
@@ -1366,11 +1368,14 @@ new MutationObserver(function(){if(!fpmT)fpmT=requestAnimationFrame(fpMore)}).ob
 document.addEventListener('click',function(e){var b=e.target.closest('.fp-more');if(!b)return;var sec=b.closest('section');if(!sec)return;if(FPM.has(sec.id))FPM.delete(sec.id);else FPM.add(sec.id);fpMore();if(!FPM.has(sec.id))sec.scrollIntoView({block:'start',behavior:'smooth'})});
 /* אחרי קיפול או פתיחה: הפוסטר נשאר במקום שלו במסך ונכנס ברכות */
 function fxAfter(id){var n=0;(function w(){var el=document.getElementById(id);if(!el&&n++<20)return requestAnimationFrame(w);if(!el)return;el.classList.remove('fx-pop');void el.offsetWidth;el.classList.add('fx-pop');
- var r=el.getBoundingClientRect();if(r.top<70||r.top>innerHeight*.6)el.scrollIntoView({block:'start',behavior:'smooth'});})()}
+ var r=el.getBoundingClientRect();if(r.top<0)el.scrollIntoView({block:'start',behavior:'smooth'});})()}
 document.addEventListener('click',function(e){var fa=e.target.closest('.fold-a');if(fa){var s0=fa.closest('[id^="ev-"]');if(s0){var id=s0.id;requestAnimationFrame(function(){fxAfter(id)})}}},true);
 document.addEventListener('click',function(e){if(!matchMedia('(max-width:40rem)').matches)return;
- if(e.target.closest('a,button,input,select,textarea,label,summary,[role=button],[onclick],.fp-tbl,.fp-go,.fr-list,.fp-why'))return;
- var sec=e.target.closest('section,.fstrip');if(!sec)return;var f=sec.querySelector(':scope>.fold-a');if(f)f.click();});
+ if(e.target.closest('a,button,input,select,textarea,label,summary,[role=button],[onclick],.fp-tbl,.fp-go,.fr-list,.fp-why,.fp-stats,.fp-mid'))return;
+ var sec=e.target.closest('section,.fstrip');if(!sec)return;
+ /* רק לחיצה על ראש הפוסטר (סוג, שם, תאריך) או על פוסטר מקופל. נגיעה כדי לעצור גלילה באמצע הפוסטר לא מקפלת אותו */
+ if(sec.classList.contains('fposter')&&!e.target.closest('.fp-name,.fp-tag,.fp-when,.ftype'))return;
+ var f=sec.querySelector(':scope>.fold-a');if(f)f.click();});
 </script>
 </body>
 </html>
