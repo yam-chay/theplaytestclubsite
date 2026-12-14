@@ -457,12 +457,19 @@ if (SRV) { const F = this._feed;
 }
 // ערוץ אישי (14.12): הודעות מהשופט אליך בלבד, מ־PTC.inbox(). חד־כיווני: אין תגובות, אין דיווח, אין תפריט
 { const z = this._chat, ib = window.PTC && PTC.inbox ? PTC.inbox() : null;
-  z.chs = z.chs.filter((x) => x.type !== 'me');
-  if (ib && ib.on) { let jn = Object.keys(z.users).find((n) => z.users[n] && z.users[n].role === 'judge'); if (!jn) { jn = 'השופט'; z.users[jn] = { rank: 'שופט', role: 'judge', warns: 0, muted: false, banned: false }; }
-    const hm3 = (iso) => { const d = new Date(iso); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); };
+  z.chs = z.chs.filter((x) => !x.priv && x.type !== 'me');
+  let jn = Object.keys(z.users).find((n) => z.users[n] && z.users[n].role === 'judge'); if (!jn) { jn = 'השופט'; z.users[jn] = { rank: 'שופט', role: 'judge', warns: 0, muted: false, banned: false }; }
+  const hm3 = (iso) => { const d = new Date(iso); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); };
+  if (ib && ib.on) {
     const ms = ib.msgs.map((m) => Object.assign(msg(jn, m.text, hm3(m.at)), { id: 'me' + m.id, at: m.at, meK: m.k }));
-    const meCh = chan('הערוץ שלך', 'me', ms, { id: 'me' }); meCh.unread = ib.unread || 0; meCh.seen = ms.length - meCh.unread; meCh.srvUnread = ib.unread || 0;
-    z.chs.unshift(meCh); } }
+    const meCh = chan('הערוץ שלך', 'me', ms, { id: 'me', priv: true }); meCh.unread = ib.unread || 0; meCh.seen = ms.length - meCh.unread; meCh.srvUnread = ib.unread || 0;
+    z.chs.unshift(meCh); }
+  // פנקס השופט (14.12): ערוץ "הודעה אישית · שם" לכל חבר שהשופט פתח לו. רק השופט רואה אותו. כל הודעה נכנסת לערוץ האישי של החבר
+  const dms = this._dms || {};
+  Object.keys(dms).forEach((pid) => { const d = dms[pid];
+    const ms = (d.msgs || []).map((m) => Object.assign(msg(jn, m.text, hm3(m.at) + (m.read ? ' · נקראה ✓' : ' · עוד לא נקראה')), { id: 'dm' + m.id, at: m.at }));
+    const nm0 = d.n.length > 16 ? d.n.slice(0, 15) + '…' : d.n;
+    z.chs.push(chan('הודעה אישית · ' + nm0, 'dm', ms, { id: 'dm:' + pid, priv: true, dmPid: pid, dmName: d.n })); }); }
 const st = this._chat, S = this.state || {};
 const judge = !SRV && !!S.judge;
 const meN = SRV && srvMe ? srvMe : judge ? JN : prof.name;
@@ -550,6 +557,11 @@ const A = {
   delCh: (ch) => ask('למחוק את #' + ch.name + '?', 'כל ההודעות בערוץ יימחקו לצמיתות. אם רוצים לשמור אותן, עדיף להעביר לארכיון.', 'למחוק', () => {
     st.chs = st.chs.filter((x) => x !== ch); logIt(meN + ' מחק את הערוץ #' + ch.name + ' (' + ch.msgs.length + ' הודעות)'); commit({ confirm: null, c: ch.id === c ? null : c }); })
 };
+this._dmLoad = (pid) => { if (!(window.PTC && PTC.inboxThread)) return; const d = (this._dms || {})[pid]; if (!d) return; d.t = Date.now();
+  PTC.inboxThread(pid).then((r) => { if (r && r.ok) { d.msgs = r.msgs || []; commit(); toBottom(); } }); };
+A.dm = (n) => { const pid = (this._PID || {})[n] || n; this._dms = this._dms || {}; if (!this._dms[pid]) this._dms[pid] = { n: n, msgs: [], t: 0 };
+  commit({ c: 'dm:' + pid, menu: null, pop: null, dash: null }); this._dmLoad(pid); };
+if (cur.type === 'dm') { const d = (this._dms || {})[cur.dmPid]; if (d && Date.now() - (d.t || 0) > 15000) setTimeout(() => this._dmLoad(cur.dmPid), 0); }
 if (SRV) {
   const pidOf = (n) => (this._PID || {})[n];
   const refresh = () => PTC.chat.feed().then((d) => { if (d) { this._feed = d; commit(); } });
@@ -605,7 +617,7 @@ const wf = (w) => w > 2 ? w + ' · מעל הסף' : w + '/2';
 const inCh = (n, ch) => ch.kicked.indexOf(n) < 0 && (!ch.locked || isMod(n) || (ch.allowed || []).indexOf(n) >= 0);
 const userMenu = (n, inDash) => (e) => {
   const self = n === meN, ch = cur, canAct = imMod && !self && (!isMod(n) || imJudge && role(n) === 'assist');
-  const items = [!inDash && !self && canWrite(ch, meN) && item('תיוג', () => A.mention(n), { ic: '@' })];
+  const items = [!inDash && !self && canWrite(ch, meN) && item('תיוג', () => A.mention(n), { ic: '@' }), imJudge && !self && !U(n).banned && item('הודעה אישית', () => A.dm(n), { ic: '✉' })];
   if (canAct) {
     const can = live.filter((x) => x.type !== 'ann');
     const invCh = SRV ? live.filter((x) => x.type !== 'ann' && (!x.locked || imJudge)) : [];
@@ -636,16 +648,16 @@ const v = {};
 v.closeAll = closeAll;
 v.judge = judge || (SRV && imMod); v.srv = SRV; v.notSrv = !SRV; v.judgeOn = judge ? 'true' : 'false'; v.judgeState = judge ? 'פועל' : 'כבוי'; v.judgeBorder = judge ? '#8fd3c4' : 'rgba(239,230,212,.45)';
 v.toggleJudge = () => { if (SRV) { commit(say('בצ׳אט האמיתי התפקיד שלך נקבע בכלי הבקרה')); return; } this._div = null; this.setState({ judge: !judge, menu: null, pop: null, dash: null, toast: null }); };
-const roomRow = (ch) => ({ name: ch.name + (ch.invited && ch.id !== c ? ' · הוזמנת' : ''), icon: ch.type === 'me' ? '✉ ' : ch.type === 'ann' ? '📣 ' : ch.locked ? '🔒 ' : ch.type === 'fight' ? '🥊 ' : '', unread: ch.id === c ? 0 : ch.unread,
-  bg: ch.id === c ? 'rgba(143,211,196,.16)' : 'transparent', font: (ch.id !== c && ch.unread) ? '700' : '500', op: '1', cur: ch.id === c ? 'true' : 'false', go: () => open(ch.id), menu: chanMenu(ch) });
+const roomRow = (ch) => ({ name: ch.name + (ch.invited && ch.id !== c ? ' · הוזמנת' : ''), icon: ch.priv ? '✉ ' : ch.type === 'ann' ? '📣 ' : ch.locked ? '🔒 ' : ch.type === 'fight' ? '🥊 ' : '', unread: ch.id === c ? 0 : ch.unread,
+  bg: ch.id === c ? 'rgba(143,211,196,.16)' : 'transparent', font: (ch.id !== c && ch.unread) ? '700' : '500', op: '1', cur: ch.id === c ? 'true' : 'false', go: () => open(ch.id), menu: ch.priv ? null : chanMenu(ch) });
 v.rooms = live.map(roomRow);
 const arch = st.chs.filter((x) => x.archived);
 v.hasArchive = arch.length > 0; v.archiveCount = arch.length; v.archiveArrow = S.showArch ? '▾' : '▸';
 v.toggleArchive = () => commit({ showArch: !S.showArch });
 v.archRooms = S.showArch || cur.archived ? arch.map(roomRow) : [];
 v.chanName = cur.name; v.chanIcon = cur.archived ? '🗄 ' : cur.locked ? '🔒 ' : '';
-v.chanNote = [lifeNote(cur), (cur.type === 'me' ? 'רק אתה רואה את הערוץ הזה. הודעות אישיות מהשופט, בלי תגובות' : cur.archived ? 'ארכיון: לקריאה בלבד' : cur.type === 'ann' ? 'רק השופט כותב כאן' : cur.locked ? (imMod ? (SRV ? 'נעול · חברים בלי גישה לא מקבלים את ההודעות' : 'נעול · מטושטש לחברים בלי גישה') : 'הערוץ נעול') : (cur.topic || (cur.type === 'fight' ? 'ערוץ הקרב · פתוח לכל החברים' : '')))].filter(Boolean).join(' · ');
-v.chanTopic = cur.topic || ''; v.canEditCh = imJudge && !cur.archived;
+v.chanNote = [lifeNote(cur), (cur.type === 'me' ? 'רק אתה רואה את הערוץ הזה. הודעות אישיות מהשופט, בלי תגובות' + (window.PTC && PTC.inboxAsView && PTC.inboxAsView() ? ' · תצוגה דרך כלי הבקרה: לא מסומן כנקרא' : '') : cur.type === 'dm' ? 'רק אתה רואה את הערוץ הזה. מה שתכתוב יגיע לערוץ האישי של ' + cur.dmName + ', והוא לא יכול לענות' : cur.archived ? 'ארכיון: לקריאה בלבד' : cur.type === 'ann' ? 'רק השופט כותב כאן' : cur.locked ? (imMod ? (SRV ? 'נעול · חברים בלי גישה לא מקבלים את ההודעות' : 'נעול · מטושטש לחברים בלי גישה') : 'הערוץ נעול') : (cur.topic || (cur.type === 'fight' ? 'ערוץ הקרב · פתוח לכל החברים' : '')))].filter(Boolean).join(' · ');
+v.chanTopic = cur.topic || ''; v.canEditCh = imJudge && !cur.archived && !cur.priv;
 v.editing = !!S.edit && S.edit === cur.id; v.notEditing = !v.editing;
 v.editStart = () => commit({ edit: cur.id, menu: null });
 v.editCancel = () => commit({ edit: null });
@@ -672,18 +684,18 @@ v.msgs = cur.msgs.map((m, i) => {
   const gone = m.k === 'm' && (m.del || m.hiddenSrv || (hiddenRep && !imMod));
   const o = look(m.n), U0 = m.k === 'm' ? U(m.n) : {};
   let press = null, release = null;
-  if (m.k === 'm' && cur.type !== 'me') { const fire = msgMenu(m, cur);
+  if (m.k === 'm' && !cur.priv) { const fire = msgMenu(m, cur);
     press = (e) => { if (e.pointerType !== 'touch') return; const x = e.clientX, y = e.clientY; clearTimeout(this._lp); this._lp = setTimeout(() => fire({ clientX: x, clientY: y }), 520); };
     release = () => clearTimeout(this._lp); }
   return { showDay: showDay, dayLbl: showDay ? dLbl(m.at) : '', tFull: tFull(m.at), divider: i === dv && dv >= 0, sys: m.k === 's', sysColor: m.tone === 'bad' ? '#e8553e' : m.tone === 'me' ? '#d9a93f' : '#8fd3c4',
     gone: gone, goneText: m.del === 'self' ? 'ההודעה נמחקה' : m.del ? 'ההודעה נמחקה ע״י השופט' : 'ההודעה הוסתרה בעקבות דיווחים וממתינה לבדיקה',
     msg: m.k === 'm' && !gone, n: m.n + (U0.banned ? ' (נפסל)' : ''), l: (m.n || '?').charAt(0), rank: m.k === 'm' ? label(m.n) + (U0.muted && !U0.banned && imMod ? ' · מושתק' : '') : '', t: m.t, text: m.text,
-    bg: o.bg, fg: o.fg, ring: o.ring, pop: popFor(m.n), umenu: m.k === 'm' && cur.type !== 'me' ? userMenu(m.n) : null, menu: m.k === 'm' && cur.type !== 'me' ? msgMenu(m, cur) : null, hasMenu: m.k === 'm' && cur.type !== 'me', press: press, release: release,
+    bg: o.bg, fg: o.fg, ring: o.ring, pop: popFor(m.n), umenu: m.k === 'm' && !cur.priv ? userMenu(m.n) : null, menu: m.k === 'm' && !cur.priv ? msgMenu(m, cur) : null, hasMenu: m.k === 'm' && !cur.priv, press: press, release: release,
     flag: imMod && m.reporters && m.reporters.length && !m.dismissed ? (m.reporters.length === 1 ? 'דיווח אחד' : m.reporters.length + ' דיווחים') + (hiddenRep ? ' · מוסתר' : '') : '', flagGo: () => commit({ dash: 'rep', menu: null, pop: null }),
     flagTip: (m.reporters || []).map((r) => r.n + ': ' + whyL(r.why)).join(' · ') + '. רק השופטים רואים את זה' + ((m.reporters || []).length >= 3 ? ', וההודעה מוסתרת מהחברים עד שתבדוק' : '') + '. לחיצה פותחת את הדיווחים',
     rowBg: imMod && hiddenRep ? 'rgba(232,85,62,.08)' : 'transparent', textOp: imMod && hiddenRep ? '.6' : '1',
     aria: m.k === 'm' ? m.n + ', ' + m.t + ': ' + m.text + '. לחצן ימני או מקש תפריט לפעולות' : '' }; });
-v.empty = cur.msgs.length === 0; v.emptyTxt = cur.type === 'me' ? 'עוד אין לך הודעות מהשופט.' : 'עוד אין כאן הודעות. תהיה הראשון.';
+v.empty = cur.msgs.length === 0; v.emptyTxt = cur.type === 'me' ? 'עוד אין לך הודעות מהשופט.' : cur.type === 'dm' ? 'עוד לא שלחת לו הודעות. מה שתכתוב כאן יגיע לערוץ האישי שלו באתר.' : 'עוד אין כאן הודעות. תהיה הראשון.';
 const veil = cur.locked && !cur.archived && !imMod && (cur.allowed || []).indexOf(meN) < 0;
 v.veil = veil; v.threadCls = veil ? 'veiled' : ''; v.veilAria = veil ? 'true' : 'false'; v.lockNote = cur.locked && !cur.archived && imMod;
 
@@ -697,8 +709,9 @@ v.toggleFaces = () => commit({ facesOpen: !fo });
 
 const w = canWrite(cur, meN);
 v.ro = !w; v.sendOp = w ? '1' : '.4';
-v.ph = w ? 'לכתוב ל־#' + cur.name : cur.type === 'me' ? 'כאן רק קוראים. שאלות: בלובי או בערוץ הקרב' : cur.archived ? 'הערוץ בארכיון' : cur.type === 'ann' ? 'רק השופט כותב בהכרזות' : U(ghost ? "" : meN).muted ? 'אתה מושתק כרגע' : cur.kicked.indexOf(meN) >= 0 ? 'הוצאת מהערוץ הזה' : 'הערוץ נעול';
+v.ph = w ? (cur.type === 'dm' ? 'הודעה אישית ל־' + cur.dmName : 'לכתוב ל־#' + cur.name) : cur.type === 'me' ? 'כאן רק קוראים. שאלות: בלובי או בערוץ הקרב' : cur.archived ? 'הערוץ בארכיון' : cur.type === 'ann' ? 'רק השופט כותב בהכרזות' : U(ghost ? "" : meN).muted ? 'אתה מושתק כרגע' : cur.kicked.indexOf(meN) >= 0 ? 'הוצאת מהערוץ הזה' : 'הערוץ נעול';
 v.send = () => { if (!canWrite(cur, meN)) return; const i = document.getElementById('msg'); const t = i && i.value.trim(); if (!t) return; i.value = '';
+  if (cur.type === 'dm') { const pid = cur.dmPid; PTC.inboxSend(pid, t.slice(0, 2000)).then((d) => { if (!d.ok) { i.value = t; commit(say({ forbidden: 'רק השופט שולח הודעות אישיות', no_member: 'החבר עוד לא באתר. פרסום לאתר מכלי הבקרה, ואז שוב', slow: 'יותר מדי הודעות ברצף. נסה שוב עוד דקה', empty: 'ההודעה ריקה', network: 'אין חיבור לשרת. נסה שוב' }[d.err] || 'ההודעה לא נשלחה')); return; } this._dmLoad(pid); }); return; }
   if (SRV) { const tmp = msg(meN, t.slice(0, 500)); deliver(cur, tmp); PTC.chat.post(cur.id, t.slice(0, 500)).then((d) => { if (!d.ok) { i.value = t; commit(say(this._ERRS[d.err] || 'ההודעה לא נשלחה')); } this._refresh(); }); return; }
   deliver(cur, msg(meN, t.slice(0, 500))); };
 v.sendSubmit = (e) => { if (e && e.preventDefault) e.preventDefault(); v.send(); };

@@ -59,7 +59,7 @@
   } catch (e) {}
   // מקור הנתונים: Supabase (כלי הבקרה כותב לשם ב"פרסום לאתר"). אם אין שם עדיין כלום, club.json הישן.
   var SB = 'https://aohjdtrrwshvlsnvevtz.supabase.co/rest/v1/' + (DRAFT ? 'site_draft' : 'site_snapshot') + '?id=eq.1&select=data';
-  var WRITES = ['arena_rule', 'arena_unrule', 'chat_act', 'chat_post', 'chat_invite', 'crown_set', 'request_spot', 'set_my_prefs', 'sparring_cancel', 'sparring_claim', 'sparring_open', 'submit_game', 'dev_rate', 'inbox_seen'];
+  var WRITES = ['arena_rule', 'arena_unrule', 'chat_act', 'chat_post', 'chat_invite', 'crown_set', 'request_spot', 'set_my_prefs', 'sparring_cancel', 'sparring_claim', 'sparring_open', 'submit_game', 'dev_rate', 'inbox_seen', 'inbox_send'];
   function draftBlocked() {
     try { var n = document.getElementById('ptc-draft-msg'); if (!n) { n = document.createElement('div'); n.id = 'ptc-draft-msg'; n.setAttribute('role', 'status'); n.style.cssText = 'position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:120;max-width:min(420px,calc(100vw - 28px));padding:10px 14px;background:#e9b949;color:#1a1408;font:700 15px/1.4 "Frank Ruhl Libre",serif;box-shadow:4px 5px 0 rgba(0,0,0,.5);direction:rtl;text-align:center'; document.body.appendChild(n); }
       n.textContent = 'בטיוטה פעולות לא נשלחות לשרת. בודקים אותן באתר החי.'; n.hidden = false; clearTimeout(n._t); n._t = setTimeout(function () { n.hidden = true; }, 3500); } catch (e) {}
@@ -353,6 +353,10 @@
       inbox.msgs.forEach(function (m) { m.read = true; }); inbox.unread = 0; inbox.k = ''; fire();
       return rpc('inbox_seen', { p_tok: tok, p_upto: top });
     },
+    inboxAsView: function () { return asView(); },
+    // פנקס השופט (14.12): השופט שולח הודעה אישית לחבר וקורא מה נשלח לו. השרת בודק שהשולח שופט
+    inboxSend: function (pid, text) { var tok = myTok(); return tok ? rpc('inbox_send', { p_tok: tok, p_pid: pid, p_text: text }).then(function (d) { return d || { ok: false, err: 'network' }; }) : Promise.resolve({ ok: false, err: 'not_member' }); },
+    inboxThread: function (pid) { var tok = myTok(); return tok ? rpc('inbox_thread', { p_tok: tok, p_pid: pid }).then(function (d) { return d || { ok: false, err: 'network' }; }) : Promise.resolve({ ok: false, err: 'not_member' }); },
     newsUnseen: function () { return PTC.news().filter(function (n) { return n.unseen; }).length; },
     markNewsSeen: function (only) { if (!myId) return; var ks = PTC.news().filter(function (n) { return n.unseen && (!only || only(n)); }).map(function (n) { return n.key; }); if (!ks.length) return; var old = []; try { old = JSON.parse(lsGet('ptc_seen_' + myId) || '[]') || []; } catch (e) {}
       var all = old.concat(ks.filter(function (k) { return old.indexOf(k) < 0; })).slice(-400); lsSet('ptc_seen_' + myId, JSON.stringify(all)); fire(); },
