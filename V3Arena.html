@@ -203,6 +203,8 @@ main.am{position:relative;max-width:1240px;margin:0 auto;padding:24px clamp(14px
 .nf-dots{display:flex;flex-wrap:wrap;gap:5px}.nf-dots i{width:20px;height:14px;border:2px dashed rgba(239,230,212,.4);transform:skewX(-8deg)}.nf-dots i.on{background:var(--acc);border:2px solid var(--acc)}
 .nf-mtl{display:flex;gap:3px;height:14px;width:min(220px,100%)}.nf-mtl i{background:#efe6d4}.nf-mtl i.b{background:repeating-linear-gradient(135deg,rgba(239,230,212,.4) 0 3px,transparent 3px 6px)}
 .nf-bar{display:block;height:14px;width:min(220px,100%);border:2px solid rgba(239,230,212,.3)}.nf-bar i{display:block;height:100%;background:var(--acc)}
+.nf-tally{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;min-height:18px}.nf-tally .g{position:relative;display:flex;gap:4px;height:18px}.nf-tally .g i{width:3px;height:100%;background:#efe6d4;border-radius:1px;transform:rotate(3deg)}
+.nf-tally .g.f::after{content:'';position:absolute;inset-inline-start:-4px;top:50%;width:calc(100% + 8px);height:3px;background:var(--acc);transform:rotate(-24deg)}.nf-tally em{font:400 var(--fs-sm) 'Rubik Dirt';font-style:normal;color:var(--acc)}
 .nf-ring{display:block;width:34px;height:34px;border-radius:50%;background:conic-gradient(var(--acc) calc(var(--p)*1%),rgba(239,230,212,.15) 0);-webkit-mask:radial-gradient(circle,transparent 52%,#000 54%);mask:radial-gradient(circle,transparent 52%,#000 54%)}
 .nf-act{display:flex;flex-direction:column;align-items:flex-end;gap:12px;text-align:end}
 .nf-me{display:inline-block;text-align:center;line-height:1.2;max-width:240px;padding:6px 14px;font:400 var(--fs-lg) 'Rubik Dirt';transform:rotate(-2deg);background:var(--acc);color:#0d100c}
@@ -470,7 +472,7 @@ function realNext(){const P=window.PTC;if(!P||!P.events||P.isDemo()||(P.isGen&&P
   const tile=(vis,val,lbl)=>'<div class="nf-st"><div class="nf-stv">'+vis+'</div><div class="nf-stl"><b>'+val+'</b><span>'+lbl+'</span></div></div>';
   $('nfNums').innerHTML=(nC?tile('<span class="nf-dots">'+slots.map(x=>'<i class="'+(x?'on':'')+'"></i>').join('')+'</span>',filled+'/'+nC,'פינות'):'')+
    (R.length?tile('<span class="nf-mtl">'+R.map(x=>'<i class="'+(x.t==='b'?'b':'')+'" style="flex:'+(+x.m||1)+' 1 0"></i>').join('')+'</span>',tot,'דק׳ · '+nr+(nr===1?' סיבוב':' סיבובים')):'')+
-   (nC?tile('<span class="nf-bar"><i style="width:'+Math.min(100,Math.round(rq/nC*100))+'%"></i></span>',rq,'ביקשו מקום'):'')+
+   (rq?tile((()=>{/* סימני ספירה כמו על לוח גיר: קבוצות של 5, בלי תקרה. עד 30 מוצגים, ומעבר לזה +N */const sh=Math.min(rq,30);let h='<span class="nf-tally">';for(let g=0;g<sh;g+=5){const n=Math.min(5,sh-g);h+='<span class="g'+(n===5?' f':'')+'">'+'<i></i>'.repeat(Math.min(n,4))+'</span>'}return h+(rq>30?'<em>+'+(rq-30)+'</em>':'')+'</span>'})(),rq,'ביקשו מקום'):'')+
    (typeof fp==='number'&&fp>0?tile('<span class="nf-ring" style="--p:'+Math.round(fp)+'"></span>',Math.round(fp)+'%','התאמה אליך'):'');
   let k=0;$('nfTl').innerHTML=false?R.map(x=>{if(x.t!=='b')k++;return '<span class="'+(x.t==='b'?'b':'')+'" style="flex:'+(+x.m||1)+' 1 0">'+(x.t==='b'?'הפסקה':'סיבוב '+k)+' · '+(+x.m||0)+'׳</span>'}).join(''):'';
   const me=$('nfMe');const myC=P.cornerOf&&P.me&&P.me()?P.cornerOf(e.id,(P.me()||{}).id):0;
