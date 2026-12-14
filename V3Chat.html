@@ -225,7 +225,7 @@ b.who:hover,b.who:focus-visible{outline:none;filter:none;text-decoration:underli
       <aside class="ptc-chat-side" style="flex: 1 1 220px; display: flex; flex-direction: column; gap: 4px">
         <div class="lbl" style="margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center">ערוצים<sc-if value="{{ judge }}"><button type="button" class="t-ghost" onClick="{{ openDash }}" style="padding: 4px 10px; background: rgba(143,211,196,.14); border: 1px solid #8fd3c4; color: #8fd3c4; font: 700 14px 'Frank Ruhl Libre', serif">פנקס השופט<sc-if value="{{ repCount }}"> · ⚑{{ repCount }}</sc-if></button></sc-if></div>
         <div class="ptc-rooms">
-          <sc-for list="{{ rooms }}" as="r" hint-placeholder-count="3"><button type="button" class="t-ghost" onClick="{{ r.go }}" onContextMenu="{{ r.menu }}" aria-current="{{ r.cur }}" style="display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 10px 12px; background: {{ r.bg }}; border: 0; color: #efe6d4; opacity: {{ r.op }}; font: {{ r.font }} 19px 'Frank Ruhl Libre', serif; text-align: right"><span>{{ r.icon }}# {{ r.name }}</span><sc-if value="{{ r.unread }}"><span class="dirt" style="min-width: 26px; height: 26px; padding: 0 6px; box-sizing: border-box; border-radius: 13px; background: #8fd3c4; color: #171c21; display: grid; place-items: center; font-size: var(--fs-base)">{{ r.unread }}</span></sc-if></button></sc-for>
+          <sc-for list="{{ rooms }}" as="r" hint-placeholder-count="3"><button type="button" class="t-ghost" onClick="{{ r.go }}" onContextMenu="{{ r.menu }}" aria-current="{{ r.cur }}" style="display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 10px 12px; background: {{ r.bg }}; border: 0; color: #efe6d4; opacity: {{ r.op }}; font: {{ r.font }} 19px 'Frank Ruhl Libre', serif; text-align: right"><span style="min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis" title="{{ r.name }}">{{ r.icon }}# {{ r.name }}</span><sc-if value="{{ r.unread }}"><span class="dirt" style="min-width: 26px; height: 26px; padding: 0 6px; box-sizing: border-box; border-radius: 13px; background: #8fd3c4; color: #171c21; display: grid; place-items: center; font-size: var(--fs-base)">{{ r.unread }}</span></sc-if></button></sc-for>
           <sc-if value="{{ hasArchive }}"><button type="button" class="t-ghost" onClick="{{ toggleArchive }}" style="display: flex; justify-content: space-between; width: 100%; padding: 8px 12px; background: none; border: 0; color: rgba(239,230,212,.6); font: 700 15px 'Frank Ruhl Libre', serif; text-align: right"><span>ארכיון ({{ archiveCount }})</span><span>{{ archiveArrow }}</span></button></sc-if>
           <sc-for list="{{ archRooms }}" as="r" hint-placeholder-count="0"><button type="button" class="t-ghost" onClick="{{ r.go }}" onContextMenu="{{ r.menu }}" aria-current="{{ r.cur }}" style="display: flex; width: 100%; padding: 8px 12px; background: {{ r.bg }}; border: 0; color: rgba(239,230,212,.6); font: 500 17px 'Frank Ruhl Libre', serif; text-align: right">🗄 # {{ r.name }}</button></sc-for>
         </div>
@@ -619,8 +619,8 @@ const userMenu = (n, inDash) => (e) => {
   const self = n === meN, ch = cur, canAct = imMod && !self && (!isMod(n) || imJudge && role(n) === 'assist');
   const items = [!inDash && !self && canWrite(ch, meN) && item('תיוג', () => A.mention(n), { ic: '@' }), imJudge && !self && !U(n).banned && item('הודעה אישית', () => A.dm(n), { ic: '✉' })];
   if (canAct) {
-    const can = live.filter((x) => x.type !== 'ann');
-    const invCh = SRV ? live.filter((x) => x.type !== 'ann' && (!x.locked || imJudge)) : [];
+    const can = live.filter((x) => x.type !== 'ann' && !x.priv);
+    const invCh = SRV ? live.filter((x) => x.type !== 'ann' && !x.priv && (!x.locked || imJudge)) : [];
     items.push(SEP, invCh.length && item('הזמנה לערוץ…', () => showMenu(subAt(), 'להזמין את ' + n, invCh.map((x) => item('#' + x.name, () => A.inviteTo([n], x), { ic: x.locked ? '🔒' : x.type === 'fight' ? '🥊' : '#' })), 'note'), { ic: '✉' }),
       !SRV && can.some((x) => !inCh(n, x)) && item('צירוף לערוץ…', () => chMenu(n, true), { ic: '+' }),
       can.some((x) => inCh(n, x)) && item('הסרה מערוץ…', () => chMenu(n, false), { ic: '−' }),
@@ -628,7 +628,7 @@ const userMenu = (n, inDash) => (e) => {
     if (imJudge) items.push(item(role(n) === 'assist' ? 'הורדה מעוזר שופט' : 'מינוי לעוזר שופט', () => A.assist(n), { ic: '★' }), item(U(n).banned ? 'ביטול הפסילה' : 'פסילה מהמועדון', () => U(n).banned ? A.unban(n) : A.ban(n), { danger: true, hint: 'חסימה', ic: '⊘' }));
   }
   showMenu(e, n + ' · ' + label(n), items.filter((x, i, arr) => !(x && x.sep && (!arr[i + 1] || arr[i + 1].sep)))); };
-const chMenu = (n, add) => { const list = live.filter((x) => x.type !== 'ann' && (add ? !inCh(n, x) : inCh(n, x)));
+const chMenu = (n, add) => { const list = live.filter((x) => x.type !== 'ann' && !x.priv && (add ? !inCh(n, x) : inCh(n, x)));
   showMenu(subAt(), (add ? 'לצרף את ' : 'להסיר את ') + n, list.map((x) => item('#' + x.name, () => add ? A.join(n, x) : A.leave(n, x), { ic: x.locked ? '🔒' : x.type === 'fight' ? '🥊' : '#', danger: !add })), 'note'); };
 const subAt = () => ({ clientX: S.menu ? parseInt(S.menu.x) + 230 : innerWidth / 2, clientY: S.menu ? parseInt(S.menu.y) : innerHeight / 3 });
 const chanAccessMenu = (ch, e) => { const ppl = Object.keys(st.users).filter((n) => role(n) === 'member' && !U(n).banned);
@@ -733,7 +733,7 @@ const tab = S.dash; v.dash = !!tab;
 v.tabs = [['ch', 'ערוצים'], ['users', 'חברים'], ['rep', 'דיווחים' + (reps.length ? ' · ' + reps.length : '')], ['log', 'רישום']].map((x) => ({ label: x[1], on: tab === x[0] ? 'true' : 'false', bg: '', go: () => commit({ dash: x[0] }) }));
 v.tabCh = tab === 'ch'; v.tabUsers = tab === 'users'; v.tabRep = tab === 'rep'; v.tabLog = tab === 'log';
 const TY = { open: 'פתוח', fight: 'קרב', ann: 'הכרזות' };
-v.dashCh = st.chs.map((ch) => ({ name: ch.name, icon: ch.archived ? '🗄 ' : ch.locked ? '🔒 ' : '',
+v.dashCh = st.chs.filter((ch) => !ch.priv).map((ch) => ({ name: ch.name, icon: ch.archived ? '🗄 ' : ch.locked ? '🔒 ' : '',
   desc: TY[ch.type] + ' · ' + ch.msgs.filter((m) => m.k === 'm').length + ' הודעות' + (lifeNote(ch) ? ' · ' + lifeNote(ch) : '') + (ch.archived ? ' · בארכיון' : ch.locked ? ' · נעול' : '') + (ch.kicked.length ? ' · ' + ch.kicked.length + ' הוצאו' : '') + (ch.locked && (ch.allowed || []).length ? ' · גישה: ' + ch.allowed.join(', ') : ''),
   menu: chanMenu(ch),
   canLock: ch.type !== 'ann' && !ch.archived, lockLabel: ch.locked ? 'פתיחה' : 'נעילה', lock: () => A.lock(ch),
