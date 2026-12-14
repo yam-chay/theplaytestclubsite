@@ -178,6 +178,21 @@ main.am{position:relative;max-width:1240px;margin:0 auto;padding:24px clamp(14px
 .cb-mini button,.cb-open{padding:6px 10px;border:2px solid rgba(233,239,228,.45);background:none;color:#e9efe4;font:700 12px 'Frank Ruhl Libre',serif;cursor:pointer}
 .sb{position:relative}.mv{position:absolute;top:8px;left:0;display:none;gap:4px}.mv button{width:28px;height:28px;border:2px solid rgba(239,230,212,.3);background:#110f0f;color:#efe6d4;cursor:pointer;font-size:14px}
 .host-mode .mv{display:flex}
+/* הקרב הבא (14.12): פוסטר צפוף כמו שורת המפתח. שם, זמן, פינות, סיבובים, והמצב שלך */
+.nf{gap:14px 28px;padding:16px clamp(16px,2.4vw,24px);border-color:#d7ff3a;background:linear-gradient(90deg,rgba(215,255,58,.08),transparent 70%),#1a1716}
+.nf-k{font-size:var(--fs-xs);font-weight:700;color:#d7ff3a}
+.nf-n{font:400 var(--fs-4xl)/1 'Rubik Dirt';margin-top:2px}
+.nf-s{font-size:var(--fs-sm);margin-top:4px;opacity:.8}
+.nf-tl{display:flex;height:22px;margin-top:10px;max-width:520px;border:2px solid rgba(239,230,212,.25)}
+.nf-tl:empty{display:none}
+.nf-tl span{display:grid;place-items:center;min-width:0;overflow:hidden;white-space:nowrap;font:700 11px 'Frank Ruhl Libre',serif;color:#110f0f;background:#efe6d4;border-inline-start:2px solid #110f0f}
+.nf-tl span:first-child{border-inline-start:0}.nf-tl span.b{background:repeating-linear-gradient(135deg,rgba(239,230,212,.18) 0 6px,transparent 6px 12px);color:rgba(239,230,212,.7)}
+.nf-me{display:inline-block;margin-top:10px;padding:3px 10px;font:400 var(--fs-sm) 'Rubik Dirt';background:#d7ff3a;color:#0d100c}
+.nf-me.dev{background:#d9a93f}.nf-me.wait{background:none;color:#d7ff3a;border:2px dashed #d7ff3a}
+.nf-side{display:flex;flex-direction:column;align-items:center;gap:8px}
+.nf .clock .dirt{font-size:var(--fs-4xl)}
+.nf-note{font-size:var(--fs-2xs);opacity:.7;text-align:center}
+@media(max-width:40rem){.nf-side{align-items:flex-start}.nf .clock{text-align:start}}
 /* שורת המפתח: רק למי שהגיש משחק */
 .dv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 28px;align-items:center;margin-bottom:24px;padding:16px clamp(16px,2.4vw,24px);border:2px solid #d9a93f;background:linear-gradient(90deg,rgba(217,169,63,.12),transparent 70%),#1a1716}
 @media(max-width:40rem){.dv{grid-template-columns:1fr}}
@@ -260,10 +275,11 @@ main.am{position:relative;max-width:1240px;margin:0 auto;padding:24px clamp(14px
 
   <!-- אין אירוע -->
   <section data-s="none" hidden>
-    <div class="poster">
-      <div><div class="live" style="color:#d7ff3a" id="nfLive">הקרב הבא</div><div class="big" id="nfName">ג'אב וורס #2</div><div class="hint" id="nfHint">יום רביעי 9.12 · 20:00 · 4 פינות · HELL O</div>
-        <div class="row" style="margin-top:18px" id="nfRow"><a class="btn lime" href="V3Fights.html" id="nfBtn">לבקש מקום בזירה</a><span class="chip" id="nfChip">🔔 הזירה נפתחת 60 דקות לפני</span></div></div>
-      <div class="clock" id="nfClock"><small>עוד</small><span class="dirt" id="nfCd">3:04:12</span><small id="nfCdL">ימים · שעות · דקות</small></div>
+    <div class="poster nf">
+      <div><div class="nf-k" id="nfLive">הקרב הבא</div><div class="nf-n" id="nfName">ג'אב וורס #2</div><div class="nf-s" id="nfHint">יום רביעי 9.12 · 20:00 · HELL O</div>
+        <div class="dv-nums" id="nfNums"></div><div class="nf-tl" id="nfTl" aria-hidden="true"></div><div class="nf-me" id="nfMe" hidden></div></div>
+      <div class="nf-side"><div class="clock" id="nfClock"><small>עוד</small><span class="dirt" id="nfCd">3:04:12</span><small id="nfCdL">ימים · שעות · דקות</small></div>
+        <div class="dv-go" id="nfRow"><a class="btn lime sm" href="V3Fights.html" id="nfBtn">לבקש מקום בזירה</a></div><div class="nf-note" id="nfChip">🔔 הזירה נפתחת 60 דקות לפני</div></div>
     </div>
     <div class="op" id="open"><div class="op-hd"><div><h2 class="dirt">ספארינג <span class="cnt-o" id="opN"></span></h2><div class="op-sub">משחקים מתי שבא לך, בין הקרבות. הנקודות מהטופס.</div></div>
       <button type="button" class="fold-btn" id="opTgl" aria-expanded="true" aria-controls="opBody"><span id="opLbl">לסגור</span> <i aria-hidden="true">▾</i></button></div>
@@ -425,9 +441,16 @@ function realNext(){const P=window.PTC;if(!P||!P.events||P.isDemo()||(P.isGen&&P
   /* 14.12: כל הפינות שפורסמו בתוכנית, גם ריקות, לפי מספר הפינה מהשיבוץ */ byC={},free=[],nC=Math.max((e.pl&&+e.pl.n)||0,tst.length,...tst.map(x=>x.c||0)),slots=[],ms=P.myEvent?P.myEvent(e.id):null,mk=ms?ms.k:'open';
  tst.forEach(x=>{if(x.c&&!byC[x.c])byC[x.c]=x;else free.push(x)});for(let k=1;k<=nC;k++)slots.push(byC[k]||free.shift()||null);
  $('nfLive').textContent='הקרב הבא · '+(TN[e.type||'jab']||'');$('nfName').textContent=e.name;
- $('nfHint').textContent='יום '+DOW[d.getDay()]+' '+d.getDate()+'.'+(d.getMonth()+1)+(e.time?' · '+e.time:'')+(nC?' · '+nC+(nC===1?' פינה':' פינות'):'')+(games.length?' · '+games.join(', '):'');
+ { const R=(e.pl&&e.pl.r)||[],tot=R.reduce((t,x)=>t+(+x.m||0),0),nr=R.filter(x=>x.t!=='b').length,filled=slots.filter(Boolean).length,rq=P.reqCount?P.reqCount(e.id):0,ft=P.fit?P.fit(e.id):null,fp=ft&&typeof ft==='object'?+ft.fit:ft;
+  const nb=(v,l,hot)=>'<span'+(hot?' class="hot"':'')+'><b>'+v+'</b>'+l+'</span>';
+  $('nfNums').innerHTML=(nC?nb(filled+'/'+nC,'פינות'):'')+(nr?nb(nr,nr===1?'סיבוב':'סיבובים'):'')+(tot?nb(tot,'דקות'):'')+(rq?nb(rq,'ביקשו מקום'):'')+(typeof fp==='number'&&fp>0?nb(Math.round(fp)+'%','התאמה אליך'):'');
+  let k=0;$('nfTl').innerHTML=R.length>1?R.map(x=>{if(x.t!=='b')k++;return '<span class="'+(x.t==='b'?'b':'')+'" style="flex:'+(+x.m||1)+' 1 0">'+(x.t==='b'?'הפסקה':'סיבוב '+k)+' · '+(+x.m||0)+'׳</span>'}).join(''):'';
+  const me=$('nfMe');const myC=P.cornerOf&&P.me&&P.me()?P.cornerOf(e.id,(P.me()||{}).id):0;
+  const st=mk==='dev'?['dev','המשחק שלך עולה לזירה · אתה ברינג']:['selected','live','played'].includes(mk)?['','שובצת'+(myC?' · פינה '+myC:'')]:mk==='pending'?['wait','ביקשת מקום · מחכה לשיבוץ']:mk==='declined'?['wait','לא הפעם · יש לך כרטיס עדיפות']:null;
+  me.hidden=!st;if(st){me.className='nf-me'+(st[0]?' '+st[0]:'');me.textContent=st[1]} NF.st=!!st; }
+ $('nfHint').textContent='יום '+DOW[d.getDay()]+' '+d.getDate()+'.'+(d.getMonth()+1)+(e.time?' · \u2066'+e.time+((e.pl&&e.pl.r)?'–'+(()=>{const[h,mi]=e.time.split(':').map(Number),t=h*60+mi+(e.pl.r||[]).reduce((a,x)=>a+(+x.m||0),0);return String(Math.floor(t/60)%24).padStart(2,'0')+':'+String(t%60).padStart(2,'0')})():'')+'\u2069':'')+(games.length?' · '+games.join(', '):'');
  $('nfRow').hidden=false;$('nfClock').hidden=false;const b=$('nfBtn');b.href='V3Fights.html#ev-'+encodeURIComponent(e.id);
- b.textContent=mk==='dev'?'המשחק שלך בקרב הזה':['selected','live','played'].includes(mk)?'שובצת ✓':mk==='pending'?'ביקשת מקום ✓':'לבקש מקום בזירה';
+ b.textContent=NF.st?'לפרטי הקרב':mk==='dev'?'המשחק שלך בקרב הזה':['selected','live','played'].includes(mk)?'שובצת ✓':mk==='pending'?'ביקשת מקום ✓':'לבקש מקום בזירה';
  const tick=()=>{const ms2=start(e)-Date.now();if(ms2<=0){$('nfCd').textContent='עכשיו';$('nfCdL').textContent='';return}const m=Math.floor(ms2/6e4),dd=Math.floor(m/1440),hh=Math.floor(m/60)%24,mm=m%60,p=n=>String(n).padStart(2,'0');
   $('nfCd').textContent=dd?dd+':'+p(hh)+':'+p(mm):p(hh)+':'+p(mm);$('nfCdL').textContent=dd?'ימים · שעות · דקות':'שעות · דקות'};tick();NF.t=setInterval(tick,3e4);
  $('lineupNone').innerHTML='<div class="h"><span>🎙 הבמה · המנחה</span><small>ביוטיוב</small></div>'+(nC?slots.map((x,i)=>x?'<div><span>פינה '+(i+1)+' · '+esc(x.n)+'</span><small>'+esc(games.length===1?games[0]:'')+'</small></div>':'<div style="border-style:dashed;opacity:.6"><span>פינה '+(i+1)+' · פנויה</span><small></small></div>').join(''):'<div><span>עוד אין משובצים. השיבוץ נסגר 72 שעות לפני הקרב.</span></div>');

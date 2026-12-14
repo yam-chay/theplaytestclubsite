@@ -450,6 +450,7 @@
     },
     // ההתאמה שלי לערב: {fit, g, p, x, inc} או null (אורח, או שהשופט עוד לא פרסם)
     fit: function (id) { return fits[id] || null; },
+    reqCount: function (eid) { return +((spots.counts || {})[eid] || 0); },
     // on=true: לבקש מקום, false: לבטל. מחזיר {ok} או {ok:false, err: not_member | closed | no_event | network}
     // הכתר: השופט נותן אותו על הופעת הערב. החבר בוחר לפני קרב להשתמש בו, ונקודות הטופס שלו בקרב הזה מוכפלות. פעם אחת בעונה
     crowns: function () { return +spots.crowns || 0; },
