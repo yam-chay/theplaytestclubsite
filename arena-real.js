@@ -89,9 +89,11 @@
   function all() { return R.room ? [R.room.localParticipant].concat(Array.from(R.room.remoteParticipants.values())) : []; }
   function host() { return all().find(function (p) { return md(p).role === 'host'; }); }
   function pidOf(p) { return String(p.identity).replace(/^[a-z]+-/, ''); }
+  // מספר הפינה לפי השיבוץ בכלי הבקרה. מי שלא שובץ לפינה מקבל את המקום שלו בתור
+  function cn(p) { return (window.PTC && PTC.cornerOf && PTC.cornerOf(R.ev.id, pidOf(p))) || cn(p); }
   function pushMd() {
     if (!R.room) return; var m = { role: R.role, hand: R.hand };
-    if (R.role === 'host') { m.phase = R.phase; m.mode = S.m; m.stage = S.m === 'all' ? null : (R.testers[S.focus] || {}).identity || null; m.round = R.round; }
+    if (R.role === 'host') { m.phase = R.phase; m.mode = S.m; m.stage = S.m === 'all' ? null : (R.testers[S.focus] || {}).identity || null; m.round = R.round; m.clk = R.clk || null; }
     if (R.role === 'dev') m.focus = S.peek != null ? (R.testers[S.peek] || {}).identity || null : null;
     R.room.localParticipant.setMetadata(JSON.stringify(m)).catch(function () {});
   }
@@ -103,10 +105,11 @@
     if (!R.room) return;
     var A = all(), lp = R.room.localParticipant, h = host(), hm = h ? md(h) : {};
     // הבודקים, לפי סדר הכניסה. הם הפינות בדף
-    R.testers = A.filter(function (p) { return md(p).role === 'tester'; }).sort(function (a, b) { return (a.joinedAt || 0) - (b.joinedAt || 0) || String(a.identity).localeCompare(b.identity); });
+    var cOf = function (p) { return (PTC.cornerOf && PTC.cornerOf(R.ev.id, pidOf(p))) || 999; };
+    R.testers = A.filter(function (p) { return md(p).role === 'tester'; }).sort(function (a, b) { return cOf(a) - cOf(b) || (a.joinedAt || 0) - (b.joinedAt || 0) || String(a.identity).localeCompare(b.identity); });
     var games = R.ev.games || [];
     C.length = 0;
-    R.testers.forEach(function (p, i) { C.push({ n: p === lp ? (p.name || 'אתה') : p.name, g: games.length === 1 ? games[0] : '', h: 1000 + i, hand: !!md(p).hand, lock: false, id: p.identity }); });
+    R.testers.forEach(function (p, i) { C.push({ n: p === lp ? (p.name || 'אתה') : p.name, g: games.length === 1 ? games[0] : '', h: 1000 + i, hand: !!md(p).hand, lock: false, id: p.identity, c: (PTC.cornerOf && PTC.cornerOf(R.ev.id, pidOf(p))) || 0 }); });
     // שלב הערב: לפי המנחה אם הוא בפנים, אחרת לפי השעה
     var ph = R.role === 'host' ? R.phase : (hm.phase || timePhase());
     if (ph !== S.s) { S.s = ph; R.phase = ph; window.sync(); }
@@ -163,7 +166,7 @@
   function renderLobby(A) {
     var el = document.querySelector('section[data-s="lobby"] .lobby'); if (!el) return;
     var rows = R.testers.map(function (p, i) { var sv = !!track(p, SRC.screen), sa = !!track(p, SRC.screenAudio);
-      return '<div' + (sv && sa ? ' class="ok"' : '') + '><b>פינה ' + (i + 1) + ' · ' + esc(p === R.room.localParticipant ? 'אתה' : p.name) + '</b><div class="note">' + (sv ? '✓' : '✗') + ' מסך ' + (sa ? '✓' : '✗') + ' סאונד המשחק</div></div>'; });
+      return '<div' + (sv && sa ? ' class="ok"' : '') + '><b>פינה ' + cn(p) + ' · ' + esc(p === R.room.localParticipant ? 'אתה' : p.name) + '</b><div class="note">' + (sv ? '✓' : '✗') + ' מסך ' + (sa ? '✓' : '✗') + ' סאונד המשחק</div></div>'; });
     A.filter(function (p) { return md(p).role === 'dev'; }).forEach(function (p) { rows.push('<div class="ok"><b>מפתח · ' + esc(p.name) + '</b><div class="note">' + (track(p, SRC.mic) ? '✓' : '✗') + ' מיקרופון</div></div>'); });
     var h = host(); rows.push(h ? '<div class="ok"><b>המנחה · ' + esc(h.name) + '</b><div class="note">בפנים</div></div>' : '<div><b>המנחה</b><div class="note">עוד לא הגיע</div></div>');
     el.innerHTML = rows.join('');
@@ -171,9 +174,30 @@
     var vn = document.querySelector('section[data-s="lobby"] aside .note'); if (vn) vn.textContent = 'חברי מועדון בחדר.';
     var ck = document.querySelector('section[data-s="lobby"] .clock .dirt'); if (ck) { var ms = startOf(R.ev) - Date.now(); ck.textContent = ms > 0 ? Math.floor(ms / 60000) + ':' + String(Math.floor(ms / 1000) % 60).padStart(2, '0') : 'עכשיו'; }
   }
-  // בלייב: כמה זמן הקרב רץ (במקום שעון הסיבוב של המוקאפ)
+  // ---------- סיבובים (14.12): לפי התוכנית מכלי הבקרה (events[].pl). המנחה מתחיל כל קטע, כולם רואים את אותו שעון ----------
+  function segs() { var r = (R.ev && R.ev.pl && R.ev.pl.r) || [{ t: 'r', m: 10 }, { t: 'b', m: 3 }, { t: 'r', m: 10 }]; var n = 0;
+    return r.map(function (x) { if (x.t !== 'b') n++; return { t: x.t === 'b' ? 'b' : 'r', m: Math.max(1, +x.m || 1), label: x.t === 'b' ? 'הפסקה' : 'סיבוב ' + n }; }); }
+  function clkNow() { var h = host(); return R.role === 'host' ? R.clk : (h && md(h).clk) || null; }
+  function clkCtl() { var L = segs(), c = R.clk, i = c ? c.i : -1, nx = L[i + 1];
+    return (nx ? '<button class="btn lime sm" data-ar="seg" data-i="' + (i + 1) + '">▶ ' + esc(nx.label) + ' · ' + nx.m + '׳</button>' : '') +
+      '<button class="btn gh sm" data-ar="bell">🔔 פעמון</button><button class="btn sm" data-ar="phase" data-v="after">■ סיום הקרב</button>' +
+      '<div class="note" style="flex-basis:100%">' + L.map(function (x, k) { return (k === i ? '<b>' : '') + esc(x.label) + ' ' + x.m + '׳' + (k === i ? '</b>' : ''); }).join(' · ') + '</div>'; }
+  function segGo(i) { var L = segs(); if (!L[i]) return; R.clk = { i: i, at: Date.now() }; R.bellAt = -1; R.round = L[i].label; var rn = $('#roundName'); if (rn) rn.textContent = R.round;
+    pushMd(); send({ type: 'round', v: R.round }); send({ type: 'bell' }); bell(); feed('🔔 ' + R.round); render(); }
+  // פעמון: צליל קצר מהדפדפן, בלי קובץ
+  function bell() { try { var A = window.AudioContext || window.webkitAudioContext; if (!A) return; var ac = R.ac || (R.ac = new A()); if (ac.state === 'suspended') ac.resume();
+    [0, 0.35, 0.7].forEach(function (d) { var o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = 880; g.gain.setValueAtTime(0.0001, ac.currentTime + d);
+      g.gain.exponentialRampToValueAtTime(0.35, ac.currentTime + d + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + d + 0.6); o.connect(g); g.connect(ac.destination); o.start(ac.currentTime + d); o.stop(ac.currentTime + d + 0.65); }); } catch (e) {} }
   setInterval(function () { if (!R.on || S.s !== 'live') return; var l = $('#clockL'), c = document.querySelector('section[data-s="live"] .head .clock .dirt'); if (!c) return;
-    if (l) l.textContent = 'מאז הפתיחה'; var m = Math.max(0, Math.floor((Date.now() - startOf(R.ev)) / 60000)); c.textContent = Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); }, 1000);
+    var k = clkNow(), L = segs(), sg = k && L[k.i];
+    if (!sg) { if (l) l.textContent = 'מאז הפתיחה'; var m = Math.max(0, Math.floor((Date.now() - startOf(R.ev)) / 60000)); c.textContent = Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); c.style.color = ''; return; }
+    var left = Math.round((sg.m * 60000 - (Date.now() - k.at)) / 1000), a = Math.abs(left);
+    if (l) l.textContent = left >= 0 ? (sg.t === 'b' ? 'עד סוף ההפסקה' : 'עד סוף ה' + sg.label) : 'הזמן נגמר · ' + sg.label;
+    c.textContent = (left < 0 ? '+' : '') + Math.floor(a / 60) + ':' + String(a % 60).padStart(2, '0'); c.style.color = left < 0 ? '#d9a93f' : '';
+    var rn = $('#roundName'); if (rn && rn.textContent !== sg.label) rn.textContent = sg.label;
+    // הזמן נגמר: המנחה מצלצל פעם אחת לכולם. את הקטע הבא הוא מתחיל בעצמו
+    if (R.role === 'host' && left <= 0 && R.bellAt !== k.i) { R.bellAt = k.i; send({ type: 'bell' }); bell(); feed('🔔 נגמר: ' + sg.label); render(); }
+  }, 1000);
   setInterval(function () { if (R.on && S.s === 'lobby') { var ck = document.querySelector('section[data-s="lobby"] .clock .dirt'); if (ck) { var ms = startOf(R.ev) - Date.now(); ck.textContent = ms > 0 ? Math.floor(ms / 60000) + ':' + String(Math.floor(ms / 1000) % 60).padStart(2, '0') : 'עכשיו'; } } }, 1000);
 
   // ---------- הבודק ----------
@@ -197,7 +221,7 @@
     var hb = document.querySelector('[data-only="tester"] .row > .btn:not(.lime)'); if (hb) { hb.dataset.ar = 'hand'; hb.textContent = R.hand ? '✋ היד למעלה · להוריד' : '✋ להרים יד לקורנר'; }
     var lb = document.querySelector('section[data-s="lobby"] [data-only="tester"] .btn.lime'); if (lb) { lb.dataset.ar = 'share'; lb.textContent = vt ? (track(lp, SRC.screenAudio) ? '✓ משותף עם סאונד · להפסיק' : '⚠ משותף בלי סאונד · לשתף שוב') : 'לשתף מסך עם המשחק'; }
     var h = host(), hm = h ? md(h) : {}, st = R.testers.find(function (p) { return p.identity === hm.stage; });
-    var mini = document.querySelector('#sbTester .lockc .dirt'); if (mini) mini.textContent = st ? 'פינה ' + (R.testers.indexOf(st) + 1) + ' · ' + (st === lp ? 'אתה' : st.name) : 'כל הפינות';
+    var mini = document.querySelector('#sbTester .lockc .dirt'); if (mini) mini.textContent = st ? 'פינה ' + cn(st) + ' · ' + (st === lp ? 'אתה' : st.name) : 'כל הפינות';
   }
 
   // ---------- המפתח והמנחה: פסיקות ----------
@@ -214,7 +238,7 @@
   function myRulings() { return '<div id="arMine" class="hands" style="margin-top:10px"></div>'; }
   function renderDev(A) {
     if (R.role !== 'dev') return; var box = document.querySelector('#sbDev'); if (!box) return;
-    var hands = R.testers.filter(function (p) { return md(p).hand; }).map(function (p) { return '<div><span>✋ פינה ' + (R.testers.indexOf(p) + 1) + ' · ' + esc(p.name) + '</span></div>'; }).join('') || '<div><span class="mut">אין ידיים למעלה</span></div>';
+    var hands = R.testers.filter(function (p) { return md(p).hand; }).map(function (p) { return '<div><span>✋ פינה ' + cn(p) + ' · ' + esc(p.name) + '</span></div>'; }).join('') || '<div><span class="mut">אין ידיים למעלה</span></div>';
     var hd = box.querySelector('.hands'); if (hd) hd.innerHTML = hands;
     var bx = box.querySelector('.box'); if (bx) bx.innerHTML = ruleBox(ringTarget()) + myRulings();
     var askBtn = box.querySelector(':scope > .btn.gh'); if (askBtn) askBtn.hidden = true;
@@ -223,9 +247,9 @@
   function renderHost(A) {
     if (R.role !== 'host') return; var box = document.querySelector('#sbHost .ctrl'); if (!box) return;
     var rows = box.querySelectorAll(':scope > .row');
-    if (rows[0]) rows[0].innerHTML = R.phase === 'lobby' ? '<button class="btn lime sm" data-ar="phase" data-v="live">▶ פותחים את הקרב</button>' : R.phase === 'live' ? '<input id="arRound" placeholder="שם הסיבוב" value="' + esc(R.round) + '" style="padding:6px 8px;background:#110f0f;color:#efe6d4;border:2px solid rgba(239,230,212,.3);font:inherit;width:150px"><button class="btn gh sm" data-ar="round">לעדכן סיבוב</button><button class="btn sm" data-ar="phase" data-v="after">■ סיום הקרב</button>' : '<button class="btn gh sm" data-ar="phase" data-v="live">↩ חזרה ללייב</button>';
+    if (rows[0]) rows[0].innerHTML = R.phase === 'lobby' ? '<button class="btn lime sm" data-ar="phase" data-v="live">▶ פותחים את הקרב</button>' : R.phase === 'live' ? clkCtl() : '<button class="btn gh sm" data-ar="phase" data-v="live">↩ חזרה ללייב</button>';
     if (rows[1]) rows[1].hidden = true; if (rows[2]) rows[2].hidden = true;
-    var hd = box.querySelector('.hands'); if (hd) hd.outerHTML = '<div class="hands" style="margin-top:4px">' + (R.testers.filter(function (p) { return md(p).hand; }).map(function (p) { return '<div><span>✋ פינה ' + (R.testers.indexOf(p) + 1) + ' · ' + esc(p.name) + '</span></div>'; }).join('') || '') + '</div>';
+    var hd = box.querySelector('.hands'); if (hd) hd.outerHTML = '<div class="hands" style="margin-top:4px">' + (R.testers.filter(function (p) { return md(p).hand; }).map(function (p) { return '<div><span>✋ פינה ' + cn(p) + ' · ' + esc(p.name) + '</span></div>'; }).join('') || '') + '</div>';
     var rb = box.querySelector('#arHostRule'); if (!rb) { rb = document.createElement('div'); rb.id = 'arHostRule'; rb.className = 'box'; rb.style.marginTop = '10px'; box.appendChild(rb); }
     rb.innerHTML = ruleBox(ringTarget()) + myRulings();
     listMine();
@@ -328,6 +352,7 @@
     if (d.type === 'hand') { feed('✋ ' + d.name + ' מרים יד'); if (R.role === 'dev' || R.role === 'host') note('✋ ' + d.name + ' מרים יד'); }
     if (d.type === 'phase') feed(d.v === 'live' ? '🔔 הקרב התחיל' : d.v === 'after' ? '🏁 הקרב נגמר' : '↩ חזרה ללייב');
     if (d.type === 'round') feed('🔔 ' + d.v);
+    if (d.type === 'bell') bell();
     later();
   }
 
@@ -342,6 +367,8 @@
       if (a === 'design') { var t = ringTarget(); if (t) { var d = { type: 'rule', to: t.identity, kind: 'design', by: R.me.name }; send(d); onRule(d); } }
       if (a === 'undo') PTC.unrule(+b.dataset.id).then(function (r) { if (r && r.ok) { feed('↩ פסיקה בוטלה'); send({ type: 'rule-undo' }); renderBoard(); listMine(); } else note('הביטול לא נשמר.'); });
       if (a === 'phase') { R.phase = b.dataset.v; S.s = R.phase; pushMd(); send({ type: 'phase', v: R.phase }); window.sync(); render(); }
+      if (a === 'seg') segGo(+b.dataset.i);
+      if (a === 'bell') { send({ type: 'bell' }); bell(); feed('🔔 פעמון'); }
       if (a === 'round') { var v = ($('#arRound') || {}).value || ''; R.round = v; var rn = $('#roundName'); if (rn) rn.textContent = v || 'הקרב'; pushMd(); send({ type: 'round', v: v }); feed('🔔 ' + v); }
     }, true);
     var eb = $('#earBtn'); if (eb) eb.addEventListener('click', function () { R.ear = !R.ear; route(all()); });
