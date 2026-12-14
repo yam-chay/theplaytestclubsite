@@ -213,6 +213,14 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 .types-tape{background:rgba(215,255,58,.55)!important}
 .dirt{font-family:'Rubik Dirt',sans-serif;font-weight:400}
 
+/* 14.12, ביצועים: הגרעון היה שכבת SVG עם feTurbulence בגובה כל הדף (פי 1.2), שזזה 8 פעמים בשנייה. עכשיו בגודל המסך בלבד, ובמובייל בלי תנועה */
+.v-grain{position:fixed!important;inset:-10%!important;width:120vw!important;height:120vh!important}
+@media(max-width:40rem){.v-grain{animation:none}.fold-a svg,.ck-v-mark{filter:none}}
+/* אנימציית הכניסה רצה רק בטעינה. בלי זה, כל קיפול רינדר מחדש את כל הפוסטרים והם "קפצו" שוב */
+body.settled .v-rise{animation:none}
+@keyframes fxPop{from{opacity:.35;transform:translateY(8px)}to{opacity:1;transform:none}}
+.fx-pop{animation:fxPop .28s ease-out}
+@media (prefers-reduced-motion:reduce){.v-grain,.v-rise,.fx-pop,.v-cta,.v-stamp{animation:none!important}}
 /* 14.12: מובייל. פוסטר אחד לא מכסה את כל המסך, ובלי חץ: לחיצה על הפוסטר מקפלת ופותחת */
 @media(max-width:40rem){
  .fold-a{display:none!important}
@@ -233,7 +241,11 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
  .fr-n{font-size:var(--fs-sm)}
  .fp-cta{padding:10px 18px;font-size:var(--fs-lg)}
  .fp-st{font-size:var(--fs-2xl)}
+ section.fposter:not(.more) .fp-caps,section.fposter:not(.more) .fp-why{display:none!important}
+ .fp-more{display:block!important;width:100%;margin-top:14px;padding:10px;background:none;border:2px dashed rgba(239,230,216,.3);color:#efe6d8;font:400 var(--fs-md) 'Rubik Dirt';cursor:pointer}
 }
+.fp-more{display:none}
+[id^="ev-"]{scroll-margin-top:12px}
 </style>
 <link rel="stylesheet" href="ptc-layout.css">
 <link rel="stylesheet" href="ptc-pages.css">
@@ -1345,6 +1357,17 @@ window.removeEventListener('pointermove', this._move); window.removeEventListene
 </script>
 <script>
 /* 14.12: במובייל לחיצה על הפוסטר עצמו מקפלת או פותחת אותו (החץ מוסתר) */
+setTimeout(function(){document.body.classList.add('settled')},1600);
+/* מובייל: התוצאות, הקפסולה וה"למה" נפתחים בכפתור, כדי שפוסטר לא יכסה את כל המסך. המצב נשמר בין רינדורים */
+var FPM=new Set(),fpmT=0;
+function fpMore(){fpmT=0;document.querySelectorAll('section.fposter').forEach(function(sec){var b=sec.querySelector(':scope>.fp-more');if(!b){b=document.createElement('button');b.type='button';b.className='fp-more';sec.appendChild(b)}
+ var on=FPM.has(sec.id),res=!!sec.querySelector('.fr-list'),t=on?'פחות ▴':(res?'תוצאות ופרטים ▾':'פרטים ▾');if(sec.classList.contains('more')!==on)sec.classList.toggle('more',on);if(b.textContent!==t)b.textContent=t})}
+new MutationObserver(function(){if(!fpmT)fpmT=requestAnimationFrame(fpMore)}).observe(document.body,{childList:true,subtree:true});
+document.addEventListener('click',function(e){var b=e.target.closest('.fp-more');if(!b)return;var sec=b.closest('section');if(!sec)return;if(FPM.has(sec.id))FPM.delete(sec.id);else FPM.add(sec.id);fpMore();if(!FPM.has(sec.id))sec.scrollIntoView({block:'start',behavior:'smooth'})});
+/* אחרי קיפול או פתיחה: הפוסטר נשאר במקום שלו במסך ונכנס ברכות */
+function fxAfter(id){var n=0;(function w(){var el=document.getElementById(id);if(!el&&n++<20)return requestAnimationFrame(w);if(!el)return;el.classList.remove('fx-pop');void el.offsetWidth;el.classList.add('fx-pop');
+ var r=el.getBoundingClientRect();if(r.top<70||r.top>innerHeight*.6)el.scrollIntoView({block:'start',behavior:'smooth'});})()}
+document.addEventListener('click',function(e){var fa=e.target.closest('.fold-a');if(fa){var s0=fa.closest('[id^="ev-"]');if(s0){var id=s0.id;requestAnimationFrame(function(){fxAfter(id)})}}},true);
 document.addEventListener('click',function(e){if(!matchMedia('(max-width:40rem)').matches)return;
  if(e.target.closest('a,button,input,select,textarea,label,summary,[role=button],[onclick],.fp-tbl,.fp-go,.fr-list,.fp-why'))return;
  var sec=e.target.closest('section,.fstrip');if(!sec)return;var f=sec.querySelector(':scope>.fold-a');if(f)f.click();});
