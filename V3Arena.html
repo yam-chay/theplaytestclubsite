@@ -159,8 +159,12 @@ main.am{position:relative;max-width:1240px;margin:0 auto;padding:24px clamp(14px
 .cb-row{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,64px);gap:0 6px;align-items:center;padding:11px 0;border-bottom:2px dashed rgba(233,239,228,.18)}
 .cb-row span:first-child{display:flex;align-items:center;gap:10px;min-width:0}.cb-row span:first-child b{font:400 var(--fs-lg)/1.1 'Rubik Dirt';font-weight:400}
 .cb-row .pts{color:#f1d27a}
-@media(max-width:40rem){.cb-g,.cb-row{grid-template-columns:minmax(0,1fr) repeat(4,44px)}.cb-g span{font-size:10px}.cb-row span:not(:first-child){font-size:var(--fs-lg)}}
 .cb-row span:not(:first-child){font:400 var(--fs-2xl)/1 'Rubik Dirt';text-align:center}
+/* 14.12: במובייל הלוח צריך להיכנס במסך אחד. הכלל של הגודל היה אחרי ה־media, ולכן דרס אותו */
+@media(max-width:40rem){.cb-in{padding:12px 12px 10px;border-width:6px}.cb-g,.cb-row{grid-template-columns:minmax(0,1fr) repeat(4,34px);gap:0 4px}.cb-g{margin-top:10px}.cb-g b{font-size:var(--fs-lg)}.cb-g span{font-size:9px;line-height:1.1}
+ .cb-row{padding:7px 0}.cb-row span:not(:first-child){font-size:var(--fs-md)}.cb-row span:first-child{flex-wrap:wrap;gap:4px 6px}.cb-row span:first-child b{font-size:var(--fs-sm);line-height:1.15}.cb-lead{font-size:11px;padding:1px 6px}
+ .cb-note{margin-top:10px;font-size:var(--fs-2xs)}.cb-flip{grid-template-columns:40px 1fr 40px;gap:8px;margin-bottom:18px}.cb-flip button{width:40px;height:40px;border-width:2px}.cb-flip .t b{font-size:var(--fs-xl)}.cb-flip .t span{font-size:var(--fs-xs);gap:8px}
+ .cb-t-pis .cb-orn{font-size:70px;top:-30px}.cb-t-jab .cb-orn{transform:scale(.7);transform-origin:top left}}
 .cb-row.cb-me{background:linear-gradient(90deg,transparent,rgba(255,68,54,.22))}
 .cb-lead{display:inline-block;white-space:nowrap;padding:2px 9px;font:400 13px 'Rubik Dirt';background:#d9a93f;color:#1f1b16;transform:rotate(-3deg)}
 .cb-note{margin-top:16px;font-size:var(--fs-sm);font-weight:700;opacity:.75;line-height:1.5}

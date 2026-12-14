@@ -212,6 +212,28 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 .ty-k,.types-foot a{color:#ff4f8b!important}
 .types-tape{background:rgba(215,255,58,.55)!important}
 .dirt{font-family:'Rubik Dirt',sans-serif;font-weight:400}
+
+/* 14.12: מובייל. פוסטר אחד לא מכסה את כל המסך, ובלי חץ: לחיצה על הפוסטר מקפלת ופותחת */
+@media(max-width:40rem){
+ .fold-a{display:none!important}
+ section:has(>.fold-a),.fstrip:has(>.fold-a){cursor:pointer}
+ .fp-name{font-size:var(--fs-3xl)}
+ .fp-stats{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px 8px;padding:10px 0}
+ .fp-stats>div>div:last-child{font-size:var(--fs-lg)!important}
+ .fp-gl{font-size:var(--fs-lg)}
+ .fp-cap{max-width:100%}
+ .fp-caps:not(:has(img)){display:none}
+ .fr-n small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .fr-row+.fr-row+.fr-row+.fr-row:not(.fr-me){display:none}
+ .fp-why ol+p{display:none}
+ .fp-tag{margin-bottom:4px}
+ .fp-why h3{height:auto;margin:0 0 8px!important;font-size:var(--fs-lg)!important}
+ .fr-row{grid-template-columns:1.6em minmax(0,1fr) auto;gap:8px;padding:6px 8px}
+ .fr-pl,.fr-s{font-size:var(--fs-lg)}
+ .fr-n{font-size:var(--fs-sm)}
+ .fp-cta{padding:10px 18px;font-size:var(--fs-lg)}
+ .fp-st{font-size:var(--fs-2xl)}
+}
 </style>
 <link rel="stylesheet" href="ptc-layout.css">
 <link rel="stylesheet" href="ptc-pages.css">
@@ -1320,6 +1342,12 @@ window.removeEventListener('pointermove', this._move); window.removeEventListene
   addEventListener('resize', soon); addEventListener('load', soon);
   if (document.fonts) { document.fonts.ready.then(soon); document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', soon); }
 })();
+</script>
+<script>
+/* 14.12: במובייל לחיצה על הפוסטר עצמו מקפלת או פותחת אותו (החץ מוסתר) */
+document.addEventListener('click',function(e){if(!matchMedia('(max-width:40rem)').matches)return;
+ if(e.target.closest('a,button,input,select,textarea,label,summary,[role=button],[onclick],.fp-tbl,.fp-go,.fr-list,.fp-why'))return;
+ var sec=e.target.closest('section,.fstrip');if(!sec)return;var f=sec.querySelector(':scope>.fold-a');if(f)f.click();});
 </script>
 </body>
 </html>
