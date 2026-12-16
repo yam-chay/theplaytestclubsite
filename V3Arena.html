@@ -157,7 +157,9 @@ main.am{position:relative;max-width:1240px;margin:0 auto;padding:24px clamp(14px
 .cb-g b{font:400 var(--fs-xl)/1 'Rubik Dirt';color:#f4f6ee;letter-spacing:.02em}
 .cb-g span{font-size:var(--fs-xs);font-weight:700;opacity:.7;text-align:center}
 .cb-row{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,64px);gap:0 6px;align-items:center;padding:11px 0;border-bottom:2px dashed rgba(233,239,228,.18)}
-.cb-row span:first-child{display:flex;align-items:center;gap:10px;min-width:0}.cb-row span:first-child b{font:400 var(--fs-lg)/1.1 'Rubik Dirt';font-weight:400}
+.cb-row span:first-child{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-width:0}
+/* 16.12: הלוח נמדד לפי הרוחב שלו ולא לפי המסך (מסך מאונך, 9:16). צר: עמודות צרות, "הופעת הערב" קטנה ויורדת מתחת לשם */
+.cb-in{container-type:inline-size;container-name:cb}
 .cb-row .pts{color:#f1d27a}
 .cb-row span:not(:first-child){font:400 var(--fs-2xl)/1 'Rubik Dirt';text-align:center}
 /* 14.12: במובייל הלוח צריך להיכנס במסך אחד. הכלל של הגודל היה אחרי ה־media, ולכן דרס אותו */
@@ -168,6 +170,8 @@ main.am{position:relative;max-width:1240px;margin:0 auto;padding:24px clamp(14px
 .cb-row.cb-me{background:linear-gradient(90deg,transparent,rgba(255,68,54,.22))}
 .cb-lead{display:inline-block;white-space:nowrap;padding:2px 9px;font:400 13px 'Rubik Dirt';background:#d9a93f;color:#1f1b16;transform:rotate(-3deg)}
 .cb-note{margin-top:16px;font-size:var(--fs-sm);font-weight:700;opacity:.75;line-height:1.5}
+@container cb (max-width:620px){.cb-g,.cb-row{grid-template-columns:minmax(0,1fr) repeat(4,46px);gap:0 4px}.cb-g span{font-size:10px;line-height:1.1;letter-spacing:-.01em}.cb-row span:not(:first-child){font-size:var(--fs-xl)}.cb-row span:first-child{gap:3px 6px}.cb-row span:first-child b{font-size:var(--fs-md);line-height:1.15}.cb-lead{font-size:11px;padding:1px 6px}}
+@container cb (max-width:420px){.cb-g,.cb-row{grid-template-columns:minmax(0,1fr) repeat(4,40px);gap:0 3px}.cb-g span{font-size:9px}.cb-row span:not(:first-child){font-size:var(--fs-md)}.cb-row span:first-child b{font-size:var(--fs-sm)}}.cb-row span:first-child b{font:400 var(--fs-lg)/1.1 'Rubik Dirt';font-weight:400}
 .cb-flip{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;gap:12px;margin-bottom:30px}
 .cb-flip button{width:52px;height:52px;display:grid;place-items:center;border:3px solid #efe6d4;background:none;color:#efe6d4;cursor:pointer;transition:transform .1s,background .1s,color .1s}
 .cb-flip button svg{width:22px;height:22px;stroke:currentColor;stroke-width:3.2;fill:none;stroke-linecap:square}
