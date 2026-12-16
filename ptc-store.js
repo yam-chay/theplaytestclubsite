@@ -236,6 +236,11 @@
   var LBL = { 'open-week': 'ספארינג', dev: 'המשחק שלך בקרב', live: 'עכשיו בזירה', played: 'הופעת', selected: 'שובצת', pending: 'ביקשת מקום', declined: 'לא הפעם', past: 'הסתיים', closed: 'ההרשמה נסגרה', open: 'פתוח להרשמה' };
   // תוצאות מוצגות רק אחרי שהקרב התחיל. בתצוגת שופט (?as / ?tools) גם לפני, כדי לבדוק
   function hasRes(e) { return !!(e && e.res) && (Date.now() >= startOf(e) || judgeView()); }
+  // ספארינג (16.12): שלב אחד לכל האתר, באותו חישוב כמו השרת (sparring_is_open): פתוח מיום הפתיחה ועד לפני יום 7, לפי שעון ירושלים
+  function jlmToday() { try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); } catch (x) { return localToday(); } }
+  function addDays(iso, n) { var d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+  // soon: עוד לא נפתח · open: השבוע שלו · closed: נגמר ומחכה לדירוג המפתח · done: יש תוצאות
+  function sparPhase(e) { if (!e || !e.date) return 'soon'; var t = jlmToday(); if (t < e.date) return 'soon'; if (t < addDays(e.date, 7)) return 'open'; return hasRes(e) ? 'done' : 'closed'; }
   function myEvent(eid) {
     var e = ev(eid); if (!e) return null;
     var now = Date.now(), st = startOf(e), closeAt = st - CLOSE_H * 36e5, today = localToday();
@@ -419,6 +424,7 @@
     seasonToGo: function () { return Math.max(0, PTC.seasonGoal() - PTC.memberCount()); },
     seasonLeft: function () { if (!PTC.seasonOpen()) { var k = PTC.seasonToGo(); return k === 0 ? 'נפתחת בקרוב' : k === 1 ? 'עוד חבר אחד לפתיחה' : 'עוד ' + k + ' חברים לפתיחה'; } var n = PTC.fightsLeft(), en = club.season && club.season.end ? ' · עד ' + club.season.end.split('-').slice(1).reverse().map(Number).join('.') : ''; return (n == null ? 'נשארו 3 קרבות' : n === 0 ? 'אין כרגע קרבות בלוח' : n === 1 ? 'עוד קרב אחד בלוח' : 'עוד ' + n + ' קרבות בלוח') + en; },
     hasRes: function (e) { return hasRes(e); },
+    sparPhase: function (e) { return sparPhase(e); }, sparToday: function () { return jlmToday(); }, sparCloseDay: function (e) { return e && e.date ? addDays(e.date, 6) : ''; },
     // כרטיס עדיפות: "לא הפעם" בקרב, ואחריו לא שובצתי לאף קרב מאוחר יותר. אותו רעיון כמו בכלי הבקרה (שם לפי זמן ההחלטה)
     hasPriority: function () {
       if (!myId || club.demo) return false;

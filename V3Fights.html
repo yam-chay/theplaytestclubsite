@@ -280,6 +280,8 @@ body.settled .v-rise{animation:none}
 .openc.fp-t-open{border-width:3px;box-shadow:7px 7px 0 rgba(95,211,196,.55)}
 .openc.fp-t-open::before{background:#5fd3c4!important;color:#0d100c!important}
 .openc.fp-t-open .openc-tag{color:#5fd3c4!important}
+/* ספארינג שנסגר (16.12): המדבקה והתווית אפורות, הבאנר עמום. הזהות הטורקיז נשארת במסגרת */
+.openc.later.sp-closed::before{background:rgba(239,230,216,.55)!important;color:#0d100c!important}.openc.sp-closed .openc-tag{color:rgba(239,230,216,.6)!important}.openc.sp-closed{opacity:.85}
 .fp-t-open .fp-orn{top:-14px;left:46%;padding:3px 12px;border:2px solid #5fd3c4;background:#1a2019;color:#5fd3c4;font:700 var(--fs-xs) 'Frank Ruhl Libre',serif;transform:rotate(5deg)}
 .fp-t-open .fp-orn::before{content:"7 ימים"}
 .openc.fp-t-open .openc-btn{background:#5fd3c4;color:#0d100c}
@@ -888,7 +890,7 @@ body.settled .v-rise{animation:none}
     </sc-for>
     <sc-for list="{{ it.b }}" as="bn" hint-placeholder-count="0">
     <sc-if value="{{ bn.full }}">
-    <section data-real="fights" id="ev-{{ bn.id }}" class="openc later fp-t-{{ bn.tk }}" data-when="{{ bn.inDays }}" aria-label="{{ bn.name }}"><span class="fp-orn" aria-hidden="true"></span>
+    <section data-real="fights" id="ev-{{ bn.id }}" class="openc later fp-t-{{ bn.tk }} {{ bn.phCls }}" data-when="{{ bn.inDays }}" aria-label="{{ bn.name }}"><span class="fp-orn" aria-hidden="true"></span>
       <button type="button" class="fold-a" onClick="{{ bn.fold }}" aria-label="לקפל" title="לקפל"><svg viewBox="0 0 30 16" aria-hidden="true"><path d="M4 12.5 L15.2 4 L26 12"/></svg></button>
       <div class="ftype ftype-sm dirt" aria-hidden="true">{{ bn.type }}</div>
       <div class="openc-main"><sc-if value="{{ bn.hasCap1 }}" hint-placeholder-val="{{ false }}"><img class="oc-cap" src="{{ bn.cap1 }}" alt="" loading="lazy" referrerpolicy="no-referrer"></sc-if>
@@ -897,7 +899,7 @@ body.settled .v-rise{animation:none}
         <div class="openc-meta">{{ bn.meta }}</div>
       </div>
       <div class="openc-stats"><div><span class="dirt">{{ bn.dayShort }}</span>נפתח</div><sc-if value="{{ bn.owHasSeats }}"><div><span class="dirt"><bdi dir="ltr">{{ bn.owSeats }}</bdi></span>מקומות נתפסו</div></sc-if></div>
-      <div class="openc-go"><sc-if value="{{ bn.owBuild }}"><span class="openc-row"><a class="openc-btn dirt" href="#" onClick="{{ bn.owPlay }}">לשחק ב־itch</a><sc-if value="{{ bn.owFormOk }}"><a class="ow-sec" href="{{ bn.owForm }}" target="_blank" rel="noopener" onClick="{{ bn.owFormGo }}">לטופס</a></sc-if><sc-if value="{{ bn.owSent }}"><span class="ow-sec ow-done dirt">נשלח ✓</span></sc-if></span><span>{{ bn.owAcc }}. הטופס נפתח לך 48 שעות מהרגע שפתחת את הבילד.</span></sc-if><sc-if value="{{ bn.owTake }}"><span class="openc-row"><a class="openc-btn dirt" href="#" onClick="{{ bn.owTakeGo }}">לקחת מקום ולשחק</a></span><span>{{ bn.owAcc }}. מקום אחד לכל חבר, וההרשמה נסגרת כשהמקומות נגמרים.</span></sc-if><sc-if value="{{ bn.owReqd }}"><span class="openc-row"><span class="dirt" style="font-size: var(--fs-xl); color: var(--acc, #d7ff3a)">ביקשת מקום.</span><a class="ow-sec" href="#" onClick="{{ bn.owCancel }}">לבטל</a></span><span>השופט מאשר לפי המקומות שהמפתח יכול לקבל.</span></sc-if><sc-if value="{{ bn.owNo }}"><span class="dirt" style="font-size: var(--fs-xl); color: rgba(239,230,216,.6)">לא הפעם.</span><span>הספארינג הבא בלוח.</span></sc-if><sc-if value="{{ bn.owMany }}"><span class="openc-row"><a class="openc-btn dirt" href="V3Arena.html#open">לבחור משחק</a></span><span>{{ bn.owAcc }}. כמה משחקים בספארינג הזה, ומקום נפרד לכל אחד.</span></sc-if><sc-if value="{{ bn.owNoBuild }}"><span class="dirt" style="font-size: var(--fs-xl); color: var(--acc, #d7ff3a)">{{ bn.owAcc }}.</span><span>השופט עוד פותח את המשחקים בספארינג הזה.</span></sc-if><sc-if value="{{ bn.owReq }}"><span class="openc-row"><a class="openc-btn dirt" href="#" onClick="{{ bn.owReqGo }}">לבקש מקום</a></span><span>הספארינג הזה בהזמנה. השופט מאשר לפי המקומות שהמפתח יכול לקבל.</span></sc-if><sc-if value="{{ bn.owFull }}"><span class="dirt" style="font-size: var(--fs-xl); color: rgba(239,230,216,.6)">מלא.</span><span>כל המקומות נתפסו. הספארינג הבא בלוח.</span></sc-if></div>
+      <div class="openc-go"><sc-if value="{{ bn.owSoon }}" hint-placeholder-val="{{ false }}"><span class="dirt" style="font-size: var(--fs-xl); color: var(--acc, #d7ff3a)">{{ bn.owSoonTxt }}</span><span>הלינקים לבילד נפתחים ביום הפתיחה.</span></sc-if><sc-if value="{{ bn.owClosed }}" hint-placeholder-val="{{ false }}"><span class="openc-row"><span class="dirt" style="font-size: var(--fs-xl); color: rgba(239,230,216,.75)">{{ bn.owClosedTxt }}</span><sc-if value="{{ bn.owFormOk2 }}" hint-placeholder-val="{{ false }}"><a class="ow-sec" href="#" onClick="{{ bn.owFormGo }}">לטופס</a></sc-if></span><span>{{ bn.owClosedSub }}</span></sc-if><sc-if value="{{ bn.owBuild }}"><span class="openc-row"><a class="openc-btn dirt" href="#" onClick="{{ bn.owPlay }}">לשחק ב־itch</a><sc-if value="{{ bn.owFormOk }}"><a class="ow-sec" href="{{ bn.owForm }}" target="_blank" rel="noopener" onClick="{{ bn.owFormGo }}">לטופס</a></sc-if><sc-if value="{{ bn.owSent }}"><span class="ow-sec ow-done dirt">נשלח ✓</span></sc-if></span><span>{{ bn.owAcc }}. הטופס נפתח לך 48 שעות מהרגע שפתחת את הבילד.</span></sc-if><sc-if value="{{ bn.owTake }}"><span class="openc-row"><a class="openc-btn dirt" href="#" onClick="{{ bn.owTakeGo }}">לקחת מקום ולשחק</a></span><span>{{ bn.owAcc }}. מקום אחד לכל חבר, וההרשמה נסגרת כשהמקומות נגמרים.</span></sc-if><sc-if value="{{ bn.owReqd }}"><span class="openc-row"><span class="dirt" style="font-size: var(--fs-xl); color: var(--acc, #d7ff3a)">ביקשת מקום.</span><a class="ow-sec" href="#" onClick="{{ bn.owCancel }}">לבטל</a></span><span>השופט מאשר לפי המקומות שהמפתח יכול לקבל.</span></sc-if><sc-if value="{{ bn.owNo }}"><span class="dirt" style="font-size: var(--fs-xl); color: rgba(239,230,216,.6)">לא הפעם.</span><span>הספארינג הבא בלוח.</span></sc-if><sc-if value="{{ bn.owMany }}"><span class="openc-row"><a class="openc-btn dirt" href="V3Arena.html#open">לבחור משחק</a></span><span>{{ bn.owAcc }}. כמה משחקים בספארינג הזה, ומקום נפרד לכל אחד.</span></sc-if><sc-if value="{{ bn.owNoBuild }}"><span class="dirt" style="font-size: var(--fs-xl); color: var(--acc, #d7ff3a)">{{ bn.owAcc }}.</span><span>השופט עוד פותח את המשחקים בספארינג הזה.</span></sc-if><sc-if value="{{ bn.owReq }}"><span class="openc-row"><a class="openc-btn dirt" href="#" onClick="{{ bn.owReqGo }}">לבקש מקום</a></span><span>הספארינג הזה בהזמנה. השופט מאשר לפי המקומות שהמפתח יכול לקבל.</span></sc-if><sc-if value="{{ bn.owFull }}"><span class="dirt" style="font-size: var(--fs-xl); color: rgba(239,230,216,.6)">מלא.</span><span>כל המקומות נתפסו. הספארינג הבא בלוח.</span></sc-if></div>
     </section>
     </sc-if>
     <sc-if value="{{ bn.mini }}"><div class="fstrip fp-t-{{ bn.tk }}" id="ev-{{ bn.id }}" data-real="fights"><button type="button" class="fold-a dn" onClick="{{ bn.unfold }}" aria-label="לפתוח" title="לפתוח"><svg viewBox="0 0 30 16" aria-hidden="true"><path d="M4 12.5 L15.2 4 L26 12"/></svg></button><span class="fs-type" aria-hidden="true">{{ bn.type }}</span><sc-if value="{{ bn.hasCap1 }}" hint-placeholder-val="{{ false }}"><img class="fs-cap" src="{{ bn.cap1 }}" alt="" loading="lazy" referrerpolicy="no-referrer"></sc-if><span class="fs-name">{{ bn.name }}</span><span class="fs-meta">{{ bn.inDays }} · {{ bn.meta }}</span><sc-if value="{{ bn.owHasSeats }}"><span class="fs-seat"><bdi dir="ltr">{{ bn.owSeats }}</bdi></span></sc-if><sc-if value="{{ bn.owBuild }}"><a class="fs-go" href="#" onClick="{{ bn.owPlay }}">לשחק ב־itch</a></sc-if><sc-if value="{{ bn.owTake }}"><a class="fs-go" href="#" onClick="{{ bn.owTakeGo }}">לקחת מקום</a></sc-if><sc-if value="{{ bn.owReq }}"><a class="fs-go fs-go-gh" href="#" onClick="{{ bn.owReqGo }}">לבקש מקום</a></sc-if><sc-if value="{{ bn.owMany }}"><a class="fs-go fs-go-gh" href="V3Arena.html#open">לבחור משחק</a></sc-if></div></sc-if>
@@ -1102,15 +1104,17 @@ const DOW = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', '
 // הלוח הנגלל מציג תמיד את כל הקרבות; מה שלא בסינון מעומעם
 const nextI = allEvs.findIndex((e) => e.date >= tdy && !PTC.hasRes(e));
 const addD = (iso, n) => { const d = new Date(iso + 'T12:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+// שלב הספארינג מ־ptc-store (אותו חישוב כמו השרת). גיבוי רק אם הקובץ הישן בזיכרון המטמון
+const spPh = (e) => window.PTC && PTC.sparPhase ? PTC.sparPhase(e) : e.date > tdy ? 'soon' : tdy < addD(e.date, 7) ? 'open' : PTC.hasRes(e) ? 'done' : 'closed';
 // לכל סוג קרב עיטור משלו על המסגרת (fc-t-*). ספארינג פתוח 7 ימים מהתאריך שלו
 // לחיצה על כרטיס בלוח: פותחת את הפוסטר שלו (גם אם קופל) וגוללת אליו. קרב שמחוץ לסינון מחזיר ל"הכל"
 const goEv = (e) => { if (!match(e)) this.setState({ fmt: 'all' });
   if (FOLD[e.id] !== 'full') setFold(e.id, 'full');
   setTimeout(() => { const el = document.getElementById('ev-' + e.id); if (el) { window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - 90), behavior: 'smooth' }); el.classList.remove('ev-flash'); void el.offsetWidth; el.classList.add('ev-flash'); }
     else if (e.date < tdy) location.href = 'V3Table.html'; }, 60); };
-const realCards = allEvs.map((e, i) => { const ty = e.type || 'jab', isOpen = ty === 'open', live = isOpen && e.date <= tdy && tdy < addD(e.date, 7);
-  const past = isOpen ? addD(e.date, 7) <= tdy : e.date < tdy, today = !isOpen && e.date === tdy, nx = i === nextI && !today && !live;
-  return { go: () => goEv(e), n: e.name, sc: (e.games || []).length ? 'fc-g' : '', stk: nx ? 'הקרב הבא' : '', k: TN[ty] + ' · ' + (past ? 'היה ' + dm(e.date) : live ? 'פתוח עד ' + dm(addD(e.date, 6)) : today ? 'היום' + (e.time ? ' · ' + e.time : '') : dm(e.date)), s: (e.games || []).join(' · ') || (past ? 'התוצאות בטבלה' : 'המשחקים ייחשפו בקרוב'), cls: 'fc-t-' + ty + ' ' + (past ? 'fc-past' : live ? 'v-card fc-today fc-now' : today ? 'v-card fc-today' : nx ? 'v-card fc-next' : 'v-card') + (match(e) ? '' : ' fc-dim') }; });
+const realCards = allEvs.map((e, i) => { const ty = e.type || 'jab', isOpen = ty === 'open', ph = isOpen ? spPh(e) : '', live = ph === 'open';
+  const past = isOpen ? ph === 'closed' || ph === 'done' : e.date < tdy, today = !isOpen && e.date === tdy, nx = i === nextI && !today && !live;
+  return { go: () => goEv(e), n: e.name, sc: (e.games || []).length ? 'fc-g' : '', stk: nx ? 'הקרב הבא' : '', k: TN[ty] + ' · ' + (past ? 'היה ' + dm(e.date) : live ? 'פתוח עד ' + dm(addD(e.date, 6)) : today ? 'היום' + (e.time ? ' · ' + e.time : '') : dm(e.date)), s: (e.games || []).join(' · ') || (ph === 'closed' ? 'מחכים לדירוג המפתח' : past ? 'התוצאות בטבלה' : 'המשחקים ייחשפו בקרוב'), cls: 'fc-t-' + ty + ' ' + (past ? 'fc-past' : live ? 'v-card fc-today fc-now' : today ? 'v-card fc-today' : nx ? 'v-card fc-next' : 'v-card') + (match(e) ? '' : ' fc-dim') }; });
 const ne = evs[nextI >= 0 ? nextI : evs.length - 1];
 const r = !!(this.state && this.state.requested);
 const f = (this.state && this.state.fmt) || 'all';
@@ -1157,14 +1161,31 @@ const view = (e) => { const start = new Date(e.date + 'T' + (e.time || '20:00'))
           ckP: Pl.map(([n, h]) => ({ t: n, cls: h ? 'ck-on' : '' })), ckPnone: !Pl.length,
           ckPrio: f.prio ? '★ כרטיס עדיפות מקרב קודם' : ap ? ap + (ap === 1 ? ' הופעה קודמת' : ' הופעות קודמות') : 'הופעה ראשונה. חוק 7: אתה משחק.', ckPrioCls: f.prio ? 'ck-on ck-star' : 'ck-on' }; }
       return { hasFit: false, fitNote: true, devPrep: false, s1C: '#d7ff3a', fitTxt: '—', s1V: '—', ckG: [], ckP: [], ckGnone: false, ckPnone: false, ckPrio: '', ckPrioCls: '', fitNoteTxt: f && f.inc ? 'חסרים לנו הז׳אנרים והפלטפורמות שלך. ספרו לשופט, והוא יעדכן.' : hasTok ? 'ההתאמה בדרך. רעננו את הדף בעוד רגע.' : 'פתחו פעם אחת את הקישור האישי מהמועדון כדי לראות את ההתאמה שלכם.' }; })(),
-    dayShort: dm(e.date), inDays: inD < 0 ? 'פתוח עכשיו' : inD === 0 ? 'היום' : inD === 1 ? 'מחר' : 'בעוד ' + inD + ' ימים', type: TN[e.type || 'jab'], tag: inD > 7 ? 'בהמשך' : 'השבוע',
+    dayShort: dm(e.date), type: TN[e.type || 'jab'],
+    ...(() => { const sp = (e.type || 'jab') === 'open' ? spPh(e) : '', when = inD === 0 ? 'היום' : inD === 1 ? 'מחר' : 'בעוד ' + inD + ' ימים';
+      // ספארינג: המדבקה לפי השלב. "פתוח עכשיו" רק בשבוע שלו
+      if (sp === 'open') return { inDays: 'פתוח עכשיו', tag: 'השבוע', phCls: '' };
+      if (sp === 'closed' || sp === 'done') return { inDays: 'נסגר', tag: 'נסגר ' + dm(addD(e.date, 6)) + ' · מחכים לדירוג המפתח', phCls: 'sp-closed' };
+      if (sp === 'soon') return { inDays: 'נפתח ' + when, tag: inD > 7 ? 'בהמשך' : 'השבוע', phCls: '' };
+      return { inDays: inD < 0 ? 'פתוח עכשיו' : when, tag: inD > 7 ? 'בהמשך' : 'השבוע', phCls: '' }; })(),
     caps: (e.games || []).map((g, i) => { const u = (e.caps || [])[i] || ''; const ok = /^https:\/\//.test(u); return { t: g, src: ok ? u : '', img: ok, none: !ok }; }),
     cap1: (() => { const u = (e.caps || [])[0] || ''; return /^https:\/\//.test(u) ? u : ''; })(), hasCap1: /^https:\/\//.test((e.caps || [])[0] || ''),
     games: (e.games || []).map((g, i, L) => ({ i: L.length > 1 ? i + 1 : '', t: g })), noGames: !(e.games || []).length,
     ...(() => { const isOW = !!e.open || (e.type || 'jab') === 'open', gen = !!(window.PTC && PTC.isGen && PTC.isGen());
-      const OFF = { owTake: false, owReqd: false, owNo: false, owMany: false, owFormOk: false, owSent: false, owNoBuild: false, owBuild: false, owReq: false, owFull: false, owHasSeats: false };
+      const OFF = { owSoon: false, owClosed: false, owFormOk2: false, owTake: false, owReqd: false, owNo: false, owMany: false, owFormOk: false, owSent: false, owNoBuild: false, owBuild: false, owReq: false, owFull: false, owHasSeats: false };
       const msg = (d) => { const M = { full: 'המקומות נגמרו רגע לפניך.', closed: 'הספארינג כבר נסגר.', own_game: 'זה המשחק שלך. מפתחים לא בודקים את עצמם.', not_member: 'פתחו פעם אחת את הקישור האישי מהמועדון.', not_ready: 'השופט עוד לא פתח את המשחק הזה.', declined: 'הפעם לא נמצא מקום. הספארינג הבא בלוח.', no_seat: 'אין לך מקום במשחק הזה.' }; if (d && d.error) alert(M[d.error] || 'משהו השתבש. נסו שוב.'); };
       // אמיתי: מצב לכל משחק מ־Supabase (מקום נחשב תפוס כשלוקחים אותו; ההרשמה נסגרת כשהמכסה מתמלאת)
+      const ph = isOW ? spPh(e) : '';
+      // לא בשבוע שלו: אין לקחת/לבקש/לבחור. מי שקיבל מקום עדיין רואה "נשלח", או את הטופס אם 48 השעות שלו עוד רצות
+      if (isOW && ph !== 'open') {
+        const sp = !gen && window.PTC && PTC.spar ? PTC.spar(e.id) : null, G = sp ? sp.games : [], mine = G.filter((g) => g.status === 'taken' || g.status === 'approved');
+        const sent = mine.length && PTC.formsFor().some((f) => f.type === 'open' && String(f.id).indexOf(e.id + '-') === 0 && f.sent), fo = mine.length === 1 && mine[0].formOpen && !sent;
+        const stop = (ev) => { if (ev && ev.preventDefault) ev.preventDefault(); };
+        return { ...OFF, tk: 'open', owForm: '#', owAcc: 'ספארינג', owHasSeats: !!sp, owSeats: sp ? sp.taken + '/' + sp.cap : '',
+          owSoon: ph === 'soon', owSoonTxt: 'נפתח ב־' + dm(e.date) + ' לשבוע.', owClosed: ph !== 'soon', owClosedTxt: sent ? 'שלחת ✓' : mine.length ? 'שיחקת.' : 'נסגר.',
+          owClosedSub: sent ? 'המפתח מדרג. הנקודות נכנסות לטבלה אחרי הדירוג.' : fo ? 'הטופס שלך עוד פתוח עד ' + new Date(mine[0].formUntil).toLocaleString('he-IL', { weekday: 'short', hour: '2-digit', minute: '2-digit' }) + '.' : 'השבוע נגמר. התוצאות יופיעו כאן אחרי שהמפתח ידרג.',
+          owFormOk2: !!fo, owFormGo: (ev) => { stop(ev); PTC.sparGo(e.id, mine[0].game, 'form').then(msg); } };
+      }
       if (isOW && !gen && window.PTC && PTC.spar) {
         const sp = PTC.spar(e.id);
         if (!sp) return { ...OFF, tk: 'open', owNoBuild: true, owForm: '#', owSeats: '', owAcc: 'ספארינג' };
@@ -1224,14 +1245,14 @@ const view = (e) => { const start = new Date(e.date + 'T' + (e.time || '20:00'))
         openNote: (cf || cz) ? '' : 'השיבוץ יוצא עד 72 שעות לפני הקרב.',
         doneSt: 'בתור' + (pr ? ' · ★' : '') + (pr || cm ? '' : '.'), doneCrown: cm,
         doneNote: pr || cm ? 'הבקשה הגיעה לשופט' + (pr && cm ? ' עם כרטיס העדיפות והכתר שלך' : pr ? ' עם כרטיס העדיפות שלך' : ' עם הכתר שלך') + '. אם תבטל, ' + (pr && cm ? 'שניהם חוזרים' : pr ? 'הכרטיס חוזר' : 'הכתר חוזר') + ' אליך.' : 'הבקשה הגיעה לשופט. אם לא תיבחרו, תקבלו כרטיס עדיפות לקרב הבא.' }; })(), err: st.err || '', hasErr: !!st.err, btn: st.busy ? 'שולח…' : 'לבקש מקום בזירה' }; };
-const weekAgo = new Date(Date.now() - 7 * DAYMS).toISOString().slice(0, 10);
 // ספארינג שכבר נפתח נשאר בלוח עד שבוע אחרי שנפתח
 // ספארינג נשאר בלוח שבוע מהפתיחה גם כשכבר נכנסו טפסים (הניקוד שלו מצטבר לאורך השבוע)
-const upcoming = evs.filter((e) => (e.open || (e.type || 'jab') === 'open') ? e.date >= weekAgo : e.date >= tdy && !PTC.hasRes(e));
-// ערבים עם תוצאות: הפוסטר נשאר שלושה שבועות אחרי הערב, כפוסטר תוצאות
 const resWin = new Date(Date.now() - 21 * DAYMS).toISOString().slice(0, 10);
+// 16.12: לפי שלב אחד (spPh). נסגר ומחכה לדירוג: נשאר כבאנר "נסגר" עד שיש תוצאות (עד 3 שבועות)
+const upcoming = evs.filter((e) => (e.open || (e.type || 'jab') === 'open') ? (spPh(e) !== 'done' && e.date >= resWin) : e.date >= tdy && !PTC.hasRes(e));
+// ערבים עם תוצאות: הפוסטר נשאר שלושה שבועות אחרי הערב, כפוסטר תוצאות
 // ספארינג עובר לפוסטר תוצאות כשהשבוע שלו נגמר, כמו שאר הקרבות
-const results = evs.filter((e) => PTC.hasRes(e) && (!(e.open || (e.type || 'jab') === 'open') || e.date < weekAgo) && e.date >= resWin);
+const results = evs.filter((e) => PTC.hasRes(e) && (!(e.open || (e.type || 'jab') === 'open') || spPh(e) === 'done') && e.date >= resWin);
 // כל קרב מקבל פוסטר (אפשר לקפל). ספארינג הוא באנר קצר: אין בו בקשת מקום
 const soon = upcoming.filter((e) => (e.type || 'jab') !== 'open');
 const lastTag = (e, i) => e.date < tdy ? 'הקרב האחרון' : i === 0 ? 'הקרב הבא' : (new Date(e.date + 'T12:00') - new Date(tdy + 'T12:00')) / DAYMS <= 7 ? 'השבוע' : 'בהמשך';

@@ -70,17 +70,22 @@
   }
 
   // אמיתי (8.12): ספארינג פתוח שבוע מיום הפתיחה. המצב והמקומות מ־Supabase, הלינקים רק דרך הקוד האישי
-  function sparOpen(e) { var d = new Date(e.date + 'T00:00:00'), t = new Date(); t.setHours(0, 0, 0, 0); return (e.type || 'jab') === 'open' && d <= t && t - d < 7 * 864e5; }
+  // 16.12: השלב מ־ptc-store, אותו חישוב כמו השרת ולוח הקרבות. גיבוי רק אם הקובץ הישן בזיכרון המטמון
+  function phase(e) { if ((e.type || 'jab') !== 'open') return ''; if (PTC.sparPhase) return PTC.sparPhase(e); var d = new Date(e.date + 'T00:00:00'), t = new Date(); t.setHours(0, 0, 0, 0); return d > t ? 'soon' : t - d < 7 * 864e5 ? 'open' : 'closed'; }
+  function sparOpen(e) { return phase(e) === 'open'; }
+  // ספארינג שנסגר בשלושת השבועות האחרונים: מופיע רק למי שהיה לו מקום בו ("שלחת", "השתתפת +N")
+  function sparRecent(e) { var p = phase(e); if (p !== 'closed' && p !== 'done') return false; var d = new Date(e.date + 'T12:00:00'); return Date.now() - d < 28 * 864e5; }
   function closeOf(e) { var d = new Date(e.date + 'T23:59:00'); d.setDate(d.getDate() + 6); return d; }
   function realRows() {
     if (!window.PTC || !PTC.events()) return '';
     var forms = PTC.formsFor().filter(function (f) { return f.type === 'open'; }), h = '';
-    PTC.events().filter(sparOpen).forEach(function (e) {
-      var sp = PTC.spar(e.id), cl = closeOf(e);
+    PTC.events().filter(function (e) { return sparOpen(e) || sparRecent(e); }).forEach(function (e) {
+      var sp = PTC.spar(e.id), cl = closeOf(e), isOpen = sparOpen(e);
       (e.games || []).forEach(function (gm, gi) {
         var cap = (e.caps || [])[gi] || ''; if (!/^https:\/\//.test(cap)) cap = '';
         var g = sp && sp.games.find(function (x) { return x.game === gm; }), f = forms.find(function (x) { return x.event === e.name && (!x.game || x.game === gm); });
-        var k = (g && g.access === 'invite' ? 'בהזמנה · ' : '') + 'פתוח עד ' + fmt(cl) + ' · ' + left(cl), act, seat = '', mine = false, done = false;
+        if (!isOpen && !(g && (g.status === 'taken' || g.status === 'approved'))) return;
+        var k = isOpen ? (g && g.access === 'invite' ? 'בהזמנה · ' : '') + 'פתוח עד ' + fmt(cl) + ' · ' + left(cl) : 'נסגר ' + fmt(cl), act, seat = '', mine = false, done = !isOpen;
         var a = ' data-e="' + esc(e.id) + '" data-g="' + esc(gm) + '"';
         var own = (PTC.myDevEvents ? PTC.myDevEvents() : []).some(function (x) { return x.id === e.id; });
         if (own) act = '<span class="og-stamp" style="color:#b9a2ff">המשחק שלך</span><span class="m">מפתחים לא בודקים את עצמם</span>';
@@ -91,6 +96,7 @@
           if (ok && f && f.dlv) { act = '<span class="og-pts" dir="ltr">+' + f.pts + '</span>'; done = true; seat = 'השתתפת'; }
           else if (ok && f && f.sent) act = '<span class="og-stamp" style="color:#d7ff3a">שלחת ✓</span><span class="m">המפתח מדרג</span>';
           else if (ok && g.formOpen) act = '<button class="btn lime sm" data-sp="form"' + a + '>לטופס</button><button class="btn gh sm" data-sp="build"' + a + '>לבילד</button><span class="m">הטופס פתוח עד ' + fmt(new Date(g.formUntil)) + '</span>';
+          else if (ok && !isOpen) { act = '<span class="og-stamp" style="color:rgba(239,230,212,.6)">נסגר</span><span class="m">' + (g.mine && g.mine.opened_at ? 'לא נשלח טופס' : 'לא שיחקת בשבוע הזה') + '</span>'; seat = 'היה לך מקום'; }
           else if (ok && g.mine && g.mine.opened_at) act = '<span class="m">48 השעות לטופס עברו</span><button class="btn gh sm" data-sp="build"' + a + '>לבילד</button>';
           else if (ok) act = '<button class="btn lime sm" data-sp="build"' + a + '>לשחק</button><span class="m">הטופס נפתח לך ל־48 שעות מהרגע הזה</span>';
           else if (st === 'requested') act = '<span class="og-stamp" style="color:#d7ff3a">ביקשת מקום</span><button class="btn gh sm" data-sp="cancel"' + a + '>לבטל</button>';
@@ -100,7 +106,7 @@
           else act = '<button class="btn lime sm" data-sp="take"' + a + '>לקחת מקום ולשחק</button>';
           if (!seat) seat = g.cap - g.taken > 0 ? '<b>' + (g.cap - g.taken) + '</b> מקומות נשארו' : 'אין מקומות';
         }
-        h += '<div class="orow' + (mine && !done ? ' mine' : '') + (done ? ' done' : '') + '"><div class="og-id">' + (cap ? '<img class="og-cap" src="' + esc(cap) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '') + '<div><div class="k">' + k + '</div><div class="n">' + esc(gm) + '</div><div class="m">' + esc(e.name) + '</div></div></div><div class="seat">' + seat + '</div><div class="og-act">' + act + '</div></div>';
+        h += '<div class="orow' + (mine && !done ? ' mine' : '') + (done ? ' done' : '') + (isOpen ? ' live' : '') + '"><div class="og-id">' + (cap ? '<img class="og-cap" src="' + esc(cap) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '') + '<div><div class="k">' + k + '</div><div class="n">' + esc(gm) + '</div><div class="m">' + esc(e.name) + '</div></div></div><div class="seat">' + seat + '</div><div class="og-act">' + act + '</div></div>';
       });
     });
     return h;
@@ -109,12 +115,12 @@
   var myW = null;
   function realDevRow() {
     if (!window.PTC || !PTC.myDevEvents) return '';
-    var e = PTC.myDevEvents().find(sparOpen); if (!e) return '';
+    var e = PTC.myDevEvents().find(function (x) { return sparOpen(x) || phase(x) === 'closed'; }); if (!e) return '';
     if (myW === null) { myW = {}; PTC.myWarnings().then(function (w) { myW = w || {}; render(); }); }
     var sp = PTC.spar(e.id), cap = sp ? sp.cap : 0, taken = sp ? sp.taken : 0;
     var dF = (PTC.devForms ? PTC.devForms() : []).filter(function (f) { return f.e === e.id; }), nF = dF.length, wait = dF.filter(function (f) { return !f.r; }).length;
     return '<div class="dv"><div><div class="dv-k">המשחק שלך</div><div class="dv-n">' + esc((e.games || []).join(' · ')) + '</div>' +
-      '<div class="dv-s">בספארינג עד ' + fmt(closeOf(e)) + '. כל טופס צריך דירוג. איחור משמעותי בדירוג = אזהרה. שתי אזהרות = פסילה.</div>' +
+      '<div class="dv-s">' + (sparOpen(e) ? 'בספארינג עד ' : 'הספארינג נסגר ב־') + fmt(closeOf(e)) + '. כל טופס צריך דירוג. איחור משמעותי בדירוג = אזהרה. שתי אזהרות = פסילה.</div>' +
       '<div class="dv-nums"><span><b>' + taken + '/' + cap + '</b>שחקנים</span><span><b>' + nF + '</b>טפסים</span><span class="' + (wait ? 'hot' : '') + '"><b>' + wait + '</b>מחכים לדירוג</span><span class="' + (myW && myW.warns ? 'hot' : '') + '"><b>' + ((myW && myW.warns) || 0) + '/2</b>אזהרות</span></div></div>' +
       '<div class="dv-go">' + (nF ? '<a class="btn lime sm" href="V3Profile.html#rate">' + (wait ? 'לדרג טפסים' : 'לטפסים שדירגת') + '</a>' : '<span class="m">הטפסים יופיעו כאן כשבודקים ישלחו</span>') + '</div></div>';
   }
@@ -126,9 +132,13 @@
     else list.innerHTML = DEMO.slice().sort(function (a, b) { return ORDER[a.st] - ORDER[b.st]; }).map(row).join('');
     document.getElementById('ogFoot').innerHTML = 'הבילד נמצא בפוסטר שבלוח הקרבות. חוק 3 חל גם כאן.' + (devSt === 'none' ? ' · יש לך משחק בפיתוח? <a href="V3Submit.html">להגיש לבדיקה</a>' : '');
     document.getElementById('ogDev').innerHTML = m === 'demo' ? devRow() : m === 'real' ? realDevRow() : '';
-    var n = m === 'demo' ? DEMO.filter(function (g) { return g.st !== 'rated' && g.st !== 'full'; }).length : m === 'real' ? document.querySelectorAll('#ogList .orow').length : 0;
+    var n = m === 'demo' ? DEMO.filter(function (g) { return g.st !== 'rated' && g.st !== 'full'; }).length : m === 'real' ? document.querySelectorAll('#ogList .orow.live').length : 0;
     var on = document.getElementById('opN'); if (on) on.textContent = n;
+    // אין משחקים פתוחים: הקטע מתקפל לבד. אחרי שהחבר פתח או סגר בעצמו, לא נוגעים
+    var tg = document.getElementById('opTgl');
+    if (tg && !userFold && m === 'real') { var o = !!document.querySelector('#ogList .orow'); tg.setAttribute('aria-expanded', o); document.getElementById('opFold').classList.toggle('open', o); document.getElementById('opLbl').textContent = o ? 'לסגור' : 'לפתוח את הספארינג'; }
   }
+  var userFold = false;
 
   document.addEventListener('click', function (e) {
     var sb = e.target.closest('[data-sp]');
@@ -153,7 +163,7 @@
   });
   document.addEventListener('DOMContentLoaded', function () {
     var tg = document.getElementById('opTgl');
-    if (tg) tg.onclick = function () { var o = tg.getAttribute('aria-expanded') !== 'true'; tg.setAttribute('aria-expanded', o); document.getElementById('opFold').classList.toggle('open', o); document.getElementById('opLbl').textContent = o ? 'לסגור' : 'לפתוח את הספארינג'; };
+    if (tg) tg.onclick = function () { userFold = true; var o = tg.getAttribute('aria-expanded') !== 'true'; tg.setAttribute('aria-expanded', o); document.getElementById('opFold').classList.toggle('open', o); document.getElementById('opLbl').textContent = o ? 'לסגור' : 'לפתוח את הספארינג'; };
     var sd = document.getElementById('segD');
     if (sd) sd.onclick = function (e) { var b = e.target.closest('button'); if (!b) return; devSt = b.getAttribute('data-d'); sd.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); render(); };
     render();
