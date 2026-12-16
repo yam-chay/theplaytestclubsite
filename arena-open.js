@@ -136,7 +136,7 @@
     var on = document.getElementById('opN'); if (on) on.textContent = n;
     // אין משחקים פתוחים: הקטע מתקפל לבד. אחרי שהחבר פתח או סגר בעצמו, לא נוגעים
     var tg = document.getElementById('opTgl');
-    if (tg && !userFold && m === 'real') { var o = !!document.querySelector('#ogList .orow'); tg.setAttribute('aria-expanded', o); document.getElementById('opFold').classList.toggle('open', o); document.getElementById('opLbl').textContent = o ? 'לסגור' : 'לפתוח את הספארינג'; }
+    if (tg && !userFold && m !== 'demo') { var o = !!document.querySelector('#ogList .orow'); tg.setAttribute('aria-expanded', o); document.getElementById('opFold').classList.toggle('open', o); document.getElementById('opLbl').textContent = o ? 'לסגור' : 'לפתוח את הספארינג'; }
   }
   var userFold = false;
 
