@@ -831,7 +831,7 @@ body.settled .v-rise{animation:none}
       <div class="fp-stats">
         <div><div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: rgba(239,230,216,.6)">{{ rn.s1L }}</div><div style="font-family: 'Rubik Dirt'; font-size: var(--fs-3xl); line-height: 1; margin-top: 4px; color: {{ rn.s1C }}"><bdi dir="ltr">{{ rn.s1V }}</bdi></div></div>
         <div><div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: rgba(239,230,216,.6)">מתי</div><div style="font-family: 'Rubik Dirt'; font-size: var(--fs-3xl); line-height: 1; margin-top: 4px; color: #d7ff3a">{{ rn.day }}</div></div>
-        <div><div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: rgba(239,230,216,.6)">שעה</div><div style="font-family: 'Rubik Dirt'; font-size: var(--fs-3xl); line-height: 1; margin-top: 4px">{{ rn.time }}</div></div>
+        <div><div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: rgba(239,230,216,.6)">{{ rn.timeL }}</div><div style="font-family: 'Rubik Dirt'; font-size: var(--fs-3xl); line-height: 1; margin-top: 4px">{{ rn.time }}</div></div>
         <div><div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: rgba(239,230,216,.6)">{{ rn.waitL }}</div><div style="font-family: 'Rubik Dirt'; font-size: var(--fs-3xl); line-height: 1; margin-top: 4px">{{ rn.wait }}</div></div>
         <div><div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: rgba(239,230,216,.6)">{{ rn.closeLbl }}</div><div style="font-family: 'Rubik Dirt'; font-size: var(--fs-3xl); line-height: 1; margin-top: 4px; color: #ff4f8b">{{ rn.closeIn }}</div></div>
       </div>
@@ -1146,9 +1146,11 @@ const view = (e) => { const start = new Date(e.date + 'T' + (e.time || '20:00'))
   const ms = window.PTC && PTC.myEvent ? PTC.myEvent(e.id) : null, mk = ms ? ms.k : 'open';
   const my = ['selected', 'live', 'played'].indexOf(mk) >= 0 ? 'approved' : mk === 'pending' ? 'pending' : mk === 'declined' ? 'declined' : mk === 'dev' ? 'dev' : null, st = SS[e.id] || {}, open = left > 0;
   const inD = Math.round((new Date(e.date + 'T12:00') - new Date(tdy + 'T12:00')) / DAYMS);
-  return { id: e.id, name: e.name, day: dm(e.date), time: e.time || '—', wait: (window.PTC && PTC.spots().counts[e.id]) || 0,
-    when: (e.date ? 'יום ' + DOW[new Date(e.date + 'T12:00').getDay()] + ' ' + dm(e.date) : 'התאריך ייקבע') + (e.time ? ' · ' + e.time : '') + ' · אונליין' + (e.cap > 0 ? ' · עד ' + e.cap + " ג'אבים לבודק בכל משחק" : e.cap === 0 ? " · בלי תקרת ג'אבים" : ''),
-    meta: 'יום ' + DOW[new Date(e.date + 'T12:00').getDay()] + ' ' + dm(e.date) + (e.time ? ' · ' + e.time : '') + ' · ' + ((e.games || []).join(', ') || 'המשחקים ייחשפו בקרוב'),
+  // ספארינג (16.12): פתוח 7 ימים, אין שעה. במקום "שעה" מוצג יום הסגירה. תקרת הג'אבים נשארת (נקבעת לכל ערב)
+  const isSpar = (e.type || 'jab') === 'open', spTo = isSpar && e.date ? dm(addD(e.date, 6)) : '', eTime = isSpar ? '' : e.time;
+  return { id: e.id, name: e.name, day: dm(e.date), time: isSpar ? spTo : e.time || '—', timeL: isSpar ? 'נסגר' : 'שעה', wait: (window.PTC && PTC.spots().counts[e.id]) || 0,
+    when: (e.date ? 'יום ' + DOW[new Date(e.date + 'T12:00').getDay()] + ' ' + dm(e.date) + (isSpar ? ' – יום ' + DOW[new Date(addD(e.date, 6) + 'T12:00').getDay()] + ' ' + spTo : '') : 'התאריך ייקבע') + (eTime ? ' · ' + eTime : '') + ' · אונליין' + (e.cap > 0 ? ' · עד ' + e.cap + " ג'אבים לבודק בכל משחק" : e.cap === 0 ? " · בלי תקרת ג'אבים" : ''),
+    meta: 'יום ' + DOW[new Date(e.date + 'T12:00').getDay()] + ' ' + dm(e.date) + (isSpar ? '–' + spTo : eTime ? ' · ' + eTime : '') + ' · ' + ((e.games || []).join(', ') || 'המשחקים ייחשפו בקרוב'),
     ...(() => { if (mk === 'dev') return { hasFit: false, fitNote: false, devPrep: true, s1V: 'המפתח', s1C: '#b9a2ff', fitTxt: '', ckG: [], ckP: [], ckGnone: false, ckPnone: false, ckPrio: '', ckPrioCls: '', fitNoteTxt: '',
         dpRows: [{ n: '1', t: 'הבילד נבדק על ידי השופט', s: 'לפני שהקרב מוכרז, השופט מוודא שהבילד עולה ושמסמך המקשים ברור.', tag: 'השופט', c: 'dp-judge' },
           { n: '2', t: 'אפשר לעצור את המשחק ולהמשיך', s: 'יש הפסקה בין הסיבובים. ודא שאפשר לעצור באמצע ולהמשיך בלי לאבד התקדמות.', tag: 'עליך', c: 'dp-you' },
