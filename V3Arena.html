@@ -442,7 +442,7 @@ let BOARD_PAST=[];const loadPast=()=>{try{const RE=window.PTC&&PTC.events&&PTC.e
 let pastI=0,pastDir=0,miniOpen=false;
 const score=p=>p[4];
 function boardHTML(B,opts){opts=opts||{};const all=B.games.flatMap(g=>g.ps);const lead=all.slice().sort((a,b)=>score(b)-score(a))[0];
- const tag=opts.crown?'<span class="cb-lead">👑 הופעת הערב</span>':'<span class="cb-lead">מוביל</span>';
+ const tag=opts.crown?'<span class="cb-lead">הופעת הערב<i class="cr-ic" aria-hidden="true"></i></span>':'<span class="cb-lead">מוביל</span>';
  return '<div class="cb-in cb-t-'+(B.type||'jab')+'"><span class="cb-orn" aria-hidden="true"></span><h3 class="cb-h">'+(opts.title||'לוח הערב')+(opts.noT?'':' · '+B.t)+'</h3>'+
  B.games.map(g=>'<div class="cb-g"><b>'+g.g+'</b><span>ג׳אבים</span><span>נוקאאוטים</span><span>אפרקאטים</span><span>נקודות</span></div>'+g.ps.slice().sort((a,b)=>score(b)-score(a)).map(p=>'<div class="cb-row'+(opts.me===p[0]?' cb-me':'')+'"><span><b>'+p[0]+'</b>'+((opts.crown?opts.crown===p[0]:p===lead)?' '+tag:'')+'</span><span>'+p[1]+'</span><span>'+p[2]+'</span><span>'+p[3]+'</span><span class="pts" dir="ltr">'+(B.live?'~':'+')+p[4]+'</span></div>').join('')).join('')+
  '<div class="cb-note">'+(opts.note||'ספירה לייב, לפי פסיקות המפתחים. הנקודות זמניות: אפרקאטים וכוח פגיעה נכנסים אחר כך, מהטפסים.')+'</div></div>'}
