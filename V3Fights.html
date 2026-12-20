@@ -229,6 +229,7 @@ body.settled .v-rise{animation:none}
  .fp-name{font-size:var(--fs-3xl)}
  .fp-stats{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px 8px;padding:10px 0}
  .fp-stats>div>div:last-child{font-size:var(--fs-lg)!important}
+ .fp-stats .fp-v{font-size:var(--fs-lg)!important}.fp-stats .fp-sub{font-size:var(--fs-2xs)!important}
  .fp-gl{font-size:var(--fs-lg)}
  .fp-cap{max-width:100%}
  .fp-caps:not(:has(img)){display:none}
@@ -833,7 +834,7 @@ body.settled .v-rise{animation:none}
         <div><div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: rgba(239,230,216,.6)">מתי</div><div style="font-family: 'Rubik Dirt'; font-size: var(--fs-3xl); line-height: 1; margin-top: 4px; color: #d7ff3a">{{ rn.day }}</div></div>
         <div><div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: rgba(239,230,216,.6)">{{ rn.timeL }}</div><div style="font-family: 'Rubik Dirt'; font-size: var(--fs-3xl); line-height: 1; margin-top: 4px">{{ rn.time }}</div></div>
         <div><div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: rgba(239,230,216,.6)">{{ rn.waitL }}</div><div style="font-family: 'Rubik Dirt'; font-size: var(--fs-3xl); line-height: 1; margin-top: 4px">{{ rn.wait }}</div></div>
-        <div><div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: rgba(239,230,216,.6)">{{ rn.closeLbl }}</div><div style="font-family: 'Rubik Dirt'; font-size: var(--fs-3xl); line-height: 1; margin-top: 4px; color: #ff4f8b">{{ rn.closeIn }}</div></div>
+        <div><div style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: rgba(239,230,216,.6)">{{ rn.closeLbl }}</div><div style="font-family: 'Rubik Dirt'; font-size: var(--fs-3xl); line-height: 1; margin-top: 4px; color: {{ rn.closeC }}" class="fp-v"><bdi dir="rtl">{{ rn.closeIn }}</bdi></div><sc-if value="{{ rn.hasCloseSub }}" hint-placeholder-val="{{ false }}"><div class="fp-sub" style="font-family: 'Frank Ruhl Libre', serif; font-size: var(--fs-2xs); color: rgba(239,230,216,.45); margin-top: 4px">{{ rn.closeSub }}</div></sc-if></div>
       </div>
       <div class="fp-mid">
         <div class="fp-games"><span class="fp-gl">במה נלחמים</span>
@@ -874,7 +875,7 @@ body.settled .v-rise{animation:none}
         <h2 class="dirt" data-fit>{{ rn.name }}</h2>
         <div class="openc-meta">{{ rn.meta }}</div>
       </div>
-      <div class="openc-stats"><div><span class="dirt">{{ rn.wait }}</span>נרשמו</div><div><span class="dirt">{{ rn.closeIn }}</span>עד סגירת ההרשמה</div></div>
+      <div class="openc-stats"><div><span class="dirt">{{ rn.wait }}</span>נרשמו</div><div><span class="dirt" style="color: {{ rn.closeC }}"><bdi dir="rtl">{{ rn.closeIn }}</bdi></span>{{ rn.miniL }}</div></div>
       <div class="openc-go">
         <sc-if value="{{ rn.owBuild }}"><span class="openc-row"><a class="openc-btn dirt" href="#" onClick="{{ rn.owPlay }}">לשחק ב־itch</a><sc-if value="{{ rn.owFormOk }}"><a class="ow-sec" href="{{ rn.owForm }}" target="_blank" rel="noopener" onClick="{{ rn.owFormGo }}">לטופס</a></sc-if><sc-if value="{{ rn.owSent }}"><span class="ow-sec ow-done dirt">נשלח ✓</span></sc-if></span></sc-if>
         <sc-if value="{{ rn.res }}"><span class="dirt" style="font-size: var(--fs-2xl); color: {{ rn.resC }}">{{ rn.resSt }}</span><span>{{ rn.resGo }}</span></sc-if>
@@ -1126,6 +1127,7 @@ const out = { tyJab: this._tyHi === 'jab' ? 'ty-hi' : '', tyPis: this._tyHi === 
   out['fb' + i] = a ? '#efe6d8' : 'none'; out['fc' + i] = a ? '#0d100c' : '#efe6d8';
   out['fd' + i] = a ? '0' : '2px solid rgba(239,230,216,.25)'; out['fw' + i] = a ? '700' : '500'; out['ft' + i] = a ? 'rotate(-2deg)' : 'none'; });
 const r2 = !!(this.state && this.state.requested2);
+if (!this._clk) this._clk = setInterval(() => this.setState({ clk: Date.now() }), 30000);
 const DAYMS = 864e5, SS = (this.state && this.state.spot) || {};
 // קיפול: מה שהחבר בחר נשמר בדפדפן. ברירת מחדל: פוסטר של "לא הפעם" מקופל, השאר פתוחים
 let FOLD = {}; try { FOLD = JSON.parse(localStorage.getItem('ptc_fold') || '{}') || {}; } catch (e) {}
@@ -1215,7 +1217,13 @@ const view = (e) => { const start = new Date(e.date + 'T' + (e.time || '20:00'))
       return { ...OFF, tk: e.type || 'jab', owBuild: canPlay && gen, owFormOk: canPlay && gen && !!ow, owNoBuild: canPlay && !gen, owReq: isOW && inv && !ow && !full && !dst, owReqd: isOW && inv && dst === 'requested', owFull: isOW && full,
         owForm: ow ? ow.url : '#', owHasSeats: isOW && !!seats, owSeats: (n || 0) + '/' + seats, owAcc: inv ? 'בהזמנה' : 'פתוח לכל החברים',
         owPlay: demoOnly, owFormGo: (ev) => { if (!ow) demoOnly(ev); }, owTakeGo: demoOnly, owReqGo: (ev) => { demoOnly(ev); DR[e.id] = 'requested'; redraw(); }, owCancel: (ev) => { demoOnly(ev); delete DR[e.id]; redraw(); } }; })(),
-    closeLbl: open ? 'ההרשמה נסגרת בעוד' : 'ההרשמה', closeIn: leftTxt, closed: !open && !my, reqDev: my === 'dev',
+    // 20.12: אחרי שההרשמה נסגרה, הנתון הבולט הוא הזמן עד הלייב. "ההרשמה נסגרה" יורד לשורה קטנה
+    ...(() => { const toL = start - Date.now(), lv = !open && toL > -3 * 36e5, m = Math.ceil(toL / 6e4), h = Math.floor(toL / 36e5);
+      const fmt = m < 60 ? m + ' דק׳' : h < 48 ? (h === 1 ? 'שעה' : h === 2 ? 'שעתיים' : h + ' שעות') : Math.floor(toL / DAYMS) + ' ימים';
+      if (!lv) return { closeLbl: open ? 'ההרשמה נסגרת בעוד' : 'ההרשמה', closeIn: leftTxt, closeC: '#ff4f8b', closeSub: '', hasCloseSub: false, miniL: 'עד סגירת ההרשמה' };
+      return toL > 0 ? { closeLbl: 'בזירה בעוד', closeIn: fmt, closeC: '#d7ff3a', closeSub: 'ההרשמה נסגרה', hasCloseSub: true, miniL: 'עד הלייב בזירה · ההרשמה נסגרה' }
+        : { closeLbl: 'עכשיו', closeIn: 'בלייב', closeC: '#e8553e', closeSub: 'הקרב בזירה', hasCloseSub: true, miniL: 'הקרב בזירה עכשיו' }; })(),
+    closed: !open && !my, reqDev: my === 'dev',
     reqOpen: open && !my, reqDone: open && my === 'pending', reqOk: my === 'approved', reqNo: my === 'declined', noSub: window.PTC && PTC.hasPriority && PTC.hasPriority() ? 'העדיפות שלך עוברת לקרב הבא שתבקש.' : 'כרטיס העדיפות כבר נוצל בקרב מאוחר יותר.',
     devTxt: 'בקרב: מגיעים לזירה, צופים, ופוסקים כשבודק מרים יד.',
     mini: FOLD[e.id] ? FOLD[e.id] === 'mini' : my === 'declined', full: FOLD[e.id] ? FOLD[e.id] !== 'mini' : my !== 'declined',
@@ -1230,7 +1238,7 @@ const view = (e) => { const start = new Date(e.date + 'T' + (e.time || '20:00'))
       if (mine && inTop < 0) rows.push({ pl: '·', n: 'אתה', cw: !!e.cw && e.cw === me, s: mine.s || 0, sub: sub(mine), cls: 'fr-me' });
       const was = !!mine || mk === 'played';
       return { res: true, resRows: rows, hasFit: false, fitNote: false, devPrep: false, s1C: '#d7ff3a', s1L: was ? 'הנקודות שלך' : 'מצב', s1V: was ? '+' + ((mine && mine.s) || 0) : 'הסתיים',
-        closeLbl: 'הקרב', closeIn: 'הסתיים', waitL: 'השתתפו', wait: e.ppl != null ? e.ppl : (e.top || []).length, closed: false, reqOpen: false, reqDone: false, reqOk: false, reqNo: false, reqDev: false, card: false, canAddCard: false,
+        closeLbl: 'הקרב', closeIn: 'הסתיים', closeC: '#ff4f8b', closeSub: '', hasCloseSub: false, miniL: 'הקרב', waitL: 'השתתפו', wait: e.ppl != null ? e.ppl : (e.top || []).length, closed: false, reqOpen: false, reqDone: false, reqOk: false, reqNo: false, reqDev: false, card: false, canAddCard: false,
         resSt: inTop >= 0 ? 'מקום ' + (inTop + 1) + '.' : was ? 'הופעת.' : mk === 'dev' ? 'המשחק שלך.' : 'הקרב הסתיים.', resC: inTop === 0 ? '#d9a93f' : was ? '#d7ff3a' : mk === 'dev' ? '#b9a2ff' : 'rgba(239,230,216,.6)',
         resGo: was ? 'הנקודות כבר בטבלה. פירוט מלא ברקורד שבפרופיל.' : mk === 'dev' ? 'הדוחות של הבודקים מחכים לך בטופס הדירוג.' : 'הנקודות של הערב כבר בטבלה.',
         resNote: (Date.now() < new Date(e.date + 'T' + (e.time || '20:00')).getTime() ? 'תצוגת שופט: חברים יראו את התוצאות רק אחרי שהקרב יתחיל. ' : '') + (rows.length ? 'ג\'אב 2 · כוח פגיעה 2–8 · אפרקאט 10 · נוקאאוט 10 · הופעה 5' : 'התוצאות יופיעו כאן אחרי שהשופט יזין אותן.') }; })(),
