@@ -388,6 +388,8 @@
     myWarnings: function () { var tok = myTok(); return tok && !GEN ? rpc('my_warnings', { p_tok: tok }) : Promise.resolve(null); },
     liveFor: function (e) { return liveRows.filter(function (r) { return r.event_id === e; }); },
     refreshLive: function () { return loadLive(); },
+    // החלק של הטופס בקרב חי (20.12): מה שכלי הבקרה פרסם לחבר בקרב הזה, לפני שהאתר מוסיף את נקודות הזירה. w = המפתח דירג
+    formPart: function (e, pid) { var h = pub && pub.hist && pub.hist[pid], v = h ? h[e] : null; return v == null ? null : typeof v === 'number' ? { s: v } : v; },
     // מצב הקרב השמור: {phase, clk, updated_at} או null אם המנחה עוד לא פתח
     arenaState: function (e) { return arenaSt.m[e] || null; },
     setArenaState: function (e, phase, clk) { var tok = myTok(); if (!tok) return Promise.resolve({ error: 'not_member' });

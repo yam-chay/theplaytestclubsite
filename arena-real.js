@@ -137,7 +137,11 @@
     // 20.12: הכפתור והשעון אחרי הקרב מהנתונים האמיתיים (לא המוקאפ "47:59" ו"6 טפסים")
     var cta = $('#afterCta'), ck = $('#afterClock');
     if (cta && R.role === 'dev') { var nf = (PTC.devForms ? PTC.devForms() : []).filter(function (f) { return f.e === R.ev.id && !f.r; }).length;
-      cta.innerHTML = nf ? '<a class="btn lime" href="V3Profile.html#rate">' + (nf === 1 ? 'לדרג טופס אחד' : 'לדרג ' + nf + ' טפסים') + '</a>' : '<span class="note">עוד אין טפסים לדירוג. הם יופיעו בפרופיל שלך, ב"הטפסים על המשחק שלך".</span>'; }
+      var DF = (PTC.devForms ? PTC.devForms() : []).filter(function (f) { return f.e === R.ev.id; }), nr = DF.filter(function (f) { return f.r; }).length;
+      var nt = rows.filter(function (r) { return r.show; }).length || R.testers.length;
+      cta.innerHTML = '<div style="display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center">' + (nf ? '<a class="btn lime" href="V3Profile.html#rate">' + (nf === 1 ? 'לדרג טופס אחד' : 'לדרג ' + nf + ' טפסים') + '</a>' : '') +
+        '<span class="note" style="margin:0">הגיעו <b>' + DF.length + '</b> מתוך ' + nt + ' טפסים · דירגת <b>' + nr + '</b> מתוך ' + DF.length + '</span>' +
+        (DF.length ? '' : '<span class="note" style="margin:0;flex-basis:100%">הטפסים יופיעו בפרופיל שלך, ב"הטפסים על המשחק שלך".</span>') + '</div>'; }
     if (ck) { var left = startOf(R.ev).getTime() + 48 * 3600000 - Date.now(); ck.hidden = R.role !== 'tester' || left <= 0;
       if (!ck.hidden) { var cs = ck.querySelector('.dirt'), cl = ck.querySelector('small'); if (cl) cl.textContent = 'הטופס נסגר בעוד'; if (cs) cs.textContent = Math.floor(left / 3600000) + ':' + String(Math.floor(left / 60000) % 60).padStart(2, '0'); } }
     var yt = sec.querySelector('.ytbox'); if (yt) { yt.hidden = true; var ph = yt.previousElementSibling; if (ph && ph.classList.contains('panel')) ph.hidden = true; }
@@ -369,8 +373,11 @@
   function renderBoard() {
     if (!R.on || !window.PTC) return;
     var rows = PTC.liveFor(R.ev.id), seen = {};
-    var ps = rows.map(function (r) { seen[r.pid] = 1; return [PTC.memberName(r.pid) || '?', r.jab, r.ko, '—', r.s]; });
-    R.testers.forEach(function (p) { var id = pidOf(p); if (!seen[id]) ps.push([p.name, 0, 0, '—', 0]); });
+    // [שם, ג'אבים, נוקאאוטים, אפרקאטים, בזירה, סופי]. סופי רק אחרי שהמפתח דירג את הטופס (20.12)
+    var fin = function (pid, live) { var f = PTC.formPart ? PTC.formPart(R.ev.id, pid) : null, ok = !!(f && f.w != null && R.ev.lv);
+      return [ok ? (f.g || 0) : '—', ok ? live + (+f.s || 0) : null]; };
+    var ps = rows.map(function (r) { seen[r.pid] = 1; var x = fin(r.pid, r.s); return [PTC.memberName(r.pid) || '?', r.jab, r.ko, x[0], r.s, x[1]]; });
+    R.testers.forEach(function (p) { var id = pidOf(p); if (!seen[id]) ps.push([p.name, 0, 0, '—', 0, null]); });
     BOARD_LIVE.games = [{ g: (R.ev.games || []).join(' · ') || R.ev.name, ps: ps }];
     if (R.role === 'tester' && R.me) BOARD_LIVE.meName = R.me.name;
     boards();
