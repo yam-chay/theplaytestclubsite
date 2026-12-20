@@ -148,7 +148,21 @@
       cta.innerHTML = '<div class="af-dev"><div class="af-h">הטפסים על המשחק שלך</div><div class="af-row">' +
         tile(na, nt, 'טפסים הגיעו', dots(nt, na, 'on'), false) + (na ? tile(nr, na, 'דירגת', dots(na, nr, 'ok'), wait > 0) : '<div class="af-t off"><div class="af-n dirt">—</div><span class="af-dots"></span><div class="af-l">דירגת</div></div>') +
         '<div class="af-act">' + act + '</div></div></div>'; }
-    if (ck) { var left = startOf(R.ev).getTime() + 48 * 3600000 - Date.now(); ck.hidden = R.role !== 'tester' || left <= 0;
+    // 20.12: הבודק רואה כאן את מצב הטופס והניקוד, בלי לחזור לפרופיל
+    var myF = null;
+    if (cta && R.role === 'tester') {
+      myF = (PTC.formsFor ? PTC.formsFor() : []).filter(function (f) { return f.e === R.ev.id && f.when !== 'before'; })[0] || null;
+      var lv = rows.find(function (r) { return r.pid === R.me.p; }), ls = lv ? lv.s : 0, fp = PTC.formPart ? PTC.formPart(R.ev.id, R.me.p) : null, rated = !!(fp && fp.w != null), fs = rated ? (+fp.s || 0) : 0;
+      var tl = function (v, lbl, cls, small) { return '<div class="af-t' + (cls ? ' ' + cls : '') + '"><div class="af-n dirt' + (small ? ' af-sm' : '') + '">' + v + '</div><div class="af-l">' + lbl + '</div></div>'; };
+      var st = !myF ? ['', 'אין טופס לקרב הזה.'] : rated ? ['done', ''] : myF.dlv ? ['dlv', 'הגיע למפתח. מחכה לדירוג שלו, ואז הנקודות מהטופס נכנסות.'] : myF.sent ? ['sent', 'הטופס הגיע. השופט מעביר אותו למפתח לדירוג.'] : myF.closed ? ['closed', 'הטופס נסגר.'] : ['open', ''];
+      var mid = rated ? tl('+' + fs, 'מהטופס', 'ok') : st[0] === 'dlv' ? tl('הגיע', 'למפתח · מחכה לדירוג', 'wait', true) : st[0] === 'sent' ? tl('✓ נשלח', 'הטופס', 'wait', true) : st[0] === 'closed' ? tl('—', 'הטופס נסגר', 'off') : tl('לא נשלח', 'הטופס', 'hot', true);
+      var act = st[0] === 'open' ? '<a class="btn lime af-go" href="' + esc(myF.url) + '" target="_blank" rel="noopener" data-form="' + esc(myF.id) + '">' + (myF.opened ? 'לפתוח שוב את הטופס ↗' : 'למלא את הטופס ↗') + '</a><span class="af-s">' + (myF.opened ? 'פתחת כבר. שלחת? זה יתעדכן כאן לבד.' : 'כוח פגיעה ואפרקאט מגיעים רק מהטופס.') + '</span>'
+        : rated ? '<span class="af-done dirt">✓ דורג</span><span class="af-s">' + ls + ' בזירה + ' + fs + ' מהטופס = ' + (ls + fs) + ' נקודות בקרב הזה.</span>'
+        : '<span class="af-wait dirt">' + (st[0] === 'dlv' ? 'מחכה לדירוג' : st[0] === 'sent' ? 'בדרך למפתח' : 'נסגר') + '</span><span class="af-s">' + st[1] + '</span>';
+      cta.innerHTML = '<div class="af-dev"><div class="af-h">הנקודות שלך בקרב</div><div class="af-row af-3">' + tl(ls, 'בזירה', '') + mid + tl(rated ? ls + fs : '?', 'סופי', rated ? 'ok' : 'off') + '<div class="af-act">' + act + '</div></div></div>';
+      var fl = cta.querySelector('[data-form]'); if (fl) fl.addEventListener('click', function () { if (PTC.markSent) PTC.markSent(fl.dataset.form, null, true); });
+    }
+    if (ck) { var left = startOf(R.ev).getTime() + 48 * 3600000 - Date.now(); ck.hidden = R.role !== 'tester' || left <= 0 || !!(myF && (myF.sent || myF.closed));
       if (!ck.hidden) { var cs = ck.querySelector('.dirt'), cl = ck.querySelector('small'); if (cl) cl.textContent = 'הטופס נסגר בעוד'; if (cs) cs.textContent = Math.floor(left / 3600000) + ':' + String(Math.floor(left / 60000) % 60).padStart(2, '0'); } }
     var yt = sec.querySelector('.ytbox'); if (yt) { yt.hidden = true; var ph = yt.previousElementSibling; if (ph && ph.classList.contains('panel')) ph.hidden = true; }
     var rec = sec.querySelector('.rec'); if (rec && !rec._busy) { rec._busy = 1; PTC.rulings(R.ev.id).then(function (L) { rec._busy = 0;
