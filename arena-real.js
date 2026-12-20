@@ -98,7 +98,7 @@
   function host() { return all().find(function (p) { return md(p).role === 'host'; }); }
   function pidOf(p) { return String(p.identity).replace(/^[a-z]+-/, ''); }
   // מספר הפינה לפי השיבוץ בכלי הבקרה. מי שלא שובץ לפינה מקבל את המקום שלו בתור
-  function cn(p) { return (window.PTC && PTC.cornerOf && PTC.cornerOf(R.ev.id, pidOf(p))) || cn(p); }
+  function cn(p) { return (window.PTC && PTC.cornerOf && PTC.cornerOf(R.ev.id, pidOf(p))) || (R.testers.indexOf(p) + 1) || '?'; } // 20.12: היה רקורסיה אינסופית לבודק בלי פינה בשיבוץ
   function pushMd() {
     if (!R.room) return; var m = { role: R.role, hand: R.hand };
     if (R.role === 'tester') m.mic = !!R.micOn;
@@ -339,7 +339,7 @@
   function ruleBox(t) {
     if (!t) return '<div class="note">' + (R.role === 'dev' ? 'לחיצה על פינה מכניסה את הבודק לרינג איתך. שם פוסקים.' : 'מעלים פינה לבמה, ואז אפשר לפסוק עליה.') + '</div>';
     var i = R.testers.indexOf(t);
-    return '<div class="dirt" style="font-size:var(--fs-xl)">' + (R.role === 'dev' ? 'ברינג עם' : 'על הבמה:') + ' פינה ' + (i + 1) + ' · ' + esc(t.name) + '</div><div class="row" style="margin-top:10px"><button class="btn lime sm" data-ar="rule" data-k="jab">✔ ג\'אב</button><button class="btn sm" data-ar="rule" data-k="ko">💥 נוקאאוט</button><button class="btn gh sm" data-ar="design">חלק מהמשחק</button></div><p class="note">נוקאאוט: אחרי שהבודק שחזר מולך. פסיקה נשמרת מיד, ואפשר לבטל אותה ברשימה למטה.</p>';
+    return '<div class="dirt" style="font-size:var(--fs-xl)">' + (R.role === 'dev' ? 'ברינג עם' : 'על הבמה:') + ' פינה ' + cn(t) + ' · ' + esc(t.name) + '</div><div class="row" style="margin-top:10px"><button class="btn lime sm" data-ar="rule" data-k="jab">✔ ג\'אב</button><button class="btn sm" data-ar="rule" data-k="ko">💥 נוקאאוט</button><button class="btn gh sm" data-ar="design">חלק מהמשחק</button></div><p class="note">נוקאאוט: אחרי שהבודק שחזר מולך. פסיקה נשמרת מיד, ואפשר לבטל אותה ברשימה למטה.</p>';
   }
   function myRulings() { return '<div id="arMine" class="hands" style="margin-top:10px"></div>'; }
   function renderDev(A) {
