@@ -138,10 +138,16 @@
     var cta = $('#afterCta'), ck = $('#afterClock');
     if (cta && R.role === 'dev') { var nf = (PTC.devForms ? PTC.devForms() : []).filter(function (f) { return f.e === R.ev.id && !f.r; }).length;
       var DF = (PTC.devForms ? PTC.devForms() : []).filter(function (f) { return f.e === R.ev.id; }), nr = DF.filter(function (f) { return f.r; }).length;
-      var nt = rows.filter(function (r) { return r.show; }).length || R.testers.length;
-      cta.innerHTML = '<div style="display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center">' + (nf ? '<a class="btn lime" href="V3Profile.html#rate">' + (nf === 1 ? 'לדרג טופס אחד' : 'לדרג ' + nf + ' טפסים') + '</a>' : '') +
-        '<span class="note" style="margin:0">הגיעו <b>' + DF.length + '</b> מתוך ' + nt + ' טפסים · דירגת <b>' + nr + '</b> מתוך ' + DF.length + '</span>' +
-        (DF.length ? '' : '<span class="note" style="margin:0;flex-basis:100%">הטפסים יופיעו בפרופיל שלך, ב"הטפסים על המשחק שלך".</span>') + '</div>'; }
+      var nt = Math.max(rows.filter(function (r) { return r.show; }).length || R.testers.length, DF.length), na = DF.length, wait = na - nr;
+      // 20.12: שני נתונים למפתח, כל אחד עם סימון משלו: נקודה לכל בודק (הגיע הטופס), ונקודה לכל טופס שהגיע (דירגת)
+      var dots = function (n, on, cls) { var h = ''; for (var q = 0; q < n; q++) h += '<i class="' + (q < on ? cls : '') + '"></i>'; return '<span class="af-dots">' + h + '</span>'; };
+      var tile = function (v, of, lbl, vis, hot, off) { return '<div class="af-t' + (hot ? ' hot' : '') + (off ? ' off' : '') + '"><div class="af-n dirt">' + v + '<small>/' + of + '</small></div>' + vis + '<div class="af-l">' + lbl + '</div></div>'; };
+      var act = wait ? '<a class="btn lime af-go" href="V3Profile.html#rate">' + (wait === 1 ? 'לדרג טופס אחד' : 'לדרג ' + wait + ' טפסים') + ' ←</a><span class="af-s">כל דירוג מוסיף לבודק כוח פגיעה, ולפעמים אפרקאט.</span>'
+        : na && na >= nt ? '<span class="af-done dirt">✓ הכל מדורג</span><span class="af-s">הנקודות הסופיות בלוח התוצאות.</span>'
+        : '<span class="af-wait dirt">' + (na ? 'מחכים לעוד ' + (nt - na === 1 ? 'טופס אחד' : (nt - na) + ' טפסים') : 'מחכים לטפסים') + '</span><span class="af-s">' + (na ? 'מה שהגיע כבר דורג. ' : '') + 'טופס מופיע כאן אחרי שהבודק שלח והשופט קלט.</span>';
+      cta.innerHTML = '<div class="af-dev"><div class="af-h">הטפסים על המשחק שלך</div><div class="af-row">' +
+        tile(na, nt, 'טפסים הגיעו', dots(nt, na, 'on'), false) + (na ? tile(nr, na, 'דירגת', dots(na, nr, 'ok'), wait > 0) : '<div class="af-t off"><div class="af-n dirt">—</div><span class="af-dots"></span><div class="af-l">דירגת</div></div>') +
+        '<div class="af-act">' + act + '</div></div></div>'; }
     if (ck) { var left = startOf(R.ev).getTime() + 48 * 3600000 - Date.now(); ck.hidden = R.role !== 'tester' || left <= 0;
       if (!ck.hidden) { var cs = ck.querySelector('.dirt'), cl = ck.querySelector('small'); if (cl) cl.textContent = 'הטופס נסגר בעוד'; if (cs) cs.textContent = Math.floor(left / 3600000) + ':' + String(Math.floor(left / 60000) % 60).padStart(2, '0'); } }
     var yt = sec.querySelector('.ytbox'); if (yt) { yt.hidden = true; var ph = yt.previousElementSibling; if (ph && ph.classList.contains('panel')) ph.hidden = true; }

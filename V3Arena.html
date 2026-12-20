@@ -260,6 +260,22 @@ main.am{position:relative;max-width:1240px;margin:0 auto;padding:24px clamp(14px
 .op-f{font-size:var(--fs-sm);margin-top:10px;opacity:.8}.op-f a{color:#d9a93f;font-weight:700;border-bottom:2px solid currentColor}
 .og-empty{padding:18px;border:2px dashed rgba(239,230,212,.3);font-size:var(--fs-sm)}
 
+
+/* 20.12: אחרי הקרב, המפתח: כמה טפסים הגיעו וכמה דירג */
+.af-dev{width:100%;margin-top:6px;padding-top:18px;border-top:2px dashed rgba(239,230,212,.2)}
+.af-h{font:400 var(--fs-xl)/1.1 'Rubik Dirt';color:#efe6d4;margin-bottom:12px}
+.af-row{display:grid;grid-template-columns:repeat(2,minmax(130px,190px)) minmax(0,1fr);gap:14px;align-items:stretch}
+.af-t{display:grid;gap:8px;align-content:start;padding:12px 14px;border:2px solid rgba(239,230,212,.18);background:rgba(239,230,212,.03)}
+.af-t.hot{border-color:#d7ff3a;box-shadow:0 0 0 1px #d7ff3a,0 0 22px rgba(215,255,58,.18)}
+.af-n{direction:ltr;text-align:right;font-size:var(--fs-4xl,44px);line-height:.9;color:#efe6d4}.af-n small{font-size:.55em;color:rgba(239,230,212,.55);margin-inline-start:3px}.af-t.off{opacity:.45}
+.af-t.hot .af-n{color:#d7ff3a}
+.af-l{font:700 var(--fs-sm) 'Frank Ruhl Libre',serif;color:rgba(239,230,212,.8)}
+.af-dots{display:flex;flex-wrap:wrap;gap:5px;min-height:12px}.af-dots i{width:12px;height:12px;border:2px solid rgba(239,230,212,.45);transform:rotate(45deg)}
+.af-dots i.on{background:#efe6d4;border-color:#efe6d4}.af-dots i.ok{background:#d7ff3a;border-color:#d7ff3a}
+.af-act{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:8px;padding-inline-start:6px;min-width:0}
+.af-go{font-size:var(--fs-lg);box-sizing:border-box;max-width:100%}.af-s{font-size:var(--fs-sm);color:rgba(239,230,212,.65);max-width:34ch}
+.af-done{font-size:var(--fs-2xl);color:#9bd27a}.af-wait{font-size:var(--fs-2xl);color:#d9a93f}
+@media(max-width:40rem){.af-row{grid-template-columns:1fr 1fr;gap:10px}.af-act{grid-column:1/-1;padding:0}.af-go{width:100%;text-align:center}.af-n{font-size:var(--fs-3xl,36px)}}
 </style>
 </head>
 <body>
