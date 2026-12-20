@@ -8,6 +8,7 @@
 // GET /api/arena?k=<ARENA_TEST_KEY>&name=<display name>&role=tester|dev|host|broadcast&onair=1   (ניסוי טכני, arena-live.html)
 // POST /api/arena {tok, e}: כניסה אמיתית. הקוד האישי נבדק ב־Supabase (arena_role), והתפקיד נגזר מהשיבוץ:
 //   השופט = host, מגיש המשחק = dev, משובץ = tester, כל חבר אחר = viewer. בודק שנכנס מקבל הופעה (arena_show).
+//   {tok, e, rc:1}: בודק מהטלפון = remote (שלט): זהות remote-<pid>, בלי שידור ובלי הופעה.
 // LiveKit creates the room automatically when the first person joins.
 
 const crypto = require('crypto');
@@ -23,6 +24,7 @@ const SOURCES = {
   dev: ['microphone'],
   broadcast: [],
   viewer: [],
+  remote: [], // השלט בטלפון של בודק (20.12): לא משדר כלום, רק שולח פקודות למחשב שלו
 };
 
 // השוואה בזמן קבוע, כדי שאי אפשר לנחש מילת סיסמה לפי זמן התגובה
@@ -57,10 +59,12 @@ module.exports = async (req, res) => {
     const me = await rpc('arena_role', { p_tok: tok, p_event: ev });
     if (!me) return res.status(502).json({ error: 'network' });
     if (me.error) return res.status(403).json({ error: me.error });
+    // בודק שנכנס מהטלפון (rc) מקבל זהות נפרדת, כדי לא להעיף את המחשב שמשתף את המשחק. הופעה רק מהמחשב
+    const role = me.role === 'tester' && b.rc ? 'remote' : me.role;
     let show = null;
-    if (me.role === 'tester') show = await rpc('arena_show', { p_tok: tok, p_event: ev });
-    const identity = me.role + '-' + me.p; // קבוע לכל חבר, כדי שפסיקה תגיע לחבר הנכון
-    return res.status(200).json({ url: LIVEKIT_URL, token: ticket(identity, me.n, me.role, 'arena-' + ev, { p: me.p }), role: me.role, p: me.p, name: me.n, show });
+    if (role === 'tester') show = await rpc('arena_show', { p_tok: tok, p_event: ev });
+    const identity = role + '-' + me.p; // קבוע לכל חבר, כדי שפסיקה תגיע לחבר הנכון
+    return res.status(200).json({ url: LIVEKIT_URL, token: ticket(identity, me.n, role, 'arena-' + ev, { p: me.p }), role, p: me.p, name: me.n, show });
   }
 
   const q = req.query || {};

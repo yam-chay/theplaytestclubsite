@@ -1220,6 +1220,9 @@ const view = (e) => { const start = new Date(e.date + 'T' + (e.time || '20:00'))
     // 20.12: אחרי שההרשמה נסגרה, הנתון הבולט הוא הזמן עד הלייב. "ההרשמה נסגרה" יורד לשורה קטנה
     ...(() => { const toL = start - Date.now(), lv = !open && toL > -3 * 36e5, m = Math.ceil(toL / 6e4), h = Math.floor(toL / 36e5);
       const fmt = m < 60 ? m + ' דק׳' : h < 48 ? (h === 1 ? 'שעה' : h === 2 ? 'שעתיים' : h + ' שעות') : Math.floor(toL / DAYMS) + ' ימים';
+      // 20.12: המנחה סגר את הקרב בזירה (נשמר בשרת) = לא בלייב, גם בתוך שלוש השעות
+      const ast = window.PTC && PTC.arenaState ? PTC.arenaState(e.id) : null;
+      if (ast && ast.phase === 'after' && !open) return { closeLbl: 'הקרב', closeIn: 'נגמר', closeC: '#efe6d4', closeSub: 'התוצאות מתעדכנות', hasCloseSub: true, miniL: 'הקרב נגמר' };
       if (!lv) return { closeLbl: open ? 'ההרשמה נסגרת בעוד' : 'ההרשמה', closeIn: leftTxt, closeC: '#ff4f8b', closeSub: '', hasCloseSub: false, miniL: 'עד סגירת ההרשמה' };
       return toL > 0 ? { closeLbl: 'בזירה בעוד', closeIn: fmt, closeC: '#d7ff3a', closeSub: 'ההרשמה נסגרה', hasCloseSub: true, miniL: 'עד הלייב בזירה · ההרשמה נסגרה' }
         : { closeLbl: 'עכשיו', closeIn: 'בלייב', closeC: '#e8553e', closeSub: 'הקרב בזירה', hasCloseSub: true, miniL: 'הקרב בזירה עכשיו' }; })(),

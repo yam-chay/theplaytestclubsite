@@ -59,7 +59,7 @@
   } catch (e) {}
   // מקור הנתונים: Supabase (כלי הבקרה כותב לשם ב"פרסום לאתר"). אם אין שם עדיין כלום, club.json הישן.
   var SB = 'https://aohjdtrrwshvlsnvevtz.supabase.co/rest/v1/' + (DRAFT ? 'site_draft' : 'site_snapshot') + '?id=eq.1&select=data';
-  var WRITES = ['arena_rule', 'arena_unrule', 'chat_act', 'chat_post', 'chat_invite', 'crown_set', 'request_spot', 'set_my_prefs', 'sparring_cancel', 'sparring_claim', 'sparring_open', 'submit_game', 'dev_rate', 'inbox_seen', 'inbox_send'];
+  var WRITES = ['arena_rule', 'arena_unrule', 'arena_set_state', 'chat_act', 'chat_post', 'chat_invite', 'crown_set', 'request_spot', 'set_my_prefs', 'sparring_cancel', 'sparring_claim', 'sparring_open', 'submit_game', 'dev_rate', 'inbox_seen', 'inbox_send'];
   function draftBlocked() {
     try { var n = document.getElementById('ptc-draft-msg'); if (!n) { n = document.createElement('div'); n.id = 'ptc-draft-msg'; n.setAttribute('role', 'status'); n.style.cssText = 'position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:120;max-width:min(420px,calc(100vw - 28px));padding:10px 14px;background:#e9b949;color:#1a1408;font:700 15px/1.4 "Frank Ruhl Libre",serif;box-shadow:4px 5px 0 rgba(0,0,0,.5);direction:rtl;text-align:center'; document.body.appendChild(n); }
       n.textContent = 'בטיוטה פעולות לא נשלחות לשרת. בודקים אותן באתר החי.'; n.hidden = false; clearTimeout(n._t); n._t = setTimeout(function () { n.hidden = true; }, 3500); } catch (e) {}
@@ -100,6 +100,14 @@
     rows.forEach(function (r) {
       var e = (d.events || []).find(function (x) { return x.id === r.event_id; }); if (!e) return;
       if (d.board) { addTo(d.board.players = d.board.players || [], r); if (inSeason(e) && d.board.season) addTo(d.board.season, r); }
+      // הגנה (20.12): בקרב חי ההופעה מגיעה רק מהזירה. פרסום ישן של כלי הבקרה (בלי lv) כבר נתן הופעה למשובץ, אז מורידים אותה פעם אחת
+      if (r.show && !e.lv && (e.type || 'jab') !== 'open') {
+        var h0 = (d.hist[r.pid] || {})[r.event_id], hs = h0 == null ? null : typeof h0 === 'number' ? h0 : h0.s;
+        if (hs != null && hs >= 5) { if (typeof h0 === 'number') d.hist[r.pid][r.event_id] = { s: h0 - 5 }; else h0.s = hs - 5;
+          var fix = function (L) { var x = (L || []).find(function (y) { return y.p === r.pid; }); if (x) { x.s = (x.s || 0) - 5; if (x.e) x.e--; } };
+          if (d.board) { fix(d.board.players); if (inSeason(e)) fix(d.board.season); }
+          var t0 = (e.top || []).find(function (z) { return z.p === r.pid; }); if (t0) t0.s = (t0.s || 0) - 5; }
+      }
       var h = (d.hist[r.pid] = d.hist[r.pid] || {}), o = h[r.event_id] = h[r.event_id] || { s: 0 };
       o.s = (o.s || 0) + r.s; if (r.jab) o.b = (o.b || 0) + r.jab; if (r.ko) o.k = (o.k || 0) + r.ko;
       // תוצאות הקרב: מהרגע שיש נקודות לייב, גם לפני שהטפסים נכנסים
@@ -157,11 +165,15 @@
   }
   function loadLive() {
     if (GEN || !pub) return Promise.resolve();
-    return rpc('arena_live', {}).then(function (rows) {
+    return Promise.all([rpc('arena_live', {}), rpc('arena_states', {})]).then(function (r) {
+      var rows = r[0], st = r[1];
+      // מצב הקרב (20.12): נשמר בשרת כשהמנחה פותח או סוגר. הזירה ודף הקרבות קוראים אותו לפני השעה
+      if (Array.isArray(st)) { var ks = JSON.stringify(st); if (ks !== arenaSt.k) { arenaSt.k = ks; arenaSt.m = {}; st.forEach(function (x) { arenaSt.m[x.event_id] = x; }); if (!Array.isArray(rows) || JSON.stringify(rows) === JSON.stringify(liveRows)) fire(); } }
       if (!Array.isArray(rows)) return; var k = JSON.stringify(rows); if (k === JSON.stringify(liveRows)) return;
       liveRows = rows; club = applyLive(pub, rows); fire();
     });
   }
+  var arenaSt = { k: '', m: {} };
   // בזמן קרב הטבלה מתעדכנת לבד: בדיקה כל 20 שניות כשהדף פתוח
   setInterval(function () { if (!document.hidden) loadLive(); }, 20000);
   function fromFile() { return fetch('club.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
@@ -301,8 +313,8 @@
     isGen: function () { return !!GEN; },
     isDraft: function () { return DRAFT; },
     // הזירה החיה: כרטיס כניסה לפי הקוד האישי, פסיקות, ונקודות הלייב של קרב אחד
-    arenaTicket: function (e) { var tok = myTok(); if (DRAFT) { draftBlocked(); return Promise.resolve({ error: 'draft' }); } if (!tok || GEN) return Promise.resolve({ error: 'not_member' });
-      return fetch('/api/arena', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tok: tok, e: e }) })
+    arenaTicket: function (e, rc) { var tok = myTok(); if (DRAFT) { draftBlocked(); return Promise.resolve({ error: 'draft' }); } if (!tok || GEN) return Promise.resolve({ error: 'not_member' });
+      return fetch('/api/arena', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(rc ? { tok: tok, e: e, rc: 1 } : { tok: tok, e: e }) })
         .then(function (r) { return r.json().catch(function () { return { error: 'network' }; }); }).catch(function () { return { error: 'network' }; }); },
     arenaBuilds: function (e) { var tok = myTok(); return tok && !GEN ? rpc('arena_builds', { p_tok: tok, p_event: e }).then(function (d) { return d || { error: 'network' }; }) : Promise.resolve({ error: 'not_member' }); },
     rule: function (e, pid, kind) { var tok = myTok(); return tok ? rpc('arena_rule', { p_tok: tok, p_event: e, p_pid: pid, p_kind: kind }).then(function (d) { loadLive(); return d || { error: 'network' }; }) : Promise.resolve({ error: 'not_member' }); },
@@ -376,6 +388,10 @@
     myWarnings: function () { var tok = myTok(); return tok && !GEN ? rpc('my_warnings', { p_tok: tok }) : Promise.resolve(null); },
     liveFor: function (e) { return liveRows.filter(function (r) { return r.event_id === e; }); },
     refreshLive: function () { return loadLive(); },
+    // מצב הקרב השמור: {phase, clk, updated_at} או null אם המנחה עוד לא פתח
+    arenaState: function (e) { return arenaSt.m[e] || null; },
+    setArenaState: function (e, phase, clk) { var tok = myTok(); if (!tok) return Promise.resolve({ error: 'not_member' });
+      return rpc('arena_set_state', { p_tok: tok, p_event: e, p_phase: phase, p_clk: clk || null }).then(function (d) { if (d && d.ok) { arenaSt.m[e] = { event_id: e, phase: d.phase, clk: d.clk, updated_at: d.at }; arenaSt.k = ''; } return d || { error: 'network' }; }); },
     // הפינות בקרב: רק מי ששובץ. שם רק למי שמופיע בטבלה הציבורית, אחרת "חבר המועדון"
     lineup: function (eid) { if (club.demo) return []; var pub = {}; ((club.board && club.board.players) || []).forEach(function (x) { if (x.p) pub[x.p] = x.n; });
       return (club.parts || []).filter(function (p) { return p.e === eid && (p.st === 'selected' || p.st === 'played'); }).map(function (p) { return { as: p.as, n: pub[p.m] || 'חבר המועדון', c: +p.c || 0 }; }); },

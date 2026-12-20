@@ -9,7 +9,7 @@
   window.ARENA_REAL = R;
   var $ = function (s) { return document.querySelector(s); };
   var esc = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var ROLE_HE = { tester: 'בודק', dev: 'מפתח', host: 'מנחה', viewer: 'צופה' };
+  var ROLE_HE = { tester: 'בודק', dev: 'מפתח', host: 'מנחה', viewer: 'צופה', remote: 'שלט בטלפון' };
   var TNM = { jab: "ג'אב וורס", pis: 'פיספול מוד', tag: 'טאג טים', open: 'ספארינג' };
   var ERR = { not_member: 'כדי להיכנס לזירה צריך לפתוח פעם אחת את הקישור האישי מהמועדון.', no_event: 'הקרב הזה כבר לא בלוח. רעננו את הדף.', network: 'אין חיבור לשרת. בדקו את הרשת ונסו שוב.', missing_env: 'הזירה עוד לא מוגדרת בשרת. תעדכנו את השופט.', connect_timeout: 'החיבור לזירה לא הצליח תוך 15 שניות. נסו רשת אחרת או רעננו.' };
 
@@ -22,7 +22,11 @@
     var now = Date.now();
     return L.find(function (e) { var t = startOf(e).getTime(); return now >= t - 60 * 60000 && now <= t + 14 * 3600000; }) || null;
   }
-  function timePhase() { var t = startOf(R.ev).getTime(), n = Date.now(); return n < t ? 'lobby' : n < t + 3 * 3600000 ? 'live' : 'after'; }
+  // מצב הקרב (20.12): מה שהמנחה שמר בשרת קובע. בלי מצב שמור: לפני השעה חדר המתנה, אחריה לייב.
+  // השעה אף פעם לא סוגרת קרב לבד. רק המנחה סוגר, עם אישור
+  function phaseNow() { var st = window.PTC && PTC.arenaState && PTC.arenaState(R.ev.id); if (st && st.phase) return st.phase; return Date.now() < startOf(R.ev).getTime() ? 'lobby' : 'live'; }
+  // בטלפון אין שיתוף מסך. בודק שנכנס משם הוא השלט של המחשב שלו
+  function isPhone() { var md = navigator.mediaDevices; return qs.get('rc') === '1' || (!(md && md.getDisplayMedia) && window.matchMedia && matchMedia('(pointer:coarse)').matches); }
 
   function tryStart() {
     if (R.on || !window.PTC) return;
@@ -35,7 +39,7 @@
     sc.onload = start; sc.onerror = function () { banner('לא הצלחתי לטעון את הזירה. בדקו את החיבור ורעננו.', false); };
     document.head.appendChild(sc);
   }
-  window.addEventListener('ptc-store', tryStart);
+  window.addEventListener('ptc-store', function () { if (R.room) later(); else tryStart(); });
   document.addEventListener('DOMContentLoaded', function () { setTimeout(tryStart, 400); });
 
   // ---------- כניסה ----------
@@ -58,7 +62,7 @@
   async function connect() {
     banner('מתחבר לזירה…');
     try {
-      var j = window.ARENA_FAKE ? await window.ARENA_FAKE.ticket(R.ev.id) : await PTC.arenaTicket(R.ev.id);
+      var rc = isPhone(), j = window.ARENA_FAKE ? await window.ARENA_FAKE.ticket(R.ev.id, rc) : await PTC.arenaTicket(R.ev.id, rc);
       if (!j || j.error) throw new Error((j && j.error) || 'network');
       R.role = j.role; R.me = { p: j.p, name: j.name };
       R.L = window.LivekitClient || window.ARENA_FAKE.L;
@@ -69,11 +73,15 @@
       R.room.on(E.DataReceived, onData);
       R.room.on(E.Disconnected, function () { banner('התנתקת מהזירה.', true); });
       if (!window.ARENA_FAKE) await within(R.room.connect(j.url, j.token, { autoSubscribe: R.role !== 'tester' }), 15000, 'connect_timeout');
-      if (R.role !== 'viewer') { try { await within(R.room.localParticipant.setMicrophoneEnabled(true), 10000, 'mic'); } catch (e) { note('אין גישה למיקרופון. אפשר להמשיך, אבל לא ישמעו אותך.'); } }
+      if (R.role !== 'viewer' && R.role !== 'remote') { try { await within(R.room.localParticipant.setMicrophoneEnabled(true), 10000, 'mic'); R.micOn = true; } catch (e) { R.micOn = false; note('אין גישה למיקרופון. אפשר להמשיך, אבל לא ישמעו אותך.'); } }
       try { await R.room.startAudio(); } catch (e) {}
       banner('');
-      S.r = R.role; R.phase = timePhase(); S.s = R.phase; pushMd();
-      wire(); feed('🥊 נכנסת לזירה כ' + ROLE_HE[R.role] + '.');
+      try { await within(PTC.refreshLive(), 5000, 'state'); } catch (e) {}
+      S.r = R.role === 'remote' ? 'viewer' : R.role; R.phase = phaseNow(); S.s = R.phase;
+      // המנחה חוזר לזירה: השעון של הקטע ממשיך מאיפה שנשמר, בלי פעמון חוזר
+      var st0 = PTC.arenaState && PTC.arenaState(R.ev.id); if (R.role === 'host' && R.phase === 'live' && st0 && st0.clk && segs()[st0.clk.i]) { R.clk = st0.clk; R.bellAt = st0.clk.i; R.round = segs()[st0.clk.i].label; }
+      pushMd();
+      wire(); feed(R.role === 'remote' ? '📱 נכנסת כשלט של המחשב שלך.' : '🥊 נכנסת לזירה כ' + ROLE_HE[R.role] + '.');
       loadBuilds();
       window.sync(); render();
       if (window.PTC) PTC.refreshLive().then(function () { renderBoard(); });
@@ -93,6 +101,7 @@
   function cn(p) { return (window.PTC && PTC.cornerOf && PTC.cornerOf(R.ev.id, pidOf(p))) || cn(p); }
   function pushMd() {
     if (!R.room) return; var m = { role: R.role, hand: R.hand };
+    if (R.role === 'tester') m.mic = !!R.micOn;
     if (R.role === 'host') { m.phase = R.phase; m.mode = S.m; m.stage = S.m === 'all' ? null : (R.testers[S.focus] || {}).identity || null; m.round = R.round; m.clk = R.clk || null; }
     if (R.role === 'dev') m.focus = S.peek != null ? (R.testers[S.peek] || {}).identity || null : null;
     R.room.localParticipant.setMetadata(JSON.stringify(m)).catch(function () {});
@@ -111,12 +120,12 @@
     C.length = 0;
     R.testers.forEach(function (p, i) { C.push({ n: p === lp ? (p.name || 'אתה') : p.name, g: games.length === 1 ? games[0] : '', h: 1000 + i, hand: !!md(p).hand, lock: false, id: p.identity, c: (PTC.cornerOf && PTC.cornerOf(R.ev.id, pidOf(p))) || 0 }); });
     // שלב הערב: לפי המנחה אם הוא בפנים, אחרת לפי השעה
-    var ph = R.role === 'host' ? R.phase : (hm.phase || timePhase());
+    var ph = R.role === 'host' ? R.phase : (hm.phase || phaseNow());
     if (ph !== S.s) { S.s = ph; R.phase = ph; window.sync(); }
     if (R.role !== 'host' && h) { S.m = hm.mode || 'all'; var si = R.testers.findIndex(function (p) { return p.identity === hm.stage; }); if (si >= 0) S.focus = si; }
     if (S.s === 'live' && C.length) stage(); else if (S.s === 'live') { $('#prog').innerHTML = '<div class="og-empty" style="margin:20px">עוד אין בודקים בזירה. פינה תופיע כאן ברגע שבודק ייכנס.</div>'; $('#corners').innerHTML = ''; }
     if (S.s === 'lobby') renderLobby(A);
-    renderMine(A); renderDev(A); renderHost(A); renderCons(A); route(A); renderBoard();
+    renderMine(A); renderRemote(A); renderDev(A); renderHost(A); renderCons(A); route(A); renderBoard();
     if (S.s === 'after') afterView();
   }
   // אחרי הקרב: הסיכום, הרקורד והטקסטים מהנתונים האמיתיים (לא מהמוקאפ)
@@ -180,10 +189,12 @@
   function clkNow() { var h = host(); return R.role === 'host' ? R.clk : (h && md(h).clk) || null; }
   function clkCtl() { var L = segs(), c = R.clk, i = c ? c.i : -1, nx = L[i + 1];
     return (nx ? '<button class="btn lime sm" data-ar="seg" data-i="' + (i + 1) + '">▶ ' + esc(nx.label) + ' · ' + nx.m + '׳</button>' : '') +
-      '<button class="btn gh sm" data-ar="bell">🔔 פעמון</button><button class="btn sm" data-ar="phase" data-v="after">■ סיום הקרב</button>' +
+      '<button class="btn gh sm" data-ar="bell">🔔 פעמון</button>' + (R.askEnd ? '' : '<button class="btn sm" data-ar="askEnd" data-v="1">■ סיום הקרב</button>') +
+      (R.askEnd ? '<div class="box" style="flex-basis:100%;margin:6px 0 0;border-color:#ff4436"><b>לסגור את הערב?</b><div class="note">כולם עוברים לסיכום ולטפסים, והערב נשאר סגור גם אחרי רענון.</div><div class="row" style="margin-top:8px;gap:6px"><button class="btn sm" style="background:#ff4436;color:#110f0f" data-ar="phase" data-v="after">כן, לסגור את הערב</button><button class="btn gh sm" data-ar="askEnd" data-v="0">ביטול</button></div></div>' : '') +
       '<div class="note" style="flex-basis:100%">' + L.map(function (x, k) { return (k === i ? '<b>' : '') + esc(x.label) + ' ' + x.m + '׳' + (k === i ? '</b>' : ''); }).join(' · ') + '</div>'; }
   function segGo(i) { var L = segs(); if (!L[i]) return; R.clk = { i: i, at: Date.now() }; R.bellAt = -1; R.round = L[i].label; var rn = $('#roundName'); if (rn) rn.textContent = R.round;
-    pushMd(); send({ type: 'round', v: R.round }); send({ type: 'bell' }); bell(); feed('🔔 ' + R.round); render(); }
+    pushMd(); send({ type: 'round', v: R.round }); send({ type: 'bell' }); bell(); feed('🔔 ' + R.round); render();
+    PTC.setArenaState(R.ev.id, 'live', R.clk).then(function (r) { if (!r || r.error) note('השעון לא נשמר בשרת (' + ((r && r.error) || 'network') + '). הוא עובד, אבל לא ישרוד רענון.'); }); }
   // פעמון: צליל קצר מהדפדפן, בלי קובץ
   function bell() { try { var A = window.AudioContext || window.webkitAudioContext; if (!A) return; var ac = R.ac || (R.ac = new A()); if (ac.state === 'suspended') ac.resume();
     [0, 0.35, 0.7].forEach(function (d) { var o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = 880; g.gain.setValueAtTime(0.0001, ac.currentTime + d);
@@ -217,11 +228,76 @@
     var dev = A.find(function (p) { return md(p).role === 'dev' && md(p).focus === lp.identity; });
     var rg = me.querySelector('.ring'); rg.hidden = !dev; if (dev) rg.textContent = 'ברינג עם ' + dev.name;
     var dock = document.querySelector('[data-only="tester"] .dock');
-    if (dock) dock.innerHTML = '<button type="button" class="' + (vt ? 'on' : '') + '" data-ar="share" title="' + (vt ? 'להפסיק לשתף' : 'לשתף מסך עם המשחק') + '" style="all:unset;cursor:pointer;padding:6px 10px' + (vt ? '' : ';color:#ff4436') + '">⧉</button><span class="' + (track(lp, SRC.mic) ? 'on' : '') + '" title="מיקרופון">🎙</span>';
+    if (dock) dock.innerHTML = '<button type="button" class="' + (vt ? 'on' : '') + '" data-ar="share" title="' + (vt ? 'להפסיק לשתף' : 'לשתף מסך עם המשחק') + '" style="all:unset;cursor:pointer;padding:6px 10px' + (vt ? '' : ';color:#ff4436') + '">⧉</button><button type="button" class="' + (R.micOn ? 'on' : '') + '" data-ar="mic" title="' + (R.micOn ? 'להשתיק' : 'לפתוח מיקרופון') + '" style="all:unset;cursor:pointer;padding:6px 10px' + (R.micOn ? '' : ';opacity:.45') + '">' + (R.micOn ? '🎙' : '🔇') + '</button>';
     var hb = document.querySelector('[data-only="tester"] .row > .btn:not(.lime)'); if (hb) { hb.dataset.ar = 'hand'; hb.textContent = R.hand ? '✋ היד למעלה · להוריד' : '✋ להרים יד לקורנר'; }
     var lb = document.querySelector('section[data-s="lobby"] [data-only="tester"] .btn.lime'); if (lb) { lb.dataset.ar = 'share'; lb.textContent = vt ? (track(lp, SRC.screenAudio) ? '✓ משותף עם סאונד · להפסיק' : '⚠ משותף בלי סאונד · לשתף שוב') : 'לשתף מסך עם המשחק'; }
     var h = host(), hm = h ? md(h) : {}, st = R.testers.find(function (p) { return p.identity === hm.stage; });
     var mini = document.querySelector('#sbTester .lockc .dirt'); if (mini) mini.textContent = st ? 'פינה ' + cn(st) + ' · ' + (st === lp ? 'אתה' : st.name) : 'כל הפינות';
+    var a = airOf(lp.identity), rcp = myRemote(); airChanged(a, !!R.micOn);
+    var mb = $('#arMic'); if (!mb) { mb = document.createElement('div'); mb.id = 'arMic'; mb.style.marginTop = '12px'; var row = document.querySelector('[data-only="tester"] .me + .row'); if (row) row.after(mb); }
+    mb.innerHTML = micBox(a, !!R.micOn, !!rcp);
+    var eb = $('#earBtn'); if (eb) eb.hidden = !!rcp;
+  }
+
+
+  // ---------- מצב הקרב: נשמר בשרת לפני שהוא משתנה אצל כולם ----------
+  async function setPhase(v, btn) {
+    if (R.role !== 'host' || R.busyPhase) return; R.busyPhase = true; if (btn) btn.disabled = true;
+    var res = await PTC.setArenaState(R.ev.id, v, v === 'live' ? (R.clk || null) : null); R.busyPhase = false;
+    if (!res || res.error) { if (btn) btn.disabled = false; note('השינוי לא נשמר בשרת (' + ((res && res.error) || 'network') + '). הערב לא השתנה. נסו שוב.'); return; }
+    R.askEnd = false; R.phase = v; S.s = v; pushMd(); send({ type: 'phase', v: v }); window.sync(); render();
+  }
+
+  // ---------- המיקרופון של הבודק (20.12) ----------
+  // מי שומע בודק: המפתח כשהוא בפינה שלו, וכל הזירה כשהמנחה מעלה אותו לבמה. בשאר הזמן אף אחד
+  function airOf(id) {
+    var h = host(), hm = h ? md(h) : {}, out = [];
+    if (all().some(function (p) { return md(p).role === 'dev' && md(p).focus === id; })) out.push('ring');
+    if (hm.mode && hm.mode !== 'all' && hm.stage === id) out.push('stage');
+    return out;
+  }
+  function airText(a) { return a.indexOf('stage') >= 0 ? 'אתה על הבמה. המנחה והצופים שומעים אותך' + (a.indexOf('ring') >= 0 ? ', והמפתח ברינג איתך' : '') : a.length ? 'המפתח נכנס לפינה שלך ושומע אותך' : ''; }
+  async function toggleMic() {
+    if (R.role !== 'tester' || R.busyMic) return; R.busyMic = true;
+    try { await R.room.localParticipant.setMicrophoneEnabled(!R.micOn); R.micOn = !R.micOn; }
+    catch (e) { note('לא הצלחתי ' + (R.micOn ? 'להשתיק' : 'לפתוח את המיקרופון') + '. בדקו הרשאת מיקרופון בדפדפן.'); }
+    R.busyMic = false; pushMd(); render();
+  }
+  function ding(hi) { try { var A = window.AudioContext || window.webkitAudioContext; if (!A) return; var ac = R.ac || (R.ac = new A()); if (ac.state === 'suspended') ac.resume();
+    var o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = hi ? 1320 : 660; g.gain.setValueAtTime(0.0001, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.25, ac.currentTime + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 0.35); o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.4); } catch (e) {} }
+  // הודעה כשנכנסים לשידור או יוצאים ממנו. במחשב ובשלט
+  function airChanged(a, mic) {
+    var k = a.join(','); if (R.airKey === undefined) { R.airKey = k; if (!a.length) return; } else if (R.airKey === k) return; R.airKey = k;
+    if (a.length) { ding(true); note('🔴 ' + airText(a) + (mic ? '.' : '. המיקרופון שלך מושתק: פתחו אותו כדי לדבר.')); try { navigator.vibrate && navigator.vibrate([120, 60, 120]); } catch (e) {} }
+    else { ding(false); note('יצאת מהשידור. כבר לא שומעים אותך.'); }
+  }
+  function micBox(a, mic, rcOn) {
+    var air = a.length > 0, st = air && mic ? ['#ff4436', '🔴 שומעים אותך', airText(a)] : air ? ['#d9a93f', '🔇 אתה מושתק', airText(a) + ', אבל המיקרופון שלך סגור'] : mic ? ['rgba(239,230,212,.35)', '🎙 המיקרופון פתוח', 'כרגע אף אחד לא שומע אותך'] : ['rgba(239,230,212,.35)', '🔇 המיקרופון מושתק', 'כרגע אף אחד לא שומע אותך'];
+    return '<div class="box" style="border-color:' + st[0] + (air ? ';box-shadow:0 0 0 1px ' + st[0] : '') + '"><div class="row" style="justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><div class="dirt" style="font-size:var(--fs-xl);color:' + (air ? st[0] : 'inherit') + '">' + st[1] + '</div><div class="note" style="margin:2px 0 0">' + esc(st[2]) + '.</div></div>' +
+      '<button type="button" class="btn ' + (mic ? 'gh' : 'lime') + ' sm" data-ar="' + (R.role === 'remote' ? 'rc" data-v="mic' : 'mic') + '">' + (mic ? '🔇 להשתיק' : '🎙 לפתוח מיקרופון') + '</button></div>' +
+      '<p class="note" style="margin:8px 0 0">שומעים אותך רק כשהמפתח נכנס לפינה שלך או כשהמנחה מעלה אותך לבמה. כשזה קורה תקבל הודעה.</p>' +
+      (R.role === 'tester' ? '<p class="note" style="margin:6px 0 0">' + (rcOn ? '📱 השלט בטלפון מחובר. הקולות של הזירה עוברים לטלפון.' : '📱 משחק במסך מלא? פתחו את הקישור האישי בטלפון ונכנסו לזירה. הטלפון יהיה השלט: יד, מיקרופון והבמה.') + '</p>' : '') + '</div>';
+  }
+  function myRemote() { if (R.role !== 'tester') return null; var id = 'remote-' + R.me.p; return all().find(function (p) { return p.identity === id; }) || null; }
+
+  // ---------- השלט בטלפון (20.12): הבודק משחק במחשב, והטלפון שולט ומראה את הבמה ----------
+  function myPc() { var id = 'tester-' + R.me.p; return all().find(function (p) { return p.identity === id; }) || null; }
+  function rcSend(act) { var pc = myPc(); if (!pc) { note('המחשב שלך לא בזירה.'); return; }
+    try { R.room.localParticipant.publishData(new TextEncoder().encode(JSON.stringify({ type: 'rc', act: act })), { reliable: true, destinationIdentities: [pc.identity] }); } catch (e) {} }
+  function renderRemote(A) {
+    if (R.role !== 'remote') return;
+    var vb = $('#sbViewer'); if (vb) vb.hidden = true; var rh = $('#roleHint'); if (rh) rh.textContent = 'השלט של הפינה שלך. המשחק נשאר במחשב, הבמה כאן.';
+    var box = $('#arRemote'); if (!box) { box = document.createElement('div'); box.id = 'arRemote'; box.style.cssText = 'display:flex;flex-direction:column;gap:12px;margin:0 0 18px'; var mn = $('main.am'), bn = $('#arenaReal'); if (bn) bn.after(box); else if (mn) mn.prepend(box); }
+    box.hidden = S.s === 'after'; if (box.hidden) return;
+    var pc = myPc();
+    if (!pc) { R.airKey = undefined; box.innerHTML = '<div class="box" style="border-color:#d9a93f"><div class="dirt" style="font-size:var(--fs-xl)">📱 השלט שלך</div><p class="note" style="margin:6px 0 0">המחשב שלך עוד לא בזירה. נכנסים מהמחשב עם הקישור האישי ומשתפים משם את המשחק. השלט יתחבר אליו לבד.</p></div>'; return; }
+    var u = md(pc), a = airOf(pc.identity), dev = A.find(function (p) { return md(p).role === 'dev' && md(p).focus === pc.identity; });
+    airChanged(a, !!u.mic);
+    var sv = !!track(pc, SRC.screen), sa = !!track(pc, SRC.screenAudio);
+    box.innerHTML = '<div class="box" style="border-color:#d7ff3a"><div class="row" style="justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><div class="dirt" style="font-size:var(--fs-xl)">📱 השלט · פינה ' + cn(pc) + '</div><div class="note" style="margin:2px 0 0">' + (sv ? '✓' : '✗') + ' המשחק משותף ' + (sa ? '✓' : '✗') + ' סאונד' + (dev ? ' · ברינג עם ' + esc(dev.name) : '') + '</div></div>' +
+      '<button type="button" class="btn ' + (u.hand ? 'lime' : 'gh') + '" data-ar="rc" data-v="hand">' + (u.hand ? '✋ היד למעלה · להוריד' : '✋ להרים יד לקורנר') + '</button></div></div>' +
+      micBox(a, !!u.mic, true) +
+      '<div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn ' + (R.ear ? 'lime' : 'gh') + ' sm" data-ar="rcEar">' + (R.ear ? '🔊 שומע את הבמה · להשתיק' : '🔇 הבמה מושתקת · לשמוע') + '</button><span class="note">את המנחה, ואת המפתח כשהוא ברינג איתך, שומעים תמיד.</span></div>';
   }
 
   // ---------- המפתח והמנחה: פסיקות ----------
@@ -326,10 +402,13 @@
   function route(A) {
     var lp = R.room.localParticipant, h = host(), hm = h ? md(h) : {}, stageId = hm.mode && hm.mode !== 'all' ? hm.stage : null;
     var peekId = S.peek != null && R.testers[S.peek] ? R.testers[S.peek].identity : null;
+    // השלט מחובר: המחשב לא מנגן קולות של הזירה (הם בטלפון), כך שהם גם לא נכנסים לשיתוף סאונד המערכת
+    var rcOn = R.role === 'tester' && !!myRemote(), meId = R.role === 'remote' ? 'tester-' + R.me.p : lp.identity;
     if (R.role === 'tester') { R.room.remoteParticipants.forEach(function (p) { p.trackPublications.forEach(function (pub) { var want = pub.kind === 'audio'; if (pub.isSubscribed !== want && pub.setSubscribed) pub.setSubscribed(want); }); }); }
     A.forEach(function (p) {
       if (p === lp) return; var u = md(p), voice, game;
-      if (R.role === 'tester') { voice = u.role === 'host' || (u.role === 'dev' && u.focus === lp.identity) || (R.ear && u.role === 'tester' && p.identity === stageId); game = R.ear && p.identity === stageId; }
+      if (R.role === 'tester') { voice = !rcOn && (u.role === 'host' || (u.role === 'dev' && u.focus === lp.identity) || (R.ear && u.role === 'tester' && p.identity === stageId)); game = !rcOn && R.ear && p.identity === stageId; }
+      else if (R.role === 'remote') { voice = u.role === 'host' || (u.role === 'dev' && u.focus === meId) || (R.ear && u.role === 'tester' && p.identity === stageId && p.identity !== meId); game = R.ear && p.identity === stageId && p.identity !== meId; }
       else if (R.role === 'dev') { voice = u.role === 'host' || (u.role === 'tester' && p.identity === peekId); game = p.identity === peekId; }
       else if (R.role === 'host') { voice = u.role === 'dev' || (u.role === 'tester' && p.identity === stageId); game = p.identity === stageId; }
       else { var f = peekId || stageId; voice = u.role === 'host' || (u.role === 'dev' && hm.mode === 'dev') || (u.role === 'tester' && p.identity === f); game = p.identity === f; }
@@ -346,8 +425,12 @@
   }
   function note(t) { feed(t); var o = document.createElement('div'); o.className = 'box'; o.style.cssText = 'position:fixed;bottom:22px;inset-inline-start:22px;z-index:95;max-width:420px;background:#1a1712'; o.textContent = t; document.body.appendChild(o); setTimeout(function () { o.remove(); }, 6000); }
   function send(obj) { try { R.room.localParticipant.publishData(new TextEncoder().encode(JSON.stringify(obj)), { reliable: true }); } catch (e) {} }
-  function onData(payload) {
+  function onData(payload, from) {
     var d = {}; try { d = JSON.parse(new TextDecoder().decode(payload)); } catch (e) {}
+    // פקודה מהשלט: רק מהטלפון של אותו חבר
+    if (d.type === 'rc') { if (R.role === 'tester' && from && from.identity === 'remote-' + R.me.p) {
+      if (d.act === 'hand') { R.hand = !R.hand; pushMd(); if (R.hand) send({ type: 'hand', name: R.me.name }); render(); }
+      if (d.act === 'mic') toggleMic(); } return; }
     if (d.type === 'rule') onRule(d);
     if (d.type === 'hand') { feed('✋ ' + d.name + ' מרים יד'); if (R.role === 'dev' || R.role === 'host') note('✋ ' + d.name + ' מרים יד'); }
     if (d.type === 'phase') feed(d.v === 'live' ? '🔔 הקרב התחיל' : d.v === 'after' ? '🏁 הקרב נגמר' : '↩ חזרה ללייב');
@@ -366,7 +449,11 @@
       if (a === 'rule') rule(b.dataset.k);
       if (a === 'design') { var t = ringTarget(); if (t) { var d = { type: 'rule', to: t.identity, kind: 'design', by: R.me.name }; send(d); onRule(d); } }
       if (a === 'undo') PTC.unrule(+b.dataset.id).then(function (r) { if (r && r.ok) { feed('↩ פסיקה בוטלה'); send({ type: 'rule-undo' }); renderBoard(); listMine(); } else note('הביטול לא נשמר.'); });
-      if (a === 'phase') { R.phase = b.dataset.v; S.s = R.phase; pushMd(); send({ type: 'phase', v: R.phase }); window.sync(); render(); }
+      if (a === 'phase') setPhase(b.dataset.v, b);
+      if (a === 'askEnd') { R.askEnd = b.dataset.v === '1'; render(); }
+      if (a === 'mic') toggleMic();
+      if (a === 'rc') rcSend(b.dataset.v);
+      if (a === 'rcEar') { R.ear = !R.ear; route(all()); render(); }
       if (a === 'seg') segGo(+b.dataset.i);
       if (a === 'bell') { send({ type: 'bell' }); bell(); feed('🔔 פעמון'); }
       if (a === 'round') { var v = ($('#arRound') || {}).value || ''; R.round = v; var rn = $('#roundName'); if (rn) rn.textContent = v || 'הקרב'; pushMd(); send({ type: 'round', v: v }); feed('🔔 ' + v); }
