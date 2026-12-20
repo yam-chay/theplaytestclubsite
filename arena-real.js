@@ -133,7 +133,13 @@
     var sec = document.querySelector('section[data-s="after"]'); if (!sec) return;
     var rows = PTC.liveFor(R.ev.id), j = 0, k = 0; rows.forEach(function (r) { j += r.jab; k += r.ko; });
     var big = sec.querySelector('.poster .big'); if (big) big.textContent = j + (j === 1 ? " ג'אב. " : " ג'אבים. ") + (k ? (k === 1 ? 'נוקאאוט אחד.' : k + ' נוקאאוטים.') : 'בלי נוקאאוט.');
-    var hint = $('#afterHint'); if (hint) hint.textContent = R.role === 'tester' ? 'שלחו את הטופס עד 48 שעות. ממנו מגיעים כוח הפגיעה והאפרקאט.' : R.role === 'dev' ? 'הטפסים של הבודקים מגיעים אליך לדירוג. עד 48 שעות.' : R.role === 'host' ? 'הפסיקות כבר בכלי הבקרה, בשלב "אחרי". שם בוחרים את הופעת הערב.' : 'התוצאות והרקורד של הקרב. הקרב הבא כבר בלוח.';
+    var hint = $('#afterHint'); if (hint) hint.textContent = R.role === 'tester' ? "הג'אבים והנוקאאוטים כבר בטבלה. הטופס מוסיף כוח פגיעה ואפרקאט, עד 48 שעות." : R.role === 'dev' ? "הג'אבים והנוקאאוטים כבר בטבלה. הטפסים של הבודקים יגיעו אליך לדירוג בפרופיל, אחרי שהשופט יקלוט אותם." : R.role === 'host' ? 'הפסיקות כבר בכלי הבקרה, בשלב "אחרי". שם בוחרים את הופעת הערב.' : 'התוצאות והרקורד של הקרב. הקרב הבא כבר בלוח.';
+    // 20.12: הכפתור והשעון אחרי הקרב מהנתונים האמיתיים (לא המוקאפ "47:59" ו"6 טפסים")
+    var cta = $('#afterCta'), ck = $('#afterClock');
+    if (cta && R.role === 'dev') { var nf = (PTC.devForms ? PTC.devForms() : []).filter(function (f) { return f.e === R.ev.id && !f.r; }).length;
+      cta.innerHTML = nf ? '<a class="btn lime" href="V3Profile.html#rate">' + (nf === 1 ? 'לדרג טופס אחד' : 'לדרג ' + nf + ' טפסים') + '</a>' : '<span class="note">עוד אין טפסים לדירוג. הם יופיעו בפרופיל שלך, ב"הטפסים על המשחק שלך".</span>'; }
+    if (ck) { var left = startOf(R.ev).getTime() + 48 * 3600000 - Date.now(); ck.hidden = R.role !== 'tester' || left <= 0;
+      if (!ck.hidden) { var cs = ck.querySelector('.dirt'), cl = ck.querySelector('small'); if (cl) cl.textContent = 'הטופס נסגר בעוד'; if (cs) cs.textContent = Math.floor(left / 3600000) + ':' + String(Math.floor(left / 60000) % 60).padStart(2, '0'); } }
     var yt = sec.querySelector('.ytbox'); if (yt) { yt.hidden = true; var ph = yt.previousElementSibling; if (ph && ph.classList.contains('panel')) ph.hidden = true; }
     var rec = sec.querySelector('.rec'); if (rec && !rec._busy) { rec._busy = 1; PTC.rulings(R.ev.id).then(function (L) { rec._busy = 0;
       var t0 = R.ev.time || '20:00', out = ['<div><b>' + esc(t0) + '</b>נפתח · ' + esc(R.ev.name) + '</div>'];
